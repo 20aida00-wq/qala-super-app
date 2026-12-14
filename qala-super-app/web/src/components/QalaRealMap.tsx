@@ -77,7 +77,9 @@ export function QalaRealMap({
   const [zoom, setZoom] = useState(initialZoom);
   const [viewCenter, setViewCenter] = useState({ lat: centerLat, lng: centerLng });
   const [dragging, setDragging] = useState(false);
-  const [tileSourceIdx, setTileSourceIdx] = useState(0);
+  const cartoApiKey = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim() || '';
+  const [tileSourceIdx, setTileSourceIdx] = useState(cartoApiKey ? 0 : 1);
+  const usingCarto = tileSourceIdx === 0 && Boolean(cartoApiKey);
   const dragState = useRef<{
     active: boolean;
     startX: number;
@@ -129,10 +131,9 @@ export function QalaRealMap({
         if (ty < 0 || ty >= maxIdx) continue;
         const wrappedX = ((tx % maxIdx) + maxIdx) % maxIdx;
         const sub = ['a', 'b', 'c'][Math.abs(tx + ty) % 3];
-        const url =
-          tileSourceIdx === 0
-            ? `https://${sub}.basemaps.cartocdn.com/light_all/${zoom}/${wrappedX}/${ty}.png`
-            : `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${ty}.png`;
+        const url = usingCarto
+          ? `https://${sub}.basemaps.cartocdn.com/light_all/${zoom}/${wrappedX}/${ty}.png?key=${encodeURIComponent(cartoApiKey)}`
+          : `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${ty}.png`;
         list.push({
           x: tx,
           y: ty,
@@ -143,7 +144,7 @@ export function QalaRealMap({
       }
     }
     return list;
-  }, [centerWorld, size.width, size.height, zoom, tileSourceIdx]);
+  }, [centerWorld, size.width, size.height, zoom, usingCarto, cartoApiKey]);
 
   const toScreenPos = (lat: number, lng: number) => {
     const p = latLngToWorldPx(lat, lng, zoom);
@@ -305,20 +306,28 @@ export function QalaRealMap({
       </svg>
 
       {/* Real Slippy Map Tiles Layer (fades in smoothly when loaded; never shows broken-image icons) */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={
+          usingCarto
+            ? undefined
+            : { filter: 'grayscale(80%) contrast(0.95) brightness(1.04)' }
+        }
+      >
         {tiles.map((tile) => (
           <img
             key={`${zoom}-${tile.x}-${tile.y}-${tileSourceIdx}`}
             src={tile.url}
             alt=""
             draggable={false}
+            referrerPolicy="strict-origin-when-cross-origin"
             onLoad={(e) => {
               e.currentTarget.style.opacity = '1';
             }}
             onError={(e) => {
               e.currentTarget.style.opacity = '0';
               e.currentTarget.style.display = 'none';
-              if (tileSourceIdx === 0) setTileSourceIdx(1);
+              if (usingCarto) setTileSourceIdx(1);
             }}
             style={{
               position: 'absolute',
@@ -486,7 +495,7 @@ export function QalaRealMap({
 
       {/* Subtle OSM Attribution */}
       <div className="absolute left-3 bottom-2.5 z-20 px-2 py-0.5 rounded-full bg-[#FFFFFF]/85 backdrop-blur-xs border border-[#E5E7EB] text-[10px] font-medium text-[#6B7280] pointer-events-none">
-        г. Абай • © OpenStreetMap / CARTO
+        {usingCarto ? 'г. Абай • © OpenStreetMap / CARTO' : 'г. Абай • © OpenStreetMap'}
       </div>
     </div>
   );
