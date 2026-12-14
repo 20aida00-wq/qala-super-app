@@ -1,0 +1,499 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { LocateFixed, MapPin, Minus, Plus, Store as StoreIcon, Home, Bike } from 'lucide-react';
+
+export interface MapMarker {
+  id: string;
+  lat: number;
+  lng: number;
+  kind: 'store' | 'client' | 'courier';
+  label?: string;
+}
+
+interface QalaRealMapProps {
+  centerLat: number;
+  centerLng: number;
+  zoom?: number;
+  heightClass?: string;
+  mode: 'picker' | 'tracking';
+  /** Delivery polygon coordinates [[lat, lng], ...] */
+  polygon?: [number, number][];
+  /** Center pin label & status in picker mode */
+  pinLabel?: string;
+  inZone?: boolean;
+  /** Callback fired when user pans/drags the map and settles on a new center */
+  onCenterChange?: (lat: number, lng: number) => void;
+  /** Markers & route line in tracking mode */
+  markers?: MapMarker[];
+  routePoints?: [number, number][];
+}
+
+const TILE_SIZE = 256;
+
+function latLngToWorldPx(lat: number, lng: number, zoom: number) {
+  const scale = TILE_SIZE * Math.pow(2, zoom);
+  const sinLat = Math.sin((lat * Math.PI) / 180);
+  const clampedSin = Math.min(0.9999, Math.max(-0.9999, sinLat));
+  const x = ((lng + 180) / 360) * scale;
+  const y = (0.5 - Math.log((1 + clampedSin) / (1 - clampedSin)) / (4 * Math.PI)) * scale;
+  return { x, y };
+}
+
+function worldPxToLatLng(x: number, y: number, zoom: number) {
+  const scale = TILE_SIZE * Math.pow(2, zoom);
+  const lng = (x / scale) * 360 - 180;
+  const n = Math.PI - (2 * Math.PI * y) / scale;
+  const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+}
+
+const ABAY_POLYGON: [number, number][] = [
+  [49.651, 72.842],
+  [49.652, 72.881],
+  [49.622, 72.883],
+  [49.621, 72.841],
+];
+
+/**
+ * Interactive Slippy-Tile Street Map (CartoDB Positron Monochrome + OSM fallback)
+ * tailored for Abay, Kazakhstan (49.6369, 72.8619) with smooth pan, zoom, and spring pins.
+ */
+export function QalaRealMap({
+  centerLat,
+  centerLng,
+  zoom: initialZoom = 15,
+  heightClass = 'h-[240px]',
+  mode,
+  polygon = ABAY_POLYGON,
+  pinLabel,
+  inZone = true,
+  onCenterChange,
+  markers = [],
+  routePoints = [],
+}: QalaRealMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 540, height: 240 });
+  const [zoom, setZoom] = useState(initialZoom);
+  const [viewCenter, setViewCenter] = useState({ lat: centerLat, lng: centerLng });
+  const [dragging, setDragging] = useState(false);
+  const [tileSourceIdx, setTileSourceIdx] = useState(0);
+  const [loadedTiles, setLoadedTiles] = useState<Record<string, boolean>>({});
+  const [failedTiles, setFailedTiles] = useState<Record<string, boolean>>({});
+  const dragState = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    startWorldX: number;
+    startWorldY: number;
+  }>({ active: false, startX: 0, startY: 0, startWorldX: 0, startWorldY: 0 });
+
+  // Sync external center updates (e.g. clicking suggestion chip) smoothly
+  useEffect(() => {
+    if (!dragState.current.active) {
+      setViewCenter({ lat: centerLat, lng: centerLng });
+    }
+  }, [centerLat, centerLng]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setSize({ width: rect.width, height: rect.height });
+      }
+    };
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const centerWorld = useMemo(
+    () => latLngToWorldPx(viewCenter.lat, viewCenter.lng, zoom),
+    [viewCenter.lat, viewCenter.lng, zoom]
+  );
+
+  // Compute visible slippy map tiles
+  const tiles = useMemo(() => {
+    const topLeftX = centerWorld.x - size.width / 2;
+    const topLeftY = centerWorld.y - size.height / 2;
+    const minTileX = Math.floor(topLeftX / TILE_SIZE);
+    const maxTileX = Math.floor((topLeftX + size.width) / TILE_SIZE);
+    const minTileY = Math.floor(topLeftY / TILE_SIZE);
+    const maxTileY = Math.floor((topLeftY + size.height) / TILE_SIZE);
+    const maxIdx = Math.pow(2, zoom);
+
+    const list: Array<{ x: number; y: number; left: number; top: number; url: string }> = [];
+    for (let tx = minTileX; tx <= maxTileX; tx++) {
+      for (let ty = minTileY; ty <= maxTileY; ty++) {
+        if (ty < 0 || ty >= maxIdx) continue;
+        const wrappedX = ((tx % maxIdx) + maxIdx) % maxIdx;
+        const sub = ['a', 'b', 'c'][Math.abs(tx + ty) % 3];
+        const url =
+          tileSourceIdx === 0
+            ? `https://${sub}.basemaps.cartocdn.com/light_all/${zoom}/${wrappedX}/${ty}.png`
+            : `https://tile.openstreetmap.org/${zoom}/${wrappedX}/${ty}.png`;
+        list.push({
+          x: tx,
+          y: ty,
+          left: tx * TILE_SIZE - topLeftX,
+          top: ty * TILE_SIZE - topLeftY,
+          url,
+        });
+      }
+    }
+    return list;
+  }, [centerWorld, size.width, size.height, zoom, tileSourceIdx]);
+
+  const toScreenPos = (lat: number, lng: number) => {
+    const p = latLngToWorldPx(lat, lng, zoom);
+    return {
+      x: size.width / 2 + (p.x - centerWorld.x),
+      y: size.height / 2 + (p.y - centerWorld.y),
+    };
+  };
+
+  const polygonPointsStr = useMemo(() => {
+    return polygon
+      .map(([lat, lng]) => {
+        const pt = toScreenPos(lat, lng);
+        return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+      })
+      .join(' ');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [polygon, centerWorld, size]);
+
+  const routePointsStr = useMemo(() => {
+    return routePoints
+      .map(([lat, lng]) => {
+        const pt = toScreenPos(lat, lng);
+        return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+      })
+      .join(' ');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routePoints, centerWorld, size]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const cw = latLngToWorldPx(viewCenter.lat, viewCenter.lng, zoom);
+    dragState.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      startWorldX: cw.x,
+      startWorldY: cw.y,
+    };
+    setDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragState.current.active) return;
+    const dx = e.clientX - dragState.current.startX;
+    const dy = e.clientY - dragState.current.startY;
+    const next = worldPxToLatLng(
+      dragState.current.startWorldX - dx,
+      dragState.current.startWorldY - dy,
+      zoom
+    );
+    setViewCenter(next);
+  };
+
+  const handlePointerUp = () => {
+    if (!dragState.current.active) return;
+    dragState.current.active = false;
+    setDragging(false);
+    onCenterChange?.(viewCenter.lat, viewCenter.lng);
+  };
+
+  const handleRecenter = () => {
+    if (mode === 'picker' && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          setViewCenter({ lat, lng });
+          onCenterChange?.(lat, lng);
+        },
+        () => {
+          // Fallback to Abay center
+          setViewCenter({ lat: 49.6369, lng: 72.8619 });
+          onCenterChange?.(49.6369, 72.8619);
+        },
+        { timeout: 3000 }
+      );
+    } else {
+      setViewCenter({ lat: centerLat, lng: centerLng });
+    }
+  };
+
+  const ABAY_STREETS: Array<{ name: string; points: [number, number][]; labelAt?: [number, number]; width: number; primary?: boolean }> = [
+    { name: 'пр. Абая', points: [[49.6372, 72.842], [49.6368, 72.8619], [49.6364, 72.883]], labelAt: [49.6370, 72.8545], width: 9, primary: true },
+    { name: 'пр. Победы', points: [[49.6406, 72.844], [49.6402, 72.880]], labelAt: [49.6404, 72.8655], width: 7, primary: true },
+    { name: 'ул. Курчатова', points: [[49.650, 72.8615], [49.6368, 72.8619], [49.624, 72.8622]], labelAt: [49.6392, 72.8623], width: 7, primary: true },
+    { name: 'ул. Карагандинская', points: [[49.6334, 72.843], [49.6331, 72.878]], width: 6 },
+    { name: 'ул. Ауэзова', points: [[49.648, 72.8565], [49.626, 72.8568]], width: 5 },
+    { name: 'ул. Мира', points: [[49.648, 72.8680], [49.626, 72.8685]], width: 5 },
+  ];
+
+  const ABAY_BLOCKS: Array<[number, number, number, number]> = [
+    [49.6398, 72.8573, 49.6376, 72.8610],
+    [49.6398, 72.8624, 49.6376, 72.8675],
+    [49.6362, 72.8573, 49.6338, 72.8610],
+    [49.6362, 72.8624, 49.6338, 72.8675],
+    [49.6435, 72.8573, 49.6410, 72.8610],
+    [49.6435, 72.8624, 49.6410, 72.8675],
+  ];
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      className={`relative w-full ${heightClass} rounded-[16px] bg-[#ECEEF1] border border-[#E5E7EB] overflow-hidden select-none touch-none ${
+        dragging ? 'cursor-grabbing' : 'cursor-grab'
+      }`}
+    >
+      {/* Geo-projected Vector Street Base Layer (instant crisp streets while raster tiles load or if offline) */}
+      <svg
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        viewBox={`0 0 ${size.width} ${size.height}`}
+      >
+        <rect width={size.width} height={size.height} fill="#ECEEF1" />
+        {ABAY_BLOCKS.map(([lat1, lng1, lat2, lng2], i) => {
+          const p1 = toScreenPos(lat1, lng1);
+          const p2 = toScreenPos(lat2, lng2);
+          const x = Math.min(p1.x, p2.x);
+          const y = Math.min(p1.y, p2.y);
+          const w = Math.abs(p2.x - p1.x);
+          const h = Math.abs(p2.y - p1.y);
+          return (
+            <rect
+              key={i}
+              x={x}
+              y={y}
+              width={w}
+              height={h}
+              rx={6}
+              fill={i === 1 ? '#E1ECE4' : '#E3E6EA'}
+            />
+          );
+        })}
+        {ABAY_STREETS.map((st) => {
+          const pts = st.points.map(([la, ln]) => toScreenPos(la, ln));
+          const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          const lbl = st.labelAt ? toScreenPos(st.labelAt[0], st.labelAt[1]) : pts[0];
+          return (
+            <g key={st.name}>
+              <path d={d} fill="none" stroke="#FFFFFF" strokeWidth={st.width} strokeLinecap="round" />
+              {st.primary && lbl && (
+                <text
+                  x={lbl.x + 6}
+                  y={lbl.y - 6}
+                  fill="#6B7280"
+                  fontSize="10.5"
+                  fontWeight="600"
+                >
+                  {st.name}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* Real Slippy Map Tiles Layer (fades in smoothly when loaded; never shows broken-image icons) */}
+      <div className="absolute inset-0 pointer-events-none">
+        {tiles.map((tile) => {
+          const tileKey = `${zoom}-${tile.x}-${tile.y}-${tileSourceIdx}`;
+          if (failedTiles[tileKey]) return null;
+          const isLoaded = Boolean(loadedTiles[tileKey]);
+          return (
+            <img
+              key={tileKey}
+              src={tile.url}
+              alt=""
+              draggable={false}
+              onLoad={() => {
+                setLoadedTiles((prev) => (prev[tileKey] ? prev : { ...prev, [tileKey]: true }));
+              }}
+              onError={() => {
+                setFailedTiles((prev) => ({ ...prev, [tileKey]: true }));
+                if (tileSourceIdx === 0) setTileSourceIdx(1);
+              }}
+              style={{
+                position: 'absolute',
+                left: `${tile.left}px`,
+                top: `${tile.top}px`,
+                width: `${TILE_SIZE}px`,
+                height: `${TILE_SIZE}px`,
+                opacity: isLoaded ? 1 : 0,
+              }}
+              className="max-w-none transition-opacity duration-300"
+            />
+          );
+        })}
+      </div>
+
+      {/* Delivery Zone Polygon & Animated Route SVG Overlay */}
+      <svg
+        className="absolute inset-0 w-full h-full pointer-events-none z-10"
+        viewBox={`0 0 ${size.width} ${size.height}`}
+      >
+        {polygon.length >= 3 && (
+          <polygon
+            points={polygonPointsStr}
+            fill="rgba(17, 17, 17, 0.04)"
+            stroke="#111111"
+            strokeWidth="1.75"
+            strokeDasharray="6 5"
+            opacity="0.55"
+          />
+        )}
+        {routePoints.length >= 2 && (
+          <>
+            <polyline
+              points={routePointsStr}
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity="0.85"
+            />
+            <polyline
+              points={routePointsStr}
+              fill="none"
+              stroke="#111111"
+              strokeWidth="2.5"
+              strokeDasharray="7 6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="qala-route-dash"
+            />
+          </>
+        )}
+      </svg>
+
+      {/* PICKER MODE: Fixed Center Uber/Yandex-Style Lifting Black Pin */}
+      {mode === 'picker' && (
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full pointer-events-none z-20 flex flex-col items-center">
+          <div
+            className={`px-3 py-1 rounded-full text-[11.5px] font-bold shadow-lg mb-1.5 whitespace-nowrap transition-all duration-200 ${
+              inZone ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
+            } ${dragging ? '-translate-y-2 scale-105 opacity-90' : 'translate-y-0 scale-100'}`}
+          >
+            {pinLabel || (inZone ? 'г. Абай • В зоне доставки' : 'Вне зоны доставки')}
+          </div>
+
+          <div
+            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-xl ring-4 ring-[#FFFFFF] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              inZone ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
+            } ${dragging ? '-translate-y-3 scale-110' : 'translate-y-0 scale-100'}`}
+          >
+            <MapPin size={18} strokeWidth={2} />
+          </div>
+
+          {/* Ground shadow that shrinks when pin lifts */}
+          <span
+            className={`mt-0.5 rounded-full bg-[#111111]/35 blur-[1.5px] transition-all duration-200 ${
+              dragging ? 'w-2 h-1 opacity-40' : 'w-3.5 h-1.5 opacity-80'
+            }`}
+          />
+        </div>
+      )}
+
+      {/* TRACKING MODE: Store, Client Home & Smoothly Gliding Courier Marker */}
+      {mode === 'tracking' &&
+        markers.map((m) => {
+          const pos = toScreenPos(m.lat, m.lng);
+          const isCourier = m.kind === 'courier';
+          const isClient = m.kind === 'client';
+
+          return (
+            <div
+              key={m.id}
+              style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none flex flex-col items-center ${
+                isCourier
+                  ? 'z-30 transition-all duration-1000 ease-linear'
+                  : 'z-20 transition-all duration-300'
+              }`}
+            >
+              {m.label && (
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-md mb-1 whitespace-nowrap ${
+                    isCourier
+                      ? 'bg-[#111111] text-[#FFFFFF]'
+                      : 'bg-[#FFFFFF] border border-[#E5E7EB] text-[#111111]'
+                  }`}
+                >
+                  {m.label}
+                </span>
+              )}
+
+              <div className="relative flex items-center justify-center">
+                {isCourier && (
+                  <span className="absolute inset-0 rounded-full bg-[#16A34A]/35 animate-ping" />
+                )}
+                <div
+                  className={`relative w-9 h-9 rounded-full flex items-center justify-center shadow-lg ${
+                    isCourier
+                      ? 'bg-[#111111] text-[#FFFFFF] ring-4 ring-[#16A34A]/45'
+                      : isClient
+                      ? 'bg-[#111111] text-[#FFFFFF] ring-4 ring-[#FFFFFF]'
+                      : 'bg-[#FFFFFF] text-[#111111] border-2 border-[#111111]'
+                  }`}
+                >
+                  {isCourier ? (
+                    <Bike size={17} strokeWidth={1.85} />
+                  ) : isClient ? (
+                    <Home size={15} strokeWidth={1.85} />
+                  ) : (
+                    <StoreIcon size={15} strokeWidth={1.85} />
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+      {/* Floating Map Controls (+ / - Zoom & Recenter) */}
+      <div className="absolute right-3 bottom-3 z-30 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={() => setZoom((z) => Math.min(17, z + 1))}
+          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
+          aria-label="Zoom in"
+        >
+          <Plus size={15} strokeWidth={2} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setZoom((z) => Math.max(12, z - 1))}
+          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
+          aria-label="Zoom out"
+        >
+          <Minus size={15} strokeWidth={2} />
+        </button>
+        <button
+          type="button"
+          onClick={handleRecenter}
+          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
+          aria-label="Center map"
+        >
+          <LocateFixed size={15} strokeWidth={1.85} />
+        </button>
+      </div>
+
+      {/* Subtle OSM Attribution */}
+      <div className="absolute left-3 bottom-2.5 z-20 px-2 py-0.5 rounded-full bg-[#FFFFFF]/85 backdrop-blur-xs border border-[#E5E7EB] text-[10px] font-medium text-[#6B7280] pointer-events-none">
+        г. Абай • © OpenStreetMap / CARTO
+      </div>
+    </div>
+  );
+}

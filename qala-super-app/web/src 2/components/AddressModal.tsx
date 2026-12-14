@@ -1,0 +1,309 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { X, Check, AlertTriangle } from 'lucide-react';
+import { useQala } from '@/context/QalaContext';
+import { AnimatedOverlay } from './AnimatedOverlay';
+import { QalaRealMap } from './QalaRealMap';
+import { getDict } from '@/lib/i18n';
+import type { DeliveryAddress, Lang } from '@/lib/types';
+
+interface SuggestionItem {
+  streetRu: string;
+  streetKz: string;
+  city: string;
+  lat: number;
+  lng: number;
+  eta: string;
+  inZone: boolean;
+}
+
+export function AddressModal({ lang }: { lang: Lang }) {
+  const t = getDict(lang);
+  const { address, setAddress, isAddressModalOpen, setAddressModalOpen, user } = useQala();
+
+  const [street, setStreet] = useState(address.street);
+  const [apartment, setApartment] = useState(address.apartment || '');
+  const [entrance, setEntrance] = useState(address.entrance || '');
+  const [floor, setFloor] = useState(address.floor || '');
+  const [intercom, setIntercom] = useState(address.intercom || '');
+  const [coords, setCoords] = useState({ lat: address.lat, lng: address.lng });
+  const [eta, setEta] = useState(address.eta || '15–25');
+  const [inZone, setInZone] = useState(address.inZone);
+  const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
+  const [resolvingAddress, setResolvingAddress] = useState(false);
+
+  useEffect(() => {
+    if (!isAddressModalOpen) return;
+    setStreet(address.street);
+    setApartment(address.apartment || '');
+    setEntrance(address.entrance || '');
+    setFloor(address.floor || '');
+    setIntercom(address.intercom || '');
+    setCoords({ lat: address.lat, lng: address.lng });
+    setEta(address.eta || '15–25');
+    setInZone(address.inZone);
+  }, [isAddressModalOpen, address]);
+
+  useEffect(() => {
+    if (!isAddressModalOpen) return;
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/v1/address-suggestions?q=${encodeURIComponent(street)}`);
+        if (res.ok) setSuggestions(await res.json());
+      } catch {
+        // ignore
+      }
+    };
+    void load();
+  }, [street, isAddressModalOpen]);
+
+  const verifyGeocode = async (nextStreet: string, nextLat?: number, nextLng?: number) => {
+    try {
+      const res = await fetch('/api/v1/geocode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ street: nextStreet, lat: nextLat, lng: nextLng, city: 'abay' }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCoords({ lat: data.lat, lng: data.lng });
+        setEta(data.eta);
+        setInZone(data.inZone);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  // Real street reverse-geocoding when dragging the interactive map over Abay
+  const handleMapPanSettled = async (lat: number, lng: number) => {
+    setCoords({ lat, lng });
+    setResolvingAddress(true);
+    let resolvedLabel = '';
+
+    try {
+      const nomRes = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=${lang === 'kz' ? 'kk' : 'ru'}`
+      );
+      if (nomRes.ok) {
+        const nom = await nomRes.json();
+        const road = nom.address?.road || nom.address?.pedestrian || nom.address?.suburb || '';
+        const house = nom.address?.house_number || '';
+        if (road) {
+          resolvedLabel = house ? `${road}, ${house}` : road;
+        }
+      }
+    } catch {
+      // Fallback gracefully below
+    }
+
+    if (!resolvedLabel) {
+      resolvedLabel =
+        lang === 'kz'
+          ? `Абай қ. (${lat.toFixed(4)}, ${lng.toFixed(4)})`
+          : `г. Абай (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+    }
+
+    setStreet(resolvedLabel);
+    await verifyGeocode(resolvedLabel, lat, lng);
+    setResolvingAddress(false);
+  };
+
+  const handleConfirm = () => {
+    const updated: DeliveryAddress = {
+      city: 'abay',
+      street: street.trim() || 'пр. Абая, 42',
+      apartment,
+      entrance,
+      floor,
+      intercom,
+      lat: coords.lat,
+      lng: coords.lng,
+      eta,
+      inZone,
+    };
+    setAddress(updated);
+    setAddressModalOpen(false);
+  };
+
+  return (
+    <AnimatedOverlay
+      open={isAddressModalOpen}
+      onClose={() => setAddressModalOpen(false)}
+      variant="modal"
+      ariaLabelledBy="address-modal-title"
+    >
+      {(visible) => (
+        <div
+          className={`bg-[#FFFFFF] w-full md:max-w-[600px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            visible
+              ? 'translate-y-0 md:scale-100 opacity-100'
+              : 'translate-y-10 md:translate-y-3 md:scale-[0.96] opacity-0'
+          }`}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB]">
+            <div>
+              <h2 id="address-modal-title" className="text-[18px] font-bold text-[#111111]">
+                {t.selectAddressTitle}
+              </h2>
+              <p className="text-[12px] text-[#6B7280]">
+                {t.cityAbay} • Передвигайте карту для точной точки
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAddressModalOpen(false)}
+              className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center cursor-pointer transition-colors"
+              aria-label="Close"
+            >
+              <X size={18} strokeWidth={1.5} />
+            </button>
+          </div>
+
+          <div className="p-5 overflow-y-auto space-y-4">
+            {/* Real Interactive Monochrome Street Map of Abay */}
+            <QalaRealMap
+              mode="picker"
+              centerLat={coords.lat}
+              centerLng={coords.lng}
+              zoom={15}
+              heightClass="h-[235px]"
+              inZone={inZone}
+              pinLabel={
+                resolvingAddress
+                  ? 'Определяем адрес...'
+                  : inZone
+                  ? `${eta} ${t.deliveryMin}`
+                  : 'Вне зоны'
+              }
+              onCenterChange={handleMapPanSettled}
+            />
+
+            {/* Out-of-zone warning inside modal */}
+            {!inZone && (
+              <div className="p-3 rounded-[12px] bg-[#DC2626]/10 border border-[#DC2626]/30 flex items-start gap-2.5 text-[13px] text-[#DC2626] qala-animate-in">
+                <AlertTriangle size={17} strokeWidth={1.5} className="shrink-0 mt-0.5" />
+                <span>{t.outOfZoneWarning}</span>
+              </div>
+            )}
+
+            {/* Saved addresses from profile */}
+            {user && user.addresses.length > 0 && (
+              <div>
+                <span className="block text-[12px] font-semibold text-[#6B7280] mb-2">
+                  {t.savedAddresses}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {user.addresses.map((sa, idx) => (
+                    <button
+                      key={sa.id || idx}
+                      type="button"
+                      onClick={() => {
+                        setStreet(sa.street);
+                        setApartment(sa.apartment);
+                        setEntrance(sa.entrance);
+                        setFloor(sa.floor);
+                        setIntercom(sa.intercom);
+                        void verifyGeocode(sa.street, sa.lat, sa.lng);
+                      }}
+                      className={`qala-chip qala-press px-3 py-1.5 text-[12px] ${
+                        street === sa.street ? 'qala-chip-active' : ''
+                      }`}
+                    >
+                      <span>{sa.label ? `${sa.label}: ` : ''}{sa.street}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Street input + Quick Directory Chips */}
+            <div className="space-y-2">
+              <input
+                id="address-street-input"
+                type="text"
+                value={street}
+                onChange={(e) => {
+                  setStreet(e.target.value);
+                  void verifyGeocode(e.target.value);
+                }}
+                placeholder="Улица и номер дома (например, пр. Абая, 42)"
+                className="qala-input"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {suggestions.slice(0, 5).map((sug) => {
+                  const label = lang === 'kz' ? sug.streetKz : sug.streetRu;
+                  return (
+                    <button
+                      key={sug.streetRu}
+                      type="button"
+                      onClick={() => {
+                        setStreet(label);
+                        setCoords({ lat: sug.lat, lng: sug.lng });
+                        setEta(sug.eta);
+                        setInZone(sug.inZone);
+                      }}
+                      className={`px-2.5 py-1 rounded-full text-[12px] border transition-all cursor-pointer qala-press ${
+                        !sug.inZone
+                          ? 'bg-[#FFF5F5] border-[#DC2626]/30 text-[#DC2626]'
+                          : 'bg-[#F3F4F6] border-transparent hover:border-[#111111] text-[#111111]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 4 Detail Fields: Apartment, Entrance, Floor, Intercom */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <input
+                type="text"
+                value={apartment}
+                onChange={(e) => setApartment(e.target.value)}
+                placeholder={t.apartment}
+                className="qala-input text-[13px]"
+              />
+              <input
+                type="text"
+                value={entrance}
+                onChange={(e) => setEntrance(e.target.value)}
+                placeholder={t.entrance}
+                className="qala-input text-[13px]"
+              />
+              <input
+                type="text"
+                value={floor}
+                onChange={(e) => setFloor(e.target.value)}
+                placeholder={t.floor}
+                className="qala-input text-[13px]"
+              />
+              <input
+                type="text"
+                value={intercom}
+                onChange={(e) => setIntercom(e.target.value)}
+                placeholder={t.intercom}
+                className="qala-input text-[13px]"
+              />
+            </div>
+          </div>
+
+          <div className="p-5 pt-3 border-t border-[#E5E7EB]">
+            <button
+              type="button"
+              id="confirm-address-btn"
+              onClick={handleConfirm}
+              className="qala-btn-primary qala-press w-full py-3.5 text-[15px]"
+            >
+              <Check size={18} strokeWidth={1.75} />
+              <span>{t.confirmAddress}</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </AnimatedOverlay>
+  );
+}
