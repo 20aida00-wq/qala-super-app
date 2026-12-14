@@ -6,6 +6,7 @@ import { notFound, useParams } from 'next/navigation';
 import { ArrowLeft, Search, SlidersHorizontal, X } from 'lucide-react';
 import { StoreCard } from '@/components/StoreCard';
 import { EmptyState } from '@/components/EmptyState';
+import { AnimatedOverlay } from '@/components/AnimatedOverlay';
 import { normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Category, Store } from '@/lib/types';
@@ -193,9 +194,17 @@ export default function CategoryStoresPage() {
       )}
 
       {/* Mobile Bottom Sheet Filters (Section 5.3) */}
-      {mobileFiltersOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-[#111111]/50 flex items-end">
-          <div className="bg-[#FFFFFF] w-full rounded-t-[20px] p-5 space-y-5">
+      <AnimatedOverlay
+        open={mobileFiltersOpen}
+        onClose={() => setMobileFiltersOpen(false)}
+        variant="sheet"
+      >
+        {(visible) => (
+          <div
+            className={`md:hidden bg-[#FFFFFF] w-full rounded-t-[20px] p-5 space-y-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              visible ? 'translate-y-0' : 'translate-y-full'
+            }`}
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-[18px] font-bold text-[#111111]">{t.filters}</h3>
               <button
@@ -273,8 +282,8 @@ export default function CategoryStoresPage() {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatedOverlay>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { X, Minus, Plus, Check } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { AnimatedOverlay } from './AnimatedOverlay';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -14,6 +15,11 @@ export function ProductModal({ lang }: { lang: Lang }) {
   const [quantity, setQuantity] = useState(1);
   const [radioChoices, setRadioChoices] = useState<Record<string, string>>({});
   const [checkboxChoices, setCheckboxChoices] = useState<Record<string, string[]>>({});
+  const [snapshot, setSnapshot] = useState(productModal);
+
+  useEffect(() => {
+    if (productModal) setSnapshot(productModal);
+  }, [productModal]);
 
   useEffect(() => {
     if (!productModal) return;
@@ -28,13 +34,15 @@ export function ProductModal({ lang }: { lang: Lang }) {
     setCheckboxChoices({});
   }, [productModal]);
 
+  const activeData = productModal || snapshot;
+
   const { unitPrice, modsRu, modsKz } = useMemo(() => {
-    if (!productModal) return { unitPrice: 0, modsRu: [], modsKz: [] };
+    if (!activeData) return { unitPrice: 0, modsRu: [], modsKz: [] };
     let extra = 0;
     const listRu: string[] = [];
     const listKz: string[] = [];
 
-    for (const grp of productModal.product.modifiers || []) {
+    for (const grp of activeData.product.modifiers || []) {
       if (grp.type === 'radio') {
         const chosenId = radioChoices[grp.id];
         const opt = grp.options.find((o) => o.id === chosenId);
@@ -57,15 +65,12 @@ export function ProductModal({ lang }: { lang: Lang }) {
     }
 
     return {
-      unitPrice: productModal.product.price + extra,
+      unitPrice: activeData.product.price + extra,
       modsRu: listRu,
       modsKz: listKz,
     };
-  }, [productModal, radioChoices, checkboxChoices]);
+  }, [activeData, radioChoices, checkboxChoices]);
 
-  if (!productModal) return null;
-
-  const { product, store } = productModal;
   const toggleCheckbox = (groupId: string, optionId: string) => {
     setCheckboxChoices((prev) => {
       const cur = prev[groupId] || [];
@@ -74,15 +79,20 @@ export function ProductModal({ lang }: { lang: Lang }) {
     });
   };
 
+  if (!activeData) return null;
+  const { product, store } = activeData;
   const canAdd = product.inStock && store.isOpen;
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-[#111111]/55 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div className="bg-[#FFFFFF] w-full md:max-w-[540px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+    <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal">
+      {(visible) => (
+        <div
+          className={`bg-[#FFFFFF] w-full md:max-w-[540px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            visible
+              ? 'translate-y-0 md:scale-100 opacity-100'
+              : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
+          }`}
+        >
         {/* Top Photo */}
         <div className="relative h-[230px] sm:h-[260px] bg-[#F3F4F6] shrink-0">
           <img
@@ -93,7 +103,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
           <button
             type="button"
             onClick={closeProductModal}
-            className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#111111] flex items-center justify-center shadow cursor-pointer"
+            className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#111111] flex items-center justify-center shadow cursor-pointer transition-transform active:scale-90"
             aria-label="Close"
           >
             <X size={18} strokeWidth={1.75} />
@@ -218,7 +228,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
               addToCart(store, product, quantity, unitPrice, modsRu, modsKz);
               closeProductModal();
             }}
-            className="qala-btn-primary flex-1 h-12 px-5 text-[15px]"
+            className="qala-btn-primary qala-press flex-1 h-12 px-5 text-[15px]"
           >
             {!product.inStock
               ? t.outOfStock
@@ -227,7 +237,8 @@ export function ProductModal({ lang }: { lang: Lang }) {
               : `${t.addToCart} • ${formatTenge(unitPrice * quantity)}`}
           </button>
         </div>
-      </div>
-    </div>
+        </div>
+      )}
+    </AnimatedOverlay>
   );
 }

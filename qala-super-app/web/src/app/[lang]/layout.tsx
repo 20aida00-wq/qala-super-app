@@ -7,6 +7,7 @@ import { AddressModal } from '@/components/AddressModal';
 import { AuthModal } from '@/components/AuthModal';
 import { ProductModal } from '@/components/ProductModal';
 import { PwaBanner } from '@/components/PwaBanner';
+import { ToastRack } from '@/components/ToastRack';
 import { normalizeLang } from '@/lib/format';
 
 export default async function LocalizedLayout({
@@ -30,6 +31,7 @@ export default async function LocalizedLayout({
       <AddressModal lang={lang} />
       <AuthModal lang={lang} />
       <ProductModal lang={lang} />
+      <ToastRack />
     </div>
   );
 }

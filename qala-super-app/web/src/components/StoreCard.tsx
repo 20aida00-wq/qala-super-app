@@ -21,7 +21,7 @@ export function StoreCard({ store, lang, compact = false }: { store: Store; lang
     return (
       <Link
         href={`/${lang}/store/${store.slug}`}
-        className="flex items-center gap-3 p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] transition-all"
+        className="flex items-center gap-3 p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
       >
         <div className="relative w-16 h-16 rounded-[13px] overflow-hidden shrink-0 bg-[#F3F4F6]">
           <img
@@ -51,7 +51,7 @@ export function StoreCard({ store, lang, compact = false }: { store: Store; lang
   }
 
   return (
-    <div className="group relative bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] rounded-[16px] overflow-hidden transition-all hover:shadow-[0_10px_28px_rgba(17,17,17,0.06)] flex flex-col">
+    <div className="group relative bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] rounded-[16px] overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col qala-press">
       <Link href={`/${lang}/store/${store.slug}`} className="block relative aspect-[16/10] bg-[#F3F4F6] overflow-hidden">
         <img
           src={store.image}

@@ -5,18 +5,17 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
   ArrowUpRight,
-  Bike,
   Check,
   Headphones,
-  Home,
   MessageCircle,
   Phone,
   RotateCcw,
   Star,
-  Store as StoreIcon,
   XCircle,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { AnimatedOverlay } from '@/components/AnimatedOverlay';
+import { QalaRealMap, type MapMarker } from '@/components/QalaRealMap';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Order } from '@/lib/types';
@@ -151,18 +150,48 @@ export default function OrderTrackingPage() {
   };
   const currentStepIdx = statusOrderMap[order.status] ?? 0;
 
-  // Map projection of Store, Client, and Live Courier positions in Abay
-  const toMapXY = (lat: number, lng: number) => ({
-    x: Math.min(88, Math.max(12, ((lng - 72.852) / 0.024) * 100)),
-    y: Math.min(84, Math.max(16, ((49.644 - lat) / 0.016) * 100)),
-  });
+  const courierActive = ['on_the_way', 'at_door'].includes(order.status);
+  const courierLat = order.courierLat ?? order.storeLat;
+  const courierLng = order.courierLng ?? order.storeLng;
 
-  const storePos = toMapXY(order.storeLat, order.storeLng);
-  const clientPos = toMapXY(order.clientLat, order.clientLng);
-  const courierPos = toMapXY(
-    order.courierLat ?? order.storeLat,
-    order.courierLng ?? order.storeLng
-  );
+  const mapMarkers: MapMarker[] = [
+    {
+      id: 'store',
+      lat: order.storeLat,
+      lng: order.storeLng,
+      kind: 'store',
+      label: pickText(lang, order.storeNameRu, order.storeNameKz),
+    },
+    {
+      id: 'client',
+      lat: order.clientLat,
+      lng: order.clientLng,
+      kind: 'client',
+      label: order.address.street,
+    },
+    ...(courierActive
+      ? [
+          {
+            id: 'courier',
+            lat: courierLat,
+            lng: courierLng,
+            kind: 'courier' as const,
+            label: `Курьер • ${order.etaMinutes} мин`,
+          },
+        ]
+      : []),
+  ];
+
+  const routePoints: [number, number][] = courierActive
+    ? [
+        [order.storeLat, order.storeLng],
+        [courierLat, courierLng],
+        [order.clientLat, order.clientLng],
+      ]
+    : [
+        [order.storeLat, order.storeLng],
+        [order.clientLat, order.clientLng],
+      ];
 
   const reasonChips = [
     'Быстрая доставка',
@@ -173,7 +202,7 @@ export default function OrderTrackingPage() {
   ];
 
   return (
-    <div className="qala-container py-6 md:py-9 max-w-4xl space-y-6">
+    <div className="qala-container py-6 md:py-9 max-w-4xl space-y-6 qala-animate-in">
       {/* Top Status Heading */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -203,82 +232,16 @@ export default function OrderTrackingPage() {
         )}
       </div>
 
-      {/* Interactive Live Map (Store, Client, Moving Courier GPS Pin per Section 5.7) */}
-      <div className="relative h-[260px] md:h-[310px] rounded-[16px] bg-[#F3F4F6] border border-[#E5E7EB] overflow-hidden">
-        <svg className="w-full h-full" viewBox="0 0 800 310" preserveAspectRatio="none">
-          <rect width="800" height="310" fill="#F3F4F6" />
-          <rect x="45" y="30" width="180" height="88" rx="12" fill="#E9ECEF" />
-          <rect x="260" y="30" width="220" height="88" rx="12" fill="#E6EFE9" />
-          <rect x="515" y="30" width="235" height="88" rx="12" fill="#E9ECEF" />
-          <rect x="45" y="160" width="210" height="115" rx="12" fill="#E9ECEF" />
-          <rect x="290" y="160" width="205" height="115" rx="12" fill="#E9ECEF" />
-          <rect x="530" y="160" width="220" height="115" rx="12" fill="#E9ECEF" />
-
-          {/* Abay Roads */}
-          <line x1="0" y1="138" x2="800" y2="138" stroke="#FFFFFF" strokeWidth="16" />
-          <line x1="272" y1="0" x2="272" y2="310" stroke="#FFFFFF" strokeWidth="12" />
-          <line x1="510" y1="0" x2="510" y2="310" stroke="#FFFFFF" strokeWidth="12" />
-
-          {/* Dashed Route Line from Store to Customer */}
-          <line
-            x1={`${storePos.x}%`}
-            y1={`${storePos.y}%`}
-            x2={`${clientPos.x}%`}
-            y2={`${clientPos.y}%`}
-            stroke="#111111"
-            strokeWidth="2.5"
-            strokeDasharray="7 6"
-          />
-
-          <text x="70" y="142" fill="#6B7280" fontSize="12" fontWeight="600">
-            пр. Абая (г. Абай)
-          </text>
-          <text x="282" y="80" fill="#6B7280" fontSize="11" fontWeight="500">
-            ул. Курчатова
-          </text>
-        </svg>
-
-        {/* Store Marker */}
-        <div
-          className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
-          style={{ left: `${storePos.x}%`, top: `${storePos.y}%` }}
-        >
-          <span className="px-2 py-0.5 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[11px] font-semibold text-[#111111] shadow-xs mb-1 whitespace-nowrap">
-            {pickText(lang, order.storeNameRu, order.storeNameKz)}
-          </span>
-          <div className="w-8 h-8 rounded-full bg-[#FFFFFF] border-2 border-[#111111] text-[#111111] flex items-center justify-center shadow">
-            <StoreIcon size={15} strokeWidth={1.75} />
-          </div>
-        </div>
-
-        {/* Client Home Marker */}
-        <div
-          className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
-          style={{ left: `${clientPos.x}%`, top: `${clientPos.y}%` }}
-        >
-          <span className="px-2 py-0.5 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[11px] font-semibold text-[#111111] shadow-xs mb-1 whitespace-nowrap">
-            {order.address.street}
-          </span>
-          <div className="w-8 h-8 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center shadow ring-4 ring-[#FFFFFF]">
-            <Home size={15} strokeWidth={1.75} />
-          </div>
-        </div>
-
-        {/* Live Moving Courier Marker */}
-        {['on_the_way', 'at_door'].includes(order.status) && (
-          <div
-            className="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-1000 ease-linear z-20 flex flex-col items-center"
-            style={{ left: `${courierPos.x}%`, top: `${courierPos.y}%` }}
-          >
-            <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-bold shadow mb-1 whitespace-nowrap">
-              Курьер • {order.etaMinutes} мин
-            </span>
-            <div className="w-10 h-10 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center shadow-xl ring-4 ring-[#16A34A]/35">
-              <Bike size={18} strokeWidth={1.75} />
-            </div>
-          </div>
-        )}
-      </div>
+      {/* Real Interactive Street Map of Abay (Store, Client, Smooth Gliding Courier GPS Pin) */}
+      <QalaRealMap
+        mode="tracking"
+        centerLat={(order.storeLat + order.clientLat) / 2}
+        centerLng={(order.storeLng + order.clientLng) / 2}
+        zoom={16}
+        heightClass="h-[280px] md:h-[340px]"
+        markers={mapMarkers}
+        routePoints={routePoints}
+      />
 
       {/* Monochrome #111111 Progress Status Bar */}
       {order.status !== 'cancelled' && (
@@ -515,9 +478,19 @@ export default function OrderTrackingPage() {
       </div>
 
       {/* Post-Order 5-Star Rating Modal / Bottom Sheet (Section 5.7) */}
-      {ratingModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#111111]/55 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4">
-          <div className="bg-[#FFFFFF] w-full md:max-w-[480px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 space-y-5">
+      <AnimatedOverlay
+        open={ratingModalOpen}
+        onClose={() => setRatingModalOpen(false)}
+        variant="modal"
+      >
+        {(visible) => (
+          <div
+            className={`bg-[#FFFFFF] w-full md:max-w-[480px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              visible
+                ? 'translate-y-0 md:scale-100 opacity-100'
+                : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
+            }`}
+          >
             <h2 className="text-[20px] font-bold text-[#111111]">{t.rateOrderTitle}</h2>
 
             {/* Store 5-star rating */}
@@ -619,14 +592,14 @@ export default function OrderTrackingPage() {
                 id="submit-order-rating-btn"
                 disabled={ratingSubmitting}
                 onClick={handleSubmitRating}
-                className="qala-btn-primary flex-1 py-3 text-[14.5px]"
+                className="qala-btn-primary qala-press flex-1 py-3 text-[14.5px]"
               >
                 {t.submitRating}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatedOverlay>
     </div>
   );
 }

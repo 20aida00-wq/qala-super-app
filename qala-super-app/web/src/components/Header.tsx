@@ -301,7 +301,7 @@ export function Header({ lang }: { lang: Lang }) {
 
             {/* Live Search Dropdown */}
             {searchOpen && (
-              <div className="absolute left-0 right-0 top-[50px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] shadow-xl p-4 z-50 max-h-[440px] overflow-y-auto">
+              <div className="absolute left-0 right-0 top-[50px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] shadow-xl p-4 z-50 max-h-[440px] overflow-y-auto qala-animate-in">
                 {query.trim().length < 2 ? (
                   <div className="space-y-4">
                     {recentQueries.length > 0 && (
@@ -477,7 +477,7 @@ export function Header({ lang }: { lang: Lang }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-12 w-[320px] sm:w-[360px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] shadow-xl p-4 z-50">
+                <div className="absolute right-0 top-12 w-[320px] sm:w-[360px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] shadow-xl p-4 z-50 qala-animate-in">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[15px] font-bold text-[#111111]">{t.notifications}</span>
                     {user && (
@@ -578,13 +578,16 @@ export function Header({ lang }: { lang: Lang }) {
               type="button"
               id="desktop-cart-btn"
               onClick={() => setCartDrawerOpen(true)}
-              className="hidden md:inline-flex items-center gap-2.5 px-4 h-10 rounded-[12px] bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center gap-2.5 px-4 h-10 rounded-[12px] bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold transition-all qala-press cursor-pointer"
             >
               <ShoppingBag size={17} strokeWidth={1.5} />
               {totalCartCount > 0 ? (
                 <>
                   <span>{formatTenge(totalCartAmount)}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#FFFFFF]/18 text-[12px] font-bold">
+                  <span
+                    key={totalCartCount}
+                    className="px-2 py-0.5 rounded-full bg-[#FFFFFF]/18 text-[12px] font-bold qala-cart-bump"
+                  >
                     {totalCartCount}
                   </span>
                 </>

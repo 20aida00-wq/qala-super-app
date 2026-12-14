@@ -211,13 +211,13 @@ export default function HomePage() {
             <div className="col-span-2 h-[146px] md:h-[190px] qala-skeleton" />
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 qala-animate-in">
             {/* 1. RESTAURANTS — Full-width on Mobile (col-span-2), 2 cols on Desktop */}
             {restaurantsCat && (
               <Link
                 href={`/${lang}/restaurants`}
                 id="bento-restaurants-card"
-                className="col-span-2 relative h-[154px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all"
+                className="col-span-2 relative h-[154px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
               >
                 <img
                   src={restaurantsCat.image}
@@ -464,14 +464,14 @@ export default function HomePage() {
         ) : (
           <>
             {/* Compact horizontal preview row on Mobile matching imageоо.jpeg bottom cards */}
-            <div className="grid grid-cols-1 sm:hidden gap-2.5 mb-2">
+            <div className="grid grid-cols-1 sm:hidden gap-2.5 mb-2 qala-animate-in">
               {filteredStores.slice(0, 2).map((st) => (
                 <StoreCard key={`compact-${st.slug}`} store={st} lang={lang} compact />
               ))}
             </div>
 
             {/* Full Store Grid (4 in row on Desktop >=1280px, 2 on Tablet, 1–2 on Mobile) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 qala-animate-in">
               {filteredStores.map((st) => (
                 <StoreCard key={st.slug} store={st} lang={lang} />
               ))}

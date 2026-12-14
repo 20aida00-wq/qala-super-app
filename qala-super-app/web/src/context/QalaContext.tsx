@@ -77,6 +77,10 @@ interface QalaContextValue {
   unreadNotificationsCount: number;
   markAllNotificationsRead: () => Promise<void>;
   refreshActiveOrders: () => Promise<void>;
+
+  // Smooth Toast feedback
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
 }
 
 const DEFAULT_ADDRESS: DeliveryAddress = {
@@ -109,6 +113,16 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
 
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, 2600);
+  }, []);
 
   const refreshUser = useCallback(async (phoneOverride?: string) => {
     const targetPhone = phoneOverride || localStorage.getItem('qala_user_phone');
@@ -315,8 +329,9 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
           },
         };
       });
+      showToast(`Добавлено: ${product.nameRu}`);
     },
-    []
+    [showToast]
   );
 
   const updateItemQuantity = useCallback((storeSlug: string, itemKey: string, delta: number) => {
@@ -505,6 +520,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       unreadNotificationsCount,
       markAllNotificationsRead,
       refreshActiveOrders,
+      toastMessage,
+      showToast,
     }),
     [
       user,
@@ -537,6 +554,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       unreadNotificationsCount,
       markAllNotificationsRead,
       refreshActiveOrders,
+      toastMessage,
+      showToast,
     ]
   );
 

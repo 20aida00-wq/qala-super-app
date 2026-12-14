@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, MessageCircle, Smartphone, Sparkles, ArrowRight } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaLogo } from './QalaLogo';
 import { getDict } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -23,10 +24,13 @@ export function AuthModal({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     if (!isAuthModalOpen) {
-      setStep('phone');
-      setOtp('');
-      setError('');
-      setSandboxHint('');
+      const resetT = setTimeout(() => {
+        setStep('phone');
+        setOtp('');
+        setError('');
+        setSandboxHint('');
+      }, 280);
+      return () => clearTimeout(resetT);
     }
   }, [isAuthModalOpen]);
 
@@ -35,8 +39,6 @@ export function AuthModal({ lang }: { lang: Lang }) {
     const id = setInterval(() => setTimer((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(id);
   }, [timer]);
-
-  if (!isAuthModalOpen) return null;
 
   const requestOtp = async (channel: 'whatsapp' | 'sms') => {
     setError('');
@@ -94,12 +96,15 @@ export function AuthModal({ lang }: { lang: Lang }) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-[#111111]/50 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div className="bg-[#FFFFFF] w-full md:max-w-[440px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 space-y-5">
+    <AnimatedOverlay open={isAuthModalOpen} onClose={closeAuthModal} variant="modal">
+      {(visible) => (
+        <div
+          className={`bg-[#FFFFFF] w-full md:max-w-[440px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            visible
+              ? 'translate-y-0 md:scale-100 opacity-100'
+              : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
+          }`}
+        >
         <div className="flex items-center justify-between">
           <QalaLogo size="sm" />
           <button
@@ -229,7 +234,8 @@ export function AuthModal({ lang }: { lang: Lang }) {
             </div>
           </div>
         )}
-      </div>
-    </div>
+        </div>
+      )}
+    </AnimatedOverlay>
   );
 }
