@@ -1,0 +1,402 @@
+'use client';
+
+import React, { Suspense, useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
+import { Clock, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { StoreCard } from '@/components/StoreCard';
+import { EmptyState } from '@/components/EmptyState';
+import { useQala } from '@/context/QalaContext';
+import { formatTenge, normalizeLang, pickText } from '@/lib/format';
+import { getDict } from '@/lib/i18n';
+import type { Product, Store } from '@/lib/types';
+
+function SearchPageInner() {
+  const params = useParams<{ lang: string }>();
+  const searchParams = useSearchParams();
+  const lang = normalizeLang(params?.lang);
+  const t = getDict(lang);
+  const { openProductModal } = useQala();
+
+  const [query, setQuery] = useState(searchParams.get('q') || '');
+  const [tag, setTag] = useState(searchParams.get('tag') || '');
+  const [sort, setSort] = useState<'rating' | 'faster' | 'cheaper'>('rating');
+  const [freeDelivery, setFreeDelivery] = useState(false);
+  const [discount, setDiscount] = useState(searchParams.get('discount') === 'true');
+  const [openNow, setOpenNow] = useState(false);
+  const [rating45, setRating45] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+
+  const [recentQueries, setRecentQueries] = useState<string[]>([]);
+  const [stores, setStores] = useState<Store[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('qala_recent_searches');
+      if (saved) setRecentQueries(JSON.parse(saved));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const qs = new URLSearchParams({
+          sort,
+          ...(query.trim() ? { q: query.trim() } : {}),
+          ...(tag ? { tag } : {}),
+          ...(freeDelivery ? { freeDelivery: 'true' } : {}),
+          ...(discount ? { discount: 'true' } : {}),
+          ...(openNow ? { openNow: 'true' } : {}),
+          ...(rating45 ? { rating45: 'true' } : {}),
+        });
+        const storesRes = await fetch(`/api/v1/stores?${qs.toString()}`);
+        if (storesRes.ok) {
+          setStores(await storesRes.json());
+        }
+
+        if (query.trim().length >= 2) {
+          const searchRes = await fetch(`/api/v1/search?q=${encodeURIComponent(query.trim())}`);
+          if (searchRes.ok) {
+            const data = await searchRes.json();
+            setProducts(data.products || []);
+          }
+        } else {
+          setProducts([]);
+        }
+      } finally {
+        setLoading(false);
+      }
+    }, 140);
+
+    return () => clearTimeout(timer);
+  }, [query, tag, sort, freeDelivery, discount, openNow, rating45]);
+
+  const rememberQuery = (val: string) => {
+    const clean = val.trim();
+    if (clean.length < 2) return;
+    const next = [clean, ...recentQueries.filter((r) => r.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
+    setRecentQueries(next);
+    localStorage.setItem('qala_recent_searches', JSON.stringify(next));
+  };
+
+  const resetAll = () => {
+    setQuery('');
+    setTag('');
+    setSort('rating');
+    setFreeDelivery(false);
+    setDiscount(false);
+    setOpenNow(false);
+    setRating45(false);
+  };
+
+  return (
+    <div className="qala-container py-5 md:py-8 space-y-6">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-[22px] md:text-[32px] font-bold text-[#111111]">{t.search}</h1>
+        <button
+          type="button"
+          onClick={() => setMobileSheetOpen(true)}
+          className="md:hidden qala-btn-secondary px-3.5 py-2 text-[13px]"
+        >
+          <SlidersHorizontal size={15} strokeWidth={1.5} />
+          <span>{t.filters}</span>
+        </button>
+      </div>
+
+      {/* Live Search Input */}
+      <div className="relative flex items-center">
+        <Search size={19} strokeWidth={1.5} className="absolute left-4 text-[#6B7280]" />
+        <input
+          id="search-page-input"
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onBlur={() => rememberQuery(query)}
+          placeholder={t.searchPlaceholder}
+          className="w-full h-12 pl-11 pr-10 rounded-[14px] bg-[#F3F4F6] text-[15px] text-[#111111] placeholder-[#6B7280] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            className="absolute right-3 w-7 h-7 rounded-full hover:bg-[#E5E7EB] flex items-center justify-center text-[#6B7280] cursor-pointer"
+          >
+            <X size={15} strokeWidth={1.5} />
+          </button>
+        )}
+      </div>
+
+      {/* Recent & Popular Queries when input is empty (Section 5.3) */}
+      {query.trim().length < 2 && (
+        <div className="space-y-4">
+          {recentQueries.length > 0 && (
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[12px] font-semibold text-[#6B7280] uppercase tracking-wider">
+                  {t.recentSearches}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecentQueries([]);
+                    localStorage.removeItem('qala_recent_searches');
+                  }}
+                  className="text-[12px] text-[#6B7280] hover:text-[#111111] cursor-pointer"
+                >
+                  {t.clearHistory}
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {recentQueries.map((rq) => (
+                  <button
+                    key={rq}
+                    type="button"
+                    onClick={() => setQuery(rq)}
+                    className="qala-chip px-3.5 py-1.5 text-[13px]"
+                  >
+                    <Clock size={13} strokeWidth={1.5} className="text-[#6B7280]" />
+                    <span>{rq}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div>
+            <span className="block text-[12px] font-semibold text-[#6B7280] uppercase tracking-wider mb-2">
+              {t.popularNow}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {['Пепперони', 'Круассан', 'Авокадо', 'Пионы', 'Капучино', 'Филадельфия', 'Омега-3'].map((pop) => (
+                <button
+                  key={pop}
+                  type="button"
+                  onClick={() => {
+                    setQuery(pop);
+                    rememberQuery(pop);
+                  }}
+                  className="qala-chip px-3.5 py-1.5 text-[13px]"
+                >
+                  {pop}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop Filter Panel */}
+      <div className="hidden md:flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[16px] bg-[#F3F4F6]">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setFreeDelivery((v) => !v)}
+            className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
+              freeDelivery ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+            }`}
+          >
+            {t.filterFreeDelivery}
+          </button>
+          <button
+            type="button"
+            onClick={() => setDiscount((v) => !v)}
+            className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
+              discount ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+            }`}
+          >
+            {t.filterDiscounts}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenNow((v) => !v)}
+            className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
+              openNow ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+            }`}
+          >
+            {t.filterOpenNow}
+          </button>
+          <button
+            type="button"
+            onClick={() => setRating45((v) => !v)}
+            className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
+              rating45 ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+            }`}
+          >
+            {t.filterRating45}
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-[12.5px] text-[#6B7280]">{t.sortBy}:</span>
+          {(['rating', 'faster', 'cheaper'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setSort(s)}
+              className={`px-3 py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer ${
+                sort === s ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111]'
+              }`}
+            >
+              {s === 'rating' ? t.sortRating : s === 'faster' ? t.sortFaster : t.sortCheaper}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Matching Products Section (when searching dishes/items directly) */}
+      {products.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-[18px] font-bold text-[#111111]">{t.foundProducts}</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {products.map((pr) => (
+              <button
+                key={pr.id}
+                type="button"
+                onClick={async () => {
+                  const res = await fetch(`/api/v1/stores/${pr.storeSlug}`);
+                  if (res.ok) {
+                    const st: Store = await res.json();
+                    openProductModal(pr, st);
+                  }
+                }}
+                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] text-left transition-all cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src={pr.image}
+                    alt={pickText(lang, pr.nameRu, pr.nameKz)}
+                    className="w-16 h-16 rounded-[12px] object-cover shrink-0 bg-[#F3F4F6]"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[14.5px] font-semibold text-[#111111] line-clamp-2 leading-snug">
+                      {pickText(lang, pr.nameRu, pr.nameKz)}
+                    </p>
+                    <p className="text-[12px] text-[#6B7280] mt-0.5 truncate">
+                      {pickText(lang, pr.storeNameRu || '', pr.storeNameKz || '')}
+                    </p>
+                    <p className="text-[14px] font-bold text-[#111111] mt-1">
+                      {formatTenge(pr.price)}
+                    </p>
+                  </div>
+                </div>
+                <span className="w-9 h-9 rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0 text-[#111111]">
+                  <Plus size={17} strokeWidth={1.75} />
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Matching Stores Section */}
+      <section className="space-y-3">
+        <h2 className="text-[18px] font-bold text-[#111111]">{t.foundStores}</h2>
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-[240px] qala-skeleton" />
+            ))}
+          </div>
+        ) : stores.length === 0 && products.length === 0 ? (
+          <EmptyState
+            icon={Search}
+            title={t.emptySearchTitle}
+            description={t.emptySearchDesc}
+            ctaLabel={t.resetFilters}
+            onAction={resetAll}
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            {stores.map((st) => (
+              <StoreCard key={st.slug} store={st} lang={lang} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Mobile Bottom Sheet Filters */}
+      {mobileSheetOpen && (
+        <div className="md:hidden fixed inset-0 z-50 bg-[#111111]/50 flex items-end">
+          <div className="bg-[#FFFFFF] w-full rounded-t-[20px] p-5 space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[18px] font-bold text-[#111111]">{t.filters}</h3>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center"
+              >
+                <X size={17} strokeWidth={1.5} />
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(['rating', 'faster', 'cheaper'] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setSort(s)}
+                  className={`qala-chip px-3.5 py-2 text-[13px] ${sort === s ? 'qala-chip-active' : ''}`}
+                >
+                  {s === 'rating' ? t.sortRating : s === 'faster' ? t.sortFaster : t.sortCheaper}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setFreeDelivery((v) => !v)}
+                className={`qala-chip px-3.5 py-2 text-[13px] ${freeDelivery ? 'qala-chip-active' : ''}`}
+              >
+                {t.filterFreeDelivery}
+              </button>
+              <button
+                type="button"
+                onClick={() => setDiscount((v) => !v)}
+                className={`qala-chip px-3.5 py-2 text-[13px] ${discount ? 'qala-chip-active' : ''}`}
+              >
+                {t.filterDiscounts}
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpenNow((v) => !v)}
+                className={`qala-chip px-3.5 py-2 text-[13px] ${openNow ? 'qala-chip-active' : ''}`}
+              >
+                {t.filterOpenNow}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRating45((v) => !v)}
+                className={`qala-chip px-3.5 py-2 text-[13px] ${rating45 ? 'qala-chip-active' : ''}`}
+              >
+                {t.filterRating45}
+              </button>
+            </div>
+            <div className="flex gap-3">
+              <button type="button" onClick={resetAll} className="qala-btn-secondary flex-1 py-3 text-[14px]">
+                {t.resetFilters}
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(false)}
+                className="qala-btn-primary flex-1 py-3 text-[14px]"
+              >
+                {t.applyFilters}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<div className="qala-container py-8"><div className="h-[240px] qala-skeleton" /></div>}>
+      <SearchPageInner />
+    </Suspense>
+  );
+}

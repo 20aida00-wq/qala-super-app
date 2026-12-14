@@ -1,0 +1,19 @@
+{
+  "name": "QALA — Экспресс-доставка в г. Абай",
+  "short_name": "QALA",
+  "description": "Городской Super App доставки еды, продуктов за 15 минут, кофе, цветов и лекарств.",
+  "start_url": "/ru",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#111111",
+  "lang": "ru-KZ",
+  "icons": [
+    {
+      "src": "/icons/qala-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

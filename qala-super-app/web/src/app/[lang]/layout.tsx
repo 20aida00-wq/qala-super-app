@@ -1,0 +1,35 @@
+import React from 'react';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { MobileTabBar } from '@/components/MobileTabBar';
+import { CartDrawer } from '@/components/CartDrawer';
+import { AddressModal } from '@/components/AddressModal';
+import { AuthModal } from '@/components/AuthModal';
+import { ProductModal } from '@/components/ProductModal';
+import { PwaBanner } from '@/components/PwaBanner';
+import { normalizeLang } from '@/lib/format';
+
+export default async function LocalizedLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang: rawLang } = await params;
+  const lang = normalizeLang(rawLang);
+
+  return (
+    <div className="min-h-dvh flex flex-col bg-[#FFFFFF]">
+      <Header lang={lang} />
+      <PwaBanner lang={lang} />
+      <main className="flex-1">{children}</main>
+      <Footer lang={lang} />
+      <MobileTabBar lang={lang} />
+      <CartDrawer lang={lang} />
+      <AddressModal lang={lang} />
+      <AuthModal lang={lang} />
+      <ProductModal lang={lang} />
+    </div>
+  );
+}

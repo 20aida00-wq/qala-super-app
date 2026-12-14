@@ -1,0 +1,25 @@
+{
+  "name": "qala-api",
+  "version": "1.0.0",
+  "description": "QALA Universal Super App REST API & Real-Time WebSocket Server",
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "dev": "node --no-warnings src/server.ts",
+    "start": "node --no-warnings src/server.ts"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "swagger-ui-express": "^5.0.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/swagger-ui-express": "^4.1.7",
+    "@types/ws": "^8.5.13",
+    "typescript": "^5.7.2"
+  }
+}

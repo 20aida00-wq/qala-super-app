@@ -1,0 +1,235 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { X, MessageCircle, Smartphone, Sparkles, ArrowRight } from 'lucide-react';
+import { useQala } from '@/context/QalaContext';
+import { QalaLogo } from './QalaLogo';
+import { getDict } from '@/lib/i18n';
+import type { Lang } from '@/lib/types';
+
+export function AuthModal({ lang }: { lang: Lang }) {
+  const t = getDict(lang);
+  const router = useRouter();
+  const { isAuthModalOpen, closeAuthModal, authRedirectTarget, setUser, refreshUser } = useQala();
+
+  const [phone, setPhone] = useState('+7 701 ');
+  const [step, setStep] = useState<'phone' | 'otp'>('phone');
+  const [otp, setOtp] = useState('');
+  const [sandboxHint, setSandboxHint] = useState('');
+  const [timer, setTimer] = useState(0);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthModalOpen) {
+      setStep('phone');
+      setOtp('');
+      setError('');
+      setSandboxHint('');
+    }
+  }, [isAuthModalOpen]);
+
+  useEffect(() => {
+    if (timer <= 0) return;
+    const id = setInterval(() => setTimer((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(id);
+  }, [timer]);
+
+  if (!isAuthModalOpen) return null;
+
+  const requestOtp = async (channel: 'whatsapp' | 'sms') => {
+    setError('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/v1/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, channel }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Ошибка отправки кода');
+      } else {
+        setStep('otp');
+        setTimer(data.resendAfterSec || 45);
+        setSandboxHint(data.sandboxCode || '1111');
+      }
+    } catch {
+      setError('Ошибка соединения с сервером');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifyCode = async (overridePhone?: string, overrideCode?: string) => {
+    setError('');
+    setLoading(true);
+    try {
+      const targetPhone = overridePhone || phone;
+      const targetCode = overrideCode || otp;
+      const res = await fetch('/api/v1/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: targetPhone, code: targetCode }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Неверный код');
+      } else {
+        localStorage.setItem('qala_user_phone', data.user.phone);
+        setUser(data.user);
+        await refreshUser(data.user.phone);
+        const redirect = authRedirectTarget;
+        closeAuthModal();
+        if (redirect) {
+          router.push(redirect);
+        }
+      }
+    } catch {
+      setError('Ошибка проверки кода');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-[#111111]/50 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="bg-[#FFFFFF] w-full md:max-w-[440px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <QalaLogo size="sm" />
+          <button
+            type="button"
+            onClick={closeAuthModal}
+            className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center cursor-pointer"
+            aria-label="Close"
+          >
+            <X size={18} strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <div>
+          <h2 className="text-[22px] font-bold text-[#111111]">{t.signInTitle}</h2>
+          <p className="text-[14px] text-[#6B7280] mt-1">{t.signInSubtitle}</p>
+        </div>
+
+        {step === 'phone' ? (
+          <div className="space-y-3">
+            <input
+              id="auth-phone-input"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+7 (701) 000-00-00"
+              className="qala-input text-[16px] font-medium py-3.5"
+            />
+
+            {error && <p className="text-[13px] text-[#DC2626] font-medium">{error}</p>}
+
+            <button
+              type="button"
+              id="send-whatsapp-otp-btn"
+              disabled={loading}
+              onClick={() => requestOtp('whatsapp')}
+              className="qala-btn-primary w-full py-3.5 text-[14px]"
+            >
+              <MessageCircle size={18} strokeWidth={1.5} />
+              <span>{t.sendCodeWhatsapp}</span>
+            </button>
+
+            <button
+              type="button"
+              id="send-sms-otp-btn"
+              disabled={loading}
+              onClick={() => requestOtp('sms')}
+              className="qala-btn-secondary w-full py-3 text-[14px]"
+            >
+              <Smartphone size={17} strokeWidth={1.5} />
+              <span>{t.sendCodeSms}</span>
+            </button>
+
+            <div className="pt-3 border-t border-[#E5E7EB]">
+              <button
+                type="button"
+                id="demo-qala-plus-signin-btn"
+                onClick={() => verifyCode('+77015550142', '1111')}
+                className="w-full p-3 rounded-[13px] bg-[#F3F4F6] hover:border hover:border-[#111111] flex items-center justify-between text-left transition-all cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="w-8 h-8 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                    <Sparkles size={15} strokeWidth={1.5} />
+                  </span>
+                  <div>
+                    <p className="text-[13px] font-semibold text-[#111111]">{t.demoQuickSignIn}</p>
+                    <p className="text-[11px] text-[#6B7280]">+7 (701) 555-01-42 • 1 850 ₸ бонусов</p>
+                  </div>
+                </div>
+                <ArrowRight size={16} strokeWidth={1.5} className="text-[#111111]" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="p-3 rounded-[12px] bg-[#F3F4F6] text-[13px] text-[#111111] flex items-center justify-between">
+              <span>Код песочницы OTP:</span>
+              <button
+                type="button"
+                onClick={() => setOtp(sandboxHint)}
+                className="font-mono font-bold text-[15px] px-2.5 py-0.5 rounded bg-[#111111] text-[#FFFFFF] cursor-pointer"
+              >
+                {sandboxHint}
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-[13px] font-medium text-[#6B7280] mb-1.5">
+                {t.enterOtpLabel}
+              </label>
+              <input
+                id="auth-otp-input"
+                type="text"
+                maxLength={4}
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                placeholder="• • • •"
+                className="qala-input text-center text-[22px] tracking-[0.4em] font-bold py-3.5"
+              />
+            </div>
+
+            {error && <p className="text-[13px] text-[#DC2626] font-medium">{error}</p>}
+
+            <button
+              type="button"
+              id="verify-otp-btn"
+              disabled={otp.length < 4 || loading}
+              onClick={() => verifyCode()}
+              className="qala-btn-primary w-full py-3.5 text-[15px]"
+            >
+              {t.signIn}
+            </button>
+
+            <div className="text-center text-[12px] text-[#6B7280]">
+              {timer > 0 ? (
+                <span>
+                  {t.resendIn} 00:{String(timer).padStart(2, '0')}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => requestOtp('whatsapp')}
+                  className="text-[#111111] font-semibold underline cursor-pointer"
+                >
+                  Отправить код повторно
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

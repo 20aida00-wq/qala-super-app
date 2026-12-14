@@ -1,0 +1,1406 @@
+import http from 'node:http';
+import crypto from 'node:crypto';
+import express from 'express';
+import type { Request, Response } from 'express';
+import cors from 'cors';
+import swaggerUi from 'swagger-ui-express';
+import { WebSocketServer, WebSocket } from 'ws';
+import { db } from './db.ts';
+import { openApiSpec } from './openapi.ts';
+
+const PORT = Number(process.env.PORT || 4000);
+const app = express();
+
+app.use(cors({ origin: true, credentials: true }));
+app.use(express.json({ limit: '2mb' }));
+
+// Swagger / OpenAPI Documentation
+app.get('/api/openapi.json', (_req: Request, res: Response) => {
+  res.json(openApiSpec);
+});
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec, {
+  customSiteTitle: 'QALA Super App API • Swagger',
+}));
+
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server, path: '/ws' });
+
+// SSE clients fallback so browser proxy environments without WS port forwarding also get instant updates
+const sseClients = new Set<Response>();
+
+function broadcastEvent(type: string, payload: unknown) {
+  const msg = JSON.stringify({ type, payload, timestamp: new Date().toISOString() });
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(msg);
+    }
+  }
+  for (const res of sseClients) {
+    try {
+      res.write(`data: ${msg}\n\n`);
+    } catch {
+      sseClients.delete(res);
+    }
+  }
+}
+
+wss.on('connection', (ws) => {
+  ws.send(JSON.stringify({ type: 'connected', payload: { service: 'qala-realtime-ws', intervalSec: 5 } }));
+});
+
+app.get('/api/v1/events', (req: Request, res: Response) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders?.();
+  res.write(`data: ${JSON.stringify({ type: 'connected', payload: { transport: 'sse' } })}\n\n`);
+  sseClients.add(res);
+  req.on('close', () => {
+    sseClients.delete(res);
+  });
+});
+
+// Helper mappers
+function mapCity(row: Record<string, unknown>) {
+  return {
+    slug: row.slug as string,
+    nameRu: row.name_ru as string,
+    nameKz: row.name_kz as string,
+    centerLat: Number(row.center_lat),
+    centerLng: Number(row.center_lng),
+    radiusKm: Number(row.radius_km),
+    baseDeliveryFee: Number(row.base_delivery_fee),
+    freeDeliveryFrom: Number(row.free_delivery_from),
+    serviceFee: Number(row.service_fee),
+    commissionPct: Number(row.commission_pct),
+    isActive: Boolean(row.is_active),
+    polygon: JSON.parse((row.polygon_json as string) || '[]'),
+  };
+}
+
+function mapCategory(row: Record<string, unknown>) {
+  return {
+    slug: row.slug as string,
+    nameRu: row.name_ru as string,
+    nameKz: row.name_kz as string,
+    badgeRu: row.badge_ru as string,
+    badgeKz: row.badge_kz as string,
+    subtitleRu: row.subtitle_ru as string,
+    subtitleKz: row.subtitle_kz as string,
+    image: row.image as string,
+    sortOrder: Number(row.sort_order),
+    bentoFeatured: Boolean(row.bento_featured),
+  };
+}
+
+function mapStore(row: Record<string, unknown>) {
+  return {
+    slug: row.slug as string,
+    citySlug: row.city_slug as string,
+    categorySlug: row.category_slug as string,
+    nameRu: row.name_ru as string,
+    nameKz: row.name_kz as string,
+    descriptionRu: row.description_ru as string,
+    descriptionKz: row.description_kz as string,
+    cuisineRu: row.cuisine_ru as string,
+    cuisineKz: row.cuisine_kz as string,
+    image: row.image as string,
+    rating: Number(row.rating),
+    reviewsCount: Number(row.reviews_count),
+    etaMin: Number(row.eta_min),
+    etaMax: Number(row.eta_max),
+    deliveryFee: Number(row.delivery_fee),
+    freeDeliveryFrom: Number(row.free_delivery_from),
+    minOrder: Number(row.min_order),
+    workingHours: row.working_hours as string,
+    isOpen: Boolean(row.is_open),
+    opensAt: row.opens_at as string,
+    lat: Number(row.lat),
+    lng: Number(row.lng),
+    addressRu: row.address_ru as string,
+    addressKz: row.address_kz as string,
+    tags: JSON.parse((row.tags_json as string) || '[]'),
+    hasDiscount: Boolean(row.has_discount),
+    discountLabelRu: (row.discount_label_ru as string) || '',
+    discountLabelKz: (row.discount_label_kz as string) || '',
+  };
+}
+
+function mapProduct(row: Record<string, unknown>) {
+  return {
+    id: row.id as string,
+    storeSlug: row.store_slug as string,
+    sectionRu: row.section_ru as string,
+    sectionKz: row.section_kz as string,
+    nameRu: row.name_ru as string,
+    nameKz: row.name_kz as string,
+    weightRu: row.weight_ru as string,
+    weightKz: row.weight_kz as string,
+    compositionRu: row.composition_ru as string,
+    compositionKz: row.composition_kz as string,
+    price: Number(row.price),
+    oldPrice: row.old_price !== null && row.old_price !== undefined ? Number(row.old_price) : null,
+    image: row.image as string,
+    inStock: Boolean(row.in_stock),
+    isPopular: Boolean(row.is_popular),
+    modifiers: JSON.parse((row.modifiers_json as string) || '[]'),
+  };
+}
+
+function mapOrder(row: Record<string, unknown>) {
+  return {
+    id: row.id as string,
+    orderNumber: row.order_number as string,
+    userPhone: row.user_phone as string,
+    userName: row.user_name as string,
+    storeSlug: row.store_slug as string,
+    storeNameRu: row.store_name_ru as string,
+    storeNameKz: row.store_name_kz as string,
+    status: row.status as string,
+    items: JSON.parse((row.items_json as string) || '[]'),
+    subtotal: Number(row.subtotal),
+    discount: Number(row.discount),
+    promoCode: (row.promo_code as string) || '',
+    bonusUsed: Number(row.bonus_used),
+    bonusEarned: Number(row.bonus_earned),
+    deliveryFee: Number(row.delivery_fee),
+    serviceFee: Number(row.service_fee),
+    total: Number(row.total),
+    paymentMethod: row.payment_method as string,
+    paymentStatus: row.payment_status as string,
+    address: JSON.parse((row.address_json as string) || '{}'),
+    leaveAtDoor: Boolean(row.leave_at_door),
+    deliveryTimeSlot: row.delivery_time_slot as string,
+    courierComment: (row.courier_comment as string) || '',
+    cutleryCount: Number(row.cutlery_count),
+    courierId: (row.courier_id as string) || '',
+    courierName: (row.courier_name as string) || '',
+    courierPhone: (row.courier_phone as string) || '',
+    courierTransport: (row.courier_transport as string) || '',
+    courierLat: row.courier_lat !== null ? Number(row.courier_lat) : null,
+    courierLng: row.courier_lng !== null ? Number(row.courier_lng) : null,
+    storeLat: Number(row.store_lat),
+    storeLng: Number(row.store_lng),
+    clientLat: Number(row.client_lat),
+    clientLng: Number(row.client_lng),
+    etaMinutes: Number(row.eta_minutes),
+    ratingStore: row.rating_store !== null ? Number(row.rating_store) : null,
+    ratingCourier: row.rating_courier !== null ? Number(row.rating_courier) : null,
+    ratingReasons: JSON.parse((row.rating_reasons_json as string) || '[]'),
+    ratingComment: (row.rating_comment as string) || '',
+    createdAt: row.created_at as string,
+    updatedAt: row.updated_at as string,
+  };
+}
+
+function normalizePhone(raw: string): string {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('8') && digits.length === 11) {
+    return '+7' + digits.slice(1);
+  }
+  if (digits.startsWith('7')) {
+    return '+' + digits;
+  }
+  return '+7' + digits;
+}
+
+function createOrderNotifications(
+  userPhone: string,
+  orderId: string,
+  orderNumber: string,
+  status: string,
+  storeNameRu: string,
+  storeNameKz: string
+) {
+  const templates: Record<string, { titleRu: string; titleKz: string; bodyRu: string; bodyKz: string }> = {
+    created: {
+      titleRu: `Заказ ${orderNumber} принят`,
+      titleKz: `${orderNumber} тапсырысы қабылданды`,
+      bodyRu: `${storeNameRu} получил ваш заказ. Трекинг: /ru/orders/${orderId}`,
+      bodyKz: `${storeNameKz} тапсырысыңызды алды. Трекинг: /kz/orders/${orderId}`,
+    },
+    cooking: {
+      titleRu: `Готовим заказ ${orderNumber}`,
+      titleKz: `${orderNumber} тапсырысы дайындалуда`,
+      bodyRu: `${storeNameRu} начал готовить ваш заказ. Ищем ближайшего курьера QALA.`,
+      bodyKz: `${storeNameKz} тапсырысыңызды дайындауды бастады.`,
+    },
+    on_the_way: {
+      titleRu: `Курьер в пути • ${orderNumber}`,
+      titleKz: `Курьер жолда • ${orderNumber}`,
+      bodyRu: `Курьер забрал заказ из ${storeNameRu} и направляется к вам. Следите на карте!`,
+      bodyKz: `Курьер ${storeNameKz} мекемесінен тапсырысты алып, сізге келе жатыр.`,
+    },
+    at_door: {
+      titleRu: `Курьер у двери • ${orderNumber}`,
+      titleKz: `Курьер есік алдында • ${orderNumber}`,
+      bodyRu: `Курьер QALA уже у вашего подъезда/двери по заказу ${orderNumber}.`,
+      bodyKz: `QALA курьері ${orderNumber} тапсырысымен есігіңіздің алдында.`,
+    },
+    delivered: {
+      titleRu: `Заказ ${orderNumber} доставлен. Оцените заказ!`,
+      titleKz: `${orderNumber} тапсырысы жеткізілді. Баға беріңіз!`,
+      bodyRu: `Приятного аппетита! Поделитесь оценкой для ${storeNameRu} и курьера.`,
+      bodyKz: `Ас болсын! ${storeNameKz} мен курьерге баға беріңіз.`,
+    },
+    cancelled: {
+      titleRu: `Заказ ${orderNumber} отменён`,
+      titleKz: `${orderNumber} тапсырысынан бас тартылды`,
+      bodyRu: `Оформлен автовозврат оплаты по заказу ${orderNumber}.`,
+      bodyKz: `${orderNumber} тапсырысы бойынша төлем автоматты түрде қайтарылды.`,
+    },
+  };
+
+  const tpl = templates[status];
+  if (!tpl) return;
+  const now = new Date().toISOString();
+
+  const insert = db.prepare(`
+    INSERT INTO notifications (id, user_phone, order_id, channel, title_ru, title_kz, body_ru, body_kz, is_read, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+  `);
+
+  // Primary channel per Section 7: WhatsApp Business API + In-App Bell
+  const waId = 'ntf-wa-' + crypto.randomUUID().slice(0, 8);
+  const appId = 'ntf-app-' + crypto.randomUUID().slice(0, 8);
+  insert.run(waId, userPhone, orderId, 'whatsapp', tpl.titleRu, tpl.titleKz, tpl.bodyRu, tpl.bodyKz, now);
+  insert.run(appId, userPhone, orderId, 'in_app', tpl.titleRu, tpl.titleKz, tpl.bodyRu, tpl.bodyKz, now);
+
+  broadcastEvent('notification.created', {
+    userPhone,
+    orderId,
+    titleRu: tpl.titleRu,
+    titleKz: tpl.titleKz,
+    bodyRu: tpl.bodyRu,
+    bodyKz: tpl.bodyKz,
+    channel: 'whatsapp',
+    createdAt: now,
+  });
+}
+
+// ==================== ROUTES ====================
+
+app.get('/api/v1/health', (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    service: 'QALA Universal Super App API',
+    version: '1.0.0',
+    wsClients: wss.clients.size,
+    sseClients: sseClients.size,
+  });
+});
+
+app.get('/api/v1/cities', (_req: Request, res: Response) => {
+  const rows = db.prepare('SELECT * FROM cities ORDER BY is_active DESC, slug ASC').all() as Record<string, unknown>[];
+  res.json(rows.map(mapCity));
+});
+
+// Geocode & Delivery Zone Polygon Check (Abay streets + out-of-zone Edge Case 6)
+const ABAY_ADDRESS_DIRECTORY = [
+  { streetRu: 'пр. Абая, 42', streetKz: 'Абай даңғ., 42', city: 'abay', lat: 49.6369, lng: 72.8619, eta: '15–25', inZone: true },
+  { streetRu: 'пр. Абая, 18', streetKz: 'Абай даңғ., 18', city: 'abay', lat: 49.6358, lng: 72.8588, eta: '15–20', inZone: true },
+  { streetRu: 'ул. Курчатова, 15', streetKz: 'Курчатов к-сі, 15', city: 'abay', lat: 49.6388, lng: 72.8639, eta: '12–20', inZone: true },
+  { streetRu: 'пр. Победы, 8', streetKz: 'Жеңіс даңғ., 8', city: 'abay', lat: 49.6404, lng: 72.8654, eta: '15–25', inZone: true },
+  { streetRu: '3-й микрорайон, 12', streetKz: '3-ші шағын аудан, 12', city: 'abay', lat: 49.6381, lng: 72.8682, eta: '20–30', inZone: true },
+  { streetRu: 'ул. Карагандинская, 24', streetKz: 'Қарағанды к-сі, 24', city: 'abay', lat: 49.6331, lng: 72.8608, eta: '20–30', inZone: true },
+  { streetRu: 'с. Дубовка, ул. Центральная, 10 (вне зоны)', streetKz: 'Дубовка ауылы, Орталық к-сі, 10 (аймақтан тыс)', city: 'abay', lat: 49.685, lng: 72.935, eta: '—', inZone: false },
+];
+
+app.get('/api/v1/address-suggestions', (req: Request, res: Response) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const matches = q
+    ? ABAY_ADDRESS_DIRECTORY.filter(
+        (a) => a.streetRu.toLowerCase().includes(q) || a.streetKz.toLowerCase().includes(q)
+      )
+    : ABAY_ADDRESS_DIRECTORY;
+  res.json(matches);
+});
+
+app.post('/api/v1/geocode', (req: Request, res: Response) => {
+  const { street = '', lat, lng, city = 'abay' } = req.body || {};
+  const cityRow = db.prepare('SELECT * FROM cities WHERE slug = ?').get(city) as Record<string, unknown> | undefined;
+  const cityObj = cityRow ? mapCity(cityRow) : null;
+
+  const strLower = String(street).toLowerCase();
+  const preset = ABAY_ADDRESS_DIRECTORY.find(
+    (a) => a.streetRu.toLowerCase() === strLower || a.streetKz.toLowerCase() === strLower
+  );
+
+  if (preset) {
+    res.json({
+      streetRu: preset.streetRu,
+      streetKz: preset.streetKz,
+      lat: preset.lat,
+      lng: preset.lng,
+      eta: preset.eta,
+      inZone: preset.inZone,
+    });
+    return;
+  }
+
+  const targetLat = typeof lat === 'number' ? lat : cityObj?.centerLat ?? 49.6369;
+  const targetLng = typeof lng === 'number' ? lng : cityObj?.centerLng ?? 72.8619;
+
+  // Haversine distance from city center
+  const R = 6371;
+  const dLat = ((targetLat - (cityObj?.centerLat ?? 49.6369)) * Math.PI) / 180;
+  const dLng = ((targetLng - (cityObj?.centerLng ?? 72.8619)) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(((cityObj?.centerLat ?? 49.6369) * Math.PI) / 180) *
+      Math.cos((targetLat * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  const distKm = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  const outOfZoneByKeyword =
+    strLower.includes('дубовка') || strLower.includes('вне зоны') || strLower.includes('аймақтан тыс') || strLower.includes('шахтинск');
+  const inZone = !outOfZoneByKeyword && distKm <= (cityObj?.radiusKm ?? 4.5);
+
+  res.json({
+    streetRu: street || 'пр. Абая, 42',
+    streetKz: street || 'Абай даңғ., 42',
+    lat: targetLat,
+    lng: targetLng,
+    distanceKm: Number(distKm.toFixed(2)),
+    eta: inZone ? (distKm < 1.5 ? '15–25' : '20–35') : '—',
+    inZone,
+  });
+});
+
+app.get('/api/v1/home', (_req: Request, res: Response) => {
+  const categories = (db.prepare('SELECT * FROM categories ORDER BY sort_order ASC').all() as Record<string, unknown>[]).map(mapCategory);
+  const banners = (db.prepare('SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order ASC').all() as Record<string, unknown>[]).map((b) => ({
+    id: b.id,
+    titleRu: b.title_ru,
+    titleKz: b.title_kz,
+    subtitleRu: b.subtitle_ru,
+    subtitleKz: b.subtitle_kz,
+    promoCode: b.promo_code,
+    ctaRu: b.cta_ru,
+    ctaKz: b.cta_kz,
+    targetUrl: b.target_url,
+    image: b.image,
+  }));
+  const stores = (db.prepare('SELECT * FROM stores ORDER BY is_open DESC, rating DESC').all() as Record<string, unknown>[]).map(mapStore);
+
+  res.json({
+    categories,
+    banners,
+    stores,
+    popularSearches: {
+      ru: ['Пепперони', 'Круассан', 'Авокадо', 'Пионы', 'Капучино', 'Филадельфия', 'Витамин D3'],
+      kz: ['Пепперони', 'Круассан', 'Авокадо', 'Таушымылдық', 'Капучино', 'Филадельфия', 'D3 дәрумені'],
+    },
+  });
+});
+
+app.get('/api/v1/categories', (_req: Request, res: Response) => {
+  const rows = db.prepare('SELECT * FROM categories ORDER BY sort_order ASC').all() as Record<string, unknown>[];
+  res.json(rows.map(mapCategory));
+});
+
+app.get('/api/v1/stores', (req: Request, res: Response) => {
+  const { category, tag, q, sort = 'rating', freeDelivery, discount, openNow, rating45 } = req.query;
+  const rows = db.prepare('SELECT * FROM stores').all() as Record<string, unknown>[];
+  let list = rows.map(mapStore);
+
+  if (category && category !== 'all') {
+    list = list.filter((s) => s.categorySlug === String(category));
+  }
+  if (tag) {
+    const t = String(tag).toLowerCase();
+    list = list.filter((s) => s.tags.includes(t));
+  }
+  if (q) {
+    const query = String(q).trim().toLowerCase();
+    list = list.filter(
+      (s) =>
+        s.nameRu.toLowerCase().includes(query) ||
+        s.nameKz.toLowerCase().includes(query) ||
+        s.cuisineRu.toLowerCase().includes(query) ||
+        s.cuisineKz.toLowerCase().includes(query)
+    );
+  }
+  if (freeDelivery === 'true') {
+    list = list.filter((s) => s.deliveryFee === 0);
+  }
+  if (discount === 'true') {
+    list = list.filter((s) => s.hasDiscount);
+  }
+  if (openNow === 'true') {
+    list = list.filter((s) => s.isOpen);
+  }
+  if (rating45 === 'true') {
+    list = list.filter((s) => s.rating >= 4.5);
+  }
+
+  // Always show open stores ahead of closed unless equal, while respecting user sort
+  list.sort((a, b) => {
+    if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
+    if (sort === 'faster') return a.etaMin - b.etaMin;
+    if (sort === 'cheaper') return a.deliveryFee - b.deliveryFee || a.minOrder - b.minOrder;
+    return b.rating - a.rating;
+  });
+
+  res.json(list);
+});
+
+app.get('/api/v1/stores/:slug', (req: Request, res: Response) => {
+  const row = db.prepare('SELECT * FROM stores WHERE slug = ?').get(String(req.params.slug)) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Store not found' });
+    return;
+  }
+  const store = mapStore(row);
+  const productRows = db
+    .prepare('SELECT * FROM products WHERE store_slug = ? ORDER BY is_popular DESC, rowid ASC')
+    .all(store.slug) as Record<string, unknown>[];
+  const products = productRows.map(mapProduct);
+
+  res.json({ ...store, products });
+});
+
+app.get('/api/v1/search', (req: Request, res: Response) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  if (q.length < 2) {
+    res.json({ stores: [], products: [] });
+    return;
+  }
+
+  const allStores = (db.prepare('SELECT * FROM stores').all() as Record<string, unknown>[]).map(mapStore);
+  const storeMap = new Map(allStores.map((s) => [s.slug, s]));
+
+  const stores = allStores.filter(
+    (s) =>
+      s.nameRu.toLowerCase().includes(q) ||
+      s.nameKz.toLowerCase().includes(q) ||
+      s.cuisineRu.toLowerCase().includes(q) ||
+      s.cuisineKz.toLowerCase().includes(q) ||
+      s.descriptionRu.toLowerCase().includes(q)
+  );
+
+  const allProducts = (db.prepare('SELECT * FROM products').all() as Record<string, unknown>[]).map(mapProduct);
+  const products = allProducts
+    .filter(
+      (p) =>
+        p.nameRu.toLowerCase().includes(q) ||
+        p.nameKz.toLowerCase().includes(q) ||
+        p.compositionRu.toLowerCase().includes(q) ||
+        p.compositionKz.toLowerCase().includes(q)
+    )
+    .map((p) => {
+      const st = storeMap.get(p.storeSlug);
+      return {
+        ...p,
+        storeNameRu: st?.nameRu || '',
+        storeNameKz: st?.nameKz || '',
+        storeEtaMin: st?.etaMin || 15,
+        storeEtaMax: st?.etaMax || 25,
+        storeIsOpen: st?.isOpen ?? true,
+      };
+    });
+
+  res.json({ stores, products });
+});
+
+// ==================== AUTH & PROFILE ====================
+
+app.post('/api/v1/auth/send-otp', (req: Request, res: Response) => {
+  const phone = normalizePhone(req.body?.phone || '');
+  const channel = req.body?.channel === 'sms' ? 'sms' : 'whatsapp';
+  if (phone.length < 11) {
+    res.status(400).json({ error: 'Введите корректный номер телефона (+7...)' });
+    return;
+  }
+
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  const expiresAt = Date.now() + 5 * 60 * 1000;
+
+  db.prepare(`
+    INSERT INTO otp_codes (phone, code, channel, expires_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(phone) DO UPDATE SET code = excluded.code, channel = excluded.channel, expires_at = excluded.expires_at
+  `).run(phone, code, channel, expiresAt);
+
+  res.json({
+    ok: true,
+    phone,
+    channel,
+    resendAfterSec: 45,
+    sandboxCode: code,
+    message: channel === 'whatsapp' ? `Код отправлен в WhatsApp на ${phone}` : `SMS с кодом отправлено на ${phone}`,
+  });
+});
+
+app.post('/api/v1/auth/verify-otp', (req: Request, res: Response) => {
+  const phone = normalizePhone(req.body?.phone || '');
+  const code = String(req.body?.code || '').trim();
+
+  const row = db.prepare('SELECT * FROM otp_codes WHERE phone = ?').get(phone) as Record<string, unknown> | undefined;
+  // Accept generated OTP or universal sandbox test OTP "1111"
+  if (code !== '1111' && (!row || String(row.code) !== code)) {
+    res.status(400).json({ error: 'Неверный код подтверждения' });
+    return;
+  }
+
+  let userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown> | undefined;
+  if (!userRow) {
+    const id = 'u-' + crypto.randomUUID().slice(0, 8);
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO users (id, phone, full_name, qala_plus_active, bonus_balance, favorites_json, addresses_json, cards_json, created_at)
+      VALUES (?, ?, ?, 0, 500, '[]', ?, ?, ?)
+    `).run(
+      id,
+      phone,
+      'Клиент QALA',
+      JSON.stringify([
+        {
+          id: 'addr-default',
+          city: 'abay',
+          label: 'Дом',
+          street: 'пр. Абая, 42',
+          apartment: '12',
+          entrance: '1',
+          floor: '3',
+          intercom: '12',
+          lat: 49.6369,
+          lng: 72.8619,
+          inZone: true,
+        },
+      ]),
+      JSON.stringify([{ id: 'card-default', brand: 'Kaspi Gold', masked: '•••• 7701', expiry: '12/29', isDefault: true }]),
+      now
+    );
+    userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown>;
+  }
+
+  res.json({
+    token: 'qala-jwt-' + Buffer.from(phone).toString('base64url'),
+    user: {
+      id: userRow.id,
+      phone: userRow.phone,
+      fullName: userRow.full_name,
+      qalaPlusActive: Boolean(userRow.qala_plus_active),
+      qalaPlusPlan: userRow.qala_plus_plan,
+      qalaPlusRenewsAt: userRow.qala_plus_renews_at,
+      bonusBalance: Number(userRow.bonus_balance),
+      favorites: JSON.parse((userRow.favorites_json as string) || '[]'),
+      addresses: JSON.parse((userRow.addresses_json as string) || '[]'),
+      cards: JSON.parse((userRow.cards_json as string) || '[]'),
+    },
+  });
+});
+
+app.get('/api/v1/users/:phone', (req: Request, res: Response) => {
+  const phone = normalizePhone(String(req.params.phone));
+  const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown> | undefined;
+  if (!userRow) {
+    res.status(404).json({ error: 'Пользователь не найден' });
+    return;
+  }
+
+  const orderRows = db
+    .prepare('SELECT * FROM orders WHERE user_phone = ? ORDER BY created_at DESC')
+    .all(phone) as Record<string, unknown>[];
+  const notifRows = db
+    .prepare('SELECT * FROM notifications WHERE user_phone = ? ORDER BY created_at DESC LIMIT 30')
+    .all(phone) as Record<string, unknown>[];
+
+  res.json({
+    id: userRow.id,
+    phone: userRow.phone,
+    fullName: userRow.full_name,
+    qalaPlusActive: Boolean(userRow.qala_plus_active),
+    qalaPlusPlan: userRow.qala_plus_plan,
+    qalaPlusRenewsAt: userRow.qala_plus_renews_at,
+    bonusBalance: Number(userRow.bonus_balance),
+    favorites: JSON.parse((userRow.favorites_json as string) || '[]'),
+    addresses: JSON.parse((userRow.addresses_json as string) || '[]'),
+    cards: JSON.parse((userRow.cards_json as string) || '[]'),
+    orders: orderRows.map(mapOrder),
+    notifications: notifRows.map((n) => ({
+      id: n.id,
+      orderId: n.order_id,
+      channel: n.channel,
+      titleRu: n.title_ru,
+      titleKz: n.title_kz,
+      bodyRu: n.body_ru,
+      bodyKz: n.body_kz,
+      isRead: Boolean(n.is_read),
+      createdAt: n.created_at,
+    })),
+  });
+});
+
+app.patch('/api/v1/users/:phone', (req: Request, res: Response) => {
+  const phone = normalizePhone(String(req.params.phone));
+  const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown> | undefined;
+  if (!userRow) {
+    res.status(404).json({ error: 'Пользователь не найден' });
+    return;
+  }
+
+  const fullName = req.body?.fullName ?? userRow.full_name;
+  const qalaPlusActive =
+    req.body?.qalaPlusActive !== undefined ? (req.body.qalaPlusActive ? 1 : 0) : Number(userRow.qala_plus_active);
+  const qalaPlusPlan = req.body?.qalaPlusPlan ?? userRow.qala_plus_plan;
+  const favoritesJson =
+    req.body?.favorites !== undefined ? JSON.stringify(req.body.favorites) : (userRow.favorites_json as string);
+  const addressesJson =
+    req.body?.addresses !== undefined ? JSON.stringify(req.body.addresses) : (userRow.addresses_json as string);
+  const cardsJson =
+    req.body?.cards !== undefined ? JSON.stringify(req.body.cards) : (userRow.cards_json as string);
+
+  db.prepare(`
+    UPDATE users
+    SET full_name = ?, qala_plus_active = ?, qala_plus_plan = ?, favorites_json = ?, addresses_json = ?, cards_json = ?
+    WHERE phone = ?
+  `).run(fullName, qalaPlusActive, qalaPlusPlan, favoritesJson, addressesJson, cardsJson, phone);
+
+  if (req.body?.markNotificationsRead) {
+    db.prepare('UPDATE notifications SET is_read = 1 WHERE user_phone = ?').run(phone);
+  }
+
+  const updated = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown>;
+  res.json({
+    id: updated.id,
+    phone: updated.phone,
+    fullName: updated.full_name,
+    qalaPlusActive: Boolean(updated.qala_plus_active),
+    qalaPlusPlan: updated.qala_plus_plan,
+    qalaPlusRenewsAt: updated.qala_plus_renews_at,
+    bonusBalance: Number(updated.bonus_balance),
+    favorites: JSON.parse((updated.favorites_json as string) || '[]'),
+    addresses: JSON.parse((updated.addresses_json as string) || '[]'),
+    cards: JSON.parse((updated.cards_json as string) || '[]'),
+  });
+});
+
+// ==================== PROMOCODES & ORDERS ====================
+
+app.post('/api/v1/promocodes/validate', (req: Request, res: Response) => {
+  const code = String(req.body?.code || '').trim().toUpperCase();
+  const subtotal = Number(req.body?.subtotal || 0);
+  const deliveryFee = Number(req.body?.deliveryFee || 0);
+
+  if (!code) {
+    res.status(400).json({ errorRu: 'Введите промокод', errorKz: 'Промокодты енгізіңіз' });
+    return;
+  }
+
+  const promo = db.prepare('SELECT * FROM promocodes WHERE code = ? AND is_active = 1').get(code) as
+    | Record<string, unknown>
+    | undefined;
+  if (!promo) {
+    res.status(400).json({
+      errorRu: 'Промокод не найден или истёк',
+      errorKz: 'Промокод табылмады немесе мерзімі өтті',
+    });
+    return;
+  }
+
+  const minOrder = Number(promo.min_order);
+  if (subtotal < minOrder) {
+    res.status(400).json({
+      errorRu: `Минимальная сумма для ${code} — ${minOrder.toLocaleString('ru-RU')} ₸`,
+      errorKz: `${code} үшін ең төменгі сома — ${minOrder.toLocaleString('ru-RU')} ₸`,
+    });
+    return;
+  }
+
+  let discount = 0;
+  let freeDelivery = false;
+  if (promo.type === 'percent') {
+    discount = Math.round((subtotal * Number(promo.value)) / 100);
+  } else if (promo.type === 'fixed') {
+    discount = Math.min(subtotal, Number(promo.value));
+  } else if (promo.type === 'free_delivery') {
+    discount = deliveryFee;
+    freeDelivery = true;
+  }
+
+  res.json({
+    code,
+    type: promo.type,
+    value: Number(promo.value),
+    discount,
+    freeDelivery,
+    descriptionRu: promo.description_ru,
+    descriptionKz: promo.description_kz,
+  });
+});
+
+app.get('/api/v1/orders', (req: Request, res: Response) => {
+  const { userPhone, storeSlug, status } = req.query;
+  let rows = db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[];
+
+  if (userPhone) {
+    const p = normalizePhone(String(userPhone));
+    rows = rows.filter((r) => r.user_phone === p);
+  }
+  if (storeSlug) {
+    rows = rows.filter((r) => r.store_slug === String(storeSlug));
+  }
+  if (status) {
+    const statuses = String(status).split(',');
+    rows = rows.filter((r) => statuses.includes(String(r.status)));
+  }
+
+  res.json(rows.map(mapOrder));
+});
+
+app.get('/api/v1/orders/:id', (req: Request, res: Response) => {
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(String(req.params.id)) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+  res.json(mapOrder(row));
+});
+
+app.post('/api/v1/orders', (req: Request, res: Response) => {
+  const body = req.body || {};
+  const userPhone = normalizePhone(body.userPhone || '+77015550142');
+  const storeRow = db.prepare('SELECT * FROM stores WHERE slug = ?').get(String(body.storeSlug || '')) as
+    | Record<string, unknown>
+    | undefined;
+
+  if (!storeRow) {
+    res.status(400).json({ error: 'Заведение не найдено' });
+    return;
+  }
+  if (!storeRow.is_open) {
+    res.status(400).json({ error: 'Заведение сейчас закрыто' });
+    return;
+  }
+
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (items.length === 0) {
+    res.status(400).json({ error: 'Корзина пуста' });
+    return;
+  }
+
+  const subtotal = items.reduce(
+    (acc: number, it: { price: number; quantity: number }) => acc + Number(it.price) * Number(it.quantity),
+    0
+  );
+
+  const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(userPhone) as Record<string, unknown> | undefined;
+  const qalaPlusActive = userRow ? Boolean(userRow.qala_plus_active) : false;
+  const userName = body.userName || (userRow?.full_name as string) || 'Клиент QALA';
+
+  const baseStoreFee = Number(storeRow.delivery_fee);
+  const freeThreshold = Number(storeRow.free_delivery_from);
+  let deliveryFee = qalaPlusActive || subtotal >= freeThreshold ? 0 : baseStoreFee;
+
+  let discount = 0;
+  const promoCode = String(body.promoCode || '').trim().toUpperCase();
+  if (promoCode) {
+    const promo = db.prepare('SELECT * FROM promocodes WHERE code = ? AND is_active = 1').get(promoCode) as
+      | Record<string, unknown>
+      | undefined;
+    if (promo && subtotal >= Number(promo.min_order)) {
+      if (promo.type === 'percent') {
+        discount = Math.round((subtotal * Number(promo.value)) / 100);
+      } else if (promo.type === 'fixed') {
+        discount = Math.min(subtotal, Number(promo.value));
+      } else if (promo.type === 'free_delivery') {
+        deliveryFee = 0;
+      }
+      db.prepare('UPDATE promocodes SET usage_count = usage_count + 1 WHERE code = ?').run(promoCode);
+    }
+  }
+
+  const serviceFee = 190;
+  let bonusUsed = 0;
+  if (body.useBonuses && userRow) {
+    const available = Number(userRow.bonus_balance);
+    const maxApplicable = Math.max(0, subtotal - discount);
+    bonusUsed = Math.min(available, maxApplicable);
+  }
+
+  const total = Math.max(0, subtotal - discount - bonusUsed + deliveryFee + serviceFee);
+  const bonusEarned = qalaPlusActive ? Math.round(subtotal * 0.05) : Math.round(subtotal * 0.01);
+
+  if (userRow) {
+    const nextBalance = Math.max(0, Number(userRow.bonus_balance) - bonusUsed + bonusEarned);
+    db.prepare('UPDATE users SET bonus_balance = ? WHERE phone = ?').run(nextBalance, userPhone);
+  }
+
+  const id = 'ord-' + crypto.randomUUID().slice(0, 8);
+  const orderNumber = 'QL-' + Math.floor(2000 + Math.random() * 7999);
+  const now = new Date().toISOString();
+  const address = body.address || {
+    city: 'abay',
+    street: 'пр. Абая, 42',
+    apartment: '18',
+    entrance: '2',
+    floor: '4',
+    intercom: '18К',
+    lat: 49.6369,
+    lng: 72.8619,
+  };
+
+  const clientLat = Number(address.lat || 49.6369);
+  const clientLng = Number(address.lng || 72.8619);
+  const storeLat = Number(storeRow.lat);
+  const storeLng = Number(storeRow.lng);
+
+  db.prepare(`
+    INSERT INTO orders (
+      id, order_number, user_phone, user_name, store_slug, store_name_ru, store_name_kz,
+      status, items_json, subtotal, discount, promo_code, bonus_used, bonus_earned,
+      delivery_fee, service_fee, total, payment_method, payment_status,
+      address_json, leave_at_door, delivery_time_slot, courier_comment, cutlery_count,
+      courier_id, courier_name, courier_phone, courier_transport,
+      courier_lat, courier_lng, store_lat, store_lng, client_lat, client_lng,
+      eta_minutes, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, '', '', '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id,
+    orderNumber,
+    userPhone,
+    userName,
+    storeRow.slug as string,
+    storeRow.name_ru as string,
+    storeRow.name_kz as string,
+    JSON.stringify(items),
+    subtotal,
+    discount,
+    promoCode,
+    bonusUsed,
+    bonusEarned,
+    deliveryFee,
+    serviceFee,
+    total,
+    body.paymentMethod || 'kaspi',
+    JSON.stringify(address),
+    body.leaveAtDoor ? 1 : 0,
+    body.deliveryTimeSlot || 'asap',
+    body.courierComment || '',
+    Number(body.cutleryCount ?? 1),
+    storeLat,
+    storeLng,
+    storeLat,
+    storeLng,
+    clientLat,
+    clientLng,
+    Number(storeRow.eta_max || 25),
+    now,
+    now
+  );
+
+  const createdRow = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>;
+  const createdOrder = mapOrder(createdRow);
+
+  createOrderNotifications(
+    userPhone,
+    id,
+    orderNumber,
+    'created',
+    storeRow.name_ru as string,
+    storeRow.name_kz as string
+  );
+  broadcastEvent('order.created', createdOrder);
+
+  res.status(201).json(createdOrder);
+});
+
+// 1-click Cancel before 'cooking' with auto-refund (Section 5.7)
+app.post('/api/v1/orders/:id/cancel', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+  if (row.status !== 'created') {
+    res.status(400).json({
+      error: 'Заказ уже готовится или в пути — для отмены свяжитесь с поддержкой QALA 24/7',
+    });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  db.prepare(`UPDATE orders SET status = 'cancelled', payment_status = 'refunded', eta_minutes = 0, updated_at = ? WHERE id = ?`).run(
+    now,
+    id
+  );
+
+  // Refund bonuses if used
+  if (Number(row.bonus_used) > 0 || Number(row.bonus_earned) > 0) {
+    const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(row.user_phone as string) as
+      | Record<string, unknown>
+      | undefined;
+    if (userRow) {
+      const restored = Math.max(0, Number(userRow.bonus_balance) + Number(row.bonus_used) - Number(row.bonus_earned));
+      db.prepare('UPDATE users SET bonus_balance = ? WHERE phone = ?').run(restored, row.user_phone as string);
+    }
+  }
+
+  const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>);
+  createOrderNotifications(
+    updated.userPhone,
+    updated.id,
+    updated.orderNumber,
+    'cancelled',
+    updated.storeNameRu,
+    updated.storeNameKz
+  );
+  broadcastEvent('order.updated', updated);
+
+  res.json(updated);
+});
+
+app.patch('/api/v1/orders/:id/status', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const { status, courierName, courierPhone, courierTransport } = req.body || {};
+  const allowed = ['created', 'cooking', 'on_the_way', 'at_door', 'delivered', 'cancelled'];
+  if (!allowed.includes(status)) {
+    res.status(400).json({ error: 'Некорректный статус заказа' });
+    return;
+  }
+
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  let nextCourierName = (row.courier_name as string) || '';
+  let nextCourierPhone = (row.courier_phone as string) || '';
+  let nextCourierTransport = (row.courier_transport as string) || '';
+  let courierLat = row.courier_lat !== null ? Number(row.courier_lat) : Number(row.store_lat);
+  let courierLng = row.courier_lng !== null ? Number(row.courier_lng) : Number(row.store_lng);
+  let eta = Number(row.eta_minutes);
+  let paymentStatus = row.payment_status as string;
+
+  if (status === 'cooking') {
+    eta = Math.max(15, eta - 3);
+  } else if (status === 'on_the_way') {
+    nextCourierName = courierName || nextCourierName || 'Дамир Ахметов';
+    nextCourierPhone = courierPhone || nextCourierPhone || '+7 707 812 34 56';
+    nextCourierTransport = courierTransport || nextCourierTransport || 'Электробайк QALA #07';
+    // Place courier slightly outside the store heading toward customer
+    courierLat = Number(row.store_lat) + (Number(row.client_lat) - Number(row.store_lat)) * 0.2;
+    courierLng = Number(row.store_lng) + (Number(row.client_lng) - Number(row.store_lng)) * 0.2;
+    eta = 12;
+  } else if (status === 'at_door') {
+    nextCourierName = courierName || nextCourierName || 'Дамир Ахметов';
+    nextCourierPhone = courierPhone || nextCourierPhone || '+7 707 812 34 56';
+    nextCourierTransport = courierTransport || nextCourierTransport || 'Электробайк QALA #07';
+    courierLat = Number(row.client_lat);
+    courierLng = Number(row.client_lng);
+    eta = 1;
+  } else if (status === 'delivered') {
+    courierLat = Number(row.client_lat);
+    courierLng = Number(row.client_lng);
+    eta = 0;
+  } else if (status === 'cancelled') {
+    paymentStatus = 'refunded';
+    eta = 0;
+  }
+
+  db.prepare(`
+    UPDATE orders
+    SET status = ?, payment_status = ?, courier_name = ?, courier_phone = ?, courier_transport = ?,
+        courier_lat = ?, courier_lng = ?, eta_minutes = ?, updated_at = ?
+    WHERE id = ?
+  `).run(
+    status,
+    paymentStatus,
+    nextCourierName,
+    nextCourierPhone,
+    nextCourierTransport,
+    courierLat,
+    courierLng,
+    eta,
+    now,
+    id
+  );
+
+  const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>);
+  createOrderNotifications(
+    updated.userPhone,
+    updated.id,
+    updated.orderNumber,
+    status,
+    updated.storeNameRu,
+    updated.storeNameKz
+  );
+  broadcastEvent('order.updated', updated);
+
+  res.json(updated);
+});
+
+app.post('/api/v1/orders/:id/location', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+
+  const lat = Number(req.body?.lat ?? row.courier_lat ?? row.store_lat);
+  const lng = Number(req.body?.lng ?? row.courier_lng ?? row.store_lng);
+  const eta = Number(req.body?.etaMinutes ?? Math.max(2, Number(row.eta_minutes) - 1));
+  const now = new Date().toISOString();
+
+  db.prepare('UPDATE orders SET courier_lat = ?, courier_lng = ?, eta_minutes = ?, updated_at = ? WHERE id = ?').run(
+    lat,
+    lng,
+    eta,
+    now,
+    id
+  );
+
+  const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>);
+  broadcastEvent('order.location', {
+    id: updated.id,
+    courierLat: updated.courierLat,
+    courierLng: updated.courierLng,
+    etaMinutes: updated.etaMinutes,
+  });
+
+  res.json(updated);
+});
+
+app.post('/api/v1/orders/:id/rate', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const { ratingStore = 5, ratingCourier = 5, reasons = [], comment = '' } = req.body || {};
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  db.prepare(`
+    UPDATE orders
+    SET rating_store = ?, rating_courier = ?, rating_reasons_json = ?, rating_comment = ?, updated_at = ?
+    WHERE id = ?
+  `).run(
+    Math.min(5, Math.max(1, Number(ratingStore))),
+    Math.min(5, Math.max(1, Number(ratingCourier))),
+    JSON.stringify(Array.isArray(reasons) ? reasons : []),
+    String(comment),
+    now,
+    id
+  );
+
+  const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>);
+  broadcastEvent('order.updated', updated);
+  res.json(updated);
+});
+
+// ==================== PARTNER CABINET ====================
+
+app.patch('/api/v1/partner/stores/:slug', (req: Request, res: Response) => {
+  const slug = String(req.params.slug);
+  const row = db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заведение не найдено' });
+    return;
+  }
+
+  const isOpen = req.body?.isOpen !== undefined ? (req.body.isOpen ? 1 : 0) : Number(row.is_open);
+  const etaMin = req.body?.etaMin !== undefined ? Number(req.body.etaMin) : Number(row.eta_min);
+  const etaMax = req.body?.etaMax !== undefined ? Number(req.body.etaMax) : Number(row.eta_max);
+
+  db.prepare('UPDATE stores SET is_open = ?, eta_min = ?, eta_max = ? WHERE slug = ?').run(isOpen, etaMin, etaMax, slug);
+  const updated = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
+  broadcastEvent('store.updated', updated);
+  res.json(updated);
+});
+
+app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Товар не найден' });
+    return;
+  }
+
+  const inStock = req.body?.inStock !== undefined ? (req.body.inStock ? 1 : 0) : Number(row.in_stock);
+  const price = req.body?.price !== undefined ? Number(req.body.price) : Number(row.price);
+  const nameRu = req.body?.nameRu ?? (row.name_ru as string);
+  const nameKz = req.body?.nameKz ?? (row.name_kz as string);
+
+  db.prepare('UPDATE products SET in_stock = ?, price = ?, name_ru = ?, name_kz = ? WHERE id = ?').run(
+    inStock,
+    price,
+    nameRu,
+    nameKz,
+    id
+  );
+  const updated = mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>);
+  broadcastEvent('product.updated', updated);
+  res.json(updated);
+});
+
+app.post('/api/v1/partner/products', (req: Request, res: Response) => {
+  const b = req.body || {};
+  const id = 'p-' + crypto.randomUUID().slice(0, 8);
+  db.prepare(`
+    INSERT INTO products (
+      id, store_slug, section_ru, section_kz, name_ru, name_kz,
+      weight_ru, weight_kz, composition_ru, composition_kz,
+      price, old_price, image, in_stock, is_popular, modifiers_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 1, 0, '[]')
+  `).run(
+    id,
+    b.storeSlug || 'dodo-pizza',
+    b.sectionRu || 'Новинки',
+    b.sectionKz || 'Жаңалықтар',
+    b.nameRu || 'Новое блюдо',
+    b.nameKz || b.nameRu || 'Жаңа тағам',
+    b.weightRu || '300 г',
+    b.weightKz || b.weightRu || '300 г',
+    b.compositionRu || 'Фирменный рецепт заведения',
+    b.compositionKz || b.compositionRu || 'Мекеменің фирмалық рецепті',
+    Number(b.price || 1990),
+    b.image || '/images/food-pizza.jpg'
+  );
+  const created = mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>);
+  res.status(201).json(created);
+});
+
+// ==================== COURIER MODULE ====================
+
+app.get('/api/v1/courier/summary', (_req: Request, res: Response) => {
+  const allOrders = (db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[]).map(mapOrder);
+  const available = allOrders.filter((o) => o.status === 'cooking' || o.status === 'created');
+  const active = allOrders.filter((o) => o.status === 'on_the_way' || o.status === 'at_door');
+  const completed = allOrders.filter((o) => o.status === 'delivered');
+  const earningsTotal = completed.reduce((acc, o) => acc + Math.max(650, o.deliveryFee + 450), 0);
+
+  res.json({
+    courierProfile: {
+      id: 'cour-1',
+      name: 'Дамир Ахметов',
+      phone: '+7 707 812 34 56',
+      transport: 'Электровелосипед QALA #07',
+      rating: 4.96,
+      city: 'Абай',
+    },
+    available,
+    active,
+    completed,
+    earningsTotal,
+    completedCount: completed.length,
+  });
+});
+
+// ==================== LEADS & SUPER ADMIN ====================
+
+app.post('/api/v1/leads', (req: Request, res: Response) => {
+  const { leadType = 'partner', name = '', phone = '', city = 'Абай', extra = '', comment = '' } = req.body || {};
+  if (!name.trim() || !phone.trim()) {
+    res.status(400).json({ error: 'Заполните имя/название и номер телефона' });
+    return;
+  }
+  const id = 'lead-' + crypto.randomUUID().slice(0, 8);
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO leads (id, lead_type, name, phone, city, extra, comment, status, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?)
+  `).run(id, leadType, name.trim(), phone.trim(), city, extra, comment, now);
+
+  const created = db.prepare('SELECT * FROM leads WHERE id = ?').get(id);
+  broadcastEvent('lead.created', created);
+  res.status(201).json(created);
+});
+
+app.get('/api/v1/admin/dashboard', (_req: Request, res: Response) => {
+  const cities = (db.prepare('SELECT * FROM cities ORDER BY is_active DESC').all() as Record<string, unknown>[]).map(mapCity);
+  const stores = (db.prepare('SELECT * FROM stores').all() as Record<string, unknown>[]).map(mapStore);
+  const orders = (db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[]).map(mapOrder);
+  const promocodes = db.prepare('SELECT * FROM promocodes ORDER BY code ASC').all();
+  const banners = db.prepare('SELECT * FROM banners ORDER BY sort_order ASC').all();
+  const users = (db.prepare('SELECT * FROM users ORDER BY created_at DESC').all() as Record<string, unknown>[]).map((u) => ({
+    id: u.id,
+    phone: u.phone,
+    fullName: u.full_name,
+    qalaPlusActive: Boolean(u.qala_plus_active),
+    bonusBalance: Number(u.bonus_balance),
+    createdAt: u.created_at,
+  }));
+  const leads = db.prepare('SELECT * FROM leads ORDER BY created_at DESC').all();
+  const whatsappLogs = db
+    .prepare("SELECT * FROM notifications WHERE channel IN ('whatsapp', 'sms') ORDER BY created_at DESC LIMIT 25")
+    .all();
+
+  const paidOrders = orders.filter((o) => o.status !== 'cancelled');
+  const gmv = paidOrders.reduce((acc, o) => acc + o.total, 0);
+  const qalaPlusSubscribers = users.filter((u) => u.qalaPlusActive).length;
+
+  res.json({
+    metrics: {
+      gmv,
+      totalOrders: orders.length,
+      activeOrders: orders.filter((o) => ['created', 'cooking', 'on_the_way', 'at_door'].includes(o.status)).length,
+      storesCount: stores.length,
+      usersCount: users.length,
+      qalaPlusSubscribers,
+      newLeadsCount: (leads as { status: string }[]).filter((l) => l.status === 'new').length,
+    },
+    cities,
+    stores,
+    orders,
+    promocodes,
+    banners,
+    users,
+    leads,
+    whatsappLogs,
+  });
+});
+
+app.patch('/api/v1/admin/cities/:slug', (req: Request, res: Response) => {
+  const slug = String(req.params.slug);
+  const row = db.prepare('SELECT * FROM cities WHERE slug = ?').get(slug) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Город не найден' });
+    return;
+  }
+
+  const isActive = req.body?.isActive !== undefined ? (req.body.isActive ? 1 : 0) : Number(row.is_active);
+  const baseFee = req.body?.baseDeliveryFee !== undefined ? Number(req.body.baseDeliveryFee) : Number(row.base_delivery_fee);
+  const freeFrom = req.body?.freeDeliveryFrom !== undefined ? Number(req.body.freeDeliveryFrom) : Number(row.free_delivery_from);
+  const serviceFee = req.body?.serviceFee !== undefined ? Number(req.body.serviceFee) : Number(row.service_fee);
+  const commissionPct = req.body?.commissionPct !== undefined ? Number(req.body.commissionPct) : Number(row.commission_pct);
+
+  db.prepare(`
+    UPDATE cities
+    SET is_active = ?, base_delivery_fee = ?, free_delivery_from = ?, service_fee = ?, commission_pct = ?
+    WHERE slug = ?
+  `).run(isActive, baseFee, freeFrom, serviceFee, commissionPct, slug);
+
+  const updated = mapCity(db.prepare('SELECT * FROM cities WHERE slug = ?').get(slug) as Record<string, unknown>);
+  res.json(updated);
+});
+
+app.post('/api/v1/admin/promocodes', (req: Request, res: Response) => {
+  const b = req.body || {};
+  const code = String(b.code || '').trim().toUpperCase();
+  if (!code) {
+    res.status(400).json({ error: 'Укажите код' });
+    return;
+  }
+  db.prepare(`
+    INSERT INTO promocodes (code, type, value, min_order, description_ru, description_kz, is_active, usage_count)
+    VALUES (?, ?, ?, ?, ?, ?, 1, 0)
+    ON CONFLICT(code) DO UPDATE SET
+      type = excluded.type,
+      value = excluded.value,
+      min_order = excluded.min_order,
+      description_ru = excluded.description_ru,
+      description_kz = excluded.description_kz,
+      is_active = 1
+  `).run(
+    code,
+    b.type || 'percent',
+    Number(b.value || 15),
+    Number(b.minOrder || 2000),
+    b.descriptionRu || `Скидка по промокоду ${code}`,
+    b.descriptionKz || `${code} промокоды бойынша жеңілдік`
+  );
+  res.status(201).json(db.prepare('SELECT * FROM promocodes WHERE code = ?').get(code));
+});
+
+app.patch('/api/v1/admin/promocodes/:code', (req: Request, res: Response) => {
+  const code = String(req.params.code).toUpperCase();
+  const isActive = req.body?.isActive ? 1 : 0;
+  db.prepare('UPDATE promocodes SET is_active = ? WHERE code = ?').run(isActive, code);
+  res.json(db.prepare('SELECT * FROM promocodes WHERE code = ?').get(code));
+});
+
+app.patch('/api/v1/admin/banners/:id', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const b = req.body || {};
+  const row = db.prepare('SELECT * FROM banners WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Баннер не найден' });
+    return;
+  }
+  db.prepare(`
+    UPDATE banners
+    SET title_ru = ?, title_kz = ?, subtitle_ru = ?, subtitle_kz = ?, promo_code = ?, is_active = ?
+    WHERE id = ?
+  `).run(
+    String(b.titleRu ?? row.title_ru),
+    String(b.titleKz ?? row.title_kz),
+    String(b.subtitleRu ?? row.subtitle_ru),
+    String(b.subtitleKz ?? row.subtitle_kz),
+    String(b.promoCode ?? row.promo_code),
+    b.isActive !== undefined ? (b.isActive ? 1 : 0) : Number(row.is_active),
+    id
+  );
+  res.json(db.prepare('SELECT * FROM banners WHERE id = ?').get(id));
+});
+
+// ==================== REAL-TIME COURIER GPS TELEMETRY LOOP (every 5 sec per Section 8) ====================
+setInterval(() => {
+  const inTransit = db
+    .prepare("SELECT * FROM orders WHERE status = 'on_the_way'")
+    .all() as Record<string, unknown>[];
+
+  for (const row of inTransit) {
+    const curLat = Number(row.courier_lat ?? row.store_lat);
+    const curLng = Number(row.courier_lng ?? row.store_lng);
+    const targetLat = Number(row.client_lat);
+    const targetLng = Number(row.client_lng);
+
+    const dLat = targetLat - curLat;
+    const dLng = targetLng - curLng;
+    const dist = Math.hypot(dLat, dLng);
+
+    if (dist < 0.00045) {
+      // Arrived at door!
+      const now = new Date().toISOString();
+      db.prepare("UPDATE orders SET status = 'at_door', courier_lat = ?, courier_lng = ?, eta_minutes = 1, updated_at = ? WHERE id = ?").run(
+        targetLat,
+        targetLng,
+        now,
+        row.id as string
+      );
+      const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(row.id as string) as Record<string, unknown>);
+      createOrderNotifications(
+        updated.userPhone,
+        updated.id,
+        updated.orderNumber,
+        'at_door',
+        updated.storeNameRu,
+        updated.storeNameKz
+      );
+      broadcastEvent('order.updated', updated);
+    } else {
+      // Move 22% closer every 5 seconds
+      const nextLat = Number((curLat + dLat * 0.22).toFixed(6));
+      const nextLng = Number((curLng + dLng * 0.22).toFixed(6));
+      const nextEta = Math.max(2, Number(row.eta_minutes) - 2);
+      const now = new Date().toISOString();
+      db.prepare('UPDATE orders SET courier_lat = ?, courier_lng = ?, eta_minutes = ?, updated_at = ? WHERE id = ?').run(
+        nextLat,
+        nextLng,
+        nextEta,
+        now,
+        row.id as string
+      );
+      broadcastEvent('order.location', {
+        id: row.id as string,
+        courierLat: nextLat,
+        courierLng: nextLng,
+        etaMinutes: nextEta,
+      });
+    }
+  }
+}, 5000);
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`[QALA API] REST + WebSocket running on http://localhost:${PORT}`);
+  console.log(`[QALA API] Swagger UI available at http://localhost:${PORT}/api/docs`);
+});
