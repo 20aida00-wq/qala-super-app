@@ -1,0 +1,490 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  Clock,
+  Heart,
+  Info,
+  Minus,
+  Plus,
+  Search,
+  ShoppingBag,
+  Star,
+  X,
+} from 'lucide-react';
+import { useQala } from '@/context/QalaContext';
+import { AnimatedOverlay } from './AnimatedOverlay';
+import { EmptyState } from './EmptyState';
+import { formatTenge, pickText } from '@/lib/format';
+import { getDict } from '@/lib/i18n';
+import type { Lang, Product, Store } from '@/lib/types';
+
+export function StoreSheet({ lang }: { lang: Lang }) {
+  const t = getDict(lang);
+  const {
+    user,
+    toggleFavoriteStore,
+    carts,
+    addToCart,
+    updateItemQuantity,
+    openProductModal,
+    setCartDrawerOpen,
+    storeSheetSlug,
+    closeStoreSheet,
+    closeAllSheets,
+  } = useQala();
+
+  const [storeData, setStoreData] = useState<{
+    slug: string;
+    detail: (Store & { products: Product[] }) | null;
+    notFound: boolean;
+  }>({ slug: '', detail: null, notFound: false });
+  const [menuQuery, setMenuQuery] = useState('');
+  const [selectedSection, setSelectedSection] = useState('');
+
+  // Left-edge swipe right-to-dismiss state
+  const [dragX, setDragX] = useState(0);
+  const [swiping, setSwiping] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  const loading = Boolean(storeSheetSlug) && storeData.slug !== storeSheetSlug;
+  const store = storeData.slug === storeSheetSlug ? storeData.detail : null;
+  const notFoundErr = storeData.slug === storeSheetSlug && storeData.notFound;
+
+  const handleClose = () => {
+    setDragX(0);
+    setSwiping(false);
+    touchStartX.current = null;
+    touchStartY.current = null;
+    setMenuQuery('');
+    setSelectedSection('');
+    closeStoreSheet();
+  };
+
+  useEffect(() => {
+    if (!storeSheetSlug) return;
+    let active = true;
+    fetch(`/api/v1/stores/${encodeURIComponent(storeSheetSlug)}`)
+      .then((res) => {
+        if (!res.ok) {
+          if (active) setStoreData({ slug: storeSheetSlug, detail: null, notFound: true });
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data && active) {
+          setStoreData({ slug: storeSheetSlug, detail: data, notFound: false });
+        }
+      })
+      .catch(() => {
+        if (active) setStoreData({ slug: storeSheetSlug, detail: null, notFound: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [storeSheetSlug]);
+
+  const sections = useMemo(() => {
+    if (!store?.products) return [];
+    const q = menuQuery.trim().toLowerCase();
+    const filtered = q
+      ? store.products.filter(
+          (p) =>
+            p.nameRu.toLowerCase().includes(q) ||
+            p.nameKz.toLowerCase().includes(q) ||
+            p.compositionRu.toLowerCase().includes(q)
+        )
+      : store.products;
+
+    const map = new Map<string, Product[]>();
+    for (const p of filtered) {
+      const secName = pickText(lang, p.sectionRu, p.sectionKz);
+      const arr = map.get(secName) || [];
+      arr.push(p);
+      map.set(secName, arr);
+    }
+    return Array.from(map.entries()).map(([title, items]) => ({ title, items }));
+  }, [store, menuQuery, lang]);
+
+  const activeSection =
+    selectedSection && sections.some((s) => s.title === selectedSection)
+      ? selectedSection
+      : sections[0]?.title || '';
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (touch.clientX <= 40) {
+      touchStartX.current = touch.clientX;
+      touchStartY.current = touch.clientY;
+      setSwiping(true);
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.touches[0].clientX - touchStartX.current;
+    const dy = Math.abs(e.touches[0].clientY - touchStartY.current);
+    if (dx > 0 && dx > dy) {
+      setDragX(dx);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    setSwiping(false);
+    if (dragX > 100) {
+      handleClose();
+    } else {
+      setDragX(0);
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
+
+  const isFav = Boolean(store && user?.favorites.includes(store.slug));
+  const storeBucket = store ? carts[store.slug] : undefined;
+  const storeBucketTotal = storeBucket
+    ? storeBucket.items.reduce((s, i) => s + i.price * i.quantity, 0)
+    : 0;
+  const storeBucketCount = storeBucket
+    ? storeBucket.items.reduce((s, i) => s + i.quantity, 0)
+    : 0;
+
+  return (
+    <AnimatedOverlay
+      open={Boolean(storeSheetSlug)}
+      onClose={handleClose}
+      variant="drawer-right"
+      zIndexClass="z-[55]"
+      ariaLabel={store ? pickText(lang, store.nameRu, store.nameKz) : 'Store'}
+    >
+      {(visible) => (
+        <aside
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          style={
+            visible && dragX > 0
+              ? {
+                  transform: `translateX(${dragX}px)`,
+                  transition: swiping ? 'none' : undefined,
+                }
+              : undefined
+          }
+          className={`w-full md:max-w-[920px] bg-[#FFFFFF] h-[100dvh] shadow-2xl md:border-l md:border-[#E5E7EB] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            visible ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          {/* Sticky Top Bar */}
+          <div className="px-4 py-3 pt-[max(12px,env(safe-area-inset-top))] border-b border-[#E5E7EB] bg-[#FFFFFF] flex items-center justify-between gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111111] text-[13px] font-semibold cursor-pointer qala-press"
+            >
+              <ArrowLeft size={16} strokeWidth={1.75} />
+              <span>{lang === 'kz' ? 'Артқа' : 'Назад'}</span>
+            </button>
+
+            {store && (
+              <span className="text-[15px] font-bold text-[#111111] truncate">
+                {pickText(lang, store.nameRu, store.nameKz)}
+              </span>
+            )}
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {store && (
+                <button
+                  type="button"
+                  onClick={() => toggleFavoriteStore(store.slug)}
+                  className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111111] cursor-pointer qala-press"
+                  aria-label={t.favorites}
+                >
+                  <Heart
+                    size={16}
+                    strokeWidth={1.75}
+                    className={isFav ? 'fill-[#111111] text-[#111111]' : ''}
+                  />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={closeAllSheets}
+                className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111111] cursor-pointer"
+                aria-label="Close all"
+              >
+                <X size={17} strokeWidth={1.75} />
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Store Content */}
+          <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5">
+            {loading ? (
+              <div className="space-y-5">
+                <div className="h-[190px] qala-skeleton" />
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="h-[230px] qala-skeleton" />
+                  ))}
+                </div>
+              </div>
+            ) : notFoundErr || !store ? (
+              <EmptyState
+                icon={Search}
+                title="Заведение не найдено"
+                description="Выберите другое заведение из каталога QALA."
+                ctaLabel={lang === 'kz' ? 'Артқа' : 'Назад'}
+                onAction={handleClose}
+              />
+            ) : (
+              <>
+                {/* Store Hero Banner */}
+                <div className="relative rounded-[16px] overflow-hidden border border-[#E5E7EB] bg-[#111111] h-[185px] md:h-[220px]">
+                  <img
+                    src={store.image}
+                    alt={pickText(lang, store.nameRu, store.nameKz)}
+                    className={`w-full h-full object-cover ${
+                      !store.isOpen ? 'grayscale opacity-50' : 'opacity-70'
+                    }`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/45 to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4 flex flex-col md:flex-row md:items-end justify-between gap-2.5">
+                    <div>
+                      {!store.isOpen && (
+                        <span className="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[11px] font-bold">
+                          {t.closedBadge} {store.opensAt}
+                        </span>
+                      )}
+                      <h2 className="text-[22px] md:text-[26px] font-bold text-[#FFFFFF] leading-tight">
+                        {pickText(lang, store.nameRu, store.nameKz)}
+                      </h2>
+                      <p className="text-[12.5px] text-[#FFFFFF]/80 mt-0.5 line-clamp-2">
+                        {pickText(lang, store.descriptionRu, store.descriptionKz)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] text-[#111111] text-[12px] font-bold">
+                        <Star size={13} className="fill-[#F59E0B] text-[#F59E0B]" />
+                        <span>{store.rating.toFixed(1)}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[12px] font-medium">
+                        <Clock size={13} strokeWidth={1.5} />
+                        <span>
+                          {store.etaMin}–{store.etaMax} {t.deliveryMin}
+                        </span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[12px] font-medium">
+                        <Info size={13} strokeWidth={1.5} />
+                        <span>
+                          {t.minOrderFrom} {formatTenge(store.minOrder)}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sticky Section Tabs + Search */}
+                <div className="space-y-3">
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                    {sections.map((sec) => (
+                      <a
+                        key={sec.title}
+                        href={`#sheet-sec-${sec.title}`}
+                        onClick={() => setSelectedSection(sec.title)}
+                        className={`px-3.5 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                          activeSection === sec.title
+                            ? 'bg-[#111111] text-[#FFFFFF]'
+                            : 'bg-[#F3F4F6] text-[#6B7280] hover:text-[#111111]'
+                        }`}
+                      >
+                        {sec.title}
+                      </a>
+                    ))}
+                  </div>
+
+                  <div className="relative flex items-center">
+                    <Search size={17} strokeWidth={1.5} className="absolute left-3.5 text-[#6B7280]" />
+                    <input
+                      type="text"
+                      value={menuQuery}
+                      onChange={(e) => setMenuQuery(e.target.value)}
+                      placeholder={t.searchInsideStore}
+                      className="w-full h-11 pl-10 pr-4 rounded-[13px] bg-[#F3F4F6] text-[16px] md:text-[14px] text-[#111111] placeholder-[#6B7280] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Product Sections */}
+                {sections.length === 0 ? (
+                  <EmptyState
+                    icon={Search}
+                    title={t.emptySearchTitle}
+                    description={t.emptySearchDesc}
+                    ctaLabel={t.resetFilters}
+                    onAction={() => setMenuQuery('')}
+                  />
+                ) : (
+                  sections.map((sec) => (
+                    <section key={sec.title} id={`sheet-sec-${sec.title}`} className="space-y-3">
+                      <h3 className="text-[18px] md:text-[20px] font-bold text-[#111111]">
+                        {sec.title}
+                      </h3>
+
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        {sec.items.map((product) => {
+                          const plainKey = `${product.id}::`;
+                          const plainItem = storeBucket?.items.find((i) => i.key === plainKey);
+                          const totalQtyOfProduct =
+                            storeBucket?.items
+                              .filter((i) => i.productId === product.id)
+                              .reduce((s, i) => s + i.quantity, 0) || 0;
+
+                          return (
+                            <div
+                              key={product.id}
+                              className="bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => openProductModal(product, store)}
+                                className="text-left block w-full cursor-pointer"
+                              >
+                                <div className="relative aspect-[4/3] bg-[#F3F4F6] overflow-hidden">
+                                  <img
+                                    src={product.image}
+                                    alt={pickText(lang, product.nameRu, product.nameKz)}
+                                    loading="lazy"
+                                    className={`w-full h-full object-cover transition-transform duration-300 hover:scale-[1.04] ${
+                                      !product.inStock ? 'grayscale opacity-55' : ''
+                                    }`}
+                                  />
+                                  {product.oldPrice && product.inStock && (
+                                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[10.5px] font-bold">
+                                      -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="p-2.5 pb-1.5">
+                                  <div className="flex items-baseline gap-1.5">
+                                    <span className="text-[15px] font-bold text-[#111111]">
+                                      {formatTenge(product.price)}
+                                    </span>
+                                    {product.oldPrice && (
+                                      <span className="text-[11.5px] text-[#9CA3AF] line-through">
+                                        {formatTenge(product.oldPrice)}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-[13.5px] font-semibold text-[#111111] line-clamp-2 leading-snug mt-0.5">
+                                    {pickText(lang, product.nameRu, product.nameKz)}
+                                  </p>
+                                  <p className="text-[11.5px] text-[#6B7280] mt-0.5">
+                                    {pickText(lang, product.weightRu, product.weightKz)}
+                                  </p>
+                                </div>
+                              </button>
+
+                              <div className="p-2.5 pt-1">
+                                {!product.inStock ? (
+                                  <button
+                                    type="button"
+                                    disabled
+                                    className="w-full h-9 rounded-[11px] bg-[#E5E7EB] text-[#9CA3AF] text-[12px] font-semibold cursor-not-allowed"
+                                  >
+                                    {t.outOfStock}
+                                  </button>
+                                ) : !store.isOpen ? (
+                                  <button
+                                    type="button"
+                                    disabled
+                                    className="w-full h-9 rounded-[11px] bg-[#E5E7EB] text-[#9CA3AF] text-[11.5px] font-semibold cursor-not-allowed"
+                                  >
+                                    {t.closedBadge} {store.opensAt}
+                                  </button>
+                                ) : plainItem && (!product.modifiers || product.modifiers.length === 0) ? (
+                                  <div className="w-full h-9 rounded-[11px] bg-[#111111] text-[#FFFFFF] flex items-center justify-between px-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => updateItemQuantity(store.slug, plainKey, -1)}
+                                      className="w-7 h-7 rounded-[8px] hover:bg-[#262626] flex items-center justify-center cursor-pointer"
+                                    >
+                                      <Minus size={14} strokeWidth={2} />
+                                    </button>
+                                    <span className="text-[13.5px] font-bold">{plainItem.quantity}</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => updateItemQuantity(store.slug, plainKey, 1)}
+                                      className="w-7 h-7 rounded-[8px] hover:bg-[#262626] flex items-center justify-center cursor-pointer"
+                                    >
+                                      <Plus size={14} strokeWidth={2} />
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (product.modifiers && product.modifiers.length > 0) {
+                                        openProductModal(product, store);
+                                      } else {
+                                        addToCart(store, product, 1, product.price, [], []);
+                                      }
+                                    }}
+                                    className="w-full h-9 rounded-[11px] bg-[#F3F4F6] hover:bg-[#111111] text-[#111111] hover:text-[#FFFFFF] text-[12.5px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer qala-press"
+                                  >
+                                    <Plus size={14} strokeWidth={1.75} />
+                                    <span>
+                                      {t.addToCart}
+                                      {totalQtyOfProduct > 0 ? ` (${totalQtyOfProduct})` : ''}
+                                    </span>
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  ))
+                )}
+
+                <div className="pt-2 text-center">
+                  <Link
+                    href={`/${lang}/store/${store.slug}`}
+                    onClick={closeAllSheets}
+                    className="text-[12.5px] text-[#6B7280] hover:text-[#111111] underline"
+                  >
+                    {lang === 'kz' ? 'Толық бетте ашу' : 'Открыть на отдельной странице'}
+                  </Link>
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Sticky Bottom Cart Bar inside StoreSheet */}
+          {store && storeBucketCount > 0 && (
+            <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-[#FFFFFF] shrink-0">
+              <button
+                type="button"
+                onClick={() => setCartDrawerOpen(true)}
+                className="w-full bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] rounded-[14px] px-4 py-3.5 shadow-lg flex items-center justify-between text-[14.5px] font-semibold cursor-pointer qala-press"
+              >
+                <span className="flex items-center gap-2">
+                  <ShoppingBag size={18} strokeWidth={1.6} />
+                  <span>
+                    {t.cart} ({storeBucketCount})
+                  </span>
+                </span>
+                <span>{formatTenge(storeBucketTotal)} →</span>
+              </button>
+            </div>
+          )}
+        </aside>
+      )}
+    </AnimatedOverlay>
+  );
+}

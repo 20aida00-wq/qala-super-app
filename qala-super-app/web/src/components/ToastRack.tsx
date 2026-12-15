@@ -14,7 +14,7 @@ export function ToastRack() {
         hasActivePill
           ? 'bottom-[calc(146px+env(safe-area-inset-bottom))] md:bottom-24'
           : 'bottom-[calc(78px+env(safe-area-inset-bottom))] md:bottom-6'
-      } z-[60] pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      } z-[70] pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         toastMessage
           ? 'opacity-100 translate-y-0 scale-100'
           : 'opacity-0 translate-y-4 scale-95'

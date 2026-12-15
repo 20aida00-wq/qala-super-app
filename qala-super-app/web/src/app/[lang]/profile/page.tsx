@@ -1,33 +1,54 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
+  ArrowLeft,
   Bell,
   Check,
+  ChevronRight,
+  Clock,
   CreditCard,
+  Gift,
   Globe,
   Headphones,
   Heart,
+  Info,
   LogOut,
   MapPin,
   Package,
-  Pencil,
   RotateCcw,
+  Settings,
+  ShieldCheck,
   Sparkles,
-  Tag,
   User,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { AnimatedOverlay } from '@/components/AnimatedOverlay';
 import { StoreCard } from '@/components/StoreCard';
 import { EmptyState } from '@/components/EmptyState';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Order, Store } from '@/lib/types';
 
+type SubScreen =
+  | null
+  | 'account'
+  | 'orders'
+  | 'support'
+  | 'addresses'
+  | 'settings'
+  | 'qalaplus'
+  | 'promos'
+  | 'payments'
+  | 'favorites'
+  | 'notifications'
+  | 'info';
+
 export default function ProfilePage() {
   const params = useParams<{ lang: string }>();
+  const router = useRouter();
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
 
@@ -38,34 +59,96 @@ export default function ProfilePage() {
     refreshUser,
     repeatOrderToCart,
     setAddressModalOpen,
+    openStoreSheet,
     notifications,
   } = useQala();
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [allStores, setAllStores] = useState<Store[]>([]);
-  const [activeTab, setActiveTab] = useState<
-    'orders' | 'favorites' | 'addresses' | 'payments' | 'promos' | 'settings'
-  >('orders');
-  const [editingName, setEditingName] = useState(false);
+  const [activeScreen, setActiveScreen] = useState<SubScreen>(null);
   const [nameInput, setNameInput] = useState('');
-  const [plusModalOpen, setPlusModalOpen] = useState(false);
+  const [nameSaved, setNameSaved] = useState(false);
   const [copiedCode, setCopiedCode] = useState('');
 
+  // Left-edge swipe-right-to-back state for sub-screens
+  const [dragX, setDragX] = useState(0);
+  const [swiping, setSwiping] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
   useEffect(() => {
+    let active = true;
     fetch('/api/v1/stores')
       .then((r) => r.json())
-      .then((list) => setAllStores(list))
+      .then((list) => {
+        if (active && Array.isArray(list)) setAllStores(list);
+      })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     if (!user) return;
-    setNameInput(user.fullName);
+    let active = true;
     fetch(`/api/v1/orders?userPhone=${encodeURIComponent(user.phone)}`)
       .then((r) => r.json())
-      .then((list) => setOrders(list))
+      .then((list) => {
+        if (active && Array.isArray(list)) setOrders(list);
+      })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [user]);
+
+  const openSubScreen = (screen: Exclude<SubScreen, null>) => {
+    if (screen === 'account' && user) {
+      setNameInput(user.fullName);
+      setNameSaved(false);
+    }
+    setDragX(0);
+    setSwiping(false);
+    setActiveScreen(screen);
+  };
+
+  const closeSubScreen = () => {
+    setDragX(0);
+    setSwiping(false);
+    touchStartX.current = null;
+    touchStartY.current = null;
+    setActiveScreen(null);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (touch.clientX <= 40) {
+      touchStartX.current = touch.clientX;
+      touchStartY.current = touch.clientY;
+      setSwiping(true);
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.touches[0].clientX - touchStartX.current;
+    const dy = Math.abs(e.touches[0].clientY - touchStartY.current);
+    if (dx > 0 && dx > dy) {
+      setDragX(dx);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    setSwiping(false);
+    if (dragX > 100) {
+      closeSubScreen();
+    } else {
+      setDragX(0);
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
 
   if (!user) {
     return (
@@ -73,7 +156,11 @@ export default function ProfilePage() {
         <EmptyState
           icon={User}
           title={t.signInTitle}
-          description="Войдите по номеру телефона, чтобы управлять подпиской QALA Plus, бонусами и историей заказов."
+          description={
+            lang === 'kz'
+              ? 'QALA Plus жазылымын, бонустарды және тапсырыстар тарихын басқару үшін телефон нөмірі арқылы кіріңіз.'
+              : 'Войдите по номеру телефона, чтобы управлять подпиской QALA Plus, бонусами и историей заказов.'
+          }
           ctaLabel={t.signIn}
           onAction={() => openAuthModal()}
         />
@@ -96,7 +183,8 @@ export default function ProfilePage() {
       body: JSON.stringify({ fullName: nameInput.trim() }),
     });
     await refreshUser(user.phone);
-    setEditingName(false);
+    setNameSaved(true);
+    setTimeout(() => setNameSaved(false), 2000);
   };
 
   const toggleQalaPlus = async (nextActive: boolean, plan = 'monthly') => {
@@ -106,462 +194,727 @@ export default function ProfilePage() {
       body: JSON.stringify({ qalaPlusActive: nextActive, qalaPlusPlan: plan }),
     });
     await refreshUser(user.phone);
-    setPlusModalOpen(false);
   };
 
   const favoriteStores = allStores.filter((s) => user.favorites.includes(s.slug));
+  const defaultCard = user.cards.find((c) => c.isDefault) || user.cards[0];
+
+  const subScreenTitles: Record<Exclude<SubScreen, null>, string> = {
+    account: lang === 'kz' ? 'Жеке деректер' : 'Личные данные',
+    orders: t.myOrders,
+    support: t.support247,
+    addresses: t.savedAddresses,
+    settings: lang === 'kz' ? 'Баптаулар' : 'Настройки',
+    qalaplus: 'QALA Plus',
+    promos: lang === 'kz' ? 'Жеңілдіктер мен промокодтар' : 'Скидки и промокоды',
+    payments: t.paymentMethods,
+    favorites: t.favorites,
+    notifications: t.notifications,
+    info: lang === 'kz' ? 'Сервис туралы ақпарат' : 'Информация о QALA',
+  };
 
   return (
-    <div className="qala-container py-6 md:py-9 space-y-6">
-      {/* Top Grid: User Profile Card + Dark Contrast QALA Plus Card (Section 5.9) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* User Card */}
-        <div className="lg:col-span-5 qala-card p-5 flex flex-col justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-[#111111] text-[#FFFFFF] text-[18px] font-bold flex items-center justify-center shrink-0">
-              {initials}
+    <>
+      {/* Main Profile View (scales back slightly when a right-to-left sub-screen opens) */}
+      <div
+        className={`qala-container py-4 md:py-8 max-w-[560px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          activeScreen ? 'scale-[0.97] brightness-95' : 'scale-100'
+        }`}
+      >
+        {/* Top Back Arrow */}
+        <div className="flex items-center justify-between mb-2">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="w-10 h-10 -ml-2 rounded-full hover:bg-[#F3F4F6] flex items-center justify-center text-[#111111] cursor-pointer qala-press"
+            aria-label="Back"
+          >
+            <ArrowLeft size={21} strokeWidth={1.85} />
+          </button>
+        </div>
+
+        {/* Centered Avatar + Name + Phone */}
+        <div className="flex flex-col items-center text-center pt-1 pb-6">
+          <div className="relative">
+            <div className="w-[84px] h-[84px] rounded-full bg-[#111111] text-[#FFFFFF] text-[26px] font-extrabold flex items-center justify-center shadow-sm">
+              {initials || <User size={34} strokeWidth={1.5} />}
             </div>
-            <div className="min-w-0 flex-1">
-              {editingName ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={nameInput}
-                    onChange={(e) => setNameInput(e.target.value)}
-                    className="qala-input py-1.5 text-[14px]"
-                  />
-                  <button
-                    type="button"
-                    onClick={saveName}
-                    className="qala-btn-primary px-3 py-1.5 text-[12.5px]"
-                  >
-                    OK
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <h1 className="text-[20px] font-bold text-[#111111] truncate">{user.fullName}</h1>
-                  <button
-                    type="button"
-                    onClick={() => setEditingName(true)}
-                    className="w-7 h-7 rounded-full hover:bg-[#F3F4F6] flex items-center justify-center text-[#6B7280] cursor-pointer"
-                    aria-label="Edit name"
-                  >
-                    <Pencil size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
-              )}
-              <p className="text-[14px] text-[#6B7280] mt-0.5">{user.phone}</p>
-            </div>
+            {user.qalaPlusActive && (
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[#111111] text-[10px] font-extrabold shadow-xs whitespace-nowrap">
+                PLUS
+              </span>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E5E7EB]">
-            {/* Mobile & Profile Language Switcher RU / KZ (Section 3 & 5.9) */}
-            <div className="inline-flex items-center gap-1.5 text-[12.5px]">
-              <Globe size={15} strokeWidth={1.5} className="text-[#6B7280]" />
-              <Link
-                href="/ru/profile"
-                className={`px-2.5 py-1 rounded-[8px] font-semibold ${
-                  lang === 'ru' ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F3F4F6] text-[#6B7280]'
-                }`}
+          <button
+            type="button"
+            onClick={() => openSubScreen('account')}
+            className="mt-4 inline-flex items-center gap-1.5 group cursor-pointer qala-press"
+          >
+            <h1 className="text-[22px] font-bold text-[#111111] tracking-[-0.02em]">
+              {user.fullName}
+            </h1>
+            <span className="w-5 h-5 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center group-hover:scale-105 transition-transform">
+              <ChevronRight size={13} strokeWidth={2.5} />
+            </span>
+          </button>
+          <p className="text-[13.5px] text-[#6B7280] mt-0.5 font-medium">{user.phone}</p>
+        </div>
+
+        {/* 4 Circular Quick Action Buttons */}
+        <div className="grid grid-cols-4 gap-2 pb-6">
+          {[
+            { id: 'orders' as const, label: lang === 'kz' ? 'Тапсырыстар' : 'Заказы', icon: Clock },
+            { id: 'support' as const, label: lang === 'kz' ? 'Қолдау' : 'Поддержка', icon: Headphones },
+            { id: 'addresses' as const, label: lang === 'kz' ? 'Мекенжайлар' : 'Адреса', icon: MapPin },
+            { id: 'settings' as const, label: lang === 'kz' ? 'Баптаулар' : 'Настройки', icon: Settings },
+          ].map((btn) => {
+            const Icon = btn.icon;
+            return (
+              <button
+                key={btn.id}
+                type="button"
+                onClick={() => openSubScreen(btn.id)}
+                className="flex flex-col items-center gap-2 group cursor-pointer qala-press"
               >
-                Русский
-              </Link>
-              <Link
-                href="/kz/profile"
-                className={`px-2.5 py-1 rounded-[8px] font-semibold ${
-                  lang === 'kz' ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F3F4F6] text-[#6B7280]'
-                }`}
-              >
-                Қазақша
-              </Link>
-            </div>
+                <span className="w-[54px] h-[54px] rounded-full bg-[#F3F4F6] group-hover:bg-[#E5E7EB] border border-[#E5E7EB]/60 flex items-center justify-center text-[#111111] transition-colors">
+                  <Icon size={21} strokeWidth={1.7} />
+                </span>
+                <span className="text-[12px] font-medium text-[#111111] truncate max-w-full">
+                  {btn.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Grouped Menu Cards (matching reference layout in QALA monochrome style) */}
+        <div className="space-y-3.5">
+          {/* Group 1: QALA Plus, Promos, Payment Methods */}
+          <div className="rounded-[18px] bg-[#F3F4F6]/85 border border-[#E5E7EB]/80 overflow-hidden divide-y divide-[#E5E7EB]">
+            <button
+              type="button"
+              onClick={() => openSubScreen('qalaplus')}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                  <Sparkles size={17} strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-[#111111]">
+                    QALA Plus • {formatTenge(user.bonusBalance)}
+                  </p>
+                  <p className="text-[12.5px] text-[#6B7280] truncate">
+                    {user.qalaPlusActive
+                      ? lang === 'kz'
+                        ? 'Белсенді • 5% кешбэк және тегін жеткізу'
+                        : 'Активна • Кешбэк 5% и бесплатная доставка'
+                      : lang === 'kz'
+                      ? 'Жазылымды қосу (1 490 ₸/ай)'
+                      : 'Подключить подписку (1 490 ₸/мес)'}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openSubScreen('promos')}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[#111111] flex items-center justify-center shrink-0">
+                  <Gift size={17} strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-[#111111]">
+                    {lang === 'kz' ? 'Жеңілдіктер' : 'Скидки'}
+                  </p>
+                  <p className="text-[12.5px] text-[#6B7280] truncate">
+                    {lang === 'kz' ? 'Промокодты енгізу' : 'Ввести или скопировать промокод'}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openSubScreen('payments')}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[#111111] flex items-center justify-center shrink-0">
+                  <CreditCard size={17} strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-[#111111]">{t.paymentMethods}</p>
+                  <p className="text-[12.5px] text-[#6B7280] truncate">
+                    {defaultCard ? `${defaultCard.brand} ${defaultCard.masked}` : 'Kaspi Pay'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="px-2 py-0.5 rounded-[7px] bg-[#16A34A]/15 text-[#16A34A] text-[11px] font-bold">
+                  Kaspi
+                </span>
+                <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF]" />
+              </div>
+            </button>
+          </div>
+
+          {/* Group 2: Favorites & Notifications */}
+          <div className="rounded-[18px] bg-[#F3F4F6]/85 border border-[#E5E7EB]/80 overflow-hidden divide-y divide-[#E5E7EB]">
+            <button
+              type="button"
+              onClick={() => openSubScreen('favorites')}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[#111111] flex items-center justify-center shrink-0">
+                  <Heart size={17} strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-[#111111]">{t.favorites}</p>
+                  <p className="text-[12.5px] text-[#6B7280] truncate">
+                    {favoriteStores.length}{' '}
+                    {lang === 'kz' ? 'таңдаулы мекеме' : 'сохранённых заведений'}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openSubScreen('notifications')}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[#111111] flex items-center justify-center shrink-0">
+                  <Bell size={17} strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-[#111111]">{t.notifications}</p>
+                  <p className="text-[12.5px] text-[#6B7280] truncate">WhatsApp + Web</p>
+                </div>
+              </div>
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+            </button>
+          </div>
+
+          {/* Group 3: Info & Sign Out */}
+          <div className="rounded-[18px] bg-[#F3F4F6]/85 border border-[#E5E7EB]/80 overflow-hidden divide-y divide-[#E5E7EB]">
+            <button
+              type="button"
+              onClick={() => openSubScreen('info')}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5E7EB] text-[#111111] flex items-center justify-center shrink-0">
+                  <Info size={17} strokeWidth={1.75} />
+                </span>
+                <p className="text-[15px] font-semibold text-[#111111]">
+                  {lang === 'kz' ? 'Ақпарат' : 'Информация'}
+                </p>
+              </div>
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+            </button>
 
             <button
               type="button"
               onClick={signOut}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#DC2626] hover:underline cursor-pointer"
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#DC2626]/5 transition-colors text-left cursor-pointer"
             >
-              <LogOut size={15} strokeWidth={1.5} />
-              <span>{t.signOut}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Dark Contrast QALA Plus Loyalty Card */}
-        <div className="lg:col-span-7 rounded-[16px] bg-[#111111] text-[#FFFFFF] p-6 flex flex-col justify-between gap-5 relative overflow-hidden">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1.5 max-w-md">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFFFF]/14 text-[12px] font-bold">
-                <Sparkles size={14} strokeWidth={1.75} />
-                <span>QALA PLUS • {user.qalaPlusActive ? 'АКТИВНА' : 'НЕ ПОДКЛЮЧЕНА'}</span>
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="w-9 h-9 rounded-full bg-[#DC2626]/10 text-[#DC2626] flex items-center justify-center shrink-0">
+                  <LogOut size={17} strokeWidth={1.75} />
+                </span>
+                <p className="text-[15px] font-semibold text-[#DC2626]">{t.signOut}</p>
               </div>
-              <h2 className="text-[22px] font-bold leading-snug">{t.qalaPlusTitle}</h2>
-              <p className="text-[13px] text-[#FFFFFF]/75 leading-relaxed">{t.qalaPlusPerks}</p>
-            </div>
-
-            <div className="bg-[#FFFFFF]/10 rounded-[14px] px-4 py-3 text-right shrink-0">
-              <span className="block text-[11.5px] text-[#FFFFFF]/70">{t.bonusBalanceLabel}</span>
-              <span className="text-[24px] font-extrabold">{formatTenge(user.bonusBalance)}</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#FFFFFF]/15">
-            <span className="text-[12.5px] text-[#FFFFFF]/70">
-              {user.qalaPlusActive
-                ? `Тариф: 1 490 ₸/мес • Продление ${user.qalaPlusRenewsAt}`
-                : 'Подключите бесплатную доставку и кешбэк 5% за 1 490 ₸/мес'}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPlusModalOpen(true)}
-              className="px-4 py-2 rounded-full bg-[#FFFFFF] hover:bg-[#F3F4F6] text-[#111111] text-[13px] font-bold cursor-pointer"
-            >
-              {user.qalaPlusActive ? 'Управление подпиской' : 'Подключить QALA Plus'}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Navigation Tabs across all Section 5.9 subsections */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        {[
-          { id: 'orders', label: `${t.myOrders} (${orders.length})`, icon: Package },
-          { id: 'favorites', label: `${t.favorites} (${favoriteStores.length})`, icon: Heart },
-          { id: 'addresses', label: t.savedAddresses, icon: MapPin },
-          { id: 'payments', label: t.paymentMethods, icon: CreditCard },
-          { id: 'promos', label: t.promosAndBonuses, icon: Tag },
-          { id: 'settings', label: `${t.notifications} & 24/7`, icon: Bell },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`qala-chip px-4 py-2.5 text-[13.5px] ${active ? 'qala-chip-active' : ''}`}
-            >
-              <Icon size={15} strokeWidth={1.5} />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* RIGHT-TO-LEFT SLIDING SUB-SCREEN (All profile buttons open here with top-left Back Arrow) */}
+      <AnimatedOverlay
+        open={Boolean(activeScreen)}
+        onClose={closeSubScreen}
+        variant="drawer-right"
+        zIndexClass="z-[55]"
+        ariaLabel={activeScreen ? subScreenTitles[activeScreen] : 'Profile detail'}
+      >
+        {(visible) => (
+          <aside
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            style={
+              visible && dragX > 0
+                ? {
+                    transform: `translateX(${dragX}px)`,
+                    transition: swiping ? 'none' : undefined,
+                  }
+                : undefined
+            }
+            className={`w-full md:max-w-[560px] bg-[#FFFFFF] h-[100dvh] shadow-2xl md:border-l md:border-[#E5E7EB] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              visible ? 'translate-x-0' : 'translate-x-full'
+            }`}
+          >
+            {/* Top-Left Back Arrow ("птичка назад") + Screen Title */}
+            <div className="px-4 py-3.5 pt-[max(14px,env(safe-area-inset-top))] border-b border-[#E5E7EB] bg-[#FFFFFF] flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={closeSubScreen}
+                className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111111] cursor-pointer qala-press shrink-0"
+                aria-label="Back"
+              >
+                <ArrowLeft size={19} strokeWidth={2} />
+              </button>
+              <h2 className="text-[18px] font-bold text-[#111111] truncate">
+                {activeScreen ? subScreenTitles[activeScreen] : ''}
+              </h2>
+            </div>
 
-      {/* TAB 1: MY ORDERS (Active order badge + Repeat Order button) */}
-      {activeTab === 'orders' && (
-        <div className="space-y-3.5">
-          {orders.length === 0 ? (
-            <EmptyState
-              icon={Package}
-              title={t.emptyOrdersTitle}
-              description={t.emptyOrdersDesc}
-              ctaLabel={t.backToCatalog}
-              ctaHref={`/${lang}`}
-            />
-          ) : (
-            orders.map((ord) => {
-              const isActive = ['created', 'cooking', 'on_the_way', 'at_door'].includes(ord.status);
-              return (
-                <div
-                  key={ord.id}
-                  className="qala-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[16px] font-bold text-[#111111]">
-                        {pickText(lang, ord.storeNameRu, ord.storeNameKz)}
-                      </span>
-                      <span className="text-[12.5px] text-[#6B7280]">• {ord.orderNumber}</span>
-                      {isActive ? (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11.5px] font-bold">
-                          {t.activeOrderInWay}
-                        </span>
-                      ) : ord.status === 'delivered' ? (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#16A34A]/12 text-[#16A34A] text-[11.5px] font-semibold">
-                          {t.orderStatusDelivered}
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280] text-[11.5px] font-semibold">
-                          {t.orderStatusCancelled}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[13px] text-[#6B7280]">
-                      {ord.items.map((i) => `${i.quantity}× ${pickText(lang, i.nameRu, i.nameKz)}`).join(', ')}
-                    </p>
-                    <p className="text-[14px] font-bold text-[#111111]">{formatTenge(ord.total)}</p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    {isActive ? (
-                      <Link
-                        href={`/${lang}/orders/${ord.id}`}
-                        className="qala-btn-primary px-4 py-2.5 text-[13.5px]"
-                      >
-                        {t.trackOrder} →
-                      </Link>
-                    ) : (
-                      <>
-                        <Link
-                          href={`/${lang}/orders/${ord.id}`}
-                          className="qala-btn-secondary px-3.5 py-2.5 text-[13px]"
-                        >
-                          Детали
-                        </Link>
+            {/* Sub-Screen Body */}
+            <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-[max(24px,env(safe-area-inset-bottom))] bg-[#F3F4F6]/35 space-y-4">
+              {/* 1. ACCOUNT / EDIT NAME */}
+              {activeScreen === 'account' && (
+                <div className="space-y-4">
+                  <div className="qala-card p-5 space-y-4">
+                    <div>
+                      <label className="block text-[12.5px] font-semibold text-[#6B7280] mb-1.5">
+                        {lang === 'kz' ? 'Аты-жөні' : 'Имя'}
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={nameInput}
+                          onChange={(e) => setNameInput(e.target.value)}
+                          className="qala-input"
+                        />
                         <button
                           type="button"
-                          onClick={() => repeatOrderToCart(ord)}
-                          className="qala-btn-primary px-4 py-2.5 text-[13px]"
+                          onClick={saveName}
+                          className="qala-btn-primary px-4 text-[13.5px] shrink-0"
                         >
-                          <RotateCcw size={14} strokeWidth={1.75} />
-                          <span>{t.repeatOrder}</span>
+                          {nameSaved ? <Check size={16} /> : lang === 'kz' ? 'Сақтау' : 'Сохранить'}
                         </button>
-                      </>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[12.5px] font-semibold text-[#6B7280] mb-1.5">
+                        {lang === 'kz' ? 'Телефон нөмірі' : 'Номер телефона'}
+                      </label>
+                      <input
+                        type="text"
+                        disabled
+                        value={user.phone}
+                        className="qala-input opacity-70 cursor-not-allowed"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 2. MY ORDERS */}
+              {activeScreen === 'orders' && (
+                <div className="space-y-3">
+                  {orders.length === 0 ? (
+                    <EmptyState
+                      icon={Package}
+                      title={t.emptyOrdersTitle}
+                      description={t.emptyOrdersDesc}
+                      ctaLabel={t.backToCatalog}
+                      ctaHref={`/${lang}`}
+                    />
+                  ) : (
+                    orders.map((ord) => {
+                      const isActive = ['created', 'cooking', 'on_the_way', 'at_door'].includes(
+                        ord.status
+                      );
+                      return (
+                        <div key={ord.id} className="qala-card p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="text-[15.5px] font-bold text-[#111111]">
+                                {pickText(lang, ord.storeNameRu, ord.storeNameKz)}
+                              </p>
+                              <p className="text-[12px] text-[#6B7280]">{ord.orderNumber}</p>
+                            </div>
+                            {isActive ? (
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-bold shrink-0">
+                                {t.activeOrderInWay}
+                              </span>
+                            ) : ord.status === 'delivered' ? (
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#16A34A]/12 text-[#16A34A] text-[11px] font-semibold shrink-0">
+                                {t.orderStatusDelivered}
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280] text-[11px] font-semibold shrink-0">
+                                {t.orderStatusCancelled}
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-[13px] text-[#6B7280]">
+                            {ord.items
+                              .map((i) => `${i.quantity}× ${pickText(lang, i.nameRu, i.nameKz)}`)
+                              .join(', ')}
+                          </p>
+
+                          <div className="flex items-center justify-between pt-2 border-t border-[#F3F4F6]">
+                            <span className="text-[15px] font-bold text-[#111111]">
+                              {formatTenge(ord.total)}
+                            </span>
+                            <div className="flex items-center gap-2">
+                              {isActive ? (
+                                <Link
+                                  href={`/${lang}/orders/${ord.id}`}
+                                  onClick={closeSubScreen}
+                                  className="qala-btn-primary px-4 py-2 text-[13px]"
+                                >
+                                  {t.trackOrder} →
+                                </Link>
+                              ) : (
+                                <>
+                                  <Link
+                                    href={`/${lang}/orders/${ord.id}`}
+                                    onClick={closeSubScreen}
+                                    className="qala-btn-secondary px-3 py-2 text-[12.5px]"
+                                  >
+                                    {lang === 'kz' ? 'Толығырақ' : 'Детали'}
+                                  </Link>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      void repeatOrderToCart(ord);
+                                      closeSubScreen();
+                                    }}
+                                    className="qala-btn-primary px-3.5 py-2 text-[12.5px]"
+                                  >
+                                    <RotateCcw size={13} strokeWidth={1.75} />
+                                    <span>{t.repeatOrder}</span>
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+
+              {/* 3. SUPPORT 24/7 */}
+              {activeScreen === 'support' && (
+                <div className="qala-card p-5 space-y-4">
+                  <div className="w-12 h-12 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111111]">
+                    <Headphones size={24} strokeWidth={1.6} />
+                  </div>
+                  <div>
+                    <h3 className="text-[18px] font-bold text-[#111111]">{t.support247}</h3>
+                    <p className="text-[13.5px] text-[#6B7280] mt-1 leading-relaxed">
+                      {lang === 'kz'
+                        ? 'Абай қаласындағы QALA қолдау қызметі WhatsApp және Telegram арқылы орташа есеппен 45 секундта жауап береді.'
+                        : 'Операторы службы заботы QALA в г. Абай отвечают в среднем за 45 секунд в WhatsApp и Telegram.'}
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2.5">
+                    <a
+                      href="https://wa.me/77015550142"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="qala-btn-primary py-3 text-[14px]"
+                    >
+                      {lang === 'kz' ? 'WhatsApp-қа жазу' : 'Написать в WhatsApp'}
+                    </a>
+                    <a
+                      href="https://t.me/qala_support"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="qala-btn-secondary py-3 text-[14px]"
+                    >
+                      Telegram-бот
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {/* 4. SAVED ADDRESSES */}
+              {activeScreen === 'addresses' && (
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setAddressModalOpen(true)}
+                    className="qala-btn-primary w-full py-3.5 text-[14px]"
+                  >
+                    + {lang === 'kz' ? 'Картадан қосу' : 'Добавить адрес на карте'}
+                  </button>
+
+                  {user.addresses.map((a, idx) => (
+                    <div
+                      key={a.id || idx}
+                      className="qala-card p-4 flex items-center gap-3"
+                    >
+                      <span className="w-10 h-10 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111111] shrink-0">
+                        <MapPin size={18} strokeWidth={1.6} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[14.5px] font-semibold text-[#111111]">
+                          {a.label ? `${a.label} — ` : ''}
+                          {t.cityAbay}, {a.street}
+                        </p>
+                        <p className="text-[12.5px] text-[#6B7280]">
+                          Кв. {a.apartment || '—'}, подъезд {a.entrance || '—'}, этаж {a.floor || '—'}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 5. SETTINGS (LANGUAGE RU/KZ) */}
+              {activeScreen === 'settings' && (
+                <div className="qala-card p-5 space-y-4">
+                  <div className="flex items-center gap-2.5">
+                    <Globe size={18} strokeWidth={1.6} className="text-[#111111]" />
+                    <h3 className="text-[16px] font-bold text-[#111111]">
+                      {lang === 'kz' ? 'Қолданба тілі' : 'Язык приложения'}
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link
+                      href="/ru/profile"
+                      className={`py-3 rounded-[13px] text-center text-[14px] font-semibold border transition-colors ${
+                        lang === 'ru'
+                          ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                          : 'bg-[#F3F4F6] text-[#111111] border-transparent'
+                      }`}
+                    >
+                      Русский
+                    </Link>
+                    <Link
+                      href="/kz/profile"
+                      className={`py-3 rounded-[13px] text-center text-[14px] font-semibold border transition-colors ${
+                        lang === 'kz'
+                          ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                          : 'bg-[#F3F4F6] text-[#111111] border-transparent'
+                      }`}
+                    >
+                      Қазақша
+                    </Link>
+                  </div>
+                </div>
+              )}
+
+              {/* 6. QALA PLUS & BONUSES */}
+              {activeScreen === 'qalaplus' && (
+                <div className="space-y-4">
+                  <div className="rounded-[18px] bg-[#111111] text-[#FFFFFF] p-5 space-y-3">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[11.5px] font-bold">
+                      <Sparkles size={13} />
+                      <span>QALA PLUS • {user.qalaPlusActive ? 'АКТИВНА' : 'НЕ ПОДКЛЮЧЕНА'}</span>
+                    </div>
+                    <p className="text-[28px] font-extrabold">{formatTenge(user.bonusBalance)}</p>
+                    <p className="text-[13px] text-[#FFFFFF]/75">{t.qalaPlusPerks}</p>
+                  </div>
+
+                  <div className="qala-card p-5 space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleQalaPlus(true, 'monthly')}
+                      className="w-full p-4 rounded-[13px] border border-[#111111] bg-[#F3F4F6] flex items-center justify-between text-left cursor-pointer qala-press"
+                    >
+                      <div>
+                        <p className="text-[15px] font-bold text-[#111111]">Месячный тариф</p>
+                        <p className="text-[12px] text-[#6B7280]">Окупается за 3 доставки</p>
+                      </div>
+                      <span className="text-[15px] font-extrabold text-[#111111]">1 490 ₸ / мес</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleQalaPlus(true, 'yearly')}
+                      className="w-full p-4 rounded-[13px] border border-[#E5E7EB] hover:border-[#111111] flex items-center justify-between text-left cursor-pointer qala-press"
+                    >
+                      <div>
+                        <p className="text-[15px] font-bold text-[#111111]">Годовой тариф (-33%)</p>
+                        <p className="text-[12px] text-[#6B7280]">990 ₸ в пересчёте на месяц</p>
+                      </div>
+                      <span className="text-[15px] font-extrabold text-[#111111]">11 900 ₸ / год</span>
+                    </button>
+
+                    {user.qalaPlusActive && (
+                      <button
+                        type="button"
+                        onClick={() => toggleQalaPlus(false)}
+                        className="w-full py-2.5 text-[13px] text-[#DC2626] font-semibold hover:underline cursor-pointer"
+                      >
+                        Отменить автопродление
+                      </button>
                     )}
                   </div>
                 </div>
-              );
-            })
-          )}
-        </div>
-      )}
-
-      {/* TAB 2: FAVORITES */}
-      {activeTab === 'favorites' && (
-        <div>
-          {favoriteStores.length === 0 ? (
-            <EmptyState
-              icon={Heart}
-              title="Список избранного пуст"
-              description="Нажмите на иконку сердца на карточке любимого заведения, чтобы сохранить его здесь."
-              ctaLabel={t.backToCatalog}
-              ctaHref={`/${lang}`}
-            />
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {favoriteStores.map((st) => (
-                <StoreCard key={st.slug} store={st} lang={lang} />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAB 3: SAVED ADDRESSES */}
-      {activeTab === 'addresses' && (
-        <div className="qala-card p-5 space-y-4 max-w-2xl">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[17px] font-bold text-[#111111]">{t.savedAddresses}</h3>
-            <button
-              type="button"
-              onClick={() => setAddressModalOpen(true)}
-              className="qala-btn-primary px-4 py-2 text-[13px]"
-            >
-              + Добавить на карте
-            </button>
-          </div>
-          <div className="space-y-2.5">
-            {user.addresses.map((a, idx) => (
-              <div
-                key={a.id || idx}
-                className="p-3.5 rounded-[13px] bg-[#F3F4F6] flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3">
-                  <MapPin size={18} strokeWidth={1.5} className="text-[#111111]" />
-                  <div>
-                    <p className="text-[14px] font-semibold text-[#111111]">
-                      {a.label ? `${a.label} — ` : ''}{t.cityAbay}, {a.street}
-                    </p>
-                    <p className="text-[12px] text-[#6B7280]">
-                      Кв. {a.apartment || '—'}, подъезд {a.entrance || '—'}, этаж {a.floor || '—'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: PAYMENT METHODS */}
-      {activeTab === 'payments' && (
-        <div className="qala-card p-5 space-y-4 max-w-2xl">
-          <h3 className="text-[17px] font-bold text-[#111111]">{t.paymentMethods}</h3>
-          <div className="space-y-2.5">
-            {user.cards.map((c) => (
-              <div
-                key={c.id}
-                className="p-3.5 rounded-[13px] bg-[#F3F4F6] flex items-center justify-between"
-              >
-                <div className="flex items-center gap-3">
-                  <CreditCard size={18} strokeWidth={1.5} className="text-[#111111]" />
-                  <div>
-                    <p className="text-[14px] font-semibold text-[#111111]">
-                      {c.brand} {c.masked}
-                    </p>
-                    <p className="text-[12px] text-[#6B7280]">Срок {c.expiry}</p>
-                  </div>
-                </div>
-                {c.isDefault && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-semibold">
-                    Основная
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 5: PROMOCODES & BONUSES */}
-      {activeTab === 'promos' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { code: 'QALA20', desc: 'Скидка 20% на заказ от 2 000 ₸' },
-            { code: 'ABAY500', desc: 'Скидка 500 ₸ на любой заказ от 2 500 ₸ в г. Абай' },
-            { code: 'FREEDEL', desc: 'Бесплатная доставка от 1 500 ₸' },
-          ].map((pr) => (
-            <div key={pr.code} className="qala-card p-5 flex flex-col justify-between gap-4">
-              <div>
-                <span className="inline-block px-3 py-1 rounded-full bg-[#111111] text-[#FFFFFF] font-mono text-[13px] font-bold">
-                  {pr.code}
-                </span>
-                <p className="text-[13.5px] text-[#6B7280] mt-3">{pr.desc}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard?.writeText(pr.code).catch(() => {});
-                  setCopiedCode(pr.code);
-                  setTimeout(() => setCopiedCode(''), 2000);
-                }}
-                className="qala-btn-secondary py-2 text-[13px]"
-              >
-                {copiedCode === pr.code ? (
-                  <>
-                    <Check size={14} strokeWidth={2} /> Скопировано
-                  </>
-                ) : (
-                  'Скопировать промокод'
-                )}
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* TAB 6: NOTIFICATIONS & SUPPORT 24/7 */}
-      {activeTab === 'settings' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="qala-card p-5 space-y-3">
-            <h3 className="text-[17px] font-bold text-[#111111]">
-              История уведомлений (WhatsApp + Web)
-            </h3>
-            <div className="space-y-2 max-h-[280px] overflow-y-auto">
-              {notifications.slice(0, 10).map((n) => (
-                <div key={n.id} className="p-3 rounded-[12px] bg-[#F3F4F6] text-[13px]">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#111111]">
-                      {pickText(lang, n.titleRu, n.titleKz)}
-                    </span>
-                    <span className="text-[11px] uppercase px-2 py-0.5 rounded bg-[#FFFFFF] text-[#6B7280]">
-                      {n.channel}
-                    </span>
-                  </div>
-                  <p className="text-[#6B7280] text-[12px] mt-1">
-                    {pickText(lang, n.bodyRu, n.bodyKz)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="qala-card p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-2">
-              <Headphones size={28} strokeWidth={1.5} className="text-[#111111]" />
-              <h3 className="text-[18px] font-bold text-[#111111]">{t.support247}</h3>
-              <p className="text-[13.5px] text-[#6B7280] leading-relaxed">
-                Операторы службы заботы QALA в г. Абай отвечают в среднем за 45 секунд в WhatsApp и Telegram.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <a
-                href="https://wa.me/77015550142"
-                target="_blank"
-                rel="noreferrer"
-                className="qala-btn-primary px-5 py-3 text-[13.5px]"
-              >
-                Написать в WhatsApp
-              </a>
-              <a
-                href="https://t.me/qala_support"
-                target="_blank"
-                rel="noreferrer"
-                className="qala-btn-secondary px-5 py-3 text-[13.5px]"
-              >
-                Telegram-бот
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* QALA Plus Subscription Management Modal */}
-      {plusModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#111111]/55 flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] w-full max-w-[440px] rounded-[16px] p-6 space-y-4">
-            <h3 className="text-[20px] font-bold text-[#111111]">Управление QALA Plus</h3>
-            <p className="text-[13.5px] text-[#6B7280]">
-              0 ₸ за доставку заказов от 1 500 ₸, повышенный кешбэк 5% бонусами и закрытые акции партнёров в г. Абай.
-            </p>
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => toggleQalaPlus(true, 'monthly')}
-                className="w-full p-4 rounded-[13px] border border-[#111111] bg-[#F3F4F6] flex items-center justify-between text-left cursor-pointer"
-              >
-                <div>
-                  <p className="text-[15px] font-bold text-[#111111]">Месячный тариф</p>
-                  <p className="text-[12px] text-[#6B7280]">Окупается за 3 доставки</p>
-                </div>
-                <span className="text-[16px] font-extrabold text-[#111111]">1 490 ₸ / мес</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleQalaPlus(true, 'yearly')}
-                className="w-full p-4 rounded-[13px] border border-[#E5E7EB] hover:border-[#111111] flex items-center justify-between text-left cursor-pointer"
-              >
-                <div>
-                  <p className="text-[15px] font-bold text-[#111111]">Годовой тариф (-33%)</p>
-                  <p className="text-[12px] text-[#6B7280]">990 ₸ в пересчёте на месяц</p>
-                </div>
-                <span className="text-[16px] font-extrabold text-[#111111]">11 900 ₸ / год</span>
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              {user.qalaPlusActive && (
-                <button
-                  type="button"
-                  onClick={() => toggleQalaPlus(false)}
-                  className="text-[13px] text-[#DC2626] font-medium hover:underline cursor-pointer"
-                >
-                  Отменить автопродление
-                </button>
               )}
-              <button
-                type="button"
-                onClick={() => setPlusModalOpen(false)}
-                className="qala-btn-secondary px-4 py-2 text-[13px] ml-auto"
-              >
-                Закрыть
-              </button>
+
+              {/* 7. PROMOCODES */}
+              {activeScreen === 'promos' && (
+                <div className="space-y-3">
+                  {[
+                    { code: 'QALA20', desc: 'Скидка 20% на заказ от 2 000 ₸' },
+                    { code: 'ABAY500', desc: 'Скидка 500 ₸ на любой заказ от 2 500 ₸ в г. Абай' },
+                    { code: 'FREEDEL', desc: 'Бесплатная доставка от 1 500 ₸' },
+                  ].map((pr) => (
+                    <div key={pr.code} className="qala-card p-4 flex items-center justify-between gap-3">
+                      <div>
+                        <span className="inline-block px-3 py-1 rounded-full bg-[#111111] text-[#FFFFFF] font-mono text-[12.5px] font-bold">
+                          {pr.code}
+                        </span>
+                        <p className="text-[13px] text-[#6B7280] mt-2">{pr.desc}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(pr.code).catch(() => {});
+                          setCopiedCode(pr.code);
+                          setTimeout(() => setCopiedCode(''), 2000);
+                        }}
+                        className="qala-btn-secondary px-3.5 py-2 text-[12.5px] shrink-0"
+                      >
+                        {copiedCode === pr.code ? (
+                          <>
+                            <Check size={14} strokeWidth={2} /> Скопировано
+                          </>
+                        ) : (
+                          'Скопировать'
+                        )}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 8. PAYMENT METHODS */}
+              {activeScreen === 'payments' && (
+                <div className="space-y-3">
+                  <div className="qala-card p-4 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="w-10 h-10 rounded-full bg-[#16A34A]/15 text-[#16A34A] flex items-center justify-center font-bold text-[12px]">
+                        K
+                      </span>
+                      <div>
+                        <p className="text-[14.5px] font-bold text-[#111111]">Kaspi Pay / Kaspi QR</p>
+                        <p className="text-[12px] text-[#6B7280]">Быстрая оплата через Kaspi.kz</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {user.cards.map((c) => (
+                    <div key={c.id} className="qala-card p-4 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <span className="w-10 h-10 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111111]">
+                          <CreditCard size={18} strokeWidth={1.6} />
+                        </span>
+                        <div>
+                          <p className="text-[14.5px] font-semibold text-[#111111]">
+                            {c.brand} {c.masked}
+                          </p>
+                          <p className="text-[12px] text-[#6B7280]">Срок {c.expiry}</p>
+                        </div>
+                      </div>
+                      {c.isDefault && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-semibold">
+                          Основная
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 9. FAVORITES */}
+              {activeScreen === 'favorites' && (
+                <div>
+                  {favoriteStores.length === 0 ? (
+                    <EmptyState
+                      icon={Heart}
+                      title="Список избранного пуст"
+                      description="Нажмите на иконку сердца на карточке любимого заведения, чтобы сохранить его здесь."
+                      ctaLabel={t.backToCatalog}
+                      ctaHref={`/${lang}`}
+                    />
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {favoriteStores.map((st) => (
+                        <StoreCard
+                          key={st.slug}
+                          store={st}
+                          lang={lang}
+                          onSelect={(selected) => openStoreSheet(selected.slug)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 10. NOTIFICATIONS */}
+              {activeScreen === 'notifications' && (
+                <div className="space-y-2.5">
+                  {notifications.length === 0 ? (
+                    <div className="qala-card p-6 text-center text-[13.5px] text-[#6B7280]">
+                      {lang === 'kz'
+                        ? 'Хабарламалар әзірге жоқ'
+                        : 'Уведомлений пока нет'}
+                    </div>
+                  ) : (
+                    notifications.slice(0, 15).map((n) => (
+                      <div key={n.id} className="qala-card p-4 text-[13px] space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#111111]">
+                            {pickText(lang, n.titleRu, n.titleKz)}
+                          </span>
+                          <span className="text-[10.5px] uppercase px-2 py-0.5 rounded bg-[#F3F4F6] text-[#6B7280] shrink-0">
+                            {n.channel}
+                          </span>
+                        </div>
+                        <p className="text-[#6B7280] text-[12.5px]">
+                          {pickText(lang, n.bodyRu, n.bodyKz)}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {/* 11. INFO */}
+              {activeScreen === 'info' && (
+                <div className="qala-card p-5 space-y-4 text-[13.5px] text-[#6B7280]">
+                  <div className="flex items-center gap-2 text-[#111111] font-bold text-[15px]">
+                    <ShieldCheck size={18} strokeWidth={1.75} />
+                    <span>QALA Super App • г. Абай</span>
+                  </div>
+                  <p className="leading-relaxed">
+                    {t.footerDesc}
+                  </p>
+                  <div className="pt-3 border-t border-[#E5E7EB] space-y-1 text-[12.5px]">
+                    <p className="font-semibold text-[#111111]">ТОО «QALA Tech Kazakhstan»</p>
+                    <p>БИН: 261240018921</p>
+                    <p>Карагандинская обл., г. Абай, пр. Абая, 42</p>
+                    <p className="pt-2 text-[#9CA3AF]">Версия 1.0 • Web & PWA</p>
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        </div>
-      )}
-    </div>
+          </aside>
+        )}
+      </AnimatedOverlay>
+    </>
   );
 }

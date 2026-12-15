@@ -132,6 +132,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
       open={isAddressModalOpen}
       onClose={() => setAddressModalOpen(false)}
       variant="modal"
+      zIndexClass="z-[60]"
       ariaLabelledBy="address-modal-title"
     >
       {(visible) => (
