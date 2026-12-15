@@ -11,7 +11,7 @@ export function Footer({ lang }: { lang: Lang }) {
   const t = getDict(lang);
 
   return (
-    <footer className="bg-[#FFFFFF] border-t border-[#E5E7EB] mt-14 pb-24 md:pb-10">
+    <footer className="bg-[#FAF8F5] border-t border-[#E5DFD7] mt-14 pb-28 md:pb-10">
       <div className="qala-container py-10 md:py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
           {/* Column 1: Brand & PWA */}

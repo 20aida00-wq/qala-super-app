@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  /* QALA Design System v1.0 Tokens (Section 2.1) */
-  --primary-dark: #111111;
+  /* QALA Warm Beige Design System Tokens */
+  --primary-dark: #141414;
   --primary-hover: #262626;
-  --surface-primary: #FFFFFF;
-  --surface-secondary: #F3F4F6;
-  --text-primary: #111111;
-  --text-secondary: #6B7280;
-  --border-subtle: #E5E7EB;
+  --surface-primary: #FAF8F5;
+  --surface-secondary: #F3EFEA;
+  --text-primary: #141414;
+  --text-secondary: #6F6A63;
+  --border-subtle: #E5DFD7;
   --accent-rating: #F59E0B;
   --status-success: #16A34A;
   --status-error: #DC2626;
-  --state-disabled-bg: #E5E7EB;
-  --state-disabled-text: #9CA3AF;
+  --state-disabled-bg: #E5DFD7;
+  --state-disabled-text: #9C968E;
 
   /* Radii (Section 2.2) */
   --radius-card: 16px;
@@ -24,16 +24,16 @@
 @theme inline {
   --color-background: var(--surface-primary);
   --color-foreground: var(--text-primary);
-  --color-qala-dark: #111111;
+  --color-qala-dark: #141414;
   --color-qala-hover: #262626;
-  --color-qala-surface: #FFFFFF;
-  --color-qala-muted: #F3F4F6;
-  --color-qala-secondary: #6B7280;
-  --color-qala-border: #E5E7EB;
+  --color-qala-surface: #FAF8F5;
+  --color-qala-muted: #F3EFEA;
+  --color-qala-secondary: #6F6A63;
+  --color-qala-border: #E5DFD7;
   --color-qala-rating: #F59E0B;
   --color-qala-success: #16A34A;
   --color-qala-error: #DC2626;
-  --color-qala-disabled: #9CA3AF;
+  --color-qala-disabled: #9C968E;
   --font-sans: var(--font-inter), "SF Pro Display", "Roboto", system-ui, -apple-system, sans-serif;
 }
 
@@ -42,8 +42,8 @@
 }
 
 html {
-  background-color: #FFFFFF;
-  color: #111111;
+  background-color: #FAF8F5;
+  color: #141414;
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }
@@ -125,8 +125,8 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background-color: #F3F4F6;
-  color: #111111;
+  background-color: #F3EFEA;
+  color: #141414;
   border: 1px solid transparent;
   border-radius: 13px;
   font-weight: 500;
@@ -135,13 +135,13 @@ textarea:focus-visible {
 }
 
 .qala-btn-secondary:hover:not(:disabled) {
-  background-color: #EAECEF;
-  border-color: #111111;
+  background-color: #EAE4DC;
+  border-color: #141414;
 }
 
 .qala-btn-secondary:disabled {
-  background-color: #E5E7EB;
-  color: #9CA3AF;
+  background-color: #E5DFD7;
+  color: #9C968E;
   cursor: not-allowed;
 }
 
@@ -151,8 +151,8 @@ textarea:focus-visible {
   gap: 6px;
   white-space: nowrap;
   border-radius: 999px;
-  background-color: #F3F4F6;
-  color: #111111;
+  background-color: #F3EFEA;
+  color: #141414;
   border: 1px solid transparent;
   font-weight: 500;
   transition: all 150ms ease;
@@ -160,19 +160,19 @@ textarea:focus-visible {
 }
 
 .qala-chip:hover {
-  border-color: #111111;
+  border-color: #141414;
 }
 
 .qala-chip-active {
-  background-color: #111111;
+  background-color: #141414;
   color: #FFFFFF;
-  border-color: #111111;
+  border-color: #141414;
 }
 
 .qala-input {
   width: 100%;
-  background-color: #F3F4F6;
-  color: #111111;
+  background-color: #F3EFEA;
+  color: #141414;
   border: 1px solid transparent;
   border-radius: 13px;
   padding: 11px 14px;
@@ -187,32 +187,32 @@ textarea:focus-visible {
 }
 
 .qala-input::placeholder {
-  color: #6B7280;
+  color: #6F6A63;
 }
 
 .qala-input:hover:not(:disabled) {
-  border-color: #D1D5DB;
+  border-color: #D5CEC4;
 }
 
 .qala-input:focus {
   background-color: #FFFFFF;
-  border-color: #111111;
+  border-color: #141414;
   outline: none;
 }
 
 .qala-card {
   background-color: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  border: 1px solid #E5DFD7;
   border-radius: 16px;
   transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
 .qala-card-interactive:hover {
-  border-color: #111111;
-  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.06);
+  border-color: #141414;
+  box-shadow: 0 8px 24px rgba(20, 20, 20, 0.06);
 }
 
-/* Skeleton shimmer (Section 6: #F3F4F6, radius 16px, CLS < 0.1) */
+/* Skeleton shimmer */
 @keyframes qalaShimmer {
   0% {
     background-position: -200% 0;
@@ -223,7 +223,7 @@ textarea:focus-visible {
 }
 
 .qala-skeleton {
-  background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);
+  background: linear-gradient(90deg, #F3EFEA 25%, #E5DFD7 50%, #F3EFEA 75%);
   background-size: 200% 100%;
   animation: qalaShimmer 1.4s ease-in-out infinite;
   border-radius: 16px;

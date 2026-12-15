@@ -16,7 +16,7 @@ export default function HomePage() {
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
   const router = useRouter();
-  const { openCategorySheet } = useQala();
+  const { openCategorySheet, openStoreSheet, openProductModal } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -58,86 +58,55 @@ export default function HomePage() {
     { id: 'asian', label: t.tags.asian },
   ];
 
-  // Instagram-style Circular Stories
+  // Instagram-style Circular Stories (10s fullscreen rectangular photo -> direct jump to promo product)
   const stories: StoryItem[] = [
     {
       id: 'discounts',
       label: t.tags.discounts,
       image: '/images/food-pizza.jpg',
+      storyImage: '/images/food-pizza.jpg',
       href: `/${lang}/search?discount=true`,
       hasPercentBadge: true,
-      badgeRu: 'Акция недели',
-      badgeKz: 'Апта акциясы',
-      titleRu: 'Скидка 20% на первый заказ',
-      titleKz: 'Алғашқы тапсырысқа 20% жеңілдік',
-      subtitleRu: 'Используйте промокод QALA20 при оформлении от 2 000 ₸ в любом заведении г. Абай.',
-      subtitleKz: 'Абай қ. кез келген мекемеде 2 000 ₸ бастап тапсырыс бергенде QALA20 промокодын қолданыңыз.',
-      promoCode: 'QALA20',
-      ctaRu: 'Смотреть акции',
-      ctaKz: 'Акцияларды көру',
+      targetStoreSlug: 'dodo-pizza',
+      targetProductId: 'p-dodo-1',
     },
     {
       id: 'breakfast',
       label: t.tags.breakfast,
       image: '/images/food-breakfast.jpg',
+      storyImage: '/images/food-breakfast.jpg',
       href: `/${lang}/search?tag=breakfast`,
       hasPercentBadge: false,
-      badgeRu: 'Утро в г. Абай',
-      badgeKz: 'Абай қ. таңғы ас',
-      titleRu: 'Свежие завтраки с 08:00',
-      titleKz: '08:00-ден бастап балғын таңғы ас',
-      subtitleRu: 'Сырники, круассаны, каши и горячий омлет с быстрой доставкой за 15–20 минут.',
-      subtitleKz: 'Сырниктер, круассандар, ботқа және ыстық омлет 15–20 минутта жеткізіледі.',
-      ctaRu: 'Выбрать завтрак',
-      ctaKz: 'Таңғы ас таңдау',
-      targetCategory: 'restaurants',
+      targetStoreSlug: 'paul-bakery',
+      targetProductId: 'p-paul-5',
     },
     {
       id: 'coffee',
       label: t.tags.coffee,
       image: '/images/bento-coffee.jpg',
+      storyImage: '/images/bento-coffee.jpg',
       href: `/${lang}/coffee`,
       hasPercentBadge: false,
-      badgeRu: 'Спешелти кофе',
-      badgeKz: 'Спешелти кофе',
-      titleRu: 'Кофе и десерты к обеду',
-      titleKz: 'Түскі үзіліске кофе мен десерттер',
-      subtitleRu: 'Раф, капучино, матча и свежая выпечка из лучших кофеен города.',
-      subtitleKz: 'Раф, капучино, матча және қаланың үздік кофеханаларынан балғын пісірмелер.',
-      ctaRu: 'Открыть кофейни',
-      ctaKz: 'Кофеханаларды ашу',
-      targetCategory: 'coffee',
+      targetStoreSlug: 'paul-bakery',
+      targetProductId: 'p-paul-4',
     },
     {
       id: 'pharmacy',
       label: lang === 'kz' ? 'Дәріхана' : 'Аптека',
       image: '/images/cat-pharmacy.jpg',
+      storyImage: '/images/cat-pharmacy.jpg',
       href: `/${lang}/pharmacy`,
       hasPercentBadge: false,
-      badgeRu: 'Здоровье 24/7',
-      badgeKz: 'Денсаулық 24/7',
-      titleRu: 'Лекарства и витамины за 20 мин',
-      titleKz: 'Дәрі-дәрмек пен дәрумендер 20 мин ішінде',
-      subtitleRu: 'Сертифицированные препараты, витамины и средства ухода без очередей.',
-      subtitleKz: 'Сертификатталған дәрілер, дәрумендер және күтім құралдары кезексіз.',
-      ctaRu: 'Перейти в аптеку',
-      ctaKz: 'Дәріханаға өту',
-      targetCategory: 'pharmacy',
+      targetStoreSlug: 'europharma',
+      targetProductId: 'p-pharma-1',
     },
     {
       id: 'pets',
       label: lang === 'kz' ? 'Зоотауарлар' : 'Зоотовары',
       image: '/images/cat-pets.jpg',
+      storyImage: '/images/cat-pets.jpg',
       href: `/${lang}/pets`,
       hasPercentBadge: false,
-      badgeRu: 'Для питомцев',
-      badgeKz: 'Үй жануарларына',
-      titleRu: 'Корма и лакомства с доставкой',
-      titleKz: 'Жем мен тәттілерді жеткізу',
-      subtitleRu: 'Всё необходимое для кошек и собак — привезём прямо к двери.',
-      subtitleKz: 'Мысықтар мен иттерге арналған барлық тауарлар — есікке дейін жеткіземіз.',
-      ctaRu: 'Открыть зоомагазины',
-      ctaKz: 'Зоодүкендерді ашу',
       targetCategory: 'pets',
     },
   ];
@@ -183,18 +152,18 @@ export default function HomePage() {
           value={mobileQuery}
           onChange={(e) => setMobileQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
-          className="w-full h-11 pl-10 pr-12 rounded-[14px] bg-[#F3F4F6] text-[16px] md:text-[14px] text-[#111111] placeholder-[#6B7280] focus:bg-[#FFFFFF] focus:border focus:border-[#111111] focus:outline-none"
+          className="w-full h-11 pl-10 pr-12 rounded-[14px] bg-[#F3EFEA] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#E5DFD7]/70 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
         />
         <Link
           href={`/${lang}/search`}
           aria-label={t.filters}
-          className="absolute right-2.5 pl-2.5 border-l border-[#D1D5DB] h-6 flex items-center justify-center text-[#111111]"
+          className="absolute right-2.5 pl-2.5 border-l border-[#D5CEC4] h-6 flex items-center justify-center text-[#141414]"
         >
           <SlidersHorizontal size={16} strokeWidth={1.6} />
         </Link>
       </form>
 
-      {/* QUICK TAG CHIPS + CIRCULAR COLLECTIONS CAROUSEL (Section 5.1 & imageоо.jpeg) */}
+      {/* QUICK TAG CHIPS + CIRCULAR STORIES CAROUSEL */}
       <section aria-label="Quick tags and collections" className="space-y-4">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           {quickTags.map((tag) => {
@@ -215,7 +184,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => openCategorySheet(null)}
-            className="hidden md:inline-flex qala-chip px-3.5 py-2 text-[13.5px] shrink-0 text-[#6B7280]"
+            className="hidden md:inline-flex qala-chip px-3.5 py-2 text-[13.5px] shrink-0 text-[#6F6A63]"
           >
             <span>{t.allCategories}</span>
             <ChevronRight size={14} strokeWidth={1.5} />
@@ -234,10 +203,10 @@ export default function HomePage() {
                 className="group flex flex-col items-center gap-1.5 shrink-0 w-[66px] sm:w-[76px] cursor-pointer qala-press"
               >
                 <div
-                  className={`relative w-[64px] h-[64px] sm:w-[72px] sm:h-[72px] rounded-full p-[3px] bg-[#FFFFFF] transition-all ${
+                  className={`relative w-[64px] h-[64px] sm:w-[72px] sm:h-[72px] rounded-full p-[3px] bg-[#FAF8F5] transition-all ${
                     isViewed
-                      ? 'ring-2 ring-[#D1D5DB]'
-                      : 'ring-2 ring-[#111111]'
+                      ? 'ring-2 ring-[#D5CEC4]'
+                      : 'ring-2 ring-[#141414]'
                   }`}
                 >
                   <img
@@ -315,7 +284,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('groceries');
                 }}
-                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={groceriesCat.image}
@@ -324,14 +293,14 @@ export default function HomePage() {
                 />
                 <div className="absolute inset-0 p-3.5 md:p-4 flex flex-col justify-between">
                   <div className="space-y-1.5">
-                    <h2 className="text-[18px] md:text-[20px] font-bold text-[#111111] leading-tight">
+                    <h2 className="text-[18px] md:text-[20px] font-bold text-[#141414] leading-tight">
                       {pickText(lang, groceriesCat.nameRu, groceriesCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#111111] text-[11px] font-semibold shadow-xs">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[11px] font-semibold shadow-xs">
                       {pickText(lang, groceriesCat.badgeRu, groceriesCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#6B7280] font-medium max-w-[108px] leading-snug">
+                  <p className="text-[12px] text-[#6F6A63] font-medium max-w-[108px] leading-snug">
                     {pickText(lang, groceriesCat.subtitleRu, groceriesCat.subtitleKz)}
                   </p>
                 </div>
@@ -470,19 +439,19 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* HORIZONTAL PROMO BANNER (Section 5.1 & imageоо.jpeg: "Скидка 20% на первый заказ • Промокод: QALA20") */}
+      {/* HORIZONTAL PROMO BANNER */}
       {mainBanner && (
         <section aria-label="Promo">
-          <div className="relative rounded-[16px] bg-[#F3F4F6] border border-[#E5E7EB] overflow-hidden flex items-center justify-between p-4 md:px-7 md:py-5 min-h-[88px] md:min-h-[116px]">
+          <div className="relative rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] overflow-hidden flex items-center justify-between p-4 md:px-7 md:py-5 min-h-[88px] md:min-h-[116px]">
             <img
               src={mainBanner.image}
               alt="QALA Express Delivery"
               className="absolute right-0 top-0 h-full w-[52%] md:w-[42%] object-cover object-top opacity-90 pointer-events-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F3F4F6] via-[#F3F4F6]/95 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#F3EFEA] via-[#F3EFEA]/95 to-transparent pointer-events-none" />
 
             <div className="relative z-10 max-w-[65%] sm:max-w-[68%]">
-              <h2 className="text-[15.5px] md:text-[20px] font-bold text-[#111111] leading-snug">
+              <h2 className="text-[15.5px] md:text-[20px] font-bold text-[#141414] leading-snug">
                 {pickText(lang, mainBanner.titleRu, mainBanner.titleKz)}
               </h2>
               <button
@@ -492,7 +461,7 @@ export default function HomePage() {
                   setCopiedPromo(true);
                   setTimeout(() => setCopiedPromo(false), 2000);
                 }}
-                className="text-[12px] md:text-[13.5px] text-[#6B7280] hover:text-[#111111] mt-1 inline-flex items-center gap-1.5 text-left cursor-pointer"
+                className="text-[12px] md:text-[13.5px] text-[#6F6A63] hover:text-[#141414] mt-1 inline-flex items-center gap-1.5 text-left cursor-pointer"
               >
                 <span>{pickText(lang, mainBanner.subtitleRu, mainBanner.subtitleKz)}</span>
                 {copiedPromo && (
@@ -506,7 +475,7 @@ export default function HomePage() {
             <Link
               href={`/${lang}${mainBanner.targetUrl || '/restaurants'}`}
               id="promo-order-cta"
-              className="relative z-10 px-4 md:px-6 py-2 md:py-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#111111] text-[#111111] hover:text-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] text-[13px] md:text-[14px] font-semibold shadow-sm transition-all shrink-0"
+              className="relative z-10 px-4 md:px-6 py-2 md:py-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-[13px] md:text-[14px] font-semibold shadow-sm transition-all shrink-0"
             >
               {pickText(lang, mainBanner.ctaRu, mainBanner.ctaKz)}
             </Link>
@@ -518,14 +487,14 @@ export default function HomePage() {
       <section aria-labelledby="recommended-heading" className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <h2 id="recommended-heading" className="text-[18px] md:text-[22px] font-bold text-[#111111]">
+            <h2 id="recommended-heading" className="text-[18px] md:text-[22px] font-bold text-[#141414]">
               {t.recommendedForYou}
             </h2>
             {activeTag && (
               <button
                 type="button"
                 onClick={() => setActiveTag('')}
-                className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11.5px] font-medium cursor-pointer"
+                className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-medium cursor-pointer"
               >
                 × {quickTags.find((x) => x.id === activeTag)?.label}
               </button>
@@ -533,7 +502,7 @@ export default function HomePage() {
           </div>
           <Link
             href={`/${lang}/search`}
-            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[#6B7280] hover:text-[#111111]"
+            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[#6F6A63] hover:text-[#141414]"
           >
             <span>{t.seeAll}</span>
             <ChevronRight size={16} strokeWidth={1.5} />
@@ -565,8 +534,26 @@ export default function HomePage() {
           onViewed={(id) =>
             setViewedStories((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
           }
-          onAction={(story) => {
-            if (story.targetCategory) {
+          onAction={async (story) => {
+            if (story.targetStoreSlug) {
+              openStoreSheet(story.targetStoreSlug);
+              if (story.targetProductId) {
+                try {
+                  const res = await fetch(`/api/v1/stores/${encodeURIComponent(story.targetStoreSlug)}`);
+                  if (res.ok) {
+                    const stData = await res.json();
+                    const prod = (stData.products || []).find(
+                      (p: { id: string }) => p.id === story.targetProductId
+                    );
+                    if (prod) {
+                      openProductModal(prod, stData);
+                    }
+                  }
+                } catch {
+                  // StoreSheet is already open as fallback
+                }
+              }
+            } else if (story.targetCategory) {
               openCategorySheet(story.targetCategory);
             } else {
               router.push(story.href);
