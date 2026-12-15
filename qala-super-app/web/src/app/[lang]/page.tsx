@@ -211,7 +211,8 @@ export default function HomePage() {
                 {col.label}
               </span>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 
