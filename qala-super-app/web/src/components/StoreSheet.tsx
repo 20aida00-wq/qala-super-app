@@ -183,10 +183,10 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={handleClose}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111111] text-[13px] font-semibold cursor-pointer qala-press"
+              className="p-1.5 -ml-1.5 text-[#111111] hover:opacity-70 cursor-pointer qala-press"
+              aria-label="Back"
             >
-              <ArrowLeft size={16} strokeWidth={1.75} />
-              <span>{lang === 'kz' ? 'Артқа' : 'Назад'}</span>
+              <ArrowLeft size={21} strokeWidth={1.85} />
             </button>
 
             {store && (
@@ -195,17 +195,17 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               </span>
             )}
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               {store && (
                 <button
                   type="button"
                   onClick={() => toggleFavoriteStore(store.slug)}
-                  className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111111] cursor-pointer qala-press"
+                  className="p-1.5 text-[#111111] hover:opacity-70 cursor-pointer qala-press"
                   aria-label={t.favorites}
                 >
                   <Heart
-                    size={16}
-                    strokeWidth={1.75}
+                    size={19}
+                    strokeWidth={1.8}
                     className={isFav ? 'fill-[#111111] text-[#111111]' : ''}
                   />
                 </button>
@@ -213,10 +213,10 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={closeAllSheets}
-                className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111111] cursor-pointer"
+                className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer"
                 aria-label="Close all"
               >
-                <X size={17} strokeWidth={1.75} />
+                <X size={21} strokeWidth={1.85} />
               </button>
             </div>
           </div>

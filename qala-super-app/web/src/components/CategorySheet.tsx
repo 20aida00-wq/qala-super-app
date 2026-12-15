@@ -171,15 +171,15 @@ export function CategorySheet({ lang }: { lang: Lang }) {
             <div className="w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto mb-3" />
 
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 {categorySheetSlug && (
                   <button
                     type="button"
                     onClick={() => setCategorySheetSlug(null)}
-                    className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111111] shrink-0 cursor-pointer transition-colors qala-press"
+                    className="p-1.5 -ml-1.5 text-[#111111] hover:opacity-70 shrink-0 cursor-pointer transition-opacity qala-press"
                     aria-label={t.allCategories}
                   >
-                    <ArrowLeft size={17} strokeWidth={1.75} />
+                    <ArrowLeft size={21} strokeWidth={1.85} />
                   </button>
                 )}
                 <div className="min-w-0">
@@ -219,10 +219,10 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111111] cursor-pointer transition-colors"
+                  className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer transition-opacity"
                   aria-label="Close"
                 >
-                  <X size={18} strokeWidth={1.75} />
+                  <X size={21} strokeWidth={1.85} />
                 </button>
               </div>
             </div>

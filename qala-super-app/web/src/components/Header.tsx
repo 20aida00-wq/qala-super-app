@@ -15,7 +15,6 @@ import {
   User,
   AlertTriangle,
   Clock,
-  ArrowUpRight,
 } from 'lucide-react';
 import { QalaLogo } from './QalaLogo';
 import { useQala } from '@/context/QalaContext';
@@ -120,71 +119,15 @@ export function Header({ lang }: { lang: Lang }) {
     }
   };
 
-  const switchLangHref = (targetLang: Lang) => {
-    if (!pathname) return `/${targetLang}`;
-    const segments = pathname.split('/');
-    if (segments[1] === 'ru' || segments[1] === 'kz') {
-      segments[1] = targetLang;
-      return segments.join('/') || `/${targetLang}`;
-    }
-    return `/${targetLang}`;
-  };
-
   const isCategoriesActive = isCategorySheetOpen || pathname?.includes('/categories');
   const inAppNotifications = notifications.filter((n) => n.channel === 'in_app');
 
+  if (pathname?.includes('/profile')) {
+    return null;
+  }
+
   return (
     <>
-      {/* Slim Monochrome Ecosystem Switcher Strip (for seamless Super App module navigation) */}
-      <div className="hidden md:block bg-[#F3F4F6] border-b border-[#E5E7EB] text-[12px]">
-        <div className="qala-container h-8 flex items-center justify-between">
-          <div className="flex items-center gap-4 text-[#6B7280]">
-            <span className="font-semibold text-[#111111]">{t.cityAbay}</span>
-            <span>•</span>
-            <span>Экспресс-доставка от 12 мин</span>
-          </div>
-          <nav aria-label="QALA Ecosystem" className="flex items-center gap-4">
-            <span className="text-[#6B7280]">{t.ecosystemLabel}</span>
-            <Link
-              href={`/${lang}`}
-              className="font-semibold text-[#111111] hover:underline"
-            >
-              {t.clientApp}
-            </Link>
-            <Link
-              href="/partner"
-              className="text-[#6B7280] hover:text-[#111111] transition-colors inline-flex items-center gap-0.5"
-            >
-              {t.partnerCabinet}
-              <ArrowUpRight size={12} strokeWidth={1.5} />
-            </Link>
-            <Link
-              href="/courier"
-              className="text-[#6B7280] hover:text-[#111111] transition-colors inline-flex items-center gap-0.5"
-            >
-              {t.courierModule}
-              <ArrowUpRight size={12} strokeWidth={1.5} />
-            </Link>
-            <Link
-              href="/admin"
-              className="text-[#6B7280] hover:text-[#111111] transition-colors inline-flex items-center gap-0.5"
-            >
-              {t.superAdmin}
-              <ArrowUpRight size={12} strokeWidth={1.5} />
-            </Link>
-            <a
-              href="/api/docs"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[#6B7280] hover:text-[#111111] transition-colors inline-flex items-center gap-0.5"
-            >
-              {t.apiDocs}
-              <ArrowUpRight size={12} strokeWidth={1.5} />
-            </a>
-          </nav>
-        </div>
-      </div>
-
       {/* Out-of-zone warning banner (Section 6 Edge Case) */}
       {!address.inZone && (
         <div className="bg-[#111111] text-[#FFFFFF] text-[13px] py-2.5 px-4">
@@ -455,32 +398,8 @@ export function Header({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* RIGHT: Mobile RU/KZ + Notifications Bell + Desktop controls */}
+          {/* RIGHT: Notifications Bell + Desktop controls */}
           <div className="flex items-center gap-1.5 lg:gap-3 shrink-0">
-            {/* Compact Mobile RU / KZ Switcher */}
-            <div
-              className="md:hidden inline-flex items-center p-0.5 rounded-[9px] bg-[#F3F4F6] text-[11px] font-bold"
-              role="group"
-              aria-label="Language switcher"
-            >
-              <Link
-                href={switchLangHref('ru')}
-                className={`px-2 py-1 rounded-[7px] transition-colors ${
-                  lang === 'ru' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#6B7280]'
-                }`}
-              >
-                RU
-              </Link>
-              <Link
-                href={switchLangHref('kz')}
-                className={`px-2 py-1 rounded-[7px] transition-colors ${
-                  lang === 'kz' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#6B7280]'
-                }`}
-              >
-                KZ
-              </Link>
-            </div>
-
             {/* Notification Bell (Section 4.2: right side on mobile WITHOUT duplicate search icon!) */}
             <div ref={notifRef} className="relative">
               <button
@@ -547,30 +466,6 @@ export function Header({ lang }: { lang: Lang }) {
                   )}
                 </div>
               )}
-            </div>
-
-            {/* Desktop RU / KZ Switcher (Section 3 & 4.1) */}
-            <div
-              className="hidden md:inline-flex items-center p-1 rounded-[11px] bg-[#F3F4F6] text-[12px] font-semibold"
-              role="group"
-              aria-label="Language switcher"
-            >
-              <Link
-                href={switchLangHref('ru')}
-                className={`px-2.5 py-1 rounded-[8px] transition-colors ${
-                  lang === 'ru' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#6B7280] hover:text-[#111111]'
-                }`}
-              >
-                RU
-              </Link>
-              <Link
-                href={switchLangHref('kz')}
-                className={`px-2.5 py-1 rounded-[8px] transition-colors ${
-                  lang === 'kz' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#6B7280] hover:text-[#111111]'
-                }`}
-              >
-                KZ
-              </Link>
             </div>
 
             {/* Desktop Profile / Sign In Button */}
