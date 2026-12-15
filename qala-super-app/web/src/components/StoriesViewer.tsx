@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import type { Lang } from '@/lib/types';
 
@@ -77,7 +78,7 @@ export function StoriesViewer({
     return () => clearInterval(interval);
   }, [isOpen, paused, activeIndex, stories.length, onClose]);
 
-  if (!isOpen || !currentStory) return null;
+  if (!isOpen || !currentStory || typeof document === 'undefined') return null;
 
   const goPrev = () => {
     if (activeIndex > 0) {
@@ -119,9 +120,9 @@ export function StoriesViewer({
     touchStartY.current = null;
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[70] bg-[#000000] flex items-center justify-center qala-animate-in"
+      className="fixed inset-0 z-[100] bg-[#000000] flex items-center justify-center"
       role="dialog"
       aria-modal="true"
       aria-label={currentStory.label}
@@ -207,6 +208,7 @@ export function StoriesViewer({
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
