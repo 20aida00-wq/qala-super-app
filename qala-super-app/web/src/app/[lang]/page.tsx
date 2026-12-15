@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronRight, Percent, Search, SlidersHorizontal, Check } from 'lucide-react';
 import { StoreCard } from '@/components/StoreCard';
-import { useQala } from '@/context/QalaContext';
 import { normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Banner, Category, Store } from '@/lib/types';
@@ -15,7 +14,6 @@ export default function HomePage() {
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
   const router = useRouter();
-  const { openCategorySheet } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -135,7 +133,7 @@ export default function HomePage() {
           value={mobileQuery}
           onChange={(e) => setMobileQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
-          className="w-full h-11 pl-10 pr-12 rounded-[14px] bg-[#F3F4F6] text-[16px] md:text-[14px] text-[#111111] placeholder-[#6B7280] focus:bg-[#FFFFFF] focus:border focus:border-[#111111] focus:outline-none"
+          className="w-full h-11 pl-10 pr-12 rounded-[14px] bg-[#F3F4F6] text-[14px] text-[#111111] placeholder-[#6B7280] focus:bg-[#FFFFFF] focus:border focus:border-[#111111] focus:outline-none"
         />
         <Link
           href={`/${lang}/search`}
@@ -164,37 +162,23 @@ export default function HomePage() {
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => openCategorySheet(null)}
+          <Link
+            href={`/${lang}/categories`}
             className="hidden md:inline-flex qala-chip px-3.5 py-2 text-[13.5px] shrink-0 text-[#6B7280]"
           >
             <span>{t.allCategories}</span>
             <ChevronRight size={14} strokeWidth={1.5} />
-          </button>
+          </Link>
         </div>
 
         {/* Circular Collections Row */}
         <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-6 overflow-x-auto no-scrollbar pt-1">
-          {circularCollections.map((col) => {
-            const catMap: Record<string, string> = {
-              coffee: 'coffee',
-              pharmacy: 'pharmacy',
-              pets: 'pets',
-            };
-            const targetCat = catMap[col.id];
-            return (
-              <Link
-                key={col.id}
-                href={col.href}
-                onClick={(e) => {
-                  if (targetCat) {
-                    e.preventDefault();
-                    openCategorySheet(targetCat);
-                  }
-                }}
-                className="group flex flex-col items-center gap-1.5 shrink-0 w-[64px] sm:w-[74px] qala-press"
-              >
+          {circularCollections.map((col) => (
+            <Link
+              key={col.id}
+              href={col.href}
+              className="group flex flex-col items-center gap-1.5 shrink-0 w-[64px] sm:w-[74px]"
+            >
               <div className="relative w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] rounded-full p-[2.5px] border border-[#E5E7EB] group-hover:border-[#111111] transition-colors bg-[#FFFFFF]">
                 <img
                   src={col.image}
@@ -233,10 +217,6 @@ export default function HomePage() {
               <Link
                 href={`/${lang}/restaurants`}
                 id="bento-restaurants-card"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openCategorySheet('restaurants');
-                }}
                 className="col-span-2 relative h-[154px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
               >
                 <img
@@ -266,11 +246,7 @@ export default function HomePage() {
               <Link
                 href={`/${lang}/groceries`}
                 id="bento-groceries-card"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openCategorySheet('groceries');
-                }}
-                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all"
               >
                 <img
                   src={groceriesCat.image}
@@ -298,11 +274,7 @@ export default function HomePage() {
               <Link
                 href={`/${lang}/coffee`}
                 id="bento-coffee-card"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openCategorySheet('coffee');
-                }}
-                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all"
               >
                 <img
                   src={coffeeCat.image}
@@ -330,11 +302,7 @@ export default function HomePage() {
             {pharmacyCat && (
               <Link
                 href={`/${lang}/pharmacy`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  openCategorySheet('pharmacy');
-                }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all"
               >
                 <img
                   src={pharmacyCat.image}
@@ -361,11 +329,7 @@ export default function HomePage() {
             {petsCat && (
               <Link
                 href={`/${lang}/pets`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  openCategorySheet('pets');
-                }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all"
               >
                 <img
                   src={petsCat.image}
@@ -394,11 +358,7 @@ export default function HomePage() {
               <Link
                 href={`/${lang}/flowers`}
                 id="bento-flowers-card"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openCategorySheet('flowers');
-                }}
-                className="col-span-2 relative h-[144px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="col-span-2 relative h-[144px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all"
               >
                 <img
                   src={flowersCat.image}
@@ -502,11 +462,21 @@ export default function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 qala-animate-in">
-            {filteredStores.map((st) => (
-              <StoreCard key={st.slug} store={st} lang={lang} />
-            ))}
-          </div>
+          <>
+            {/* Compact horizontal preview row on Mobile matching imageоо.jpeg bottom cards */}
+            <div className="grid grid-cols-1 sm:hidden gap-2.5 mb-2 qala-animate-in">
+              {filteredStores.slice(0, 2).map((st) => (
+                <StoreCard key={`compact-${st.slug}`} store={st} lang={lang} compact />
+              ))}
+            </div>
+
+            {/* Full Store Grid (4 in row on Desktop >=1280px, 2 on Tablet, 1–2 on Mobile) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 qala-animate-in">
+              {filteredStores.map((st) => (
+                <StoreCard key={st.slug} store={st} lang={lang} />
+              ))}
+            </div>
+          </>
         )}
       </section>
     </div>
