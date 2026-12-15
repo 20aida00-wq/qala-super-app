@@ -70,6 +70,11 @@ interface QalaContextValue {
   productModal: ActiveProductModalState | null;
   openProductModal: (product: Product, store: ActiveProductModalState['store']) => void;
   closeProductModal: () => void;
+  isCategorySheetOpen: boolean;
+  categorySheetSlug: string | null;
+  openCategorySheet: (slug?: string | null) => void;
+  closeCategorySheet: () => void;
+  setCategorySheetSlug: (slug: string | null) => void;
 
   // Live Orders & Notifications
   activeOrders: Order[];
@@ -110,6 +115,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   const [authRedirectTarget, setAuthRedirectTarget] = useState<string | null>(null);
   const [isAddressModalOpen, setAddressModalOpen] = useState(false);
   const [productModal, setProductModal] = useState<ActiveProductModalState | null>(null);
+  const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
+  const [categorySheetSlug, setCategorySheetSlug] = useState<string | null>(null);
 
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -485,6 +492,15 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setProductModal(null);
   }, []);
 
+  const openCategorySheet = useCallback((slug: string | null = null) => {
+    setCategorySheetSlug(slug);
+    setIsCategorySheetOpen(true);
+  }, []);
+
+  const closeCategorySheet = useCallback(() => {
+    setIsCategorySheetOpen(false);
+  }, []);
+
   const value = useMemo<QalaContextValue>(
     () => ({
       user,
@@ -515,6 +531,11 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       productModal,
       openProductModal,
       closeProductModal,
+      isCategorySheetOpen,
+      categorySheetSlug,
+      openCategorySheet,
+      closeCategorySheet,
+      setCategorySheetSlug,
       activeOrders,
       notifications,
       unreadNotificationsCount,
@@ -549,6 +570,10 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       productModal,
       openProductModal,
       closeProductModal,
+      isCategorySheetOpen,
+      categorySheetSlug,
+      openCategorySheet,
+      closeCategorySheet,
       activeOrders,
       notifications,
       unreadNotificationsCount,

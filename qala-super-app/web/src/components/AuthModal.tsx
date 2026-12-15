@@ -99,12 +99,13 @@ export function AuthModal({ lang }: { lang: Lang }) {
     <AnimatedOverlay open={isAuthModalOpen} onClose={closeAuthModal} variant="modal">
       {(visible) => (
         <div
-          className={`bg-[#FFFFFF] w-full md:max-w-[440px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FFFFFF] w-full md:max-w-[440px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 pt-3 md:pt-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
           }`}
         >
+        <div className="md:hidden w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto" />
         <div className="flex items-center justify-between">
           <QalaLogo size="sm" />
           <button

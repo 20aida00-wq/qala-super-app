@@ -195,7 +195,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
         </div>
 
         {/* Bottom Stepper (- 1 +) + Black CTA "Добавить • [цена] ₸" */}
-        <div className="p-4 border-t border-[#E5E7EB] bg-[#FFFFFF] flex items-center gap-3">
+        <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-[#FFFFFF] flex items-center gap-3">
           {canAdd && (
             <div className="inline-flex items-center h-12 rounded-[13px] bg-[#F3F4F6] px-1.5 shrink-0">
               <button
