@@ -57,56 +57,95 @@ export default function HomePage() {
     { id: 'asian', label: t.tags.asian },
   ];
 
-  // Instagram-style Circular Stories (10s fullscreen rectangular photo -> direct jump to promo product)
+  // Instagram-style Circular Stories (each category has its own slides; 3D cube rotates between categories)
   const stories: StoryItem[] = [
     {
       id: 'discounts',
       label: t.tags.discounts,
       image: '/images/food-pizza.jpg',
-      storyImage: '/images/food-pizza.jpg',
-      href: `/${lang}/search?discount=true`,
       hasPercentBadge: true,
-      targetStoreSlug: 'dodo-pizza',
-      targetProductId: 'p-dodo-1',
+      slides: [
+        {
+          id: 'discounts-1',
+          image: '/images/food-pizza.jpg',
+          href: `/${lang}/search?discount=true`,
+          targetStoreSlug: 'dodo-pizza',
+          targetProductId: 'p-dodo-1',
+        },
+        {
+          id: 'discounts-2',
+          image: '/images/bento-restaurants.jpg',
+          href: `/${lang}/search?discount=true`,
+          targetStoreSlug: 'dodo-pizza',
+          targetProductId: 'p-dodo-4',
+        },
+      ],
     },
     {
       id: 'breakfast',
       label: t.tags.breakfast,
       image: '/images/food-breakfast.jpg',
-      storyImage: '/images/food-breakfast.jpg',
-      href: `/${lang}/search?tag=breakfast`,
       hasPercentBadge: false,
-      targetStoreSlug: 'paul-bakery',
-      targetProductId: 'p-paul-5',
+      slides: [
+        {
+          id: 'breakfast-1',
+          image: '/images/food-breakfast.jpg',
+          href: `/${lang}/search?tag=breakfast`,
+          targetStoreSlug: 'paul-bakery',
+          targetProductId: 'p-paul-5',
+        },
+        {
+          id: 'breakfast-2',
+          image: '/images/food-bakery.jpg',
+          href: `/${lang}/search?tag=breakfast`,
+          targetStoreSlug: 'paul-bakery',
+          targetProductId: 'p-paul-1',
+        },
+      ],
     },
     {
       id: 'coffee',
       label: t.tags.coffee,
       image: '/images/bento-coffee.jpg',
-      storyImage: '/images/bento-coffee.jpg',
-      href: `/${lang}/coffee`,
       hasPercentBadge: false,
-      targetStoreSlug: 'paul-bakery',
-      targetProductId: 'p-paul-4',
+      slides: [
+        {
+          id: 'coffee-1',
+          image: '/images/bento-coffee.jpg',
+          href: `/${lang}/coffee`,
+          targetStoreSlug: 'paul-bakery',
+          targetProductId: 'p-paul-4',
+        },
+      ],
     },
     {
       id: 'pharmacy',
       label: lang === 'kz' ? 'Дәріхана' : 'Аптека',
       image: '/images/cat-pharmacy.jpg',
-      storyImage: '/images/cat-pharmacy.jpg',
-      href: `/${lang}/pharmacy`,
       hasPercentBadge: false,
-      targetStoreSlug: 'europharma',
-      targetProductId: 'p-pharma-1',
+      slides: [
+        {
+          id: 'pharmacy-1',
+          image: '/images/cat-pharmacy.jpg',
+          href: `/${lang}/pharmacy`,
+          targetStoreSlug: 'europharma',
+          targetProductId: 'p-pharma-1',
+        },
+      ],
     },
     {
       id: 'pets',
       label: lang === 'kz' ? 'Зоотауарлар' : 'Зоотовары',
       image: '/images/cat-pets.jpg',
-      storyImage: '/images/cat-pets.jpg',
-      href: `/${lang}/pets`,
       hasPercentBadge: false,
-      targetCategory: 'pets',
+      slides: [
+        {
+          id: 'pets-1',
+          image: '/images/cat-pets.jpg',
+          href: `/${lang}/pets`,
+          targetCategory: 'pets',
+        },
+      ],
     },
   ];
 
@@ -574,16 +613,16 @@ export default function HomePage() {
           onViewed={(id) =>
             setViewedStories((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
           }
-          onAction={async (story) => {
-            if (story.targetStoreSlug) {
-              openStoreSheet(story.targetStoreSlug);
-              if (story.targetProductId) {
+          onAction={async (slide) => {
+            if (slide.targetStoreSlug) {
+              openStoreSheet(slide.targetStoreSlug);
+              if (slide.targetProductId) {
                 try {
-                  const res = await fetch(`/api/v1/stores/${encodeURIComponent(story.targetStoreSlug)}`);
+                  const res = await fetch(`/api/v1/stores/${encodeURIComponent(slide.targetStoreSlug)}`);
                   if (res.ok) {
                     const stData = await res.json();
                     const prod = (stData.products || []).find(
-                      (p: { id: string }) => p.id === story.targetProductId
+                      (p: { id: string }) => p.id === slide.targetProductId
                     );
                     if (prod) {
                       openProductModal(prod, stData);
@@ -593,10 +632,10 @@ export default function HomePage() {
                   // StoreSheet is already open as fallback
                 }
               }
-            } else if (story.targetCategory) {
-              openCategorySheet(story.targetCategory);
+            } else if (slide.targetCategory) {
+              openCategorySheet(slide.targetCategory);
             } else {
-              router.push(story.href);
+              router.push(slide.href);
             }
           }}
         />
