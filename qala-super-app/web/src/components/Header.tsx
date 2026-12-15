@@ -39,6 +39,8 @@ export function Header({ lang }: { lang: Lang }) {
     notifications,
     unreadNotificationsCount,
     markAllNotificationsRead,
+    openCategorySheet,
+    isCategorySheetOpen,
   } = useQala();
 
   const [query, setQuery] = useState('');
@@ -128,7 +130,7 @@ export function Header({ lang }: { lang: Lang }) {
     return `/${targetLang}`;
   };
 
-  const isCategoriesActive = pathname?.includes('/categories');
+  const isCategoriesActive = isCategorySheetOpen || pathname?.includes('/categories');
   const inAppNotifications = notifications.filter((n) => n.channel === 'in_app');
 
   return (
@@ -241,10 +243,11 @@ export function Header({ lang }: { lang: Lang }) {
             </button>
 
             {/* Desktop Categories Button */}
-            <Link
-              href={`/${lang}/categories`}
+            <button
+              type="button"
               id="desktop-categories-btn"
-              className={`hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] text-[14px] font-semibold transition-colors ${
+              onClick={() => openCategorySheet(null)}
+              className={`hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] text-[14px] font-semibold transition-colors cursor-pointer qala-press ${
                 isCategoriesActive
                   ? 'bg-[#111111] text-[#FFFFFF]'
                   : 'bg-[#F3F4F6] text-[#111111] hover:border hover:border-[#111111]'
@@ -252,7 +255,7 @@ export function Header({ lang }: { lang: Lang }) {
             >
               <LayoutGrid size={17} strokeWidth={1.5} />
               <span>{t.categories}</span>
-            </Link>
+            </button>
 
             {/* Desktop Address Selector */}
             <button
@@ -452,8 +455,32 @@ export function Header({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* RIGHT: Notifications Bell (mobile & desktop) + RU/KZ + Profile + Contrast Cart (desktop) */}
-          <div className="flex items-center gap-2 lg:gap-3 shrink-0">
+          {/* RIGHT: Mobile RU/KZ + Notifications Bell + Desktop controls */}
+          <div className="flex items-center gap-1.5 lg:gap-3 shrink-0">
+            {/* Compact Mobile RU / KZ Switcher */}
+            <div
+              className="md:hidden inline-flex items-center p-0.5 rounded-[9px] bg-[#F3F4F6] text-[11px] font-bold"
+              role="group"
+              aria-label="Language switcher"
+            >
+              <Link
+                href={switchLangHref('ru')}
+                className={`px-2 py-1 rounded-[7px] transition-colors ${
+                  lang === 'ru' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#6B7280]'
+                }`}
+              >
+                RU
+              </Link>
+              <Link
+                href={switchLangHref('kz')}
+                className={`px-2 py-1 rounded-[7px] transition-colors ${
+                  lang === 'kz' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#6B7280]'
+                }`}
+              >
+                KZ
+              </Link>
+            </div>
+
             {/* Notification Bell (Section 4.2: right side on mobile WITHOUT duplicate search icon!) */}
             <div ref={notifRef} className="relative">
               <button
@@ -477,7 +504,7 @@ export function Header({ lang }: { lang: Lang }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-12 w-[320px] sm:w-[360px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] shadow-xl p-4 z-50 qala-animate-in">
+                <div className="absolute right-0 top-12 w-[min(340px,calc(100vw-24px))] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] shadow-xl p-4 z-50 qala-animate-in">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[15px] font-bold text-[#111111]">{t.notifications}</span>
                     {user && (

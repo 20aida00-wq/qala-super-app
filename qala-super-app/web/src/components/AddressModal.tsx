@@ -143,23 +143,26 @@ export function AddressModal({ lang }: { lang: Lang }) {
           }`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB]">
-            <div>
-              <h2 id="address-modal-title" className="text-[18px] font-bold text-[#111111]">
-                {t.selectAddressTitle}
-              </h2>
-              <p className="text-[12px] text-[#6B7280]">
-                {t.cityAbay} • Передвигайте карту для точной точки
-              </p>
+          <div className="px-5 pt-2.5 pb-4 md:pt-4 border-b border-[#E5E7EB]">
+            <div className="md:hidden w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto mb-2.5" />
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 id="address-modal-title" className="text-[18px] font-bold text-[#111111]">
+                  {t.selectAddressTitle}
+                </h2>
+                <p className="text-[12px] text-[#6B7280]">
+                  {t.cityAbay} • Передвигайте карту для точной точки
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAddressModalOpen(false)}
+                className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center cursor-pointer transition-colors"
+                aria-label="Close"
+              >
+                <X size={18} strokeWidth={1.5} />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setAddressModalOpen(false)}
-              className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center cursor-pointer transition-colors"
-              aria-label="Close"
-            >
-              <X size={18} strokeWidth={1.5} />
-            </button>
           </div>
 
           <div className="p-5 overflow-y-auto space-y-4">
@@ -291,7 +294,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="p-5 pt-3 border-t border-[#E5E7EB]">
+          <div className="p-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] border-t border-[#E5E7EB]">
             <button
               type="button"
               id="confirm-address-btn"

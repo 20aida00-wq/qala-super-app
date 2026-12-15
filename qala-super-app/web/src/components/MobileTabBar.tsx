@@ -12,11 +12,19 @@ import type { Lang } from '@/lib/types';
 export function MobileTabBar({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const pathname = usePathname();
-  const { totalCartCount, activeOrders, user, openAuthModal } = useQala();
+  const {
+    totalCartCount,
+    activeOrders,
+    user,
+    openAuthModal,
+    isCategorySheetOpen,
+    openCategorySheet,
+    closeCategorySheet,
+  } = useQala();
 
   const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
   const isSearch = pathname?.startsWith(`/${lang}/search`);
-  const isCategories = pathname?.startsWith(`/${lang}/categories`);
+  const isCategories = isCategorySheetOpen || pathname?.startsWith(`/${lang}/categories`);
   const isCart = pathname?.startsWith(`/${lang}/cart`);
   const isProfile = pathname?.startsWith(`/${lang}/profile`);
   const isTrackingPage = pathname?.includes('/orders/');
@@ -45,7 +53,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
         <Link
           href={`/${lang}/orders/${latestActiveOrder.id}`}
           id="floating-active-order-pill"
-          className="fixed z-40 left-4 right-4 bottom-[74px] md:left-auto md:right-6 md:bottom-6 md:w-[360px] bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3 shadow-2xl flex items-center justify-between gap-3 transition-all"
+          className="fixed z-40 left-4 right-4 bottom-[calc(74px+env(safe-area-inset-bottom))] md:left-auto md:right-6 md:bottom-6 md:w-[360px] bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3 shadow-2xl flex items-center justify-between gap-3 transition-all qala-press"
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-full bg-[#FFFFFF]/12 flex items-center justify-center shrink-0 relative">
@@ -80,14 +88,15 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           <Link
             href={`/${lang}`}
             id="tab-home"
+            onClick={closeCategorySheet}
             className={`flex flex-col items-center justify-center gap-0.5 ${
-              isHome ? 'text-[#111111]' : 'text-[#6B7280]'
+              isHome && !isCategorySheetOpen ? 'text-[#111111]' : 'text-[#6B7280]'
             }`}
           >
             <Home
               size={21}
-              strokeWidth={isHome ? 2 : 1.5}
-              className={isHome ? 'fill-[#111111] text-[#111111]' : ''}
+              strokeWidth={isHome && !isCategorySheetOpen ? 2 : 1.5}
+              className={isHome && !isCategorySheetOpen ? 'fill-[#111111] text-[#111111]' : ''}
             />
             <span className="text-[10.5px] font-medium truncate max-w-full">{t.home}</span>
           </Link>
@@ -96,6 +105,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           <Link
             href={`/${lang}/search`}
             id="tab-search"
+            onClick={closeCategorySheet}
             className={`flex flex-col items-center justify-center gap-0.5 ${
               isSearch ? 'text-[#111111]' : 'text-[#6B7280]'
             }`}
@@ -104,27 +114,24 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             <span className="text-[10.5px] font-medium truncate max-w-full">{t.search}</span>
           </Link>
 
-          {/* 3. Categories — Central raised 48px #111111 circular button lifted 8px (-translate-y-2) */}
-          <Link
-            href={`/${lang}/categories`}
+          {/* 3. Categories — Central raised 48px #111111 circular button opens slide-up CategorySheet */}
+          <button
+            type="button"
             id="tab-categories-center"
-            className="flex flex-col items-center justify-center"
+            onClick={() => openCategorySheet(null)}
+            className="flex flex-col items-center justify-center cursor-pointer"
           >
             <span
-              className={`w-[48px] h-[48px] rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center -translate-y-2.5 shadow-lg ring-4 ring-[#FFFFFF] transition-transform active:scale-95 ${
-                isCategories ? 'ring-[#E5E7EB]' : ''
+              className={`w-[48px] h-[48px] rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center -translate-y-2.5 shadow-lg ring-4 ring-[#FFFFFF] transition-transform active:scale-90 ${
+                isCategories ? 'scale-105 ring-[#E5E7EB]' : ''
               }`}
             >
               <LayoutGrid size={21} strokeWidth={1.75} className="fill-[#FFFFFF]/15" />
             </span>
-            <span
-              className={`text-[10.5px] font-semibold -mt-2 truncate max-w-full ${
-                isCategories ? 'text-[#111111]' : 'text-[#111111]'
-              }`}
-            >
+            <span className="text-[10.5px] font-semibold -mt-2 truncate max-w-full text-[#111111]">
               {t.categories}
             </span>
-          </Link>
+          </button>
 
           {/* 4. Cart with black circular counter */}
           <Link

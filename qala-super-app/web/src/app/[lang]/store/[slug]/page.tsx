@@ -231,7 +231,7 @@ export default function StoreDetailPage() {
               value={menuQuery}
               onChange={(e) => setMenuQuery(e.target.value)}
               placeholder={t.searchInsideStore}
-              className="w-full h-11 pl-10 pr-4 rounded-[13px] bg-[#F3F4F6] text-[14px] text-[#111111] placeholder-[#6B7280] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
+              className="w-full h-11 pl-10 pr-4 rounded-[13px] bg-[#F3F4F6] text-[16px] md:text-[14px] text-[#111111] placeholder-[#6B7280] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
             />
           </div>
 
@@ -373,7 +373,7 @@ export default function StoreDetailPage() {
 
       {/* Store Mini Cart Floating Bar when user has items from this store */}
       {storeBucketCount > 0 && (
-        <div className="sticky bottom-[70px] md:bottom-6 z-30 flex justify-center pointer-events-none">
+        <div className="sticky bottom-[calc(70px+env(safe-area-inset-bottom))] md:bottom-6 z-30 flex justify-center pointer-events-none">
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
