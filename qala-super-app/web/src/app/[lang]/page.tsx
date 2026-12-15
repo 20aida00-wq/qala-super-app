@@ -3,11 +3,10 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronRight, Percent, Search, SlidersHorizontal, Check } from 'lucide-react';
-import { StoreCard } from '@/components/StoreCard';
+import { ChevronRight, Percent, Search, SlidersHorizontal, Check, Star } from 'lucide-react';
 import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
 import { useQala } from '@/context/QalaContext';
-import { normalizeLang, pickText } from '@/lib/format';
+import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Banner, Category, Store } from '@/lib/types';
 
@@ -510,16 +509,57 @@ export default function HomePage() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="h-[248px] qala-skeleton" />
+          <div className="flex gap-3.5 overflow-x-auto no-scrollbar pb-1">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="min-w-[242px] h-[68px] qala-skeleton shrink-0" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 qala-animate-in">
-            {filteredStores.map((st) => (
-              <StoreCard key={st.slug} store={st} lang={lang} />
-            ))}
+          <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-2 qala-animate-in">
+            {filteredStores.map((st) => {
+              const name = pickText(lang, st.nameRu, st.nameKz);
+              const cuisine = pickText(lang, st.cuisineRu, st.cuisineKz);
+              return (
+                <Link
+                  key={st.slug}
+                  href={`/${lang}/store/${st.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openStoreSheet(st.slug);
+                  }}
+                  className="min-w-[242px] sm:min-w-[260px] flex items-center gap-3 shrink-0 group qala-press"
+                >
+                  <div className="relative w-[64px] h-[64px] rounded-[13px] overflow-hidden shrink-0 bg-[#F3EFEA] border border-[#E5DFD7]">
+                    <img
+                      src={st.image}
+                      alt={name}
+                      loading="lazy"
+                      className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04] ${
+                        !st.isOpen ? 'grayscale contrast-75 opacity-70' : ''
+                      }`}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-[15px] font-bold text-[#141414] truncate leading-tight">
+                      {name}
+                    </h3>
+                    <p className="text-[12px] text-[#141414] flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                      <Star size={12} className="fill-[#F59E0B] text-[#F59E0B] shrink-0" />
+                      <span className="font-semibold">{st.rating.toFixed(1)}</span>
+                      <span className="text-[#6F6A63]">
+                        • {st.etaMin} {t.deliveryMin} •{' '}
+                        {st.deliveryFee === 0
+                          ? t.freeDelivery
+                          : `${t.deliveryFrom} ${formatTenge(st.deliveryFee)}`}
+                      </span>
+                    </p>
+                    <p className="text-[12px] text-[#6F6A63] truncate mt-0.5">
+                      {cuisine} • {t.minOrderFrom} {formatTenge(st.minOrder)}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>
