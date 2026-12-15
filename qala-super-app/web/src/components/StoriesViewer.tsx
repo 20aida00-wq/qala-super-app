@@ -131,7 +131,7 @@ export function StoriesViewer({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
-        className="relative w-full h-[100dvh] md:max-w-[440px] md:h-[90dvh] md:rounded-[24px] overflow-hidden bg-[#111111] shadow-2xl select-none transition-transform duration-200"
+        className="relative w-full h-[100dvh] overflow-hidden bg-[#111111] select-none transition-transform duration-200"
       >
         {/* Clean Fullscreen Rectangular Photo (no top/bottom clutter) */}
         <img
