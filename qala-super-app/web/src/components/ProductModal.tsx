@@ -103,10 +103,10 @@ export function ProductModal({ lang }: { lang: Lang }) {
           <button
             type="button"
             onClick={closeProductModal}
-            className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#111111] flex items-center justify-center shadow cursor-pointer transition-transform active:scale-90"
+            className="absolute top-3.5 right-3.5 p-1.5 text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:opacity-75 cursor-pointer transition-transform active:scale-90"
             aria-label="Close"
           >
-            <X size={18} strokeWidth={1.75} />
+            <X size={22} strokeWidth={2} />
           </button>
           {product.oldPrice && (
             <span className="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full bg-[#111111] text-[#FFFFFF] text-[12px] font-bold">

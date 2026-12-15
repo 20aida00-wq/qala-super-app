@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ChevronRight, Percent, Search, SlidersHorizontal, Check } from 'lucide-react';
 import { StoreCard } from '@/components/StoreCard';
+import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
 import { useQala } from '@/context/QalaContext';
 import { normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -24,6 +25,8 @@ export default function HomePage() {
   const [activeTag, setActiveTag] = useState<string>('');
   const [mobileQuery, setMobileQuery] = useState('');
   const [copiedPromo, setCopiedPromo] = useState(false);
+  const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
+  const [viewedStories, setViewedStories] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let mounted = true;
@@ -55,14 +58,23 @@ export default function HomePage() {
     { id: 'asian', label: t.tags.asian },
   ];
 
-  // Circular Collections Carousel matching imageоо.jpeg
-  const circularCollections = [
+  // Instagram-style Circular Stories
+  const stories: StoryItem[] = [
     {
       id: 'discounts',
       label: t.tags.discounts,
       image: '/images/food-pizza.jpg',
       href: `/${lang}/search?discount=true`,
       hasPercentBadge: true,
+      badgeRu: 'Акция недели',
+      badgeKz: 'Апта акциясы',
+      titleRu: 'Скидка 20% на первый заказ',
+      titleKz: 'Алғашқы тапсырысқа 20% жеңілдік',
+      subtitleRu: 'Используйте промокод QALA20 при оформлении от 2 000 ₸ в любом заведении г. Абай.',
+      subtitleKz: 'Абай қ. кез келген мекемеде 2 000 ₸ бастап тапсырыс бергенде QALA20 промокодын қолданыңыз.',
+      promoCode: 'QALA20',
+      ctaRu: 'Смотреть акции',
+      ctaKz: 'Акцияларды көру',
     },
     {
       id: 'breakfast',
@@ -70,6 +82,15 @@ export default function HomePage() {
       image: '/images/food-breakfast.jpg',
       href: `/${lang}/search?tag=breakfast`,
       hasPercentBadge: false,
+      badgeRu: 'Утро в г. Абай',
+      badgeKz: 'Абай қ. таңғы ас',
+      titleRu: 'Свежие завтраки с 08:00',
+      titleKz: '08:00-ден бастап балғын таңғы ас',
+      subtitleRu: 'Сырники, круассаны, каши и горячий омлет с быстрой доставкой за 15–20 минут.',
+      subtitleKz: 'Сырниктер, круассандар, ботқа және ыстық омлет 15–20 минутта жеткізіледі.',
+      ctaRu: 'Выбрать завтрак',
+      ctaKz: 'Таңғы ас таңдау',
+      targetCategory: 'restaurants',
     },
     {
       id: 'coffee',
@@ -77,6 +98,15 @@ export default function HomePage() {
       image: '/images/bento-coffee.jpg',
       href: `/${lang}/coffee`,
       hasPercentBadge: false,
+      badgeRu: 'Спешелти кофе',
+      badgeKz: 'Спешелти кофе',
+      titleRu: 'Кофе и десерты к обеду',
+      titleKz: 'Түскі үзіліске кофе мен десерттер',
+      subtitleRu: 'Раф, капучино, матча и свежая выпечка из лучших кофеен города.',
+      subtitleKz: 'Раф, капучино, матча және қаланың үздік кофеханаларынан балғын пісірмелер.',
+      ctaRu: 'Открыть кофейни',
+      ctaKz: 'Кофеханаларды ашу',
+      targetCategory: 'coffee',
     },
     {
       id: 'pharmacy',
@@ -84,6 +114,15 @@ export default function HomePage() {
       image: '/images/cat-pharmacy.jpg',
       href: `/${lang}/pharmacy`,
       hasPercentBadge: false,
+      badgeRu: 'Здоровье 24/7',
+      badgeKz: 'Денсаулық 24/7',
+      titleRu: 'Лекарства и витамины за 20 мин',
+      titleKz: 'Дәрі-дәрмек пен дәрумендер 20 мин ішінде',
+      subtitleRu: 'Сертифицированные препараты, витамины и средства ухода без очередей.',
+      subtitleKz: 'Сертификатталған дәрілер, дәрумендер және күтім құралдары кезексіз.',
+      ctaRu: 'Перейти в аптеку',
+      ctaKz: 'Дәріханаға өту',
+      targetCategory: 'pharmacy',
     },
     {
       id: 'pets',
@@ -91,6 +130,15 @@ export default function HomePage() {
       image: '/images/cat-pets.jpg',
       href: `/${lang}/pets`,
       hasPercentBadge: false,
+      badgeRu: 'Для питомцев',
+      badgeKz: 'Үй жануарларына',
+      titleRu: 'Корма и лакомства с доставкой',
+      titleKz: 'Жем мен тәттілерді жеткізу',
+      subtitleRu: 'Всё необходимое для кошек и собак — привезём прямо к двери.',
+      subtitleKz: 'Мысықтар мен иттерге арналған барлық тауарлар — есікке дейін жеткіземіз.',
+      ctaRu: 'Открыть зоомагазины',
+      ctaKz: 'Зоодүкендерді ашу',
+      targetCategory: 'pets',
     },
   ];
 
@@ -174,43 +222,39 @@ export default function HomePage() {
           </button>
         </div>
 
-        {/* Circular Collections Row */}
+        {/* Circular Stories Row (Instagram-style) */}
         <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-6 overflow-x-auto no-scrollbar pt-1">
-          {circularCollections.map((col) => {
-            const catMap: Record<string, string> = {
-              coffee: 'coffee',
-              pharmacy: 'pharmacy',
-              pets: 'pets',
-            };
-            const targetCat = catMap[col.id];
+          {stories.map((story, idx) => {
+            const isViewed = Boolean(viewedStories[story.id]);
             return (
-              <Link
-                key={col.id}
-                href={col.href}
-                onClick={(e) => {
-                  if (targetCat) {
-                    e.preventDefault();
-                    openCategorySheet(targetCat);
-                  }
-                }}
-                className="group flex flex-col items-center gap-1.5 shrink-0 w-[64px] sm:w-[74px] qala-press"
+              <button
+                key={story.id}
+                type="button"
+                onClick={() => setActiveStoryIndex(idx)}
+                className="group flex flex-col items-center gap-1.5 shrink-0 w-[66px] sm:w-[76px] cursor-pointer qala-press"
               >
-              <div className="relative w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] rounded-full p-[2.5px] border border-[#E5E7EB] group-hover:border-[#111111] transition-colors bg-[#FFFFFF]">
-                <img
-                  src={col.image}
-                  alt={col.label}
-                  className="w-full h-full rounded-full object-cover"
-                />
-                {col.hasPercentBadge && (
-                  <span className="absolute top-1 left-1 w-6 h-6 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center shadow">
-                    <Percent size={12} strokeWidth={2.2} />
-                  </span>
-                )}
-              </div>
-              <span className="text-[12px] font-medium text-[#111111] truncate max-w-full">
-                {col.label}
-              </span>
-            </Link>
+                <div
+                  className={`relative w-[64px] h-[64px] sm:w-[72px] sm:h-[72px] rounded-full p-[3px] bg-[#FFFFFF] transition-all ${
+                    isViewed
+                      ? 'ring-2 ring-[#D1D5DB]'
+                      : 'ring-2 ring-[#111111]'
+                  }`}
+                >
+                  <img
+                    src={story.image}
+                    alt={story.label}
+                    className="w-full h-full rounded-full object-cover"
+                  />
+                  {story.hasPercentBadge && (
+                    <span className="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center shadow">
+                      <Percent size={12} strokeWidth={2.2} />
+                    </span>
+                  )}
+                </div>
+                <span className="text-[12px] font-medium text-[#111111] truncate max-w-full">
+                  {story.label}
+                </span>
+              </button>
             );
           })}
         </div>
@@ -510,6 +554,26 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      {activeStoryIndex !== null && (
+        <StoriesViewer
+          key={activeStoryIndex}
+          stories={stories}
+          initialIndex={activeStoryIndex}
+          lang={lang}
+          onClose={() => setActiveStoryIndex(null)}
+          onViewed={(id) =>
+            setViewedStories((prev) => (prev[id] ? prev : { ...prev, [id]: true }))
+          }
+          onAction={(story) => {
+            if (story.targetCategory) {
+              openCategorySheet(story.targetCategory);
+            } else {
+              router.push(story.href);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

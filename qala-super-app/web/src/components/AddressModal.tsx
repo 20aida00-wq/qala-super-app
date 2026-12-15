@@ -158,10 +158,10 @@ export function AddressModal({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => setAddressModalOpen(false)}
-                className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center cursor-pointer transition-colors"
+                className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer transition-opacity"
                 aria-label="Close"
               >
-                <X size={18} strokeWidth={1.5} />
+                <X size={21} strokeWidth={1.85} />
               </button>
             </div>
           </div>

@@ -336,9 +336,10 @@ function SearchPageInner() {
               <button
                 type="button"
                 onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center"
+                className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer"
+                aria-label="Close"
               >
-                <X size={17} strokeWidth={1.5} />
+                <X size={20} strokeWidth={1.85} />
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
