@@ -6,6 +6,7 @@ interface AnimatedOverlayProps {
   open: boolean;
   onClose?: () => void;
   variant?: 'modal' | 'drawer-right' | 'sheet';
+  zIndexClass?: string;
   ariaLabel?: string;
   ariaLabelledBy?: string;
   children: (visible: boolean) => React.ReactNode;
@@ -19,6 +20,7 @@ export function AnimatedOverlay({
   open,
   onClose,
   variant = 'modal',
+  zIndexClass = 'z-50',
   ariaLabel,
   ariaLabelledBy,
   children,
@@ -71,7 +73,7 @@ export function AnimatedOverlay({
 
   return (
     <div
-      className={`fixed inset-0 z-50 ${containerAlign} transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 ${zIndexClass} ${containerAlign} transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible
           ? 'bg-[#111111]/50 backdrop-blur-[3px]'
           : 'bg-[#111111]/0 backdrop-blur-none pointer-events-none'

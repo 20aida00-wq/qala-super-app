@@ -18,6 +18,8 @@ export function CategorySheet({ lang }: { lang: Lang }) {
     categorySheetSlug,
     closeCategorySheet,
     setCategorySheetSlug,
+    storeSheetSlug,
+    openStoreSheet,
   } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -151,8 +153,12 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`bg-[#FFFFFF] w-full max-w-[1040px] h-[90dvh] md:h-[84dvh] rounded-t-[24px] border border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            visible ? 'translate-y-0' : 'translate-y-full'
+          className={`bg-[#FFFFFF] w-full h-[100dvh] rounded-none md:max-w-[1080px] md:h-[92dvh] md:rounded-t-[24px] md:border md:border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            visible
+              ? storeSheetSlug
+                ? 'translate-y-0 scale-[0.97] brightness-95'
+                : 'translate-y-0 scale-100'
+              : 'translate-y-full'
           }`}
         >
           {/* Touch Drag Handle + Header */}
@@ -160,7 +166,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            className="px-4 md:px-6 pt-2.5 pb-3.5 border-b border-[#E5E7EB] bg-[#FFFFFF] shrink-0 select-none"
+            className="px-4 md:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-3.5 border-b border-[#E5E7EB] bg-[#FFFFFF] shrink-0 select-none"
           >
             <div className="w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto mb-3" />
 
@@ -377,15 +383,15 @@ export function CategorySheet({ lang }: { lang: Lang }) {
             ) : (
               <div
                 key={categorySheetSlug}
-                onClick={(e) => {
-                  if ((e.target as HTMLElement).closest('a')) {
-                    closeCategorySheet();
-                  }
-                }}
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 qala-animate-in"
               >
                 {stores.map((st) => (
-                  <StoreCard key={st.slug} store={st} lang={lang} />
+                  <StoreCard
+                    key={st.slug}
+                    store={st}
+                    lang={lang}
+                    onSelect={(selected) => openStoreSheet(selected.slug)}
+                  />
                 ))}
               </div>
             )}

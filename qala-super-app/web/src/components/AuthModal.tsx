@@ -96,7 +96,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
   };
 
   return (
-    <AnimatedOverlay open={isAuthModalOpen} onClose={closeAuthModal} variant="modal">
+    <AnimatedOverlay open={isAuthModalOpen} onClose={closeAuthModal} variant="modal" zIndexClass="z-[60]">
       {(visible) => (
         <div
           className={`bg-[#FFFFFF] w-full md:max-w-[440px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 pt-3 md:pt-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${

@@ -14,13 +14,14 @@ import type { Lang } from '@/lib/types';
  */
 export function CartDrawer({ lang }: { lang: Lang }) {
   const t = getDict(lang);
-  const { isCartDrawerOpen, setCartDrawerOpen, cartBuckets, clearAllCarts } = useQala();
+  const { isCartDrawerOpen, setCartDrawerOpen, cartBuckets, clearAllCarts, closeAllSheets } = useQala();
 
   return (
     <AnimatedOverlay
       open={isCartDrawerOpen}
       onClose={() => setCartDrawerOpen(false)}
       variant="drawer-right"
+      zIndexClass="z-[60]"
       ariaLabel={t.cart}
     >
       {(visible) => (
@@ -53,7 +54,13 @@ export function CartDrawer({ lang }: { lang: Lang }) {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 bg-[#F3F4F6]/45">
-            <MultiCartView lang={lang} onAfterNavigate={() => setCartDrawerOpen(false)} />
+            <MultiCartView
+              lang={lang}
+              onAfterNavigate={() => {
+                setCartDrawerOpen(false);
+                closeAllSheets();
+              }}
+            />
           </div>
         </aside>
       )}

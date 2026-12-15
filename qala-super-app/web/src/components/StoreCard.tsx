@@ -8,7 +8,17 @@ import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Lang, Store } from '@/lib/types';
 
-export function StoreCard({ store, lang, compact = false }: { store: Store; lang: Lang; compact?: boolean }) {
+export function StoreCard({
+  store,
+  lang,
+  compact = false,
+  onSelect,
+}: {
+  store: Store;
+  lang: Lang;
+  compact?: boolean;
+  onSelect?: (store: Store) => void;
+}) {
   const t = getDict(lang);
   const { user, toggleFavoriteStore } = useQala();
   const isFav = Boolean(user?.favorites.includes(store.slug));
@@ -17,10 +27,18 @@ export function StoreCard({ store, lang, compact = false }: { store: Store; lang
   const cuisine = pickText(lang, store.cuisineRu, store.cuisineKz);
   const discountLabel = pickText(lang, store.discountLabelRu, store.discountLabelKz);
 
+  const handleLinkClick = (e: React.MouseEvent) => {
+    if (onSelect) {
+      e.preventDefault();
+      onSelect(store);
+    }
+  };
+
   if (compact) {
     return (
       <Link
         href={`/${lang}/store/${store.slug}`}
+        onClick={handleLinkClick}
         className="flex items-center gap-3 p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
       >
         <div className="relative w-16 h-16 rounded-[13px] overflow-hidden shrink-0 bg-[#F3F4F6]">
@@ -52,7 +70,7 @@ export function StoreCard({ store, lang, compact = false }: { store: Store; lang
 
   return (
     <div className="group relative bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] rounded-[16px] overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col qala-press">
-      <Link href={`/${lang}/store/${store.slug}`} className="block relative aspect-[16/10] bg-[#F3F4F6] overflow-hidden">
+      <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="block relative aspect-[16/10] bg-[#F3F4F6] overflow-hidden">
         <img
           src={store.image}
           alt={name}
@@ -104,7 +122,7 @@ export function StoreCard({ store, lang, compact = false }: { store: Store; lang
       </button>
 
       {/* Content */}
-      <Link href={`/${lang}/store/${store.slug}`} className="p-3.5 flex-1 flex flex-col justify-between">
+      <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="p-3.5 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-[15px] md:text-[16px] font-semibold text-[#111111] line-clamp-2 leading-snug">

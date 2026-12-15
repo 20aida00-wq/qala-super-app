@@ -84,7 +84,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
   const canAdd = product.inStock && store.isOpen;
 
   return (
-    <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal">
+    <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal" zIndexClass="z-[60]">
       {(visible) => (
         <div
           className={`bg-[#FFFFFF] w-full md:max-w-[540px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${

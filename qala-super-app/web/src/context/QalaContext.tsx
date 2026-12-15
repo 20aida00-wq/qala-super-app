@@ -75,6 +75,10 @@ interface QalaContextValue {
   openCategorySheet: (slug?: string | null) => void;
   closeCategorySheet: () => void;
   setCategorySheetSlug: (slug: string | null) => void;
+  storeSheetSlug: string | null;
+  openStoreSheet: (slug: string) => void;
+  closeStoreSheet: () => void;
+  closeAllSheets: () => void;
 
   // Live Orders & Notifications
   activeOrders: Order[];
@@ -117,6 +121,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   const [productModal, setProductModal] = useState<ActiveProductModalState | null>(null);
   const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
   const [categorySheetSlug, setCategorySheetSlug] = useState<string | null>(null);
+  const [storeSheetSlug, setStoreSheetSlug] = useState<string | null>(null);
 
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -501,6 +506,19 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setIsCategorySheetOpen(false);
   }, []);
 
+  const openStoreSheet = useCallback((slug: string) => {
+    setStoreSheetSlug(slug);
+  }, []);
+
+  const closeStoreSheet = useCallback(() => {
+    setStoreSheetSlug(null);
+  }, []);
+
+  const closeAllSheets = useCallback(() => {
+    setStoreSheetSlug(null);
+    setIsCategorySheetOpen(false);
+  }, []);
+
   const value = useMemo<QalaContextValue>(
     () => ({
       user,
@@ -536,6 +554,10 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       openCategorySheet,
       closeCategorySheet,
       setCategorySheetSlug,
+      storeSheetSlug,
+      openStoreSheet,
+      closeStoreSheet,
+      closeAllSheets,
       activeOrders,
       notifications,
       unreadNotificationsCount,
@@ -574,6 +596,10 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       categorySheetSlug,
       openCategorySheet,
       closeCategorySheet,
+      storeSheetSlug,
+      openStoreSheet,
+      closeStoreSheet,
+      closeAllSheets,
       activeOrders,
       notifications,
       unreadNotificationsCount,
