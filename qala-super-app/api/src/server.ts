@@ -502,7 +502,43 @@ app.get('/api/v1/search', (req: Request, res: Response) => {
       };
     });
 
+  if (stores.length === 0 && products.length === 0) {
+    try {
+      db.prepare(
+        'INSERT INTO analytics_events (id, event_type, target, meta_json, created_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(crypto.randomUUID(), 'empty_search', q, JSON.stringify({ query: q }), new Date().toISOString());
+    } catch {
+      // ignore analytics write errors
+    }
+  }
+
   res.json({ stores, products });
+});
+
+app.post('/api/v1/analytics', (req: Request, res: Response) => {
+  const { eventType, target, meta } = (req.body || {}) as {
+    eventType?: string;
+    target?: string;
+    meta?: Record<string, unknown>;
+  };
+  if (!eventType || typeof eventType !== 'string') {
+    res.status(400).json({ error: 'eventType is required' });
+    return;
+  }
+  try {
+    db.prepare(
+      'INSERT INTO analytics_events (id, event_type, target, meta_json, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(
+      crypto.randomUUID(),
+      eventType.slice(0, 64),
+      String(target || '').slice(0, 160),
+      JSON.stringify(meta || {}),
+      new Date().toISOString()
+    );
+  } catch {
+    // ignore analytics write errors
+  }
+  res.json({ ok: true });
 });
 
 // ==================== AUTH & PROFILE ====================
@@ -1238,6 +1274,46 @@ app.get('/api/v1/admin/dashboard', (_req: Request, res: Response) => {
   const gmv = paidOrders.reduce((acc, o) => acc + o.total, 0);
   const qalaPlusSubscribers = users.filter((u) => u.qalaPlusActive).length;
 
+  let analytics = {
+    topCategories: [] as { target: string; count: number }[],
+    topStores: [] as { target: string; count: number }[],
+    emptySearches: [] as { target: string; count: number }[],
+    funnel: { categoryViews: 0, storeViews: 0, cartAdds: 0, checkoutStarts: 0 },
+  };
+  try {
+    const topCategories = db
+      .prepare(
+        "SELECT target, COUNT(*) as count FROM analytics_events WHERE event_type = 'category_view' AND target != '' GROUP BY target ORDER BY count DESC LIMIT 6"
+      )
+      .all() as { target: string; count: number }[];
+    const topStores = db
+      .prepare(
+        "SELECT target, COUNT(*) as count FROM analytics_events WHERE event_type = 'store_view' AND target != '' GROUP BY target ORDER BY count DESC LIMIT 6"
+      )
+      .all() as { target: string; count: number }[];
+    const emptySearches = db
+      .prepare(
+        "SELECT target, COUNT(*) as count FROM analytics_events WHERE event_type = 'empty_search' AND target != '' GROUP BY target ORDER BY count DESC LIMIT 8"
+      )
+      .all() as { target: string; count: number }[];
+    const countType = (t: string) =>
+      ((db.prepare('SELECT COUNT(*) as c FROM analytics_events WHERE event_type = ?').get(t) as { c: number } | undefined)
+        ?.c || 0);
+    analytics = {
+      topCategories,
+      topStores,
+      emptySearches,
+      funnel: {
+        categoryViews: countType('category_view'),
+        storeViews: countType('store_view'),
+        cartAdds: countType('cart_add'),
+        checkoutStarts: countType('checkout_start'),
+      },
+    };
+  } catch {
+    // ignore analytics read errors
+  }
+
   res.json({
     metrics: {
       gmv,
@@ -1256,6 +1332,7 @@ app.get('/api/v1/admin/dashboard', (_req: Request, res: Response) => {
     users,
     leads,
     whatsappLogs,
+    analytics,
   });
 });
 

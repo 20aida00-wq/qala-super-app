@@ -82,6 +82,17 @@ interface AdminDashboardData {
     body_ru: string;
     created_at: string;
   }>;
+  analytics?: {
+    topCategories: Array<{ target: string; count: number }>;
+    topStores: Array<{ target: string; count: number }>;
+    emptySearches: Array<{ target: string; count: number }>;
+    funnel: {
+      categoryViews: number;
+      storeViews: number;
+      cartAdds: number;
+      checkoutStarts: number;
+    };
+  };
 }
 
 export default function SuperAdminPage() {
@@ -223,6 +234,73 @@ export default function SuperAdminPage() {
             <div className="qala-card p-4">
               <span className="text-[12px] text-[#6B7280]">Новые заявки (Лиды)</span>
               <p className="text-[22px] font-extrabold text-[#111111] mt-1">{data.metrics.newLeadsCount}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Mini Demand Analytics */}
+        {data?.analytics && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="qala-card p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
+                  Воронка (сессии)
+                </span>
+                <span className="text-[11px] text-[#6B7280]">
+                  Категории: {data.analytics.funnel.categoryViews} • Магазины: {data.analytics.funnel.storeViews}
+                </span>
+              </div>
+              <p className="text-[13px] font-semibold text-[#111111]">Топ категорий</p>
+              {data.analytics.topCategories.length === 0 ? (
+                <p className="text-[12px] text-[#6B7280]">Пока нет просмотров</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {data.analytics.topCategories.map((c) => (
+                    <span
+                      key={c.target}
+                      className="px-2.5 py-1 rounded-full bg-[#F3F4F6] text-[12px] font-medium text-[#111111]"
+                    >
+                      {c.target} ({c.count})
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="qala-card p-4 space-y-2">
+              <p className="text-[13px] font-semibold text-[#111111]">Топ заведений (клики)</p>
+              {data.analytics.topStores.length === 0 ? (
+                <p className="text-[12px] text-[#6B7280]">Пока нет переходов</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {data.analytics.topStores.map((s) => (
+                    <span
+                      key={s.target}
+                      className="px-2.5 py-1 rounded-full bg-[#F3F4F6] text-[12px] font-medium text-[#111111]"
+                    >
+                      {s.target} ({s.count})
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="qala-card p-4 space-y-2">
+              <p className="text-[13px] font-semibold text-[#111111]">Пустой поиск (чего не хватает)</p>
+              {data.analytics.emptySearches.length === 0 ? (
+                <p className="text-[12px] text-[#6B7280]">Пустых запросов пока нет</p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {data.analytics.emptySearches.map((q) => (
+                    <span
+                      key={q.target}
+                      className="px-2.5 py-1 rounded-full bg-[#FEE2E2] text-[12px] font-medium text-[#991B1B]"
+                    >
+                      «{q.target}» ({q.count})
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

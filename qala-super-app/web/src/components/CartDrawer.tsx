@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
@@ -8,44 +8,82 @@ import { MultiCartView } from './MultiCartView';
 import { getDict } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
 
-/**
- * Desktop 420px Right Slide-over Cart Drawer per Section 5.5 of QALA Specification
- * with silky spring slide-in / slide-out animation.
- */
 export function CartDrawer({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const { isCartDrawerOpen, setCartDrawerOpen, cartBuckets, clearAllCarts, closeAllSheets } = useQala();
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const touchStartY = useRef<number | null>(null);
+
+  const handleClose = () => {
+    setDragY(0);
+    setDragging(false);
+    touchStartY.current = null;
+    setCartDrawerOpen(false);
+  };
 
   return (
     <AnimatedOverlay
       open={isCartDrawerOpen}
-      onClose={() => setCartDrawerOpen(false)}
-      variant="drawer-right"
+      onClose={handleClose}
+      variant="cart-sheet"
       zIndexClass="z-[60]"
       ariaLabel={t.cart}
     >
       {(visible) => (
         <aside
-          className={`w-full max-w-[420px] bg-[#FFFFFF] h-full shadow-2xl border-l border-[#E5E7EB] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            visible ? 'translate-x-0' : 'translate-x-full'
+          onTouchStart={(e) => {
+            if (window.innerWidth >= 768) return;
+            touchStartY.current = e.touches[0].clientY;
+            setDragging(true);
+          }}
+          onTouchMove={(e) => {
+            if (!dragging || touchStartY.current === null) return;
+            const dy = e.touches[0].clientY - touchStartY.current;
+            if (dy > 0) setDragY(dy);
+          }}
+          onTouchEnd={() => {
+            if (!dragging) return;
+            setDragging(false);
+            if (dragY > 85) {
+              handleClose();
+            } else {
+              setDragY(0);
+            }
+            touchStartY.current = null;
+          }}
+          style={
+            dragY > 0
+              ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
+              : undefined
+          }
+          className={`w-full h-[88dvh] rounded-t-[24px] md:rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl border-t md:border-t-0 md:border-l border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            visible
+              ? 'translate-y-0 md:translate-x-0'
+              : 'translate-y-full md:translate-y-0 md:translate-x-full'
           }`}
         >
-          <div className="h-[68px] px-5 border-b border-[#E5E7EB] flex items-center justify-between shrink-0">
-            <h2 className="text-[20px] font-bold text-[#111111]">{t.cart}</h2>
+          {/* Mobile grab handle */}
+          <div className="md:hidden pt-2.5 pb-1 flex justify-center shrink-0">
+            <span className="w-10 h-1 rounded-full bg-[#D7D0C6]" />
+          </div>
+
+          <div className="h-[58px] md:h-[68px] px-5 border-b border-[#E5DFD7] flex items-center justify-between shrink-0">
+            <h2 className="text-[20px] font-bold text-[#141414]">{t.cart}</h2>
             <div className="flex items-center gap-2">
               {cartBuckets.length > 0 && (
                 <button
                   type="button"
                   onClick={clearAllCarts}
-                  className="text-[13px] font-medium text-[#6B7280] hover:text-[#111111] px-2.5 py-1 rounded-[8px] hover:bg-[#F3F4F6] cursor-pointer transition-colors"
+                  className="text-[13px] font-medium text-[#6F6A63] hover:text-[#141414] px-2.5 py-1 rounded-[8px] hover:bg-[#F3EFEA] cursor-pointer transition-colors"
                 >
                   {t.clearCart}
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => setCartDrawerOpen(false)}
-                className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer transition-opacity"
+                onClick={handleClose}
+                className="p-1.5 -mr-1 text-[#141414] hover:opacity-70 cursor-pointer transition-opacity"
                 aria-label="Close cart"
               >
                 <X size={21} strokeWidth={1.85} />
@@ -53,11 +91,11 @@ export function CartDrawer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 bg-[#F3F4F6]/45">
+          <div className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5] pb-[calc(16px+env(safe-area-inset-bottom))]">
             <MultiCartView
               lang={lang}
               onAfterNavigate={() => {
-                setCartDrawerOpen(false);
+                handleClose();
                 closeAllSheets();
               }}
             />

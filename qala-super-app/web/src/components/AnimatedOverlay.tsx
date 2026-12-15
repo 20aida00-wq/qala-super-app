@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 interface AnimatedOverlayProps {
   open: boolean;
   onClose?: () => void;
-  variant?: 'modal' | 'drawer-right' | 'sheet';
+  variant?: 'modal' | 'drawer-right' | 'sheet' | 'cart-sheet';
   zIndexClass?: string;
   ariaLabel?: string;
   ariaLabelledBy?: string;
@@ -67,6 +67,8 @@ export function AnimatedOverlay({
   const containerAlign =
     variant === 'drawer-right'
       ? 'flex justify-end'
+      : variant === 'cart-sheet'
+      ? 'flex items-end justify-center md:items-stretch md:justify-end'
       : variant === 'sheet'
       ? 'flex items-end justify-center'
       : 'flex items-end md:items-center justify-center p-0 md:p-4';

@@ -54,6 +54,9 @@ export function StoriesViewer({
   const touchStartY = useRef<number | null>(null);
   const gestureLock = useRef<'x' | 'y' | null>(null);
   const cubeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pushedStoryRef = useRef(false);
+  const ignoringStoryPopRef = useRef(false);
+  const handlingStoryPopRef = useRef(false);
 
   const isOpen = initialIndex !== null && initialIndex >= 0 && initialIndex < stories.length;
   const currentCat = isOpen ? stories[catIndex] : null;
@@ -65,6 +68,37 @@ export function StoriesViewer({
     window.addEventListener('resize', updateWidth);
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
+
+  useEffect(() => {
+    if (isOpen && !pushedStoryRef.current) {
+      window.history.pushState({ qalaStory: true }, '');
+      pushedStoryRef.current = true;
+    } else if (!isOpen && pushedStoryRef.current) {
+      if (handlingStoryPopRef.current) {
+        handlingStoryPopRef.current = false;
+      } else {
+        pushedStoryRef.current = false;
+        ignoringStoryPopRef.current = true;
+        window.history.back();
+      }
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    const onPop = () => {
+      if (ignoringStoryPopRef.current) {
+        ignoringStoryPopRef.current = false;
+        return;
+      }
+      if (isOpen) {
+        handlingStoryPopRef.current = true;
+        pushedStoryRef.current = false;
+        onClose();
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (isOpen && currentCat && onViewed) {

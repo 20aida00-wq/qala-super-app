@@ -34,6 +34,8 @@ export function StoreSheet({ lang }: { lang: Lang }) {
     storeSheetSlug,
     closeStoreSheet,
     closeAllSheets,
+    fetchStoreDetailCached,
+    trackEvent,
   } = useQala();
 
   const [storeData, setStoreData] = useState<{
@@ -67,17 +69,18 @@ export function StoreSheet({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (!storeSheetSlug) return;
     let active = true;
-    fetch(`/api/v1/stores/${encodeURIComponent(storeSheetSlug)}`)
-      .then((res) => {
-        if (!res.ok) {
-          if (active) setStoreData({ slug: storeSheetSlug, detail: null, notFound: true });
-          return null;
-        }
-        return res.json();
-      })
+    trackEvent('store_view', storeSheetSlug);
+    fetchStoreDetailCached(storeSheetSlug)
       .then((data) => {
-        if (data && active) {
-          setStoreData({ slug: storeSheetSlug, detail: data, notFound: false });
+        if (!active) return;
+        if (!data) {
+          setStoreData({ slug: storeSheetSlug, detail: null, notFound: true });
+        } else {
+          setStoreData({
+            slug: storeSheetSlug,
+            detail: data as Store & { products: Product[] },
+            notFound: false,
+          });
         }
       })
       .catch(() => {
@@ -86,7 +89,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
     return () => {
       active = false;
     };
-  }, [storeSheetSlug]);
+  }, [storeSheetSlug, fetchStoreDetailCached, trackEvent]);
 
   const sections = useMemo(() => {
     if (!store?.products) return [];

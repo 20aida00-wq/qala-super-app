@@ -1,8 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import type {
   CartLineItem,
+  Category,
   DeliveryAddress,
   NotificationItem,
   Order,
@@ -82,10 +83,21 @@ interface QalaContextValue {
 
   // Live Orders & Notifications
   activeOrders: Order[];
+  lastOrder: Order | null;
   notifications: NotificationItem[];
   unreadNotificationsCount: number;
   markAllNotificationsRead: () => Promise<void>;
   refreshActiveOrders: () => Promise<void>;
+
+  // In-memory Caching & Analytics
+  fetchCategoriesCached: () => Promise<Category[]>;
+  fetchCategoryStoresCached: (slug: string | null) => Promise<Store[]>;
+  fetchStoreDetailCached: (slug: string) => Promise<Store | null>;
+  trackEvent: (eventType: string, target?: string, meta?: Record<string, unknown>) => void;
+
+  // Web Push Notifications
+  pushPermission: NotificationPermission | 'unsupported';
+  requestPushPermission: () => Promise<NotificationPermission | 'unsupported'>;
 
   // Smooth Toast feedback
   toastMessage: string | null;
@@ -124,9 +136,16 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   const [storeSheetSlug, setStoreSheetSlug] = useState<string | null>(null);
 
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
+  const [lastOrder, setLastOrder] = useState<Order | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [pushPermission, setPushPermission] = useState<NotificationPermission | 'unsupported'>('default');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const categoriesCacheRef = useRef<Category[] | null>(null);
+  const categoryStoresCacheRef = useRef<Record<string, Store[]>>({});
+  const storeDetailCacheRef = useRef<Record<string, Store>>({});
+  const seenNotificationIdsRef = useRef<Set<string>>(new Set());
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -134,6 +153,67 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
     }, 2600);
+  }, []);
+
+  const trackEvent = useCallback((eventType: string, target = '', meta?: Record<string, unknown>) => {
+    try {
+      fetch('/api/v1/analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventType, target, meta }),
+      }).catch(() => {});
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const fetchCategoriesCached = useCallback(async (): Promise<Category[]> => {
+    if (categoriesCacheRef.current) return categoriesCacheRef.current;
+    const res = await fetch('/api/v1/categories');
+    if (!res.ok) return [];
+    const data: Category[] = await res.json();
+    categoriesCacheRef.current = data;
+    return data;
+  }, []);
+
+  const fetchCategoryStoresCached = useCallback(async (slug: string | null): Promise<Store[]> => {
+    const key = slug || '__all__';
+    if (categoryStoresCacheRef.current[key]) return categoryStoresCacheRef.current[key];
+    const url = slug ? `/api/v1/stores?category=${encodeURIComponent(slug)}` : '/api/v1/stores';
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data: Store[] = await res.json();
+    categoryStoresCacheRef.current[key] = data;
+    return data;
+  }, []);
+
+  const fetchStoreDetailCached = useCallback(async (slug: string): Promise<Store | null> => {
+    if (storeDetailCacheRef.current[slug]) return storeDetailCacheRef.current[slug];
+    const res = await fetch(`/api/v1/stores/${encodeURIComponent(slug)}`);
+    if (!res.ok) return null;
+    const data: Store = await res.json();
+    storeDetailCacheRef.current[slug] = data;
+    return data;
+  }, []);
+
+  const requestPushPermission = useCallback(async (): Promise<NotificationPermission | 'unsupported'> => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      setPushPermission('unsupported');
+      return 'unsupported';
+    }
+    const perm = await Notification.requestPermission();
+    setPushPermission(perm);
+    return perm;
+  }, []);
+
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      if (typeof window === 'undefined' || !('Notification' in window)) {
+        setPushPermission('unsupported');
+      } else {
+        setPushPermission(Notification.permission);
+      }
+    });
   }, []);
 
   const refreshUser = useCallback(async (phoneOverride?: string) => {
@@ -156,9 +236,38 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
         cards: data.cards || [],
       });
       if (Array.isArray(data.notifications)) {
-        setNotifications(data.notifications);
+        const incoming = data.notifications as NotificationItem[];
+        if (seenNotificationIdsRef.current.size === 0) {
+          for (const n of incoming) seenNotificationIdsRef.current.add(n.id);
+        } else {
+          for (const n of incoming) {
+            if (!seenNotificationIdsRef.current.has(n.id)) {
+              seenNotificationIdsRef.current.add(n.id);
+              if (
+                !n.isRead &&
+                n.channel === 'in_app' &&
+                typeof window !== 'undefined' &&
+                'Notification' in window &&
+                Notification.permission === 'granted' &&
+                'serviceWorker' in navigator
+              ) {
+                navigator.serviceWorker.ready
+                  .then((reg) =>
+                    reg.showNotification(n.titleRu || 'QALA', {
+                      body: n.bodyRu,
+                      icon: '/favicon.ico',
+                      data: { url: '/ru/profile' },
+                    })
+                  )
+                  .catch(() => {});
+              }
+            }
+          }
+        }
+        setNotifications(incoming);
       }
       if (Array.isArray(data.orders)) {
+        setLastOrder(data.orders[0] || null);
         setActiveOrders(
           data.orders.filter((o: Order) =>
             ['created', 'cooking', 'on_the_way', 'at_door'].includes(o.status)
@@ -519,6 +628,84 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setIsCategorySheetOpen(false);
   }, []);
 
+  const pushedCountRef = useRef(0);
+  const ignoringPopCountRef = useRef(0);
+  const isHandlingPopRef = useRef(false);
+  const layersStateRef = useRef({
+    productModal,
+    isAddressModalOpen,
+    isAuthModalOpen,
+    isCartDrawerOpen,
+    storeSheetSlug,
+    isCategorySheetOpen,
+  });
+
+  useEffect(() => {
+    layersStateRef.current = {
+      productModal,
+      isAddressModalOpen,
+      isAuthModalOpen,
+      isCartDrawerOpen,
+      storeSheetSlug,
+      isCategorySheetOpen,
+    };
+    const activeCount =
+      (isCategorySheetOpen ? 1 : 0) +
+      (storeSheetSlug ? 1 : 0) +
+      (isCartDrawerOpen ? 1 : 0) +
+      (isAuthModalOpen ? 1 : 0) +
+      (isAddressModalOpen ? 1 : 0) +
+      (productModal ? 1 : 0);
+
+    if (activeCount > pushedCountRef.current) {
+      const diff = activeCount - pushedCountRef.current;
+      for (let i = 0; i < diff; i++) {
+        window.history.pushState({ qalaLayer: true }, '');
+      }
+      pushedCountRef.current = activeCount;
+    } else if (activeCount < pushedCountRef.current) {
+      if (isHandlingPopRef.current) {
+        isHandlingPopRef.current = false;
+      } else {
+        const diff = pushedCountRef.current - activeCount;
+        pushedCountRef.current = activeCount;
+        ignoringPopCountRef.current += diff;
+        window.history.go(-diff);
+      }
+    }
+  }, [productModal, isAddressModalOpen, isAuthModalOpen, isCartDrawerOpen, storeSheetSlug, isCategorySheetOpen]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (ignoringPopCountRef.current > 0) {
+        ignoringPopCountRef.current -= 1;
+        return;
+      }
+      const s = layersStateRef.current;
+      if (
+        !s.productModal &&
+        !s.isAddressModalOpen &&
+        !s.isAuthModalOpen &&
+        !s.isCartDrawerOpen &&
+        !s.storeSheetSlug &&
+        !s.isCategorySheetOpen
+      ) {
+        return;
+      }
+      isHandlingPopRef.current = true;
+      if (pushedCountRef.current > 0) pushedCountRef.current -= 1;
+
+      if (s.productModal) setProductModal(null);
+      else if (s.isAddressModalOpen) setAddressModalOpen(false);
+      else if (s.isAuthModalOpen) setIsAuthModalOpen(false);
+      else if (s.isCartDrawerOpen) setCartDrawerOpen(false);
+      else if (s.storeSheetSlug) setStoreSheetSlug(null);
+      else if (s.isCategorySheetOpen) setIsCategorySheetOpen(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const value = useMemo<QalaContextValue>(
     () => ({
       user,
@@ -559,10 +746,17 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       closeStoreSheet,
       closeAllSheets,
       activeOrders,
+      lastOrder,
       notifications,
       unreadNotificationsCount,
       markAllNotificationsRead,
       refreshActiveOrders,
+      fetchCategoriesCached,
+      fetchCategoryStoresCached,
+      fetchStoreDetailCached,
+      trackEvent,
+      pushPermission,
+      requestPushPermission,
       toastMessage,
       showToast,
     }),
@@ -601,10 +795,17 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       closeStoreSheet,
       closeAllSheets,
       activeOrders,
+      lastOrder,
       notifications,
       unreadNotificationsCount,
       markAllNotificationsRead,
       refreshActiveOrders,
+      fetchCategoriesCached,
+      fetchCategoryStoresCached,
+      fetchStoreDetailCached,
+      trackEvent,
+      pushPermission,
+      requestPushPermission,
       toastMessage,
       showToast,
     ]
