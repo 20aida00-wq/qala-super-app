@@ -29,6 +29,7 @@ export function Header({ lang }: { lang: Lang }) {
   const {
     user,
     address,
+    setAddress,
     setAddressModalOpen,
     totalCartCount,
     totalCartAmount,
@@ -50,9 +51,11 @@ export function Header({ lang }: { lang: Lang }) {
   });
   const [recentQueries, setRecentQueries] = useState<string[]>([]);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [addrOpen, setAddrOpen] = useState(false);
 
   const searchRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+  const addrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -70,6 +73,9 @@ export function Header({ lang }: { lang: Lang }) {
       }
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setNotifOpen(false);
+      }
+      if (addrRef.current && !addrRef.current.contains(e.target as Node)) {
+        setAddrOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -151,7 +157,7 @@ export function Header({ lang }: { lang: Lang }) {
       <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
         <div className="qala-container h-[60px] md:h-[72px] flex items-center justify-between gap-3 lg:gap-5">
           {/* LEFT: Logo + Categories (desktop) + Address selector */}
-          <div className="flex items-center gap-2.5 lg:gap-4 min-w-0">
+          <div ref={addrRef} className="relative flex items-center gap-2.5 lg:gap-4 min-w-0">
             <Link
               href={`/${lang}`}
               id="header-logo-link"
@@ -170,7 +176,13 @@ export function Header({ lang }: { lang: Lang }) {
             <button
               type="button"
               id="mobile-address-btn"
-              onClick={() => setAddressModalOpen(true)}
+              onClick={() => {
+                if (user?.addresses && user.addresses.length > 0) {
+                  setAddrOpen((o) => !o);
+                } else {
+                  setAddressModalOpen(true);
+                }
+              }}
               className="md:hidden flex flex-col items-start min-w-0 text-left cursor-pointer"
             >
               <span className="text-[17px] font-extrabold tracking-[-0.03em] text-[#111111] leading-tight">
@@ -204,7 +216,13 @@ export function Header({ lang }: { lang: Lang }) {
             <button
               type="button"
               id="desktop-address-btn"
-              onClick={() => setAddressModalOpen(true)}
+              onClick={() => {
+                if (user?.addresses && user.addresses.length > 0) {
+                  setAddrOpen((o) => !o);
+                } else {
+                  setAddressModalOpen(true);
+                }
+              }}
               className="hidden lg:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3F4F6] hover:border hover:border-[#111111] text-[13px] font-medium text-[#111111] transition-all cursor-pointer max-w-[260px]"
             >
               <MapPin size={16} strokeWidth={1.5} className="shrink-0 text-[#111111]" />
@@ -213,6 +231,61 @@ export function Header({ lang }: { lang: Lang }) {
               </span>
               <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-[#6B7280]" />
             </button>
+
+            {/* Quick Saved-Address Dropdown */}
+            {addrOpen && user?.addresses && user.addresses.length > 0 && (
+              <div className="absolute left-0 top-[54px] md:top-[58px] w-[285px] bg-[#FAF8F5] border border-[#E5DFD7] rounded-[16px] shadow-xl p-2.5 z-50 space-y-1.5 qala-animate-in">
+                <p className="px-2 pt-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#6F6A63]">
+                  {lang === 'kz' ? 'Сақталған мекенжайлар' : 'Сохранённые адреса'}
+                </p>
+                {user.addresses.map((a) => {
+                  const isCurrent = a.street === address.street;
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => {
+                        setAddress({
+                          city: a.city || 'abay',
+                          label: a.label,
+                          street: a.street,
+                          apartment: a.apartment,
+                          entrance: a.entrance,
+                          floor: a.floor,
+                          intercom: a.intercom,
+                          lat: a.lat,
+                          lng: a.lng,
+                          eta: '15–25',
+                          inZone: true,
+                        });
+                        setAddrOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-[12px] text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        isCurrent
+                          ? 'bg-[#141414] text-[#FFFFFF]'
+                          : 'bg-[#F3EFEA] text-[#141414] hover:bg-[#EAE3DA]'
+                      }`}
+                    >
+                      <span className="truncate font-medium">
+                        {a.label ? `${a.label} — ` : ''}
+                        {a.street}
+                      </span>
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAddrOpen(false);
+                    setAddressModalOpen(true);
+                  }}
+                  className="w-full mt-1 px-3 py-2 rounded-[12px] border border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414] text-[12.5px] font-semibold text-[#141414] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <MapPin size={14} strokeWidth={1.75} />
+                  <span>{lang === 'kz' ? 'Картадан таңдау' : 'Выбрать на карте'}</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* CENTER (Desktop): Live Search Bar with Autocomplete & Filters Button */}

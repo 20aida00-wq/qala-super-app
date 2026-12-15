@@ -63,6 +63,8 @@ export default function ProfilePage() {
     setAddressModalOpen,
     openStoreSheet,
     notifications,
+    pushPermission,
+    requestPushPermission,
   } = useQala();
 
   const [orders, setOrders] = useState<Order[]>([]);
@@ -870,7 +872,37 @@ export default function ProfilePage() {
 
               {/* 10. NOTIFICATIONS */}
               {activeScreen === 'notifications' && (
-                <div className="space-y-2.5">
+                <div className="space-y-3">
+                  <div className="rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] p-4 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-bold text-[#141414]">
+                        {lang === 'kz' ? 'Push-хабарламалар' : 'Push-уведомления'}
+                      </p>
+                      <p className="text-[12px] text-[#6F6A63]">
+                        {pushPermission === 'granted'
+                          ? lang === 'kz'
+                            ? 'Қосулы — тапсырыс күйін бірден аласыз'
+                            : 'Включены — статус заказа придёт мгновенно'
+                          : pushPermission === 'denied'
+                          ? lang === 'kz'
+                            ? 'Браузерде бұғатталған'
+                            : 'Заблокированы в настройках браузера'
+                          : lang === 'kz'
+                          ? 'Курьер келгенде хабарлама алыңыз'
+                          : 'Узнавайте о статусе заказа и курьере сразу'}
+                      </p>
+                    </div>
+                    {pushPermission !== 'granted' && pushPermission !== 'unsupported' && (
+                      <button
+                        type="button"
+                        onClick={() => void requestPushPermission()}
+                        className="px-3.5 py-2 rounded-[11px] bg-[#141414] text-[#FFFFFF] text-[12.5px] font-semibold shrink-0 cursor-pointer"
+                      >
+                        {lang === 'kz' ? 'Қосу' : 'Включить'}
+                      </button>
+                    )}
+                  </div>
+
                   {notifications.length === 0 ? (
                     <div className="qala-card p-6 text-center text-[13.5px] text-[#6B7280]">
                       {lang === 'kz'

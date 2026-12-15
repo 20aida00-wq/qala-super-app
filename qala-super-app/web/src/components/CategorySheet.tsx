@@ -20,6 +20,9 @@ export function CategorySheet({ lang }: { lang: Lang }) {
     setCategorySheetSlug,
     storeSheetSlug,
     openStoreSheet,
+    fetchCategoriesCached,
+    fetchCategoryStoresCached,
+    trackEvent,
   } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -56,9 +59,8 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (!isCategorySheetOpen || catsLoaded) return;
     let active = true;
-    fetch('/api/v1/categories')
-      .then((r) => r.json())
-      .then((cats: Category[]) => {
+    fetchCategoriesCached()
+      .then((cats) => {
         if (active) setCategories(Array.isArray(cats) ? cats : []);
       })
       .catch(() => {})
@@ -68,21 +70,27 @@ export function CategorySheet({ lang }: { lang: Lang }) {
     return () => {
       active = false;
     };
-  }, [isCategorySheetOpen, catsLoaded]);
+  }, [isCategorySheetOpen, catsLoaded, fetchCategoriesCached]);
 
   useEffect(() => {
     if (!isCategorySheetOpen || !categorySheetSlug) return;
     let active = true;
-    const qs = new URLSearchParams({
-      category: categorySheetSlug,
-      sort,
-      ...(freeDelivery ? { freeDelivery: 'true' } : {}),
-      ...(discount ? { discount: 'true' } : {}),
-      ...(openNow ? { openNow: 'true' } : {}),
-      ...(rating45 ? { rating45: 'true' } : {}),
-    });
-    fetch(`/api/v1/stores?${qs.toString()}`)
-      .then((r) => r.json())
+    trackEvent('category_view', categorySheetSlug);
+    const isDefaultQuery = sort === 'rating' && !freeDelivery && !discount && !openNow && !rating45;
+    const loader = isDefaultQuery
+      ? fetchCategoryStoresCached(categorySheetSlug)
+      : (() => {
+          const qs = new URLSearchParams({
+            category: categorySheetSlug,
+            sort,
+            ...(freeDelivery ? { freeDelivery: 'true' } : {}),
+            ...(discount ? { discount: 'true' } : {}),
+            ...(openNow ? { openNow: 'true' } : {}),
+            ...(rating45 ? { rating45: 'true' } : {}),
+          });
+          return fetch(`/api/v1/stores?${qs.toString()}`).then((r) => r.json());
+        })();
+    loader
       .then((list: Store[]) => {
         if (active) setStores(Array.isArray(list) ? list : []);
       })

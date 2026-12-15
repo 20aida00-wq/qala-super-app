@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronRight, Percent, Search, SlidersHorizontal, Check, Star } from 'lucide-react';
+import { ChevronRight, Percent, RotateCcw, Search, SlidersHorizontal, Check, Star } from 'lucide-react';
 import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
@@ -15,7 +15,7 @@ export default function HomePage() {
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
   const router = useRouter();
-  const { openCategorySheet, openStoreSheet, openProductModal } = useQala();
+  const { openCategorySheet, openStoreSheet, openProductModal, lastOrder, repeatOrderToCart } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -57,7 +57,7 @@ export default function HomePage() {
     { id: 'asian', label: t.tags.asian },
   ];
 
-  // Instagram-style Circular Stories (each category has its own slides; 3D cube rotates between categories)
+  // Instagram-style Circular Stories (each category has 3 slides; 3D cube rotates between categories)
   const stories: StoryItem[] = [
     {
       id: 'discounts',
@@ -78,6 +78,13 @@ export default function HomePage() {
           href: `/${lang}/search?discount=true`,
           targetStoreSlug: 'dodo-pizza',
           targetProductId: 'p-dodo-4',
+        },
+        {
+          id: 'discounts-3',
+          image: '/images/food-asian.jpg',
+          href: `/${lang}/search?discount=true`,
+          targetStoreSlug: 'dodo-pizza',
+          targetProductId: 'p-dodo-2',
         },
       ],
     },
@@ -101,6 +108,13 @@ export default function HomePage() {
           targetStoreSlug: 'paul-bakery',
           targetProductId: 'p-paul-1',
         },
+        {
+          id: 'breakfast-3',
+          image: '/images/bento-coffee.jpg',
+          href: `/${lang}/search?tag=breakfast`,
+          targetStoreSlug: 'paul-bakery',
+          targetProductId: 'p-paul-2',
+        },
       ],
     },
     {
@@ -115,6 +129,20 @@ export default function HomePage() {
           href: `/${lang}/coffee`,
           targetStoreSlug: 'paul-bakery',
           targetProductId: 'p-paul-4',
+        },
+        {
+          id: 'coffee-2',
+          image: '/images/food-bakery.jpg',
+          href: `/${lang}/coffee`,
+          targetStoreSlug: 'paul-bakery',
+          targetProductId: 'p-paul-3',
+        },
+        {
+          id: 'coffee-3',
+          image: '/images/food-breakfast.jpg',
+          href: `/${lang}/coffee`,
+          targetStoreSlug: 'paul-bakery',
+          targetProductId: 'p-paul-1',
         },
       ],
     },
@@ -131,6 +159,19 @@ export default function HomePage() {
           targetStoreSlug: 'europharma',
           targetProductId: 'p-pharma-1',
         },
+        {
+          id: 'pharmacy-2',
+          image: '/images/cat-cosmetics.jpg',
+          href: `/${lang}/pharmacy`,
+          targetStoreSlug: 'europharma',
+          targetProductId: 'p-pharma-2',
+        },
+        {
+          id: 'pharmacy-3',
+          image: '/images/cat-market.jpg',
+          href: `/${lang}/pharmacy`,
+          targetCategory: 'pharmacy',
+        },
       ],
     },
     {
@@ -142,6 +183,18 @@ export default function HomePage() {
         {
           id: 'pets-1',
           image: '/images/cat-pets.jpg',
+          href: `/${lang}/pets`,
+          targetCategory: 'pets',
+        },
+        {
+          id: 'pets-2',
+          image: '/images/bento-groceries.jpg',
+          href: `/${lang}/pets`,
+          targetCategory: 'pets',
+        },
+        {
+          id: 'pets-3',
+          image: '/images/promo-courier.jpg',
           href: `/${lang}/pets`,
           targetCategory: 'pets',
         },
@@ -266,6 +319,35 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
+      {/* 1-TAP REPEAT LAST ORDER */}
+      {lastOrder && (
+        <section aria-label={lang === 'kz' ? 'Тапсырысты қайталау' : 'Повторить заказ'}>
+          <button
+            type="button"
+            onClick={() => void repeatOrderToCart(lastOrder)}
+            className="w-full rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors qala-press cursor-pointer"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                <RotateCcw size={18} strokeWidth={1.75} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[13.5px] font-bold text-[#141414] truncate">
+                  {lang === 'kz' ? 'Өткен тапсырысты қайталау' : 'Повторить прошлый заказ'}
+                </p>
+                <p className="text-[12px] text-[#6F6A63] truncate">
+                  {lastOrder.storeNameRu} • {lastOrder.items.length}{' '}
+                  {lang === 'kz' ? 'тауар' : 'поз.'} • {formatTenge(lastOrder.total)}
+                </p>
+              </div>
+            </div>
+            <span className="px-3.5 py-2 rounded-[11px] bg-[#141414] text-[#FFFFFF] text-[12.5px] font-semibold shrink-0">
+              {lang === 'kz' ? 'Себетке' : 'В корзину'}
+            </span>
+          </button>
+        </section>
+      )}
 
       {/* BENTO CATEGORY SHOWCASE (Section 5.1: Asymmetric on Mobile matching imageоо.jpeg, 4-col 2-row Bento on Desktop) */}
       <section aria-label={t.categories}>

@@ -20,12 +20,14 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
     isCategorySheetOpen,
     openCategorySheet,
     closeCategorySheet,
+    isCartDrawerOpen,
+    setCartDrawerOpen,
   } = useQala();
 
   const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
   const isSearch = pathname?.startsWith(`/${lang}/search`);
   const isCategories = isCategorySheetOpen || pathname?.startsWith(`/${lang}/categories`);
-  const isCart = pathname?.startsWith(`/${lang}/cart`);
+  const isCart = isCartDrawerOpen || pathname?.startsWith(`/${lang}/cart`);
   const isProfile = pathname?.startsWith(`/${lang}/profile`);
   const isTrackingPage = pathname?.includes('/orders/');
 
@@ -134,23 +136,24 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           </button>
 
           {/* 4. Cart with black circular counter */}
-          <Link
-            href={`/${lang}/cart`}
+          <button
+            type="button"
+            onClick={() => setCartDrawerOpen(true)}
             id="tab-cart"
-            className={`flex flex-col items-center justify-center gap-0.5 relative ${
-              isCart ? 'text-[#111111]' : 'text-[#6B7280]'
+            className={`flex flex-col items-center justify-center gap-0.5 relative cursor-pointer ${
+              isCart ? 'text-[#141414]' : 'text-[#6F6A63]'
             }`}
           >
             <span className="relative">
               <ShoppingBag size={21} strokeWidth={isCart ? 2 : 1.5} />
               {totalCartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#111111] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center">
                   {totalCartCount}
                 </span>
               )}
             </span>
             <span className="text-[10.5px] font-medium truncate max-w-full">{t.cart}</span>
-          </Link>
+          </button>
 
           {/* 5. Profile */}
           {user ? (
