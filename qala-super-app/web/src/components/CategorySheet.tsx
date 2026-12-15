@@ -21,9 +21,9 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [catsLoaded, setCatsLoaded] = useState(false);
   const [stores, setStores] = useState<Store[]>([]);
-  const [loadingCats, setLoadingCats] = useState(false);
-  const [loadingStores, setLoadingStores] = useState(false);
+  const [loadedStoresKey, setLoadedStoresKey] = useState('');
 
   // Filters & sorting inside the sheet
   const [sort, setSort] = useState<'rating' | 'faster' | 'cheaper'>('rating');
@@ -38,25 +38,39 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   const [draggingSheet, setDraggingSheet] = useState(false);
   const touchStartY = useRef<number | null>(null);
 
+  const storesQueryKey = categorySheetSlug
+    ? `${categorySheetSlug}|${sort}|${freeDelivery}|${discount}|${openNow}|${rating45}`
+    : '';
+  const loadingCats = isCategorySheetOpen && !catsLoaded;
+  const loadingStores = Boolean(categorySheetSlug) && loadedStoresKey !== storesQueryKey;
+
+  const handleClose = () => {
+    setDragY(0);
+    setDraggingSheet(false);
+    touchStartY.current = null;
+    closeCategorySheet();
+  };
+
   useEffect(() => {
-    if (!isCategorySheetOpen) {
-      setDragY(0);
-      setDraggingSheet(false);
-      return;
-    }
-    if (categories.length === 0) {
-      setLoadingCats(true);
-      fetch('/api/v1/categories')
-        .then((r) => r.json())
-        .then((cats: Category[]) => setCategories(Array.isArray(cats) ? cats : []))
-        .catch(() => {})
-        .finally(() => setLoadingCats(false));
-    }
-  }, [isCategorySheetOpen, categories.length]);
+    if (!isCategorySheetOpen || catsLoaded) return;
+    let active = true;
+    fetch('/api/v1/categories')
+      .then((r) => r.json())
+      .then((cats: Category[]) => {
+        if (active) setCategories(Array.isArray(cats) ? cats : []);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setCatsLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isCategorySheetOpen, catsLoaded]);
 
   useEffect(() => {
     if (!isCategorySheetOpen || !categorySheetSlug) return;
-    setLoadingStores(true);
+    let active = true;
     const qs = new URLSearchParams({
       category: categorySheetSlug,
       sort,
@@ -67,10 +81,19 @@ export function CategorySheet({ lang }: { lang: Lang }) {
     });
     fetch(`/api/v1/stores?${qs.toString()}`)
       .then((r) => r.json())
-      .then((list: Store[]) => setStores(Array.isArray(list) ? list : []))
-      .catch(() => setStores([]))
-      .finally(() => setLoadingStores(false));
-  }, [isCategorySheetOpen, categorySheetSlug, sort, freeDelivery, discount, openNow, rating45]);
+      .then((list: Store[]) => {
+        if (active) setStores(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {
+        if (active) setStores([]);
+      })
+      .finally(() => {
+        if (active) setLoadedStoresKey(storesQueryKey);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isCategorySheetOpen, categorySheetSlug, sort, freeDelivery, discount, openNow, rating45, storesQueryKey]);
 
   const resetFilters = () => {
     setSort('rating');
@@ -100,8 +123,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   const handleTouchEnd = () => {
     setDraggingSheet(false);
     if (dragY > 110) {
-      setDragY(0);
-      closeCategorySheet();
+      handleClose();
     } else {
       setDragY(0);
     }
@@ -111,7 +133,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   return (
     <AnimatedOverlay
       open={isCategorySheetOpen}
-      onClose={closeCategorySheet}
+      onClose={handleClose}
       variant="sheet"
       ariaLabel={
         activeCategory
@@ -190,7 +212,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 )}
                 <button
                   type="button"
-                  onClick={closeCategorySheet}
+                  onClick={handleClose}
                   className="w-9 h-9 rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] flex items-center justify-center text-[#111111] cursor-pointer transition-colors"
                   aria-label="Close"
                 >
