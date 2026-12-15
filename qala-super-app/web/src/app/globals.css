@@ -305,6 +305,6 @@ textarea:focus-visible {
 }
 
 .qala-page-enter {
-  animation: qalaPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: qalaPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
