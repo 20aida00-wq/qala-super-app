@@ -24,7 +24,7 @@ export default async function LocalizedLayout({
   const lang = normalizeLang(rawLang);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#FFFFFF]">
+    <div className="min-h-dvh flex flex-col bg-[#FAF8F5]">
       <Header lang={lang} />
       <PwaBanner lang={lang} />
       <main className="flex-1">

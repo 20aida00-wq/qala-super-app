@@ -227,27 +227,6 @@ export function CategorySheet({ lang }: { lang: Lang }) {
               </div>
             </div>
 
-            {/* Quick Category Switcher Strip when a category is selected */}
-            {categorySheetSlug && categories.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-3">
-                {categories.map((cat) => {
-                  const active = cat.slug === categorySheetSlug;
-                  return (
-                    <button
-                      key={cat.slug}
-                      type="button"
-                      onClick={() => setCategorySheetSlug(cat.slug)}
-                      className={`qala-chip px-3 py-1.5 text-[12.5px] shrink-0 ${
-                        active ? 'qala-chip-active' : ''
-                      }`}
-                    >
-                      {pickText(lang, cat.nameRu, cat.nameKz)}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
             {/* Collapsible Filter & Sort Bar */}
             {categorySheetSlug && showFilters && (
               <div className="mt-3 pt-3 border-t border-[#F3F4F6] space-y-2.5 qala-animate-in">
@@ -319,7 +298,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
           </div>
 
           {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-safe bg-[#F3F4F6]/35">
+          <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-safe bg-[#FAF8F5]">
             {!categorySheetSlug ? (
               /* MODE 1: All Categories Grid */
               loadingCats ? (

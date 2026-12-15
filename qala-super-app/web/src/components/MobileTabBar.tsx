@@ -53,12 +53,12 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
         <Link
           href={`/${lang}/orders/${latestActiveOrder.id}`}
           id="floating-active-order-pill"
-          className="fixed z-40 left-4 right-4 bottom-[calc(74px+env(safe-area-inset-bottom))] md:left-auto md:right-6 md:bottom-6 md:w-[360px] bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3 shadow-2xl flex items-center justify-between gap-3 transition-all qala-press"
+          className="fixed z-40 left-4 right-4 bottom-[calc(86px+env(safe-area-inset-bottom))] md:left-auto md:right-6 md:bottom-6 md:w-[360px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3 shadow-2xl flex items-center justify-between gap-3 transition-all qala-press"
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-full bg-[#FFFFFF]/12 flex items-center justify-center shrink-0 relative">
               <Navigation size={16} strokeWidth={1.5} className="text-[#FFFFFF]" />
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#16A34A] ring-2 ring-[#111111]" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#16A34A] ring-2 ring-[#141414]" />
             </span>
             <div className="min-w-0">
               <p className="text-[13px] font-bold truncate">
@@ -71,19 +71,19 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 text-[12px] font-semibold bg-[#FFFFFF] text-[#111111] px-3 py-1.5 rounded-full shrink-0">
+          <span className="inline-flex items-center gap-1 text-[12px] font-semibold bg-[#FFFFFF] text-[#141414] px-3 py-1.5 rounded-full shrink-0">
             {t.trackOrder}
             <ArrowRight size={13} strokeWidth={1.75} />
           </span>
         </Link>
       )}
 
-      {/* Mobile Bottom Tab Bar (56px + Safe Area, < 768px) matching Section 4.2 & imageоо.jpeg */}
+      {/* Mobile Bottom Tab Bar (raised slightly higher + Safe Area, < 768px) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/98 backdrop-blur-md border-t border-[#E5E7EB] pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF8F5]/98 backdrop-blur-md border-t border-[#E5DFD7] pb-[max(12px,env(safe-area-inset-bottom))]"
       >
-        <div className="h-[58px] grid grid-cols-5 items-center px-2">
+        <div className="h-[62px] grid grid-cols-5 items-center px-2 pt-1">
           {/* 1. Home */}
           <Link
             href={`/${lang}`}

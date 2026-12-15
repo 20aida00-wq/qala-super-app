@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#FFFFFF',
+  themeColor: '#FAF8F5',
   width: 'device-width',
   initialScale: 1,
 };
@@ -45,7 +45,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" className={inter.variable}>
-      <body className="min-h-dvh bg-[#FFFFFF] text-[#111111] antialiased">
+      <body className="min-h-dvh bg-[#FAF8F5] text-[#141414] antialiased">
         <QalaProvider>{children}</QalaProvider>
       </body>
     </html>

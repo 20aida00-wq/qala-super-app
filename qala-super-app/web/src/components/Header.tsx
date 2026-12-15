@@ -148,7 +148,7 @@ export function Header({ lang }: { lang: Lang }) {
       )}
 
       {/* Main Sticky Header: 72px on Desktop, compact Native-like bar on Mobile (< 768px) */}
-      <header className="sticky top-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E5E7EB]">
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
         <div className="qala-container h-[60px] md:h-[72px] flex items-center justify-between gap-3 lg:gap-5">
           {/* LEFT: Logo + Categories (desktop) + Address selector */}
           <div className="flex items-center gap-2.5 lg:gap-4 min-w-0">

@@ -236,7 +236,7 @@ export default function ProfilePage() {
         </div>
 
         {/* 1. Top User Card (Avatar + PLUS badge + Name → + Phone) */}
-        <div className="rounded-[20px] bg-[#F3F4F6] px-5 py-6 flex flex-col items-center text-center">
+        <div className="rounded-[20px] bg-[#F3EFEA] px-5 py-6 flex flex-col items-center text-center">
           <div className="relative">
             <div className="w-[76px] h-[76px] rounded-full bg-[#111111] text-[#FFFFFF] text-[24px] font-bold flex items-center justify-center">
               {initials || <User size={32} strokeWidth={1.5} />}
@@ -312,7 +312,7 @@ export default function ProfilePage() {
                 key={btn.id}
                 type="button"
                 onClick={() => openSubScreen(btn.id)}
-                className="rounded-[16px] bg-[#F3F4F6] hover:bg-[#EAECEF] py-3.5 px-1.5 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer qala-press"
+                className="rounded-[16px] bg-[#F3EFEA] hover:bg-[#EAECEF] py-3.5 px-1.5 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer qala-press"
               >
                 <Icon size={22} strokeWidth={1.7} className="text-[#111111]" />
                 <span className="text-[12px] font-medium text-[#111111] truncate max-w-full">
@@ -326,7 +326,7 @@ export default function ProfilePage() {
         {/* 4. Grouped Menu Cards */}
         <div className="space-y-3">
           {/* Group 1: Promos & Payment Methods */}
-          <div className="rounded-[18px] bg-[#F3F4F6] overflow-hidden divide-y divide-[#E5E7EB]">
+          <div className="rounded-[18px] bg-[#F3EFEA] overflow-hidden divide-y divide-[#E5E7EB]">
             <button
               type="button"
               onClick={() => openSubScreen('promos')}
@@ -370,7 +370,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Group 2: Favorites & Notifications */}
-          <div className="rounded-[18px] bg-[#F3F4F6]/85 border border-[#E5E7EB]/80 overflow-hidden divide-y divide-[#E5E7EB]">
+          <div className="rounded-[18px] bg-[#F3EFEA]/85 border border-[#E5E7EB]/80 overflow-hidden divide-y divide-[#E5E7EB]">
             <button
               type="button"
               onClick={() => openSubScreen('favorites')}
@@ -410,7 +410,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Group 3: Info & Sign Out */}
-          <div className="rounded-[18px] bg-[#F3F4F6]/85 border border-[#E5E7EB]/80 overflow-hidden divide-y divide-[#E5E7EB]">
+          <div className="rounded-[18px] bg-[#F3EFEA]/85 border border-[#E5E7EB]/80 overflow-hidden divide-y divide-[#E5E7EB]">
             <button
               type="button"
               onClick={() => openSubScreen('info')}
