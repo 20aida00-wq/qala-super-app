@@ -98,10 +98,11 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background-color: #111111;
+  background-color: #141414;
   color: #FFFFFF;
   border-radius: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
   cursor: pointer;
 }
@@ -115,8 +116,8 @@ textarea:focus-visible {
 }
 
 .qala-btn-primary:disabled {
-  background-color: #E5E7EB;
-  color: #9CA3AF;
+  background-color: #E5DFD7;
+  color: #9C968E;
   cursor: not-allowed;
 }
 
@@ -223,10 +224,14 @@ textarea:focus-visible {
 }
 
 .qala-skeleton {
-  background: linear-gradient(90deg, #F3EFEA 25%, #E5DFD7 50%, #F3EFEA 75%);
+  background: linear-gradient(90deg, #EDE7DF 25%, #F7F4EF 50%, #EDE7DF 75%);
   background-size: 200% 100%;
   animation: qalaShimmer 1.4s ease-in-out infinite;
   border-radius: 16px;
+}
+
+.qala-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Hide scrollbars for horizontal carousels */

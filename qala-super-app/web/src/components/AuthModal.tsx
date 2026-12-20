@@ -99,7 +99,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
     <AnimatedOverlay open={isAuthModalOpen} onClose={closeAuthModal} variant="modal" zIndexClass="z-[60]">
       {(visible) => (
         <div
-          className={`bg-[#FFFFFF] w-full md:max-w-[440px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 pt-3 md:pt-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FFFFFF] w-full md:max-w-[440px] rounded-t-[20px] md:rounded-[16px] border border-[#E5DFD7] shadow-2xl p-6 pt-3 md:pt-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
@@ -111,7 +111,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
           <button
             type="button"
             onClick={closeAuthModal}
-            className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer transition-opacity"
+            className="p-1.5 -mr-1 text-[#141414] hover:opacity-70 cursor-pointer transition-opacity"
             aria-label="Close"
           >
             <X size={21} strokeWidth={1.85} />
@@ -119,8 +119,8 @@ export function AuthModal({ lang }: { lang: Lang }) {
         </div>
 
         <div>
-          <h2 className="text-[22px] font-bold text-[#111111]">{t.signInTitle}</h2>
-          <p className="text-[14px] text-[#6B7280] mt-1">{t.signInSubtitle}</p>
+          <h2 className="text-[22px] font-bold text-[#141414]">{t.signInTitle}</h2>
+          <p className="text-[14px] text-[#6F6A63] mt-1">{t.signInSubtitle}</p>
         </div>
 
         {step === 'phone' ? (
@@ -158,41 +158,41 @@ export function AuthModal({ lang }: { lang: Lang }) {
               <span>{t.sendCodeSms}</span>
             </button>
 
-            <div className="pt-3 border-t border-[#E5E7EB]">
+            <div className="pt-3 border-t border-[#E5DFD7]">
               <button
                 type="button"
                 id="demo-qala-plus-signin-btn"
                 onClick={() => verifyCode('+77015550142', '1111')}
-                className="w-full p-3 rounded-[13px] bg-[#F3F4F6] hover:border hover:border-[#111111] flex items-center justify-between text-left transition-all cursor-pointer"
+                className="w-full p-3 rounded-[13px] bg-[#F3EFEA] hover:border hover:border-[#141414] flex items-center justify-between text-left transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
                     <Sparkles size={15} strokeWidth={1.5} />
                   </span>
                   <div>
-                    <p className="text-[13px] font-semibold text-[#111111]">{t.demoQuickSignIn}</p>
-                    <p className="text-[11px] text-[#6B7280]">+7 (701) 555-01-42 • 1 850 ₸ бонусов</p>
+                    <p className="text-[13px] font-semibold text-[#141414]">{t.demoQuickSignIn}</p>
+                    <p className="text-[11px] text-[#6F6A63]">+7 (701) 555-01-42 • 1 850 ₸ бонусов</p>
                   </div>
                 </div>
-                <ArrowRight size={16} strokeWidth={1.5} className="text-[#111111]" />
+                <ArrowRight size={16} strokeWidth={1.5} className="text-[#141414]" />
               </button>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="p-3 rounded-[12px] bg-[#F3F4F6] text-[13px] text-[#111111] flex items-center justify-between">
+            <div className="p-3 rounded-[12px] bg-[#F3EFEA] text-[13px] text-[#141414] flex items-center justify-between">
               <span>Код песочницы OTP:</span>
               <button
                 type="button"
                 onClick={() => setOtp(sandboxHint)}
-                className="font-mono font-bold text-[15px] px-2.5 py-0.5 rounded bg-[#111111] text-[#FFFFFF] cursor-pointer"
+                className="font-mono font-bold text-[15px] px-2.5 py-0.5 rounded bg-[#141414] text-[#FFFFFF] cursor-pointer"
               >
                 {sandboxHint}
               </button>
             </div>
 
             <div>
-              <label className="block text-[13px] font-medium text-[#6B7280] mb-1.5">
+              <label className="block text-[13px] font-medium text-[#6F6A63] mb-1.5">
                 {t.enterOtpLabel}
               </label>
               <input
@@ -218,7 +218,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
               {t.signIn}
             </button>
 
-            <div className="text-center text-[12px] text-[#6B7280]">
+            <div className="text-center text-[12px] text-[#6F6A63]">
               {timer > 0 ? (
                 <span>
                   {t.resendIn} 00:{String(timer).padStart(2, '0')}
@@ -227,7 +227,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={() => requestOtp('whatsapp')}
-                  className="text-[#111111] font-semibold underline cursor-pointer"
+                  className="text-[#141414] font-semibold underline cursor-pointer"
                 >
                   Отправить код повторно
                 </button>

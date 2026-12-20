@@ -136,7 +136,7 @@ export function Header({ lang }: { lang: Lang }) {
     <>
       {/* Out-of-zone warning banner (Section 6 Edge Case) */}
       {!address.inZone && (
-        <div className="bg-[#111111] text-[#FFFFFF] text-[13px] py-2.5 px-4">
+        <div className="bg-[#141414] text-[#FFFFFF] text-[13px] py-2.5 px-4">
           <div className="qala-container flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <AlertTriangle size={16} strokeWidth={1.5} className="text-[#F59E0B] shrink-0" />
@@ -145,7 +145,7 @@ export function Header({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={() => setAddressModalOpen(true)}
-              className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#111111] text-[12px] font-semibold hover:bg-[#F3F4F6] cursor-pointer"
+              className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#141414] text-[12px] font-semibold hover:bg-[#F3EFEA] cursor-pointer"
             >
               {t.changeAddress}
             </button>
@@ -185,11 +185,11 @@ export function Header({ lang }: { lang: Lang }) {
               }}
               className="md:hidden flex flex-col items-start min-w-0 text-left cursor-pointer"
             >
-              <span className="text-[17px] font-extrabold tracking-[-0.03em] text-[#111111] leading-tight">
+              <span className="text-[17px] font-extrabold tracking-[-0.03em] text-[#141414] leading-tight">
                 QALA
               </span>
-              <span className="flex items-center gap-1 text-[12px] text-[#6B7280] max-w-[215px] truncate">
-                <MapPin size={12} strokeWidth={1.75} className="text-[#111111] shrink-0" />
+              <span className="flex items-center gap-1 text-[12px] text-[#6F6A63] max-w-[215px] truncate">
+                <MapPin size={12} strokeWidth={1.75} className="text-[#141414] shrink-0" />
                 <span className="truncate">
                   {address.street} • {address.eta || '15–25'} {t.deliveryMin}
                 </span>
@@ -204,8 +204,8 @@ export function Header({ lang }: { lang: Lang }) {
               onClick={() => openCategorySheet(null)}
               className={`hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] text-[14px] font-semibold transition-colors cursor-pointer qala-press ${
                 isCategoriesActive
-                  ? 'bg-[#111111] text-[#FFFFFF]'
-                  : 'bg-[#F3F4F6] text-[#111111] hover:border hover:border-[#111111]'
+                  ? 'bg-[#141414] text-[#FFFFFF]'
+                  : 'bg-[#F3EFEA] text-[#141414] hover:border hover:border-[#141414]'
               }`}
             >
               <LayoutGrid size={17} strokeWidth={1.5} />
@@ -223,13 +223,13 @@ export function Header({ lang }: { lang: Lang }) {
                   setAddressModalOpen(true);
                 }
               }}
-              className="hidden lg:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3F4F6] hover:border hover:border-[#111111] text-[13px] font-medium text-[#111111] transition-all cursor-pointer max-w-[260px]"
+              className="hidden lg:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414] text-[13px] font-medium text-[#141414] transition-all cursor-pointer max-w-[260px]"
             >
-              <MapPin size={16} strokeWidth={1.5} className="shrink-0 text-[#111111]" />
+              <MapPin size={16} strokeWidth={1.5} className="shrink-0 text-[#141414]" />
               <span className="truncate">
                 {address.street} • {address.eta || '15–25'} {t.deliveryMin}
               </span>
-              <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-[#6B7280]" />
+              <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-[#6F6A63]" />
             </button>
 
             {/* Quick Saved-Address Dropdown */}
@@ -294,7 +294,7 @@ export function Header({ lang }: { lang: Lang }) {
               <Search
                 size={18}
                 strokeWidth={1.5}
-                className="absolute left-3.5 text-[#6B7280] pointer-events-none"
+                className="absolute left-3.5 text-[#6F6A63] pointer-events-none"
               />
               <input
                 id="desktop-live-search-input"
@@ -306,13 +306,13 @@ export function Header({ lang }: { lang: Lang }) {
                   setSearchOpen(true);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-11 pl-10 pr-12 rounded-[13px] bg-[#F3F4F6] text-[14px] text-[#111111] placeholder-[#6B7280] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none transition-all"
+                className="w-full h-11 pl-10 pr-12 rounded-[13px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none transition-all"
               />
               <Link
                 href={`/${lang}/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`}
                 onClick={() => setSearchOpen(false)}
                 aria-label={t.filters}
-                className="absolute right-2 w-8 h-8 rounded-[10px] flex items-center justify-center text-[#111111] hover:bg-[#E5E7EB] transition-colors"
+                className="absolute right-2 w-8 h-8 rounded-[10px] flex items-center justify-center text-[#141414] hover:bg-[#E5DFD7] transition-colors"
               >
                 <SlidersHorizontal size={16} strokeWidth={1.5} />
               </Link>
@@ -320,13 +320,13 @@ export function Header({ lang }: { lang: Lang }) {
 
             {/* Live Search Dropdown */}
             {searchOpen && (
-              <div className="absolute left-0 right-0 top-[50px] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] shadow-xl p-4 z-50 max-h-[440px] overflow-y-auto qala-animate-in">
+              <div className="absolute left-0 right-0 top-[50px] bg-[#FFFFFF] border border-[#E5DFD7] rounded-[16px] shadow-xl p-4 z-50 max-h-[440px] overflow-y-auto qala-animate-in">
                 {query.trim().length < 2 ? (
                   <div className="space-y-4">
                     {recentQueries.length > 0 && (
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-[12px] font-semibold text-[#6B7280] uppercase tracking-wider">
+                          <span className="text-[12px] font-semibold text-[#6F6A63] uppercase tracking-wider">
                             {t.recentSearches}
                           </span>
                           <button
@@ -335,7 +335,7 @@ export function Header({ lang }: { lang: Lang }) {
                               setRecentQueries([]);
                               localStorage.removeItem('qala_recent_searches');
                             }}
-                            className="text-[12px] text-[#6B7280] hover:text-[#111111] cursor-pointer"
+                            className="text-[12px] text-[#6F6A63] hover:text-[#141414] cursor-pointer"
                           >
                             {t.clearHistory}
                           </button>
@@ -348,7 +348,7 @@ export function Header({ lang }: { lang: Lang }) {
                               onClick={() => setQuery(rq)}
                               className="qala-chip px-3 py-1.5 text-[13px]"
                             >
-                              <Clock size={13} strokeWidth={1.5} className="text-[#6B7280]" />
+                              <Clock size={13} strokeWidth={1.5} className="text-[#6F6A63]" />
                               <span>{rq}</span>
                             </button>
                           ))}
@@ -356,7 +356,7 @@ export function Header({ lang }: { lang: Lang }) {
                       </div>
                     )}
                     <div>
-                      <span className="block text-[12px] font-semibold text-[#6B7280] uppercase tracking-wider mb-2">
+                      <span className="block text-[12px] font-semibold text-[#6F6A63] uppercase tracking-wider mb-2">
                         {t.popularNow}
                       </span>
                       <div className="flex flex-wrap gap-2">
@@ -374,12 +374,12 @@ export function Header({ lang }: { lang: Lang }) {
                     </div>
                   </div>
                 ) : searchResults.stores.length === 0 && searchResults.products.length === 0 ? (
-                  <p className="text-[14px] text-[#6B7280] py-4 text-center">{t.emptySearchTitle}</p>
+                  <p className="text-[14px] text-[#6F6A63] py-4 text-center">{t.emptySearchTitle}</p>
                 ) : (
                   <div className="space-y-4">
                     {searchResults.stores.length > 0 && (
                       <div>
-                        <span className="block text-[12px] font-semibold text-[#6B7280] mb-2">
+                        <span className="block text-[12px] font-semibold text-[#6F6A63] mb-2">
                           {t.foundStores}
                         </span>
                         <div className="space-y-1.5">
@@ -391,7 +391,7 @@ export function Header({ lang }: { lang: Lang }) {
                                 saveRecentQuery(query);
                                 setSearchOpen(false);
                               }}
-                              className="flex items-center gap-3 p-2 rounded-[12px] hover:bg-[#F3F4F6] transition-colors"
+                              className="flex items-center gap-3 p-2 rounded-[12px] hover:bg-[#F3EFEA] transition-colors"
                             >
                               <img
                                 src={st.image}
@@ -399,10 +399,10 @@ export function Header({ lang }: { lang: Lang }) {
                                 className="w-11 h-11 rounded-[10px] object-cover shrink-0"
                               />
                               <div className="min-w-0 flex-1">
-                                <p className="text-[14px] font-semibold text-[#111111] truncate">
+                                <p className="text-[14px] font-semibold text-[#141414] truncate">
                                   {pickText(lang, st.nameRu, st.nameKz)}
                                 </p>
-                                <p className="text-[12px] text-[#6B7280] flex items-center gap-1.5">
+                                <p className="text-[12px] text-[#6F6A63] flex items-center gap-1.5">
                                   <Star size={12} className="fill-[#F59E0B] text-[#F59E0B]" />
                                   <span>{st.rating}</span>
                                   <span>•</span>
@@ -419,7 +419,7 @@ export function Header({ lang }: { lang: Lang }) {
 
                     {searchResults.products.length > 0 && (
                       <div>
-                        <span className="block text-[12px] font-semibold text-[#6B7280] mb-2">
+                        <span className="block text-[12px] font-semibold text-[#6F6A63] mb-2">
                           {t.foundProducts}
                         </span>
                         <div className="space-y-1.5">
@@ -440,7 +440,7 @@ export function Header({ lang }: { lang: Lang }) {
                                   router.push(`/${lang}/store/${pr.storeSlug}`);
                                 }
                               }}
-                              className="w-full flex items-center justify-between gap-3 p-2 rounded-[12px] hover:bg-[#F3F4F6] transition-colors text-left cursor-pointer"
+                              className="w-full flex items-center justify-between gap-3 p-2 rounded-[12px] hover:bg-[#F3EFEA] transition-colors text-left cursor-pointer"
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <img
@@ -449,15 +449,15 @@ export function Header({ lang }: { lang: Lang }) {
                                   className="w-11 h-11 rounded-[10px] object-cover shrink-0"
                                 />
                                 <div className="min-w-0">
-                                  <p className="text-[14px] font-medium text-[#111111] truncate">
+                                  <p className="text-[14px] font-medium text-[#141414] truncate">
                                     {pickText(lang, pr.nameRu, pr.nameKz)}
                                   </p>
-                                  <p className="text-[12px] text-[#6B7280] truncate">
+                                  <p className="text-[12px] text-[#6F6A63] truncate">
                                     {pickText(lang, pr.storeNameRu || '', pr.storeNameKz || '')}
                                   </p>
                                 </div>
                               </div>
-                              <span className="text-[14px] font-semibold text-[#111111] shrink-0">
+                              <span className="text-[14px] font-semibold text-[#141414] shrink-0">
                                 {formatTenge(pr.price)}
                               </span>
                             </button>
@@ -515,17 +515,17 @@ export function Header({ lang }: { lang: Lang }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-12 w-[min(340px,calc(100vw-24px))] bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] shadow-xl p-4 z-50 qala-animate-in">
+                <div className="absolute right-0 top-12 w-[min(340px,calc(100vw-24px))] bg-[#FFFFFF] border border-[#E5DFD7] rounded-[16px] shadow-xl p-4 z-50 qala-animate-in">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[15px] font-bold text-[#111111]">{t.notifications}</span>
+                    <span className="text-[15px] font-bold text-[#141414]">{t.notifications}</span>
                     {user && (
-                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280]">
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F3EFEA] text-[#6F6A63]">
                         WhatsApp + Web
                       </span>
                     )}
                   </div>
                   {inAppNotifications.length === 0 ? (
-                    <p className="text-[13px] text-[#6B7280] py-6 text-center">
+                    <p className="text-[13px] text-[#6F6A63] py-6 text-center">
                       {lang === 'kz'
                         ? 'Тапсырыс мәртебесі туралы хабарламалар осында пайда болады'
                         : 'Здесь появятся уведомления о статусах ваших заказов'}
@@ -535,19 +535,19 @@ export function Header({ lang }: { lang: Lang }) {
                       {inAppNotifications.slice(0, 8).map((n) => (
                         <div
                           key={n.id}
-                          className="p-3 rounded-[12px] bg-[#F3F4F6] text-left space-y-1"
+                          className="p-3 rounded-[12px] bg-[#F3EFEA] text-left space-y-1"
                         >
-                          <p className="text-[13px] font-semibold text-[#111111]">
+                          <p className="text-[13px] font-semibold text-[#141414]">
                             {pickText(lang, n.titleRu, n.titleKz)}
                           </p>
-                          <p className="text-[12px] text-[#6B7280] leading-snug">
+                          <p className="text-[12px] text-[#6F6A63] leading-snug">
                             {pickText(lang, n.bodyRu, n.bodyKz)}
                           </p>
                           {n.orderId && (
                             <Link
                               href={`/${lang}/orders/${n.orderId}`}
                               onClick={() => setNotifOpen(false)}
-                              className="inline-block text-[12px] font-semibold text-[#111111] underline pt-0.5"
+                              className="inline-block text-[12px] font-semibold text-[#141414] underline pt-0.5"
                             >
                               {t.trackOrder} →
                             </Link>
@@ -565,12 +565,12 @@ export function Header({ lang }: { lang: Lang }) {
               <Link
                 href={`/${lang}/profile`}
                 id="desktop-profile-btn"
-                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3F4F6] hover:border hover:border-[#111111] text-[13px] font-semibold text-[#111111] transition-all"
+                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414] text-[13px] font-semibold text-[#141414] transition-all"
               >
                 <User size={17} strokeWidth={1.5} />
                 <span className="max-w-[100px] truncate">{user.fullName.split(' ')[0]}</span>
                 {user.qalaPlusActive && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[10px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold">
                     PLUS
                   </span>
                 )}
@@ -580,7 +580,7 @@ export function Header({ lang }: { lang: Lang }) {
                 type="button"
                 id="desktop-signin-btn"
                 onClick={() => openAuthModal()}
-                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3F4F6] hover:border hover:border-[#111111] text-[13px] font-semibold text-[#111111] transition-all cursor-pointer"
+                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414] text-[13px] font-semibold text-[#141414] transition-all cursor-pointer"
               >
                 <User size={17} strokeWidth={1.5} />
                 <span>{t.signIn}</span>
@@ -592,7 +592,7 @@ export function Header({ lang }: { lang: Lang }) {
               type="button"
               id="desktop-cart-btn"
               onClick={() => setCartDrawerOpen(true)}
-              className="hidden md:inline-flex items-center gap-2.5 px-4 h-10 rounded-[12px] bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold transition-all qala-press cursor-pointer"
+              className="hidden md:inline-flex items-center gap-2.5 px-4 h-10 rounded-[12px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold transition-all qala-press cursor-pointer"
             >
               <ShoppingBag size={17} strokeWidth={1.5} />
               {totalCartCount > 0 ? (

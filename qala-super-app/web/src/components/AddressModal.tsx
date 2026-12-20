@@ -137,28 +137,28 @@ export function AddressModal({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <div
-          className={`bg-[#FFFFFF] w-full md:max-w-[600px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FFFFFF] w-full md:max-w-[600px] rounded-t-[20px] md:rounded-[16px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-10 md:translate-y-3 md:scale-[0.96] opacity-0'
           }`}
         >
           {/* Header */}
-          <div className="px-5 pt-2.5 pb-4 md:pt-4 border-b border-[#E5E7EB]">
+          <div className="px-5 pt-2.5 pb-4 md:pt-4 border-b border-[#E5DFD7]">
             <div className="md:hidden w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto mb-2.5" />
             <div className="flex items-center justify-between">
               <div>
-                <h2 id="address-modal-title" className="text-[18px] font-bold text-[#111111]">
+                <h2 id="address-modal-title" className="text-[18px] font-bold text-[#141414]">
                   {t.selectAddressTitle}
                 </h2>
-                <p className="text-[12px] text-[#6B7280]">
+                <p className="text-[12px] text-[#6F6A63]">
                   {t.cityAbay} • Передвигайте карту для точной точки
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAddressModalOpen(false)}
-                className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer transition-opacity"
+                className="p-1.5 -mr-1 text-[#141414] hover:opacity-70 cursor-pointer transition-opacity"
                 aria-label="Close"
               >
                 <X size={21} strokeWidth={1.85} />
@@ -196,7 +196,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
             {/* Saved addresses from profile */}
             {user && user.addresses.length > 0 && (
               <div>
-                <span className="block text-[12px] font-semibold text-[#6B7280] mb-2">
+                <span className="block text-[12px] font-semibold text-[#6F6A63] mb-2">
                   {t.savedAddresses}
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -252,7 +252,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
                       className={`px-2.5 py-1 rounded-full text-[12px] border transition-all cursor-pointer qala-press ${
                         !sug.inZone
                           ? 'bg-[#FFF5F5] border-[#DC2626]/30 text-[#DC2626]'
-                          : 'bg-[#F3F4F6] border-transparent hover:border-[#111111] text-[#111111]'
+                          : 'bg-[#F3EFEA] border-transparent hover:border-[#141414] text-[#141414]'
                       }`}
                     >
                       {label}
@@ -295,7 +295,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="p-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] border-t border-[#E5E7EB]">
+          <div className="p-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] border-t border-[#E5DFD7]">
             <button
               type="button"
               id="confirm-address-btn"

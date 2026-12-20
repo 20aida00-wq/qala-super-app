@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
+import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { formatTenge } from '@/lib/format';
 import type { Order } from '@/lib/types';
 
@@ -95,7 +96,7 @@ interface AdminDashboardData {
   };
 }
 
-export default function SuperAdminPage() {
+function SuperAdminPageInner() {
   const [data, setData] = useState<AdminDashboardData | null>(null);
   const [tab, setTab] = useState<'cities' | 'marketing' | 'customers' | 'whatsapp'>('cities');
 
@@ -183,8 +184,8 @@ export default function SuperAdminPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F3F4F6]/60">
-      <header className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#E5E7EB]">
+    <div className="min-h-dvh bg-[#F3EFEA]/60">
+      <header className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#E5DFD7]">
         <div className="qala-container h-[68px] flex items-center justify-between gap-4">
           <QalaLogo size="sm" subtitle="Супер-админка владельца (HQ)" />
           <div className="flex items-center gap-2">
@@ -208,13 +209,13 @@ export default function SuperAdminPage() {
         {/* Top Executive KPI Cards */}
         {data && (
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-            <div className="rounded-[16px] border border-[#111111] p-4 bg-[#111111] text-[#FFFFFF]">
+            <div className="rounded-[16px] border border-[#141414] p-4 bg-[#141414] text-[#FFFFFF]">
               <span className="text-[12px] text-[#FFFFFF]/70">Оборот (GMV)</span>
               <p className="text-[22px] font-extrabold mt-1">{formatTenge(data.metrics.gmv)}</p>
             </div>
             <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6B7280]">Заказы (Активных)</span>
-              <p className="text-[22px] font-extrabold text-[#111111] mt-1">
+              <span className="text-[12px] text-[#6F6A63]">Заказы (Активных)</span>
+              <p className="text-[22px] font-extrabold text-[#141414] mt-1">
                 {data.metrics.totalOrders}{' '}
                 <span className="text-[13px] font-semibold text-[#16A34A]">
                   ({data.metrics.activeOrders} live)
@@ -222,18 +223,18 @@ export default function SuperAdminPage() {
               </p>
             </div>
             <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6B7280]">Заведения в сети</span>
-              <p className="text-[22px] font-extrabold text-[#111111] mt-1">{data.metrics.storesCount}</p>
+              <span className="text-[12px] text-[#6F6A63]">Заведения в сети</span>
+              <p className="text-[22px] font-extrabold text-[#141414] mt-1">{data.metrics.storesCount}</p>
             </div>
             <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6B7280]">Подписчики QALA Plus</span>
-              <p className="text-[22px] font-extrabold text-[#111111] mt-1">
+              <span className="text-[12px] text-[#6F6A63]">Подписчики QALA Plus</span>
+              <p className="text-[22px] font-extrabold text-[#141414] mt-1">
                 {data.metrics.qalaPlusSubscribers} / {data.metrics.usersCount}
               </p>
             </div>
             <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6B7280]">Новые заявки (Лиды)</span>
-              <p className="text-[22px] font-extrabold text-[#111111] mt-1">{data.metrics.newLeadsCount}</p>
+              <span className="text-[12px] text-[#6F6A63]">Новые заявки (Лиды)</span>
+              <p className="text-[22px] font-extrabold text-[#141414] mt-1">{data.metrics.newLeadsCount}</p>
             </div>
           </div>
         )}
@@ -243,22 +244,22 @@ export default function SuperAdminPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="qala-card p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
+                <span className="text-[12px] font-bold uppercase tracking-wider text-[#6F6A63]">
                   Воронка (сессии)
                 </span>
-                <span className="text-[11px] text-[#6B7280]">
+                <span className="text-[11px] text-[#6F6A63]">
                   Категории: {data.analytics.funnel.categoryViews} • Магазины: {data.analytics.funnel.storeViews}
                 </span>
               </div>
-              <p className="text-[13px] font-semibold text-[#111111]">Топ категорий</p>
+              <p className="text-[13px] font-semibold text-[#141414]">Топ категорий</p>
               {data.analytics.topCategories.length === 0 ? (
-                <p className="text-[12px] text-[#6B7280]">Пока нет просмотров</p>
+                <p className="text-[12px] text-[#6F6A63]">Пока нет просмотров</p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {data.analytics.topCategories.map((c) => (
                     <span
                       key={c.target}
-                      className="px-2.5 py-1 rounded-full bg-[#F3F4F6] text-[12px] font-medium text-[#111111]"
+                      className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[12px] font-medium text-[#141414]"
                     >
                       {c.target} ({c.count})
                     </span>
@@ -268,15 +269,15 @@ export default function SuperAdminPage() {
             </div>
 
             <div className="qala-card p-4 space-y-2">
-              <p className="text-[13px] font-semibold text-[#111111]">Топ заведений (клики)</p>
+              <p className="text-[13px] font-semibold text-[#141414]">Топ заведений (клики)</p>
               {data.analytics.topStores.length === 0 ? (
-                <p className="text-[12px] text-[#6B7280]">Пока нет переходов</p>
+                <p className="text-[12px] text-[#6F6A63]">Пока нет переходов</p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {data.analytics.topStores.map((s) => (
                     <span
                       key={s.target}
-                      className="px-2.5 py-1 rounded-full bg-[#F3F4F6] text-[12px] font-medium text-[#111111]"
+                      className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[12px] font-medium text-[#141414]"
                     >
                       {s.target} ({s.count})
                     </span>
@@ -286,9 +287,9 @@ export default function SuperAdminPage() {
             </div>
 
             <div className="qala-card p-4 space-y-2">
-              <p className="text-[13px] font-semibold text-[#111111]">Пустой поиск (чего не хватает)</p>
+              <p className="text-[13px] font-semibold text-[#141414]">Пустой поиск (чего не хватает)</p>
               {data.analytics.emptySearches.length === 0 ? (
-                <p className="text-[12px] text-[#6B7280]">Пустых запросов пока нет</p>
+                <p className="text-[12px] text-[#6F6A63]">Пустых запросов пока нет</p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {data.analytics.emptySearches.map((q) => (
@@ -337,14 +338,14 @@ export default function SuperAdminPage() {
               <div key={c.slug} className="qala-card p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-[18px] font-bold text-[#111111]">г. {c.nameRu}</h3>
-                    <p className="text-[12px] text-[#6B7280]">Радиус полигона: {c.radiusKm} км</p>
+                    <h3 className="text-[18px] font-bold text-[#141414]">г. {c.nameRu}</h3>
+                    <p className="text-[12px] text-[#6F6A63]">Радиус полигона: {c.radiusKm} км</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => toggleCity(c)}
                     className={`px-3 py-1 rounded-full text-[12px] font-bold cursor-pointer ${
-                      c.isActive ? 'bg-[#16A34A]/15 text-[#16A34A]' : 'bg-[#E5E7EB] text-[#6B7280]'
+                      c.isActive ? 'bg-[#16A34A]/15 text-[#16A34A]' : 'bg-[#E5DFD7] text-[#6F6A63]'
                     }`}
                   >
                     {c.isActive ? 'Активен' : 'В плане запуска'}
@@ -352,27 +353,27 @@ export default function SuperAdminPage() {
                 </div>
 
                 {/* Polygon Mini-Map Visualization */}
-                <div className="h-28 rounded-[12px] bg-[#F3F4F6] border border-[#E5E7EB] flex items-center justify-center relative overflow-hidden">
+                <div className="h-28 rounded-[12px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center justify-center relative overflow-hidden">
                   <svg viewBox="0 0 240 100" className="w-full h-full">
                     <line x1="0" y1="50" x2="240" y2="50" stroke="#FFFFFF" strokeWidth="5" />
                     <line x1="120" y1="0" x2="120" y2="100" stroke="#FFFFFF" strokeWidth="5" />
                     <polygon
                       points="45,18 195,16 205,82 38,84"
                       fill={c.isActive ? 'rgba(17,17,17,0.10)' : 'rgba(156,163,175,0.12)'}
-                      stroke="#111111"
+                      stroke="#141414"
                       strokeWidth="1.5"
                       strokeDasharray="4 3"
                     />
-                    <circle cx="120" cy="50" r="4" fill="#111111" />
+                    <circle cx="120" cy="50" r="4" fill="#141414" />
                   </svg>
-                  <span className="absolute bottom-2 right-2.5 text-[10.5px] font-mono text-[#6B7280]">
+                  <span className="absolute bottom-2 right-2.5 text-[10.5px] font-mono text-[#6F6A63]">
                     {c.polygon.length} точки полигона
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 text-[12.5px]">
                   <div>
-                    <label className="text-[#6B7280] block mb-1">Базовая доставка (₸)</label>
+                    <label className="text-[#6F6A63] block mb-1">Базовая доставка (₸)</label>
                     <input
                       type="number"
                       defaultValue={c.baseDeliveryFee}
@@ -383,7 +384,7 @@ export default function SuperAdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[#6B7280] block mb-1">Бесплатно от (₸)</label>
+                    <label className="text-[#6F6A63] block mb-1">Бесплатно от (₸)</label>
                     <input
                       type="number"
                       defaultValue={c.freeDeliveryFrom}
@@ -394,7 +395,7 @@ export default function SuperAdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[#6B7280] block mb-1">Сервисный сбор (₸)</label>
+                    <label className="text-[#6F6A63] block mb-1">Сервисный сбор (₸)</label>
                     <input
                       type="number"
                       defaultValue={c.serviceFee}
@@ -405,7 +406,7 @@ export default function SuperAdminPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[#6B7280] block mb-1">Комиссия партнёра (%)</label>
+                    <label className="text-[#6F6A63] block mb-1">Комиссия партнёра (%)</label>
                     <input
                       type="number"
                       defaultValue={c.commissionPct}
@@ -428,11 +429,11 @@ export default function SuperAdminPage() {
             <div className="lg:col-span-5 qala-card p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <Megaphone size={18} strokeWidth={1.5} />
-                <h3 className="text-[17px] font-bold text-[#111111]">Промо-баннер на Главной</h3>
+                <h3 className="text-[17px] font-bold text-[#141414]">Промо-баннер на Главной</h3>
               </div>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[12px] text-[#6B7280] mb-1">Заголовок баннера</label>
+                  <label className="block text-[12px] text-[#6F6A63] mb-1">Заголовок баннера</label>
                   <input
                     type="text"
                     value={bannerTitle}
@@ -441,7 +442,7 @@ export default function SuperAdminPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] text-[#6B7280] mb-1">Подзаголовок и промокод</label>
+                  <label className="block text-[12px] text-[#6F6A63] mb-1">Подзаголовок и промокод</label>
                   <input
                     type="text"
                     value={bannerSub}
@@ -461,7 +462,7 @@ export default function SuperAdminPage() {
 
             {/* Promocode Manager */}
             <div className="lg:col-span-7 qala-card p-5 space-y-4">
-              <h3 className="text-[17px] font-bold text-[#111111]">Управление промокодами</h3>
+              <h3 className="text-[17px] font-bold text-[#141414]">Управление промокодами</h3>
 
               <form onSubmit={createPromo} className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <input
@@ -499,13 +500,13 @@ export default function SuperAdminPage() {
                 </button>
               </form>
 
-              <div className="divide-y divide-[#F3F4F6]">
+              <div className="divide-y divide-[#F3EFEA]">
                 {data.promocodes.map((p) => (
                   <div key={p.code} className="py-3 flex items-center justify-between gap-3">
                     <div>
-                      <span className="font-mono font-bold text-[14px] text-[#111111]">{p.code}</span>
-                      <span className="text-[12.5px] text-[#6B7280] ml-2">{p.description_ru}</span>
-                      <span className="text-[11.5px] text-[#6B7280] block">
+                      <span className="font-mono font-bold text-[14px] text-[#141414]">{p.code}</span>
+                      <span className="text-[12.5px] text-[#6F6A63] ml-2">{p.description_ru}</span>
+                      <span className="text-[11.5px] text-[#6F6A63] block">
                         Использований: {p.usage_count} • Мин. заказ {formatTenge(p.min_order)}
                       </span>
                     </div>
@@ -513,7 +514,7 @@ export default function SuperAdminPage() {
                       type="button"
                       onClick={() => togglePromo(p.code, Boolean(p.is_active))}
                       className={`px-3 py-1 rounded-full text-[12px] font-bold cursor-pointer ${
-                        p.is_active ? 'bg-[#16A34A]/15 text-[#16A34A]' : 'bg-[#E5E7EB] text-[#6B7280]'
+                        p.is_active ? 'bg-[#16A34A]/15 text-[#16A34A]' : 'bg-[#E5DFD7] text-[#6F6A63]'
                       }`}
                     >
                       {p.is_active ? 'Активен' : 'Отключён'}
@@ -529,23 +530,23 @@ export default function SuperAdminPage() {
         {tab === 'customers' && data && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="qala-card p-5 space-y-3">
-              <h3 className="text-[17px] font-bold text-[#111111]">
+              <h3 className="text-[17px] font-bold text-[#141414]">
                 База клиентов и подписка QALA Plus ({data.users.length})
               </h3>
-              <div className="divide-y divide-[#F3F4F6]">
+              <div className="divide-y divide-[#F3EFEA]">
                 {data.users.map((u) => (
                   <div key={u.id} className="py-3 flex items-center justify-between">
                     <div>
-                      <p className="text-[14px] font-bold text-[#111111]">{u.fullName}</p>
-                      <p className="text-[12.5px] text-[#6B7280]">{u.phone}</p>
+                      <p className="text-[14px] font-bold text-[#141414]">{u.fullName}</p>
+                      <p className="text-[12.5px] text-[#6F6A63]">{u.phone}</p>
                     </div>
                     <div className="text-right">
                       {u.qalaPlusActive && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-bold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold">
                           <Sparkles size={11} /> QALA Plus
                         </span>
                       )}
-                      <p className="text-[13px] font-semibold text-[#111111] mt-1">
+                      <p className="text-[13px] font-semibold text-[#141414] mt-1">
                         Бонусы: {formatTenge(u.bonusBalance)}
                       </p>
                     </div>
@@ -555,22 +556,22 @@ export default function SuperAdminPage() {
             </div>
 
             <div className="qala-card p-5 space-y-3">
-              <h3 className="text-[17px] font-bold text-[#111111]">
+              <h3 className="text-[17px] font-bold text-[#141414]">
                 Заявки партнёров и курьеров ({data.leads.length})
               </h3>
               <div className="space-y-2.5">
                 {data.leads.map((l) => (
-                  <div key={l.id} className="p-3.5 rounded-[13px] bg-[#F3F4F6] space-y-1">
+                  <div key={l.id} className="p-3.5 rounded-[13px] bg-[#F3EFEA] space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[14px] font-bold text-[#111111]">{l.name}</span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-semibold uppercase">
+                      <span className="text-[14px] font-bold text-[#141414]">{l.name}</span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-semibold uppercase">
                         {l.lead_type === 'partner' ? 'Партнёр' : 'Курьер'}
                       </span>
                     </div>
-                    <p className="text-[12.5px] text-[#111111]">
+                    <p className="text-[12.5px] text-[#141414]">
                       {l.phone} • г. {l.city} • {l.extra}
                     </p>
-                    {l.comment && <p className="text-[12px] text-[#6B7280]">«{l.comment}»</p>}
+                    {l.comment && <p className="text-[12px] text-[#6F6A63]">«{l.comment}»</p>}
                   </div>
                 ))}
               </div>
@@ -581,24 +582,24 @@ export default function SuperAdminPage() {
         {/* TAB 4: WHATSAPP BUSINESS API / SMS OUTBOUND LOG (Section 7) */}
         {tab === 'whatsapp' && data && (
           <div className="qala-card p-5 space-y-3">
-            <h3 className="text-[17px] font-bold text-[#111111]">
+            <h3 className="text-[17px] font-bold text-[#141414]">
               Журнал автоматических уведомлений WhatsApp Business API / SMS
             </h3>
             <div className="space-y-2">
               {data.whatsappLogs.length === 0 ? (
-                <p className="text-[13.5px] text-[#6B7280]">
+                <p className="text-[13.5px] text-[#6F6A63]">
                   Уведомления о статусах заказов («Принят», «Курьер в пути», «У двери», «Оцените заказ») логируются здесь в реальном времени.
                 </p>
               ) : (
                 data.whatsappLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3.5 rounded-[13px] bg-[#F3F4F6] flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                    className="p-3.5 rounded-[13px] bg-[#F3EFEA] flex flex-wrap items-center justify-between gap-2 text-[13px]"
                   >
                     <div>
-                      <span className="font-bold text-[#111111]">{log.title_ru}</span>
-                      <span className="text-[#6B7280] ml-2">→ {log.user_phone}</span>
-                      <p className="text-[12px] text-[#6B7280] mt-0.5">{log.body_ru}</p>
+                      <span className="font-bold text-[#141414]">{log.title_ru}</span>
+                      <span className="text-[#6F6A63] ml-2">→ {log.user_phone}</span>
+                      <p className="text-[12px] text-[#6F6A63] mt-0.5">{log.body_ru}</p>
                     </div>
                     <span className="px-2.5 py-0.5 rounded bg-[#16A34A]/15 text-[#16A34A] text-[11px] font-bold uppercase">
                       {log.channel} SENT
@@ -611,5 +612,13 @@ export default function SuperAdminPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function SuperAdminPage() {
+  return (
+    <StaffAccessGate role="admin">
+      <SuperAdminPageInner />
+    </StaffAccessGate>
   );
 }

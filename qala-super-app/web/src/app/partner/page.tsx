@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
+import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { formatTenge } from '@/lib/format';
 import type { Order, Product, Store } from '@/lib/types';
 
@@ -40,7 +41,7 @@ function playPartnerChime() {
   }
 }
 
-export default function PartnerCabinetPage() {
+function PartnerCabinetPageInner() {
   const [stores, setStores] = useState<Store[]>([]);
   const [selectedSlug, setSelectedSlug] = useState('dodo-pizza');
   const [storeDetail, setStoreDetail] = useState<(Store & { products: Product[] }) | null>(null);
@@ -683,5 +684,13 @@ export default function PartnerCabinetPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function PartnerCabinetPage() {
+  return (
+    <StaffAccessGate role="partner">
+      <PartnerCabinetPageInner />
+    </StaffAccessGate>
   );
 }

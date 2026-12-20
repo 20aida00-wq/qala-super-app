@@ -263,8 +263,24 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          {/* Scrollable Store Content */}
-          <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-6 space-y-5 bg-[#FAF8F5]">
+          {/* Scrollable Store Content with Scroll-Spy */}
+          <div
+            onScroll={(e) => {
+              if (sections.length === 0) return;
+              const containerTop = e.currentTarget.getBoundingClientRect().top;
+              let current = sections[0].title;
+              for (const sec of sections) {
+                const el = document.getElementById(`sheet-sec-${sec.title}`);
+                if (el && el.getBoundingClientRect().top - containerTop <= 96) {
+                  current = sec.title;
+                }
+              }
+              if (current !== activeSection) {
+                setSelectedSection(current);
+              }
+            }}
+            className="flex-1 overflow-y-auto p-4 md:p-6 pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-6 space-y-5 bg-[#FAF8F5]"
+          >
             {loading ? (
               <div className="space-y-5">
                 <div className="h-[190px] qala-skeleton" />
@@ -370,21 +386,26 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 )}
 
                 {/* Sticky Section Tabs + Search */}
-                <div className="space-y-3">
+                <div className="sticky top-0 z-20 -mx-4 px-4 md:-mx-6 md:px-6 py-2.5 bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-[#E5DFD7]/60 space-y-2.5">
                   <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
                     {sections.map((sec) => (
-                      <a
+                      <button
                         key={sec.title}
-                        href={`#sheet-sec-${sec.title}`}
-                        onClick={() => setSelectedSection(sec.title)}
-                        className={`px-3.5 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${
+                        type="button"
+                        onClick={() => {
+                          setSelectedSection(sec.title);
+                          document
+                            .getElementById(`sheet-sec-${sec.title}`)
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                        className={`px-3.5 py-2 rounded-[11px] text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                           activeSection === sec.title
                             ? 'bg-[#141414] text-[#FFFFFF]'
                             : 'bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414]'
                         }`}
                       >
                         {sec.title}
-                      </a>
+                      </button>
                     ))}
                   </div>
 
