@@ -14,6 +14,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
+import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { formatTenge } from '@/lib/format';
 import type { Order } from '@/lib/types';
 
@@ -33,7 +34,7 @@ interface CourierSummary {
   completedCount: number;
 }
 
-export default function CourierModulePage() {
+function CourierModulePageInner() {
   const [summary, setSummary] = useState<CourierSummary | null>(null);
   const [gpsSentToast, setGpsSentToast] = useState(false);
 
@@ -87,11 +88,11 @@ export default function CourierModulePage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F3F4F6] py-0 md:py-6">
+    <div className="min-h-dvh bg-[#F3EFEA] py-0 md:py-6">
       {/* Mobile Web / Telegram WebApp Shell (Section 9.3) */}
-      <div className="max-w-lg mx-auto bg-[#FFFFFF] min-h-dvh md:min-h-[820px] md:rounded-[22px] md:border md:border-[#E5E7EB] md:shadow-xl overflow-hidden flex flex-col">
+      <div className="max-w-lg mx-auto bg-[#FFFFFF] min-h-dvh md:min-h-[820px] md:rounded-[22px] md:border md:border-[#E5DFD7] md:shadow-xl overflow-hidden flex flex-col">
         {/* Top Bar */}
-        <header className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
+        <header className="px-5 py-4 border-b border-[#E5DFD7] flex items-center justify-between">
           <QalaLogo size="sm" subtitle="QALA Courier • WebApp" />
           <Link href="/ru" className="qala-btn-secondary px-3 py-1.5 text-[12px]">
             <ArrowLeft size={14} strokeWidth={1.5} />
@@ -102,7 +103,7 @@ export default function CourierModulePage() {
         <div className="p-5 space-y-5 flex-1 overflow-y-auto">
           {/* Courier Profile & Earnings Card */}
           {summary && (
-            <div className="rounded-[16px] bg-[#111111] text-[#FFFFFF] p-4 flex items-center justify-between gap-3">
+            <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="w-11 h-11 rounded-full bg-[#FFFFFF]/15 flex items-center justify-center">
                   <Bike size={20} strokeWidth={1.5} />
@@ -132,7 +133,7 @@ export default function CourierModulePage() {
 
           {/* ACTIVE DELIVERIES */}
           <section className="space-y-3">
-            <h2 className="text-[16px] font-bold text-[#111111]">
+            <h2 className="text-[16px] font-bold text-[#141414]">
               Активные заказы в доставке ({summary?.active.length || 0})
             </h2>
             {summary?.active.map((ord) => {
@@ -140,34 +141,34 @@ export default function CourierModulePage() {
                 `Абай, ${ord.address.street}`
               )}`;
               return (
-                <div key={ord.id} className="qala-card p-4 space-y-3.5 border-[#111111]">
+                <div key={ord.id} className="qala-card p-4 space-y-3.5 border-[#141414]">
                   <div className="flex items-center justify-between">
-                    <span className="text-[16px] font-extrabold text-[#111111]">
+                    <span className="text-[16px] font-extrabold text-[#141414]">
                       {ord.orderNumber} • {ord.storeNameRu}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold">
                       {ord.status === 'at_door' ? 'У двери' : 'В пути'}
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-[12px] bg-[#F3F4F6] space-y-1.5 text-[13px]">
-                    <p className="font-semibold text-[#111111] flex items-center gap-1.5">
+                  <div className="p-3 rounded-[12px] bg-[#F3EFEA] space-y-1.5 text-[13px]">
+                    <p className="font-semibold text-[#141414] flex items-center gap-1.5">
                       <MapPin size={15} strokeWidth={1.75} />
                       <span>
                         г. Абай, {ord.address.street}, кв. {ord.address.apartment || '—'}
                       </span>
                     </p>
-                    <p className="text-[#6B7280] text-[12px]">
+                    <p className="text-[#6F6A63] text-[12px]">
                       Подъезд {ord.address.entrance || '—'} • Этаж {ord.address.floor || '—'} • Домофон{' '}
                       {ord.address.intercom || '—'}
                     </p>
                     {ord.leaveAtDoor && (
-                      <p className="text-[12px] font-bold text-[#111111]">
+                      <p className="text-[12px] font-bold text-[#141414]">
                         ● Оставить заказ у двери
                       </p>
                     )}
                     {ord.courierComment && (
-                      <p className="text-[12px] text-[#111111]">«{ord.courierComment}»</p>
+                      <p className="text-[12px] text-[#141414]">«{ord.courierComment}»</p>
                     )}
                   </div>
 
@@ -221,7 +222,7 @@ export default function CourierModulePage() {
               );
             })}
             {summary?.active.length === 0 && (
-              <p className="text-[13px] text-[#6B7280] p-4 rounded-[14px] bg-[#F3F4F6] text-center">
+              <p className="text-[13px] text-[#6F6A63] p-4 rounded-[14px] bg-[#F3EFEA] text-center">
                 Нет активной доставки. Возьмите доступный заказ из списка ниже.
               </p>
             )}
@@ -229,21 +230,21 @@ export default function CourierModulePage() {
 
           {/* AVAILABLE ORDERS FOR PICKUP */}
           <section className="space-y-3">
-            <h2 className="text-[16px] font-bold text-[#111111]">
+            <h2 className="text-[16px] font-bold text-[#141414]">
               Доступные заказы в г. Абай ({summary?.available.length || 0})
             </h2>
             {summary?.available.map((ord) => (
               <div key={ord.id} className="qala-card p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-[15px] font-bold text-[#111111]">
+                    <p className="text-[15px] font-bold text-[#141414]">
                       {ord.storeNameRu} • {ord.orderNumber}
                     </p>
-                    <p className="text-[12.5px] text-[#6B7280]">
+                    <p className="text-[12.5px] text-[#6F6A63]">
                       Куда: {ord.address.street} ({ord.items.length} поз.)
                     </p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-[#F3F4F6] text-[#111111] text-[13px] font-extrabold">
+                  <span className="px-3 py-1 rounded-full bg-[#F3EFEA] text-[#141414] text-[13px] font-extrabold">
                     +{formatTenge(Math.max(650, ord.deliveryFee + 450))}
                   </span>
                 </div>
@@ -259,7 +260,7 @@ export default function CourierModulePage() {
               </div>
             ))}
             {summary?.available.length === 0 && (
-              <p className="text-[13px] text-[#6B7280] p-4 rounded-[14px] bg-[#F3F4F6] text-center">
+              <p className="text-[13px] text-[#6F6A63] p-4 rounded-[14px] bg-[#F3EFEA] text-center">
                 Новые заказы появятся автоматически сразу после оформления клиентом.
               </p>
             )}
@@ -267,5 +268,13 @@ export default function CourierModulePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CourierModulePage() {
+  return (
+    <StaffAccessGate role="courier">
+      <CourierModulePageInner />
+    </StaffAccessGate>
   );
 }
