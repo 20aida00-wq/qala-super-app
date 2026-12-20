@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
+  BarChart3,
   BellRing,
   Check,
+  Download,
   Plus,
+  Search,
+  Users,
   UtensilsCrossed,
   Volume2,
   Wallet,
@@ -41,8 +45,8 @@ export default function PartnerCabinetPage() {
   const [selectedSlug, setSelectedSlug] = useState('dodo-pizza');
   const [storeDetail, setStoreDetail] = useState<(Store & { products: Product[] }) | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [tab, setTab] = useState<'orders' | 'menu' | 'payouts'>('orders');
-  const [soundAlertFlash, setSoundAlertFlash] = useState(false);
+  const [tab, setTab] = useState<'orders' | 'crm' | 'menu' | 'payouts'>('orders');
+  const [crmQuery, setCrmQuery] = useState('');
 
   // New menu item form
   const [newName, setNewName] = useState('');
@@ -148,22 +152,114 @@ export default function PartnerCabinetPage() {
   };
 
   const incomingCount = orders.filter((o) => o.status === 'created').length;
-  const completedOrders = orders.filter((o) => o.status !== 'cancelled');
+  const completedOrders = useMemo(
+    () => orders.filter((o) => o.status !== 'cancelled'),
+    [orders]
+  );
+  const cancelledCount = orders.filter((o) => o.status === 'cancelled').length;
   const grossSales = completedOrders.reduce((s, o) => s + o.subtotal, 0);
+  const avgCheck = completedOrders.length > 0 ? Math.round(grossSales / completedOrders.length) : 0;
   const commission = Math.round(grossSales * 0.15);
   const netPayout = grossSales - commission;
 
+  const topDishes = useMemo(() => {
+    const map = new Map<string, { name: string; qty: number; revenue: number }>();
+    for (const ord of completedOrders) {
+      for (const it of ord.items || []) {
+        const key = it.nameRu || it.productId;
+        const prev = map.get(key) || { name: key, qty: 0, revenue: 0 };
+        prev.qty += it.quantity;
+        prev.revenue += it.price * it.quantity;
+        map.set(key, prev);
+      }
+    }
+    return Array.from(map.values())
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 5);
+  }, [completedOrders]);
+
+  const paymentBreakdown = useMemo(() => {
+    const map: Record<string, { count: number; total: number }> = {
+      kaspi: { count: 0, total: 0 },
+      card: { count: 0, total: 0 },
+      cash: { count: 0, total: 0 },
+    };
+    for (const ord of completedOrders) {
+      const m = ord.paymentMethod || 'kaspi';
+      if (!map[m]) map[m] = { count: 0, total: 0 };
+      map[m].count += 1;
+      map[m].total += ord.subtotal;
+    }
+    return map;
+  }, [completedOrders]);
+
+  const customersCrm = useMemo(() => {
+    const map = new Map<
+      string,
+      { phone: string; ordersCount: number; ltv: number; lastOrderAt: string; lastOrderNum: string }
+    >();
+    for (const ord of completedOrders) {
+      const phone = ord.userPhone || 'Гость';
+      const prev = map.get(phone) || {
+        phone,
+        ordersCount: 0,
+        ltv: 0,
+        lastOrderAt: ord.createdAt,
+        lastOrderNum: ord.orderNumber,
+      };
+      prev.ordersCount += 1;
+      prev.ltv += ord.subtotal;
+      if (ord.createdAt > prev.lastOrderAt) {
+        prev.lastOrderAt = ord.createdAt;
+        prev.lastOrderNum = ord.orderNumber;
+      }
+      map.set(phone, prev);
+    }
+    const q = crmQuery.trim().toLowerCase();
+    return Array.from(map.values())
+      .filter(
+        (c) =>
+          !q ||
+          c.phone.toLowerCase().includes(q) ||
+          c.lastOrderNum.toLowerCase().includes(q)
+      )
+      .sort((a, b) => b.ltv - a.ltv);
+  }, [completedOrders, crmQuery]);
+
+  const exportSalesCsv = () => {
+    const rows = [
+      ['Номер заказа', 'Телефон', 'Статус', 'Оплата', 'Подытог (₸)', 'Итого (₸)', 'Дата'],
+      ...orders.map((o) => [
+        o.orderNumber,
+        o.userPhone,
+        o.status,
+        o.paymentMethod,
+        String(o.subtotal),
+        String(o.total),
+        o.createdAt,
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `qala-sales-${selectedSlug}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <div className="min-h-dvh bg-[#F3F4F6]/60">
+    <div className="min-h-dvh bg-[#FAF8F5]">
       {/* Partner Tablet Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#E5E7EB]">
+      <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
         <div className="qala-container h-[68px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <QalaLogo size="sm" subtitle="Кабинет партнёра" />
             <select
               value={selectedSlug}
               onChange={(e) => setSelectedSlug(e.target.value)}
-              className="h-10 px-3 rounded-[11px] bg-[#F3F4F6] text-[13.5px] font-semibold text-[#111111] border border-transparent focus:border-[#111111]"
+              className="h-10 px-3 rounded-[11px] bg-[#F3EFEA] text-[13.5px] font-semibold text-[#141414] border border-[#E5DFD7] focus:border-[#141414]"
             >
               {stores.map((st) => (
                 <option key={st.slug} value={st.slug}>
@@ -207,14 +303,32 @@ export default function PartnerCabinetPage() {
       </header>
 
       <div className="qala-container py-6 space-y-6">
-        {soundAlertFlash && (
-          <div className="p-4 rounded-[16px] bg-[#111111] text-[#FFFFFF] flex items-center justify-between animate-pulse">
-            <div className="flex items-center gap-3">
-              <BellRing size={20} strokeWidth={1.75} />
-              <span className="font-bold">Поступил новый заказ! Примите его в работу.</span>
-            </div>
+        {/* Top Sales KPI Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-4">
+            <span className="text-[12px] text-[#FFFFFF]/70">Выручка (продажи)</span>
+            <p className="text-[22px] font-extrabold mt-1">{formatTenge(grossSales)}</p>
           </div>
-        )}
+          <div className="qala-card p-4">
+            <span className="text-[12px] text-[#6F6A63]">Заказов выполнено / в работе</span>
+            <p className="text-[22px] font-extrabold text-[#141414] mt-1">
+              {completedOrders.length}{' '}
+              {cancelledCount > 0 && (
+                <span className="text-[12px] font-semibold text-[#DC2626]">
+                  ({cancelledCount} отмен)
+                </span>
+              )}
+            </p>
+          </div>
+          <div className="qala-card p-4">
+            <span className="text-[12px] text-[#6F6A63]">Средний чек</span>
+            <p className="text-[22px] font-extrabold text-[#141414] mt-1">{formatTenge(avgCheck)}</p>
+          </div>
+          <div className="qala-card p-4">
+            <span className="text-[12px] text-[#6F6A63]">Уникальных клиентов</span>
+            <p className="text-[22px] font-extrabold text-[#141414] mt-1">{customersCrm.length}</p>
+          </div>
+        </div>
 
         {/* Section Switcher */}
         <div className="flex flex-wrap items-center gap-2">
@@ -225,6 +339,14 @@ export default function PartnerCabinetPage() {
           >
             <BellRing size={15} strokeWidth={1.5} />
             <span>Входящие заказы ({incomingCount} новых / {orders.length} всего)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('crm')}
+            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'crm' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+          >
+            <BarChart3 size={15} strokeWidth={1.5} />
+            <span>CRM и продажи</span>
           </button>
           <button
             type="button"
@@ -244,11 +366,127 @@ export default function PartnerCabinetPage() {
           </button>
         </div>
 
+        {/* TAB: CRM & SALES ANALYTICS */}
+        {tab === 'crm' && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Top Selling Dishes */}
+              <div className="qala-card p-5 space-y-3.5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[16px] font-bold text-[#141414]">Топ-5 продаваемых позиций</h3>
+                  <button
+                    type="button"
+                    onClick={exportSalesCsv}
+                    className="qala-btn-secondary px-3 py-1.5 text-[12px]"
+                  >
+                    <Download size={14} strokeWidth={1.6} />
+                    <span>Экспорт CSV</span>
+                  </button>
+                </div>
+                {topDishes.length === 0 ? (
+                  <p className="text-[13px] text-[#6F6A63]">Пока нет завершённых продаж.</p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {topDishes.map((d) => {
+                      const pct = grossSales > 0 ? Math.max(8, Math.round((d.revenue / grossSales) * 100)) : 0;
+                      return (
+                        <div key={d.name} className="space-y-1">
+                          <div className="flex items-center justify-between text-[13px]">
+                            <span className="font-semibold text-[#141414] truncate pr-2">
+                              {d.name} ({d.qty} шт.)
+                            </span>
+                            <span className="font-bold text-[#141414] shrink-0">
+                              {formatTenge(d.revenue)}
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-[#F3EFEA] overflow-hidden">
+                            <div className="h-full bg-[#141414] rounded-full" style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Payment Methods Breakdown */}
+              <div className="qala-card p-5 space-y-3.5">
+                <h3 className="text-[16px] font-bold text-[#141414]">Продажи по способам оплаты</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {[
+                    { key: 'kaspi', label: 'Kaspi Pay / QR' },
+                    { key: 'card', label: 'Банковская карта' },
+                    { key: 'cash', label: 'Наличные' },
+                  ].map((pm) => {
+                    const stat = paymentBreakdown[pm.key] || { count: 0, total: 0 };
+                    return (
+                      <div key={pm.key} className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1">
+                        <p className="text-[12px] text-[#6F6A63] font-medium">{pm.label}</p>
+                        <p className="text-[17px] font-extrabold text-[#141414]">{formatTenge(stat.total)}</p>
+                        <p className="text-[11.5px] text-[#6F6A63]">{stat.count} заказов</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Customers CRM Table */}
+            <div className="qala-card p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Users size={18} strokeWidth={1.75} className="text-[#141414]" />
+                  <h3 className="text-[16px] font-bold text-[#141414]">
+                    База клиентов и повторные покупки ({customersCrm.length})
+                  </h3>
+                </div>
+                <div className="relative w-full sm:w-64">
+                  <Search size={15} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6A63]" />
+                  <input
+                    type="text"
+                    value={crmQuery}
+                    onChange={(e) => setCrmQuery(e.target.value)}
+                    placeholder="Поиск по телефону или №..."
+                    className="qala-input pl-9 py-2 text-[13px]"
+                  />
+                </div>
+              </div>
+
+              {customersCrm.length === 0 ? (
+                <p className="text-[13px] text-[#6F6A63] py-4 text-center">Клиенты не найдены.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-[13px]">
+                    <thead>
+                      <tr className="border-b border-[#E5DFD7] text-[#6F6A63]">
+                        <th className="py-2.5 pr-4 font-semibold">Телефон клиента</th>
+                        <th className="py-2.5 pr-4 font-semibold">Заказов</th>
+                        <th className="py-2.5 pr-4 font-semibold">Общая сумма (LTV)</th>
+                        <th className="py-2.5 font-semibold">Последний заказ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E5DFD7]">
+                      {customersCrm.map((c) => (
+                        <tr key={c.phone}>
+                          <td className="py-2.5 pr-4 font-semibold text-[#141414]">{c.phone}</td>
+                          <td className="py-2.5 pr-4 text-[#141414]">{c.ordersCount}</td>
+                          <td className="py-2.5 pr-4 font-bold text-[#141414]">{formatTenge(c.ltv)}</td>
+                          <td className="py-2.5 text-[#6F6A63]">{c.lastOrderNum}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* TAB 1: INCOMING ORDERS */}
         {tab === 'orders' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {orders.length === 0 ? (
-              <div className="col-span-full qala-card p-10 text-center text-[#6B7280]">
+              <div className="col-span-full qala-card p-10 text-center text-[#6F6A63]">
                 Пока нет заказов для выбранного заведения. Оформите заказ на витрине, и он мгновенно появится здесь со звуковым сигналом!
               </div>
             ) : (
@@ -256,43 +494,43 @@ export default function PartnerCabinetPage() {
                 <div key={ord.id} className="qala-card p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[17px] font-extrabold text-[#111111]">
+                      <span className="text-[17px] font-extrabold text-[#141414]">
                         {ord.orderNumber}
                       </span>
                       <span
                         className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold ${
                           ord.status === 'created'
-                            ? 'bg-[#111111] text-[#FFFFFF]'
+                            ? 'bg-[#141414] text-[#FFFFFF]'
                             : ord.status === 'cooking'
                             ? 'bg-[#F59E0B]/15 text-[#B45309]'
                             : ord.status === 'delivered'
                             ? 'bg-[#16A34A]/15 text-[#16A34A]'
-                            : 'bg-[#F3F4F6] text-[#6B7280]'
+                            : 'bg-[#F3EFEA] text-[#6F6A63]'
                         }`}
                       >
                         {ord.status.toUpperCase()}
                       </span>
                     </div>
 
-                    <div className="text-[13px] text-[#6B7280]">
-                      Клиент: <strong className="text-[#111111]">{ord.userName}</strong> ({ord.userPhone})
+                    <div className="text-[13px] text-[#6F6A63]">
+                      Клиент: <strong className="text-[#141414]">{ord.userName}</strong> ({ord.userPhone})
                       <br />
                       Приборов: {ord.cutleryCount} шт.{' '}
                       {ord.courierComment && `• «${ord.courierComment}»`}
                     </div>
 
-                    <div className="border-t border-b border-[#F3F4F6] py-2.5 space-y-1.5 text-[13.5px]">
+                    <div className="border-t border-b border-[#F3EFEA] py-2.5 space-y-1.5 text-[13.5px]">
                       {ord.items.map((it, idx) => (
                         <div key={idx} className="flex justify-between">
-                          <span className="font-medium text-[#111111]">
+                          <span className="font-medium text-[#141414]">
                             {it.quantity} × {it.nameRu}
                           </span>
-                          <span className="text-[#6B7280]">{formatTenge(it.price * it.quantity)}</span>
+                          <span className="text-[#6F6A63]">{formatTenge(it.price * it.quantity)}</span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="flex justify-between text-[15px] font-bold text-[#111111]">
+                    <div className="flex justify-between text-[15px] font-bold text-[#141414]">
                       <span>Сумма кухни</span>
                       <span>{formatTenge(ord.subtotal)}</span>
                     </div>
@@ -338,7 +576,7 @@ export default function PartnerCabinetPage() {
             {/* Add New Dish Form */}
             <form onSubmit={handleAddDish} className="qala-card p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
               <div className="sm:col-span-2">
-                <label className="block text-[12px] font-semibold text-[#6B7280] mb-1">Название позиции</label>
+                <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Название позиции</label>
                 <input
                   type="text"
                   value={newName}
@@ -348,7 +586,7 @@ export default function PartnerCabinetPage() {
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-semibold text-[#6B7280] mb-1">Раздел</label>
+                <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Раздел</label>
                 <input
                   type="text"
                   value={newSection}
@@ -357,7 +595,7 @@ export default function PartnerCabinetPage() {
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-semibold text-[#6B7280] mb-1">Цена (₸)</label>
+                <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Цена (₸)</label>
                 <input
                   type="number"
                   value={newPrice}
@@ -372,7 +610,7 @@ export default function PartnerCabinetPage() {
             </form>
 
             {/* Product List with Stop-List Switch & Inline Price Update */}
-            <div className="qala-card divide-y divide-[#E5E7EB]">
+            <div className="qala-card divide-y divide-[#E5DFD7]">
               {storeDetail.products?.map((p) => (
                 <div key={p.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -382,8 +620,8 @@ export default function PartnerCabinetPage() {
                       className={`w-13 h-13 rounded-[11px] object-cover ${!p.inStock ? 'grayscale opacity-50' : ''}`}
                     />
                     <div>
-                      <p className="text-[15px] font-bold text-[#111111]">{p.nameRu}</p>
-                      <p className="text-[12.5px] text-[#6B7280]">
+                      <p className="text-[15px] font-bold text-[#141414]">{p.nameRu}</p>
+                      <p className="text-[12.5px] text-[#6F6A63]">
                         {p.sectionRu} • {p.weightRu}
                       </p>
                     </div>
@@ -397,7 +635,7 @@ export default function PartnerCabinetPage() {
                         onChange={(e) =>
                           setEditingPrices((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
-                        className="w-24 h-9 px-2.5 rounded-[10px] bg-[#F3F4F6] text-[13.5px] font-semibold text-[#111111]"
+                        className="w-24 h-9 px-2.5 rounded-[10px] bg-[#F3EFEA] text-[13.5px] font-semibold text-[#141414]"
                       />
                       <button
                         type="button"
@@ -430,14 +668,14 @@ export default function PartnerCabinetPage() {
         {tab === 'payouts' && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="qala-card p-5">
-              <span className="text-[12.5px] text-[#6B7280]">Валовая выручка заказов</span>
-              <p className="text-[26px] font-extrabold text-[#111111] mt-1">{formatTenge(grossSales)}</p>
+              <span className="text-[12.5px] text-[#6F6A63]">Валовая выручка заказов</span>
+              <p className="text-[26px] font-extrabold text-[#141414] mt-1">{formatTenge(grossSales)}</p>
             </div>
             <div className="qala-card p-5">
-              <span className="text-[12.5px] text-[#6B7280]">Комиссия платформы QALA (15%)</span>
-              <p className="text-[26px] font-extrabold text-[#6B7280] mt-1">−{formatTenge(commission)}</p>
+              <span className="text-[12.5px] text-[#6F6A63]">Комиссия платформы QALA (15%)</span>
+              <p className="text-[26px] font-extrabold text-[#6F6A63] mt-1">−{formatTenge(commission)}</p>
             </div>
-            <div className="rounded-[16px] border border-[#111111] p-5 bg-[#111111] text-[#FFFFFF]">
+            <div className="rounded-[16px] border border-[#141414] p-5 bg-[#141414] text-[#FFFFFF]">
               <span className="text-[12.5px] text-[#FFFFFF]/70">К выплате на расчётный счёт ИП/ТОО</span>
               <p className="text-[26px] font-extrabold mt-1">{formatTenge(netPayout)}</p>
             </div>

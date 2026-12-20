@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronRight, Percent, RotateCcw, Search, Check, Star } from 'lucide-react';
+import { ChevronRight, Percent, Search, Check, Star } from 'lucide-react';
 import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
@@ -15,7 +15,7 @@ export default function HomePage() {
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
   const router = useRouter();
-  const { openSearchSheet, openCategorySheet, openStoreSheet, openProductModal, lastOrder, repeatOrderToCart } = useQala();
+  const { openSearchSheet, openCategorySheet, openStoreSheet, openProductModal } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -216,7 +216,7 @@ export default function HomePage() {
   const mainBanner = banners[0];
 
   return (
-    <div className="qala-container py-4 md:py-7 space-y-6 md:space-y-8">
+    <div className="qala-container pt-4 pb-[calc(88px+env(safe-area-inset-bottom))] md:py-7 space-y-5 md:space-y-7">
       <h1 className="sr-only">
         QALA — {lang === 'kz' ? 'Абай қаласында жедел жеткізу витринасы' : 'Городской сервис экспресс-доставки в г. Абай'}
       </h1>
@@ -298,35 +298,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 1-TAP REPEAT LAST ORDER */}
-      {lastOrder && (
-        <section aria-label={lang === 'kz' ? 'Тапсырысты қайталау' : 'Повторить заказ'}>
-          <button
-            type="button"
-            onClick={() => void repeatOrderToCart(lastOrder)}
-            className="w-full rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] px-4 py-3 flex items-center justify-between gap-3 text-left transition-colors qala-press cursor-pointer"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
-                <RotateCcw size={18} strokeWidth={1.75} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[13.5px] font-bold text-[#141414] truncate">
-                  {lang === 'kz' ? 'Өткен тапсырысты қайталау' : 'Повторить прошлый заказ'}
-                </p>
-                <p className="text-[12px] text-[#6F6A63] truncate">
-                  {lastOrder.storeNameRu} • {lastOrder.items.length}{' '}
-                  {lang === 'kz' ? 'тауар' : 'поз.'} • {formatTenge(lastOrder.total)}
-                </p>
-              </div>
-            </div>
-            <span className="px-3.5 py-2 rounded-[11px] bg-[#141414] text-[#FFFFFF] text-[12.5px] font-semibold shrink-0">
-              {lang === 'kz' ? 'Себетке' : 'В корзину'}
-            </span>
-          </button>
-        </section>
-      )}
-
       {/* BENTO CATEGORY SHOWCASE (Section 5.1: Asymmetric on Mobile matching imageоо.jpeg, 4-col 2-row Bento on Desktop) */}
       <section aria-label={t.categories}>
         {loading ? (
@@ -349,20 +320,20 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('restaurants');
                 }}
-                className="col-span-2 relative h-[154px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="col-span-2 relative h-[154px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={restaurantsCat.image}
                   alt={pickText(lang, restaurantsCat.nameRu, restaurantsCat.nameKz)}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#111111]/75 via-[#111111]/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/75 via-[#141414]/30 to-transparent" />
                 <div className="absolute inset-0 p-4 md:p-5 flex flex-col justify-between">
                   <div className="space-y-1.5">
                     <h2 className="text-[20px] md:text-[23px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, restaurantsCat.nameRu, restaurantsCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-3 py-1 rounded-full bg-[#FFFFFF]/90 text-[#111111] text-[11.5px] font-semibold">
+                    <span className="inline-block px-3 py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11.5px] font-semibold">
                       {pickText(lang, restaurantsCat.badgeRu, restaurantsCat.badgeKz)}
                     </span>
                   </div>
@@ -373,7 +344,7 @@ export default function HomePage() {
               </Link>
             )}
 
-            {/* 2. GROCERIES — Square card left on Mobile (light #F3F4F6 surface matching imageоо.jpeg!), 1 col on Desktop */}
+            {/* 2. GROCERIES — Square card left on Mobile (light #F3EFEA surface matching imageоо.jpeg!), 1 col on Desktop */}
             {groceriesCat && (
               <Link
                 href={`/${lang}/groceries`}
@@ -414,20 +385,20 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('coffee');
                 }}
-                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={coffeeCat.image}
                   alt={pickText(lang, coffeeCat.nameRu, coffeeCat.nameKz)}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-b from-[#111111]/60 via-[#111111]/20 to-[#111111]/65" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/60 via-[#141414]/20 to-[#141414]/65" />
                 <div className="absolute inset-0 p-3.5 md:p-4 flex flex-col justify-between">
                   <div className="space-y-1.5">
                     <h2 className="text-[17px] md:text-[20px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, coffeeCat.nameRu, coffeeCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/90 text-[#111111] text-[11px] font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] font-semibold">
                       {pickText(lang, coffeeCat.badgeRu, coffeeCat.badgeKz)}
                     </span>
                   </div>
@@ -446,20 +417,20 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('pharmacy');
                 }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={pharmacyCat.image}
                   alt={pickText(lang, pharmacyCat.nameRu, pharmacyCat.nameKz)}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/65 via-transparent to-[#111111]/35" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/65 via-transparent to-[#141414]/35" />
                 <div className="absolute inset-0 p-4 flex flex-col justify-between">
                   <div className="space-y-1.5">
                     <h2 className="text-[20px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, pharmacyCat.nameRu, pharmacyCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/90 text-[#111111] text-[11px] font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] font-semibold">
                       {pickText(lang, pharmacyCat.badgeRu, pharmacyCat.badgeKz)}
                     </span>
                   </div>
@@ -477,20 +448,20 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('pets');
                 }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3F4F6] border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={petsCat.image}
                   alt={pickText(lang, petsCat.nameRu, petsCat.nameKz)}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/60 via-transparent to-[#111111]/30" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/60 via-transparent to-[#141414]/30" />
                 <div className="absolute inset-0 p-4 flex flex-col justify-between">
                   <div className="space-y-1.5">
                     <h2 className="text-[20px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, petsCat.nameRu, petsCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/90 text-[#111111] text-[11px] font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] font-semibold">
                       {pickText(lang, petsCat.badgeRu, petsCat.badgeKz)}
                     </span>
                   </div>
@@ -510,20 +481,20 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('flowers');
                 }}
-                className="col-span-2 relative h-[144px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5E7EB] hover:border-[#111111] transition-all qala-press"
+                className="col-span-2 relative h-[144px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={flowersCat.image}
                   alt={pickText(lang, flowersCat.nameRu, flowersCat.nameKz)}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#111111]/65 via-[#111111]/25 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/65 via-[#141414]/25 to-transparent" />
                 <div className="absolute inset-0 p-4 md:p-5 flex flex-col justify-between">
                   <div className="space-y-1.5">
                     <h2 className="text-[19px] md:text-[23px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, flowersCat.nameRu, flowersCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-3 py-1 rounded-full bg-[#FFFFFF]/90 text-[#111111] text-[11.5px] font-semibold">
+                    <span className="inline-block px-3 py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11.5px] font-semibold">
                       {pickText(lang, flowersCat.badgeRu, flowersCat.badgeKz)}
                     </span>
                   </div>

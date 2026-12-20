@@ -134,10 +134,10 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             </span>
           </button>
 
-          {/* 4. Active / Past Orders */}
-          {latestActiveOrder ? (
+          {/* 4. My Orders */}
+          {user ? (
             <Link
-              href={`/${lang}/orders/${latestActiveOrder.id}`}
+              href={`/${lang}/profile?screen=orders`}
               id="tab-orders"
               onClick={closeAllSheets}
               className={`flex flex-col items-center justify-center gap-0.5 relative ${
@@ -146,32 +146,29 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             >
               <span className="relative">
                 <Package size={21} strokeWidth={isOrders ? 2 : 1.5} />
-                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#16A34A]" />
+                {latestActiveOrder && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#16A34A]" />
+                )}
               </span>
               <span className="text-[10.5px] font-medium truncate max-w-full">
-                {lang === 'kz' ? 'Тапсырыс' : 'Заказ'}
+                {lang === 'kz' ? 'Тапсырыс' : 'Заказы'}
               </span>
             </Link>
           ) : (
-            <Link
-              href={`/${lang}/profile`}
+            <button
+              type="button"
               id="tab-orders"
-              onClick={(e) => {
+              onClick={() => {
                 closeAllSheets();
-                if (!user) {
-                  e.preventDefault();
-                  openAuthModal(`/${lang}/profile`);
-                }
+                openAuthModal(`/${lang}/profile?screen=orders`);
               }}
-              className={`flex flex-col items-center justify-center gap-0.5 ${
-                isOrders ? 'text-[#141414]' : 'text-[#6F6A63]'
-              }`}
+              className="flex flex-col items-center justify-center gap-0.5 text-[#6F6A63] cursor-pointer"
             >
               <Package size={21} strokeWidth={1.5} />
               <span className="text-[10.5px] font-medium truncate max-w-full">
                 {lang === 'kz' ? 'Тапсырыс' : 'Заказы'}
               </span>
-            </Link>
+            </button>
           )}
 
           {/* 5. Profile */}

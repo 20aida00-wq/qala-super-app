@@ -127,20 +127,20 @@ export default function StoreDetailPage() {
   return (
     <div className="qala-container py-5 md:py-7 space-y-6">
       {/* Top Store Hero Banner (Section 5.4: H1, #F59E0B rating, ETA, min order, working hours, Favorite button) */}
-      <div className="relative rounded-[16px] overflow-hidden border border-[#E5E7EB] bg-[#111111]">
+      <div className="relative rounded-[16px] overflow-hidden border border-[#E5DFD7] bg-[#141414]">
         <div className="relative h-[200px] md:h-[250px]">
           <img
             src={store.image}
             alt={pickText(lang, store.nameRu, store.nameKz)}
             className={`w-full h-full object-cover ${!store.isOpen ? 'grayscale opacity-50' : 'opacity-70'}`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/45 to-transparent" />
 
           {/* Top Navigation & Favorite */}
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
             <Link
               href={`/${lang}/${store.categorySlug}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#111111] text-[13px] font-semibold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#141414] text-[13px] font-semibold"
             >
               <ArrowLeft size={15} strokeWidth={1.75} />
               <span>{t.categories}</span>
@@ -149,12 +149,12 @@ export default function StoreDetailPage() {
             <button
               type="button"
               onClick={() => toggleFavoriteStore(store.slug)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#111111] text-[13px] font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#141414] text-[13px] font-semibold cursor-pointer"
             >
               <Heart
                 size={15}
                 strokeWidth={1.75}
-                className={isFav ? 'fill-[#111111] text-[#111111]' : ''}
+                className={isFav ? 'fill-[#141414] text-[#141414]' : ''}
               />
               <span className="hidden sm:inline">{t.favorites}</span>
             </button>
@@ -177,10 +177,10 @@ export default function StoreDetailPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] text-[#111111] text-[13px] font-bold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[13px] font-bold">
                 <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
                 <span>{store.rating.toFixed(1)}</span>
-                <span className="text-[#6B7280] font-normal">({store.reviewsCount})</span>
+                <span className="text-[#6F6A63] font-normal">({store.reviewsCount})</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[12.5px] font-medium">
                 <Clock size={14} strokeWidth={1.5} />
@@ -211,8 +211,8 @@ export default function StoreDetailPage() {
                 onClick={() => setActiveSection(sec.title)}
                 className={`px-3.5 py-2.5 rounded-full lg:rounded-[12px] text-[13.5px] font-semibold whitespace-nowrap transition-colors ${
                   activeSection === sec.title
-                    ? 'bg-[#111111] text-[#FFFFFF]'
-                    : 'bg-[#F3F4F6] lg:bg-transparent text-[#6B7280] hover:text-[#111111] hover:bg-[#F3F4F6]'
+                    ? 'bg-[#141414] text-[#FFFFFF]'
+                    : 'bg-[#F3EFEA] lg:bg-transparent text-[#6F6A63] hover:text-[#141414] hover:bg-[#F3EFEA]'
                 }`}
               >
                 {sec.title}
@@ -224,14 +224,14 @@ export default function StoreDetailPage() {
         {/* Center Column: Search inside store + 3–4 desktop / 2 mobile Product Grid */}
         <div className="flex-1 w-full space-y-7">
           <div className="relative flex items-center">
-            <Search size={18} strokeWidth={1.5} className="absolute left-3.5 text-[#6B7280]" />
+            <Search size={18} strokeWidth={1.5} className="absolute left-3.5 text-[#6F6A63]" />
             <input
               id="in-store-search-input"
               type="text"
               value={menuQuery}
               onChange={(e) => setMenuQuery(e.target.value)}
               placeholder={t.searchInsideStore}
-              className="w-full h-11 pl-10 pr-4 rounded-[13px] bg-[#F3F4F6] text-[16px] md:text-[14px] text-[#111111] placeholder-[#6B7280] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
+              className="w-full h-11 pl-10 pr-4 rounded-[13px] bg-[#F3EFEA] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
             />
           </div>
 
@@ -246,7 +246,7 @@ export default function StoreDetailPage() {
           ) : (
             sections.map((sec) => (
               <section key={sec.title} id={`sec-${sec.title}`} className="space-y-3.5 scroll-mt-24">
-                <h2 className="text-[19px] md:text-[22px] font-bold text-[#111111]">{sec.title}</h2>
+                <h2 className="text-[19px] md:text-[22px] font-bold text-[#141414]">{sec.title}</h2>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
                   {sec.items.map((product) => {
@@ -261,14 +261,14 @@ export default function StoreDetailPage() {
                     return (
                       <div
                         key={product.id}
-                        className="bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
+                        className="bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
                       >
                         <button
                           type="button"
                           onClick={() => openProductModal(product, store)}
                           className="text-left block w-full cursor-pointer"
                         >
-                          <div className="relative aspect-[4/3] bg-[#F3F4F6] overflow-hidden">
+                          <div className="relative aspect-[4/3] bg-[#F3EFEA] overflow-hidden">
                             <img
                               src={product.image}
                               alt={pickText(lang, product.nameRu, product.nameKz)}
@@ -278,7 +278,7 @@ export default function StoreDetailPage() {
                               }`}
                             />
                             {product.oldPrice && product.inStock && (
-                              <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-bold">
+                              <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold">
                                 -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                               </span>
                             )}
@@ -286,19 +286,19 @@ export default function StoreDetailPage() {
 
                           <div className="p-3 pb-2">
                             <div className="flex items-baseline gap-2">
-                              <span className="text-[15px] md:text-[16px] font-bold text-[#111111]">
+                              <span className="text-[15px] md:text-[16px] font-bold text-[#141414]">
                                 {formatTenge(product.price)}
                               </span>
                               {product.oldPrice && (
-                                <span className="text-[12px] text-[#9CA3AF] line-through">
+                                <span className="text-[12px] text-[#9C968E] line-through">
                                   {formatTenge(product.oldPrice)}
                                 </span>
                               )}
                             </div>
-                            <h3 className="text-[14px] md:text-[15px] font-semibold text-[#111111] line-clamp-2 leading-snug mt-1">
+                            <h3 className="text-[14px] md:text-[15px] font-semibold text-[#141414] line-clamp-2 leading-snug mt-1">
                               {pickText(lang, product.nameRu, product.nameKz)}
                             </h3>
-                            <p className="text-[12px] text-[#6B7280] mt-0.5">
+                            <p className="text-[12px] text-[#6F6A63] mt-0.5">
                               {pickText(lang, product.weightRu, product.weightKz)}
                             </p>
                           </div>
@@ -310,7 +310,7 @@ export default function StoreDetailPage() {
                             <button
                               type="button"
                               disabled
-                              className="w-full h-9 rounded-[11px] bg-[#E5E7EB] text-[#9CA3AF] text-[12.5px] font-semibold cursor-not-allowed"
+                              className="w-full h-9 rounded-[11px] bg-[#E5DFD7] text-[#9C968E] text-[12.5px] font-semibold cursor-not-allowed"
                             >
                               {t.outOfStock}
                             </button>
@@ -318,12 +318,12 @@ export default function StoreDetailPage() {
                             <button
                               type="button"
                               disabled
-                              className="w-full h-9 rounded-[11px] bg-[#E5E7EB] text-[#9CA3AF] text-[12px] font-semibold cursor-not-allowed"
+                              className="w-full h-9 rounded-[11px] bg-[#E5DFD7] text-[#9C968E] text-[12px] font-semibold cursor-not-allowed"
                             >
                               {t.closedBadge} {store.opensAt}
                             </button>
                           ) : plainItem && (!product.modifiers || product.modifiers.length === 0) ? (
-                            <div className="w-full h-9 rounded-[11px] bg-[#111111] text-[#FFFFFF] flex items-center justify-between px-2">
+                            <div className="w-full h-9 rounded-[11px] bg-[#141414] text-[#FFFFFF] flex items-center justify-between px-2">
                               <button
                                 type="button"
                                 onClick={() => updateItemQuantity(store.slug, plainKey, -1)}
@@ -351,7 +351,7 @@ export default function StoreDetailPage() {
                                   addToCart(store, product, 1, product.price, [], []);
                                 }
                               }}
-                              className="w-full h-9 rounded-[11px] bg-[#F3F4F6] hover:bg-[#111111] text-[#111111] hover:text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                              className="w-full h-9 rounded-[11px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <Plus size={15} strokeWidth={1.75} />
                               <span>
@@ -377,13 +377,13 @@ export default function StoreDetailPage() {
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
-            className="pointer-events-auto hidden md:inline-flex items-center gap-4 px-6 py-3.5 rounded-full bg-[#111111] hover:bg-[#262626] text-[#FFFFFF] shadow-2xl text-[14px] font-semibold cursor-pointer"
+            className="pointer-events-auto hidden md:inline-flex items-center gap-4 px-6 py-3.5 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] shadow-2xl text-[14px] font-semibold cursor-pointer"
           >
             <ShoppingBag size={18} strokeWidth={1.5} />
             <span>
               {pickText(lang, store.nameRu, store.nameKz)} • {storeBucketCount} поз.
             </span>
-            <span className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#111111] font-bold">
+            <span className="px-3 py-1 rounded-full bg-[#FFFFFF] text-[#141414] font-bold">
               {formatTenge(storeBucketTotal)}
             </span>
           </button>

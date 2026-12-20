@@ -455,6 +455,13 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
           },
         };
       });
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try {
+          navigator.vibrate(10);
+        } catch {
+          // ignore
+        }
+      }
       showToast(`Добавлено: ${product.nameRu}`);
     },
     [showToast]
