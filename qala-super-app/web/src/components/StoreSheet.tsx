@@ -109,24 +109,31 @@ export function StoreSheet({ lang }: { lang: Lang }) {
     if (!storeSheetSlug) return;
     let active = true;
     trackEvent('store_view', storeSheetSlug);
-    fetchStoreDetailCached(storeSheetSlug)
-      .then((data) => {
-        if (!active) return;
-        if (!data) {
-          setStoreData({ slug: storeSheetSlug, detail: null, notFound: true });
-        } else {
-          setStoreData({
-            slug: storeSheetSlug,
-            detail: data as Store & { products: Product[] },
-            notFound: false,
-          });
-        }
-      })
-      .catch(() => {
-        if (active) setStoreData({ slug: storeSheetSlug, detail: null, notFound: true });
-      });
+
+    const loadStore = () => {
+      fetchStoreDetailCached(storeSheetSlug)
+        .then((data) => {
+          if (!active) return;
+          if (!data) {
+            setStoreData({ slug: storeSheetSlug, detail: null, notFound: true });
+          } else {
+            setStoreData({
+              slug: storeSheetSlug,
+              detail: data as Store & { products: Product[] },
+              notFound: false,
+            });
+          }
+        })
+        .catch(() => {
+          // Offline / network error: keep skeleton visible instead of showing "Заведение не найдено"
+        });
+    };
+
+    loadStore();
+    window.addEventListener('online', loadStore);
     return () => {
       active = false;
+      window.removeEventListener('online', loadStore);
     };
   }, [storeSheetSlug, fetchStoreDetailCached, trackEvent]);
 

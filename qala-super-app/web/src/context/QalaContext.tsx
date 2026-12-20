@@ -175,7 +175,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   const fetchCategoriesCached = useCallback(async (): Promise<Category[]> => {
     if (categoriesCacheRef.current) return categoriesCacheRef.current;
     const res = await fetch('/api/v1/categories');
-    if (!res.ok) return [];
+    if (!res.ok) throw new Error('Network error');
     const data: Category[] = await res.json();
     categoriesCacheRef.current = data;
     return data;
@@ -186,7 +186,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     if (categoryStoresCacheRef.current[key]) return categoryStoresCacheRef.current[key];
     const url = slug ? `/api/v1/stores?category=${encodeURIComponent(slug)}` : '/api/v1/stores';
     const res = await fetch(url);
-    if (!res.ok) return [];
+    if (!res.ok) throw new Error('Network error');
     const data: Store[] = await res.json();
     categoryStoresCacheRef.current[key] = data;
     return data;
@@ -195,7 +195,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   const fetchStoreDetailCached = useCallback(async (slug: string): Promise<Store | null> => {
     if (storeDetailCacheRef.current[slug]) return storeDetailCacheRef.current[slug];
     const res = await fetch(`/api/v1/stores/${encodeURIComponent(slug)}`);
-    if (!res.ok) return null;
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('Network error');
     const data: Store = await res.json();
     storeDetailCacheRef.current[slug] = data;
     return data;

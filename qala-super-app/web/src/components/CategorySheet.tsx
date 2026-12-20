@@ -64,16 +64,23 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   useEffect(() => {
     if (!isCategorySheetOpen || catsLoaded) return;
     let active = true;
-    fetchCategoriesCached()
-      .then((cats) => {
-        if (active) setCategories(Array.isArray(cats) ? cats : []);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setCatsLoaded(true);
-      });
+    const loadCats = () => {
+      fetchCategoriesCached()
+        .then((cats) => {
+          if (active) {
+            setCategories(Array.isArray(cats) ? cats : []);
+            setCatsLoaded(true);
+          }
+        })
+        .catch(() => {
+          // Offline: keep skeleton visible
+        });
+    };
+    loadCats();
+    window.addEventListener('online', loadCats);
     return () => {
       active = false;
+      window.removeEventListener('online', loadCats);
     };
   }, [isCategorySheetOpen, catsLoaded, fetchCategoriesCached]);
 
@@ -81,32 +88,40 @@ export function CategorySheet({ lang }: { lang: Lang }) {
     if (!isCategorySheetOpen || !categorySheetSlug) return;
     let active = true;
     trackEvent('category_view', categorySheetSlug);
-    const isDefaultQuery = sort === 'rating' && !freeDelivery && !discount && !openNow && !rating45;
-    const loader = isDefaultQuery
-      ? fetchCategoryStoresCached(categorySheetSlug)
-      : (() => {
-          const qs = new URLSearchParams({
-            category: categorySheetSlug,
-            sort,
-            ...(freeDelivery ? { freeDelivery: 'true' } : {}),
-            ...(discount ? { discount: 'true' } : {}),
-            ...(openNow ? { openNow: 'true' } : {}),
-            ...(rating45 ? { rating45: 'true' } : {}),
-          });
-          return fetch(`/api/v1/stores?${qs.toString()}`).then((r) => r.json());
-        })();
-    loader
-      .then((list: Store[]) => {
-        if (active) setStores(Array.isArray(list) ? list : []);
-      })
-      .catch(() => {
-        if (active) setStores([]);
-      })
-      .finally(() => {
-        if (active) setLoadedStoresKey(storesQueryKey);
-      });
+    const loadStores = () => {
+      const isDefaultQuery = sort === 'rating' && !freeDelivery && !discount && !openNow && !rating45;
+      const loader = isDefaultQuery
+        ? fetchCategoryStoresCached(categorySheetSlug)
+        : (() => {
+            const qs = new URLSearchParams({
+              category: categorySheetSlug,
+              sort,
+              ...(freeDelivery ? { freeDelivery: 'true' } : {}),
+              ...(discount ? { discount: 'true' } : {}),
+              ...(openNow ? { openNow: 'true' } : {}),
+              ...(rating45 ? { rating45: 'true' } : {}),
+            });
+            return fetch(`/api/v1/stores?${qs.toString()}`).then((r) => {
+              if (!r.ok) throw new Error('Network error');
+              return r.json();
+            });
+          })();
+      loader
+        .then((list: Store[]) => {
+          if (active) {
+            setStores(Array.isArray(list) ? list : []);
+            setLoadedStoresKey(storesQueryKey);
+          }
+        })
+        .catch(() => {
+          // Offline: keep skeleton visible
+        });
+    };
+    loadStores();
+    window.addEventListener('online', loadStores);
     return () => {
       active = false;
+      window.removeEventListener('online', loadStores);
     };
   }, [
     isCategorySheetOpen,

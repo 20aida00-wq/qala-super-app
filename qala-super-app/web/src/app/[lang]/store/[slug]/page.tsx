@@ -43,21 +43,45 @@ export default function StoreDetailPage() {
   const [activeSection, setActiveSection] = useState<string>('');
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`/api/v1/stores/${encodeURIComponent(slug)}`)
-      .then((res) => {
-        if (!res.ok) {
-          setNotFoundErr(true);
-          return null;
-        }
-        return res.json();
-      })
-      .then((data) => {
-        if (data) {
-          setStore(data);
-        }
-      })
-      .finally(() => setLoading(false));
+    let active = true;
+    const load = () => {
+      fetch(`/api/v1/stores/${encodeURIComponent(slug)}`)
+        .then((res) => {
+          if (res.status === 404) {
+            if (active) {
+              setNotFoundErr(true);
+              setLoading(false);
+            }
+            return null;
+          }
+          if (!res.ok) throw new Error('Network error');
+          return res.json();
+        })
+        .then((data) => {
+          if (data && active) {
+            setStore(data);
+            setNotFoundErr(false);
+            setLoading(false);
+          }
+        })
+        .catch(() => {
+          // Offline / network error: keep skeleton visible instead of 404
+        });
+    };
+
+    Promise.resolve().then(() => {
+      if (active) {
+        setLoading(true);
+        setNotFoundErr(false);
+      }
+      load();
+    });
+
+    window.addEventListener('online', load);
+    return () => {
+      active = false;
+      window.removeEventListener('online', load);
+    };
   }, [slug]);
 
   const sections = useMemo(() => {
