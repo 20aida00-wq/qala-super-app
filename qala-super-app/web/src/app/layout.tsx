@@ -17,6 +17,13 @@ export const metadata: Metadata = {
   description:
     'QALA — городской Super App быстрой доставки еды из ресторанов, свежих продуктов за 15 минут, спешелти кофе, цветов, лекарств и повседневных товаров в г. Абай.',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',

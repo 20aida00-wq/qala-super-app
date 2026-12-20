@@ -123,12 +123,12 @@ export function StoriesViewer({
 
   const rotateToCategory = useCallback(
     (direction: 'next' | 'prev') => {
-      if (cubeAnimating) return;
-      const targetIdx = direction === 'next' ? catIndex + 1 : catIndex - 1;
-      if (targetIdx < 0 || targetIdx >= stories.length) {
-        if (direction === 'next') onClose();
-        return;
-      }
+      if (cubeAnimating || stories.length === 0) return;
+      const targetIdx =
+        direction === 'next'
+          ? (catIndex + 1) % stories.length
+          : catIndex - 1;
+      if (targetIdx < 0) return;
 
       setCubeDir(direction);
       setCubeAnimating(true);
@@ -144,7 +144,7 @@ export function StoriesViewer({
         setCubeAngle(0);
       }, 340);
     },
-    [cubeAnimating, catIndex, stories.length, onClose]
+    [cubeAnimating, catIndex, stories.length]
   );
 
   // 10-second auto-advance per slide (50ms * 200 = 10s)
@@ -156,11 +156,8 @@ export function StoriesViewer({
           if (slideIndex < currentSlides.length - 1) {
             setSlideIndex((s) => s + 1);
             return 0;
-          } else if (catIndex < stories.length - 1) {
-            rotateToCategory('next');
-            return 100;
           } else {
-            onClose();
+            rotateToCategory('next');
             return 100;
           }
         }

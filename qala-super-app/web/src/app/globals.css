@@ -150,7 +150,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  border-radius: 999px;
+  border-radius: 11px;
   background-color: #F3EFEA;
   color: #141414;
   border: 1px solid #E5DFD7;
