@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronRight, Percent, RotateCcw, Search, SlidersHorizontal, Check, Star } from 'lucide-react';
+import { ChevronRight, Percent, RotateCcw, Search, Check, Star } from 'lucide-react';
 import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
@@ -15,14 +15,13 @@ export default function HomePage() {
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
   const router = useRouter();
-  const { openCategorySheet, openStoreSheet, openProductModal, lastOrder, repeatOrderToCart } = useQala();
+  const { openSearchSheet, openCategorySheet, openStoreSheet, openProductModal, lastOrder, repeatOrderToCart } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTag, setActiveTag] = useState<string>('');
-  const [mobileQuery, setMobileQuery] = useState('');
   const [copiedPromo, setCopiedPromo] = useState(false);
   const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
   const [viewedStories, setViewedStories] = useState<Record<string, boolean>>({});
@@ -222,37 +221,16 @@ export default function HomePage() {
         QALA — {lang === 'kz' ? 'Абай қаласында жедел жеткізу витринасы' : 'Городской сервис экспресс-доставки в г. Абай'}
       </h1>
 
-      {/* MOBILE SEARCH BAR BELOW HEADER (Section 5.1 & imageоо.jpeg) */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          router.push(
-            `/${lang}/search${mobileQuery.trim() ? `?q=${encodeURIComponent(mobileQuery.trim())}` : ''}`
-          );
-        }}
-        className="md:hidden relative flex items-center"
+      {/* MOBILE SEARCH BAR BELOW HEADER — opens Search & Kitchens Catalog (TZ Section 2: no duplicate Filter button) */}
+      <button
+        type="button"
+        id="mobile-home-search-input"
+        onClick={() => openSearchSheet()}
+        className="md:hidden w-full h-11 px-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7]/70 flex items-center gap-2.5 text-left text-[15px] text-[#6F6A63] cursor-pointer qala-press"
       >
-        <Search
-          size={18}
-          strokeWidth={1.5}
-          className="absolute left-3.5 text-[#6B7280] pointer-events-none"
-        />
-        <input
-          id="mobile-home-search-input"
-          type="text"
-          value={mobileQuery}
-          onChange={(e) => setMobileQuery(e.target.value)}
-          placeholder={t.searchPlaceholder}
-          className="w-full h-11 pl-10 pr-12 rounded-[14px] bg-[#F3EFEA] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#E5DFD7]/70 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
-        />
-        <Link
-          href={`/${lang}/search`}
-          aria-label={t.filters}
-          className="absolute right-2.5 pl-2.5 border-l border-[#D5CEC4] h-6 flex items-center justify-center text-[#141414]"
-        >
-          <SlidersHorizontal size={16} strokeWidth={1.6} />
-        </Link>
-      </form>
+        <Search size={18} strokeWidth={1.6} className="text-[#6F6A63] shrink-0" />
+        <span className="truncate">{t.searchPlaceholder}</span>
+      </button>
 
       {/* QUICK TAG CHIPS + CIRCULAR STORIES CAROUSEL */}
       <section aria-label="Quick tags and collections" className="space-y-4">

@@ -471,9 +471,28 @@ export function Header({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* RIGHT: Notifications Bell + Desktop controls */}
+          {/* RIGHT: Cart (mobile next to bell) + Notifications Bell + Desktop controls */}
           <div className="flex items-center gap-1.5 lg:gap-3 shrink-0">
-            {/* Notification Bell (Section 4.2: right side on mobile WITHOUT duplicate search icon!) */}
+            {/* Mobile Cart Button next to Notification Bell (TZ Section 2) */}
+            <button
+              type="button"
+              id="mobile-header-cart-btn"
+              aria-label={t.cart}
+              onClick={() => setCartDrawerOpen(true)}
+              className="md:hidden w-10 h-10 rounded-full hover:bg-[#F3EFEA] flex items-center justify-center relative transition-colors cursor-pointer"
+            >
+              <ShoppingBag size={20} strokeWidth={1.6} className="text-[#141414]" />
+              {totalCartCount > 0 && (
+                <span
+                  key={totalCartCount}
+                  className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center qala-cart-bump"
+                >
+                  {totalCartCount}
+                </span>
+              )}
+            </button>
+
+            {/* Notification Bell */}
             <div ref={notifRef} className="relative">
               <button
                 type="button"
@@ -485,11 +504,11 @@ export function Header({ lang }: { lang: Lang }) {
                     void markAllNotificationsRead();
                   }
                 }}
-                className="w-10 h-10 rounded-full hover:bg-[#F3F4F6] flex items-center justify-center relative transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full hover:bg-[#F3EFEA] flex items-center justify-center relative transition-colors cursor-pointer"
               >
-                <Bell size={21} strokeWidth={1.5} className="text-[#111111]" />
+                <Bell size={21} strokeWidth={1.5} className="text-[#141414]" />
                 {unreadNotificationsCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#111111] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center">
                     {unreadNotificationsCount}
                   </span>
                 )}

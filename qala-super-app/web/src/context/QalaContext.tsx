@@ -71,6 +71,9 @@ interface QalaContextValue {
   productModal: ActiveProductModalState | null;
   openProductModal: (product: Product, store: ActiveProductModalState['store']) => void;
   closeProductModal: () => void;
+  isSearchSheetOpen: boolean;
+  openSearchSheet: () => void;
+  closeSearchSheet: () => void;
   isCategorySheetOpen: boolean;
   categorySheetSlug: string | null;
   openCategorySheet: (slug?: string | null) => void;
@@ -131,9 +134,11 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   const [authRedirectTarget, setAuthRedirectTarget] = useState<string | null>(null);
   const [isAddressModalOpen, setAddressModalOpen] = useState(false);
   const [productModal, setProductModal] = useState<ActiveProductModalState | null>(null);
+  const [isSearchSheetOpen, setIsSearchSheetOpen] = useState(false);
   const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
   const [categorySheetSlug, setCategorySheetSlug] = useState<string | null>(null);
   const [storeSheetSlug, setStoreSheetSlug] = useState<string | null>(null);
+  const savedScrollYRef = useRef<number>(0);
 
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
   const [lastOrder, setLastOrder] = useState<Order | null>(null);
@@ -606,14 +611,39 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setProductModal(null);
   }, []);
 
-  const openCategorySheet = useCallback((slug: string | null = null) => {
-    setCategorySheetSlug(slug);
-    setIsCategorySheetOpen(true);
-  }, []);
+  const openSearchSheet = useCallback(() => {
+    if (typeof window !== 'undefined' && !isSearchSheetOpen && !isCategorySheetOpen && !storeSheetSlug) {
+      savedScrollYRef.current = window.scrollY;
+    }
+    setIsSearchSheetOpen(true);
+  }, [isSearchSheetOpen, isCategorySheetOpen, storeSheetSlug]);
+
+  const closeSearchSheet = useCallback(() => {
+    setIsSearchSheetOpen(false);
+    if (typeof window !== 'undefined' && !isCategorySheetOpen && !storeSheetSlug) {
+      const y = savedScrollYRef.current;
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior }));
+    }
+  }, [isCategorySheetOpen, storeSheetSlug]);
+
+  const openCategorySheet = useCallback(
+    (slug: string | null = null) => {
+      if (typeof window !== 'undefined' && !isSearchSheetOpen && !isCategorySheetOpen && !storeSheetSlug) {
+        savedScrollYRef.current = window.scrollY;
+      }
+      setCategorySheetSlug(slug);
+      setIsCategorySheetOpen(true);
+    },
+    [isSearchSheetOpen, isCategorySheetOpen, storeSheetSlug]
+  );
 
   const closeCategorySheet = useCallback(() => {
     setIsCategorySheetOpen(false);
-  }, []);
+    if (typeof window !== 'undefined' && !isSearchSheetOpen && !storeSheetSlug) {
+      const y = savedScrollYRef.current;
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior }));
+    }
+  }, [isSearchSheetOpen, storeSheetSlug]);
 
   const openStoreSheet = useCallback((slug: string) => {
     setStoreSheetSlug(slug);
@@ -626,6 +656,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   const closeAllSheets = useCallback(() => {
     setStoreSheetSlug(null);
     setIsCategorySheetOpen(false);
+    setIsSearchSheetOpen(false);
   }, []);
 
   const pushedCountRef = useRef(0);
@@ -638,6 +669,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     isCartDrawerOpen,
     storeSheetSlug,
     isCategorySheetOpen,
+    isSearchSheetOpen,
   });
 
   useEffect(() => {
@@ -648,8 +680,10 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       isCartDrawerOpen,
       storeSheetSlug,
       isCategorySheetOpen,
+      isSearchSheetOpen,
     };
     const activeCount =
+      (isSearchSheetOpen ? 1 : 0) +
       (isCategorySheetOpen ? 1 : 0) +
       (storeSheetSlug ? 1 : 0) +
       (isCartDrawerOpen ? 1 : 0) +
@@ -673,7 +707,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
         window.history.go(-diff);
       }
     }
-  }, [productModal, isAddressModalOpen, isAuthModalOpen, isCartDrawerOpen, storeSheetSlug, isCategorySheetOpen]);
+  }, [productModal, isAddressModalOpen, isAuthModalOpen, isCartDrawerOpen, storeSheetSlug, isCategorySheetOpen, isSearchSheetOpen]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -688,7 +722,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
         !s.isAuthModalOpen &&
         !s.isCartDrawerOpen &&
         !s.storeSheetSlug &&
-        !s.isCategorySheetOpen
+        !s.isCategorySheetOpen &&
+        !s.isSearchSheetOpen
       ) {
         return;
       }
@@ -700,11 +735,12 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       else if (s.isAuthModalOpen) setIsAuthModalOpen(false);
       else if (s.isCartDrawerOpen) setCartDrawerOpen(false);
       else if (s.storeSheetSlug) setStoreSheetSlug(null);
-      else if (s.isCategorySheetOpen) setIsCategorySheetOpen(false);
+      else if (s.isCategorySheetOpen) closeCategorySheet();
+      else if (s.isSearchSheetOpen) closeSearchSheet();
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [closeCategorySheet, closeSearchSheet]);
 
   const value = useMemo<QalaContextValue>(
     () => ({
@@ -736,6 +772,9 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       productModal,
       openProductModal,
       closeProductModal,
+      isSearchSheetOpen,
+      openSearchSheet,
+      closeSearchSheet,
       isCategorySheetOpen,
       categorySheetSlug,
       openCategorySheet,
@@ -786,6 +825,9 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       productModal,
       openProductModal,
       closeProductModal,
+      isSearchSheetOpen,
+      openSearchSheet,
+      closeSearchSheet,
       isCategorySheetOpen,
       categorySheetSlug,
       openCategorySheet,
