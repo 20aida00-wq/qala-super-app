@@ -44,7 +44,7 @@ export function StoriesViewer({
   // 3D Cube horizontal rotation state (-90..90 deg)
   const [cubeAngle, setCubeAngle] = useState(0);
   const [cubeAnimating, setCubeAnimating] = useState(false);
-  const [cubeDir, setCubeDir] = useState<'next' | 'prev' | null>(null);
+  const [snapBack, setSnapBack] = useState(false);
   const [dragY, setDragY] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth : 390
@@ -54,6 +54,7 @@ export function StoriesViewer({
   const touchStartY = useRef<number | null>(null);
   const gestureLock = useRef<'x' | 'y' | null>(null);
   const cubeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
   const pushedStoryRef = useRef(false);
   const ignoringStoryPopRef = useRef(false);
   const handlingStoryPopRef = useRef(false);
@@ -118,33 +119,44 @@ export function StoriesViewer({
   useEffect(() => {
     return () => {
       if (cubeTimerRef.current) clearTimeout(cubeTimerRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
   const rotateToCategory = useCallback(
     (direction: 'next' | 'prev') => {
-      if (cubeAnimating || stories.length === 0) return;
+      if (cubeAnimating || stories.length <= 1) return;
       const targetIdx =
         direction === 'next'
           ? (catIndex + 1) % stories.length
-          : catIndex - 1;
-      if (targetIdx < 0) return;
+          : (catIndex - 1 + stories.length) % stories.length;
+      const targetAngle = direction === 'next' ? -90 : 90;
 
-      setCubeDir(direction);
+      setSnapBack(false);
       setCubeAnimating(true);
-      setCubeAngle(direction === 'next' ? -90 : 90);
+
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (cubeAngle === 0) {
+        // Ensure browser paints initial 0deg with transition enabled before rotating to ±90deg
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = requestAnimationFrame(() => {
+            setCubeAngle(targetAngle);
+          });
+        });
+      } else {
+        setCubeAngle(targetAngle);
+      }
 
       if (cubeTimerRef.current) clearTimeout(cubeTimerRef.current);
       cubeTimerRef.current = setTimeout(() => {
+        setCubeAnimating(false);
+        setCubeAngle(0);
         setCatIndex(targetIdx);
         setSlideIndex(0);
         setProgress(0);
-        setCubeAnimating(false);
-        setCubeDir(null);
-        setCubeAngle(0);
-      }, 340);
+      }, 370);
     },
-    [cubeAnimating, catIndex, stories.length]
+    [cubeAnimating, cubeAngle, catIndex, stories.length]
   );
 
   // 10-second auto-advance per slide (50ms * 200 = 10s)
@@ -171,10 +183,7 @@ export function StoriesViewer({
     cubeAnimating,
     slideIndex,
     currentSlides.length,
-    catIndex,
-    stories.length,
     rotateToCategory,
-    onClose,
   ]);
 
   if (!isOpen || !currentCat || !currentSlide || typeof document === 'undefined') {
@@ -186,7 +195,7 @@ export function StoriesViewer({
     if (slideIndex > 0) {
       setSlideIndex((s) => s - 1);
       setProgress(0);
-    } else if (catIndex > 0) {
+    } else if (stories.length > 1) {
       rotateToCategory('prev');
     } else {
       setProgress(0);
@@ -198,8 +207,10 @@ export function StoriesViewer({
     if (slideIndex < currentSlides.length - 1) {
       setSlideIndex((s) => s + 1);
       setProgress(0);
-    } else {
+    } else if (stories.length > 1) {
       rotateToCategory('next');
+    } else {
+      onClose();
     }
   };
 
@@ -208,6 +219,7 @@ export function StoriesViewer({
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
     gestureLock.current = null;
+    setSnapBack(false);
     setPaused(true);
   };
 
@@ -225,13 +237,10 @@ export function StoriesViewer({
     }
 
     if (gestureLock.current === 'x') {
-      // Prevent dragging past first/last category
-      if ((dx > 0 && catIndex === 0) || (dx < 0 && catIndex === stories.length - 1)) {
-        setCubeAngle((dx / viewportWidth) * 28);
-        setCubeDir(null);
+      if (stories.length <= 1) {
+        setCubeAngle((dx / viewportWidth) * 24);
       } else {
         const clamped = Math.max(-90, Math.min(90, (dx / viewportWidth) * 90));
-        setCubeDir(dx < 0 ? 'next' : 'prev');
         setCubeAngle(clamped);
       }
     } else if (gestureLock.current === 'y' && dy > 0) {
@@ -242,25 +251,27 @@ export function StoriesViewer({
   const handleTouchEnd = () => {
     setPaused(false);
     if (gestureLock.current === 'x') {
-      if (cubeAngle <= -24 && catIndex < stories.length - 1) {
+      if (cubeAngle <= -22 && stories.length > 1) {
         rotateToCategory('next');
-      } else if (cubeAngle >= 24 && catIndex > 0) {
+      } else if (cubeAngle >= 22 && stories.length > 1) {
         rotateToCategory('prev');
       } else {
-        setCubeAnimating(true);
+        setSnapBack(true);
         setCubeAngle(0);
         if (cubeTimerRef.current) clearTimeout(cubeTimerRef.current);
         cubeTimerRef.current = setTimeout(() => {
-          setCubeAnimating(false);
-          setCubeDir(null);
-        }, 260);
+          setSnapBack(false);
+        }, 240);
       }
     } else if (gestureLock.current === 'y') {
       if (dragY > 110) {
         setDragY(0);
         onClose();
       } else {
+        setSnapBack(true);
         setDragY(0);
+        if (cubeTimerRef.current) clearTimeout(cubeTimerRef.current);
+        cubeTimerRef.current = setTimeout(() => setSnapBack(false), 240);
       }
     }
     touchStartX.current = null;
@@ -269,20 +280,22 @@ export function StoriesViewer({
   };
 
   const halfW = viewportWidth / 2;
-  const nextCat = catIndex < stories.length - 1 ? stories[catIndex + 1] : null;
-  const prevCat = catIndex > 0 ? stories[catIndex - 1] : null;
+  const nextCat = stories.length > 1 ? stories[(catIndex + 1) % stories.length] : null;
+  const prevCat =
+    stories.length > 1 ? stories[(catIndex - 1 + stories.length) % stories.length] : null;
 
   const renderFace = (
     cat: StoryItem,
     slideIdx: number,
     isCurrent: boolean,
-    faceTransform: string
+    faceTransform: string,
+    keySuffix: string
   ) => {
     const slide = cat.slides[slideIdx] || cat.slides[0];
     if (!slide) return null;
     return (
       <div
-        key={`${cat.id}-${isCurrent ? 'cur' : 'adj'}`}
+        key={`${cat.id}-${keySuffix}`}
         style={{
           transform: faceTransform,
           backfaceVisibility: 'hidden',
@@ -391,23 +404,23 @@ export function StoriesViewer({
               ? `translateY(${dragY}px) translateZ(-${halfW}px)`
               : `translateZ(-${halfW}px) rotateY(${cubeAngle}deg)`,
           transition: cubeAnimating
-            ? 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)'
-            : dragY === 0 && cubeAngle === 0
-            ? 'transform 200ms ease-out'
+            ? 'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)'
+            : snapBack
+            ? 'transform 220ms ease-out'
             : 'none',
         }}
         className="relative w-full h-[100dvh]"
       >
         {/* Current Category Face */}
-        {renderFace(currentCat, slideIndex, true, `rotateY(0deg) translateZ(${halfW}px)`)}
+        {renderFace(currentCat, slideIndex, true, `rotateY(0deg) translateZ(${halfW}px)`, 'cur')}
 
-        {/* Next Category Face (right side of 3D cube) */}
-        {nextCat && (cubeDir === 'next' || cubeAngle < 0) &&
-          renderFace(nextCat, 0, false, `rotateY(90deg) translateZ(${halfW}px)`)}
+        {/* Next Category Face (right side of 3D cube, pre-mounted for zero-flicker rotation) */}
+        {nextCat &&
+          renderFace(nextCat, 0, false, `rotateY(90deg) translateZ(${halfW}px)`, 'next')}
 
-        {/* Previous Category Face (left side of 3D cube) */}
-        {prevCat && (cubeDir === 'prev' || cubeAngle > 0) &&
-          renderFace(prevCat, 0, false, `rotateY(-90deg) translateZ(${halfW}px)`)}
+        {/* Previous Category Face (left side of 3D cube, pre-mounted for zero-flicker rotation) */}
+        {prevCat &&
+          renderFace(prevCat, 0, false, `rotateY(-90deg) translateZ(${halfW}px)`, 'prev')}
       </div>
     </div>,
     document.body

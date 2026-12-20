@@ -39,7 +39,7 @@ export function AnimatedOverlay({
       return () => cancelAnimationFrame(raf1);
     } else {
       setVisible(false);
-      const timer = setTimeout(() => setRendered(false), 260);
+      const timer = setTimeout(() => setRendered(false), 310);
       return () => clearTimeout(timer);
     }
   }, [open]);
