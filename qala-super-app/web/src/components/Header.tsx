@@ -185,9 +185,11 @@ export function Header({ lang }: { lang: Lang }) {
               }}
               className="md:hidden flex flex-col items-start min-w-0 text-left cursor-pointer"
             >
-              <span className="text-[17px] font-extrabold tracking-[-0.03em] text-[#141414] leading-tight">
-                QALA
-              </span>
+              <img
+                src="/icons/qala-wordmark.png"
+                alt="QALA"
+                className="h-[14px] w-auto object-contain mb-0.5"
+              />
               <span className="flex items-center gap-1 text-[12px] text-[#6F6A63] max-w-[215px] truncate">
                 <MapPin size={12} strokeWidth={1.75} className="text-[#141414] shrink-0" />
                 <span className="truncate">
