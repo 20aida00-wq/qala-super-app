@@ -10,8 +10,8 @@ interface QalaLogoProps {
 export function QalaLogo({ size = 'md', showWordmark = true, inverted = false, subtitle }: QalaLogoProps) {
   const maskId = useId();
   const iconDim = size === 'sm' ? 28 : size === 'lg' ? 40 : 34;
-  const textClass =
-    size === 'sm' ? 'text-[17px]' : size === 'lg' ? 'text-[24px]' : 'text-[20px]';
+  const wordmarkHeightClass =
+    size === 'sm' ? 'h-[14px]' : size === 'lg' ? 'h-[20px]' : 'h-[16px]';
   const fill = inverted ? '#FFFFFF' : '#141414';
 
   return (
@@ -43,14 +43,15 @@ export function QalaLogo({ size = 'md', showWordmark = true, inverted = false, s
       </svg>
       {showWordmark && (
         <span className="flex flex-col leading-none">
-          <span
-            className={`font-extrabold tracking-[-0.03em] ${textClass}`}
-            style={{ color: fill }}
-          >
-            QALA
-          </span>
+          <img
+            src="/icons/qala-wordmark.png"
+            alt="QALA"
+            className={`${wordmarkHeightClass} w-auto object-contain object-left ${
+              inverted ? 'brightness-0 invert' : ''
+            }`}
+          />
           {subtitle && (
-            <span className="text-[11px] font-medium text-[#6F6A63] mt-0.5 tracking-normal">
+            <span className="text-[11px] font-medium text-[#6F6A63] mt-1 tracking-normal">
               {subtitle}
             </span>
           )}
