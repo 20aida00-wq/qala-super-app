@@ -256,7 +256,7 @@ export default function HomePage() {
 
       {/* QUICK TAG CHIPS + CIRCULAR STORIES CAROUSEL */}
       <section aria-label="Quick tags and collections" className="space-y-4">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           {quickTags.map((tag) => {
             const active = activeTag === tag.id;
             return (
@@ -282,8 +282,8 @@ export default function HomePage() {
           </button>
         </div>
 
-        {/* Circular Stories Row (Instagram-style) */}
-        <div className="flex items-center justify-between sm:justify-start gap-3 sm:gap-6 overflow-x-auto no-scrollbar pt-1">
+        {/* Circular Stories Row (Instagram-style with warm beige ring) */}
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center justify-start gap-4 sm:gap-6 overflow-x-auto no-scrollbar pt-1">
           {stories.map((story, idx) => {
             const isViewed = Boolean(viewedStories[story.id]);
             return (
@@ -291,13 +291,13 @@ export default function HomePage() {
                 key={story.id}
                 type="button"
                 onClick={() => setActiveStoryIndex(idx)}
-                className="group flex flex-col items-center gap-1.5 shrink-0 w-[66px] sm:w-[76px] cursor-pointer qala-press"
+                className="group flex flex-col items-center gap-1.5 shrink-0 w-[68px] sm:w-[76px] cursor-pointer qala-press"
               >
                 <div
-                  className={`relative w-[64px] h-[64px] sm:w-[72px] sm:h-[72px] rounded-full p-[3px] bg-[#FAF8F5] transition-all ${
+                  className={`relative w-[66px] h-[66px] sm:w-[72px] sm:h-[72px] rounded-full p-[3px] bg-[#FAF8F5] transition-all ${
                     isViewed
-                      ? 'ring-2 ring-[#D5CEC4]'
-                      : 'ring-2 ring-[#141414]'
+                      ? 'ring-[1.5px] ring-[#E5DFD7]'
+                      : 'ring-2 ring-[#CFC7BC]'
                   }`}
                 >
                   <img
@@ -306,12 +306,12 @@ export default function HomePage() {
                     className="w-full h-full rounded-full object-cover"
                   />
                   {story.hasPercentBadge && (
-                    <span className="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center shadow">
+                    <span className="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shadow">
                       <Percent size={12} strokeWidth={2.2} />
                     </span>
                   )}
                 </div>
-                <span className="text-[12px] font-medium text-[#111111] truncate max-w-full">
+                <span className="text-[12px] font-medium text-[#141414] truncate max-w-full">
                   {story.label}
                 </span>
               </button>

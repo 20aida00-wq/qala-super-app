@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="112" fill="#111111"/>
-  <circle cx="242" cy="252" r="132" stroke="#FFFFFF" stroke-width="62"/>
-  <rect x="358" y="346" width="66" height="66" rx="14" fill="#FFFFFF"/>
+<svg width="512" height="512" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="36" height="36" rx="8" fill="#FAF8F5"/>
+  <defs>
+    <mask id="q-cut">
+      <rect width="36" height="36" fill="white"/>
+      <path d="M18 19 L33 34" stroke="black" stroke-width="7.2" stroke-linecap="butt"/>
+    </mask>
+  </defs>
+  <circle cx="16.4" cy="16.8" r="10.2" stroke="#141414" stroke-width="4.2" mask="url(#q-cut)"/>
+  <polygon points="18.2,21.0 21.1,18.1 31.6,29.0 26.4,29.0" fill="#141414"/>
 </svg>

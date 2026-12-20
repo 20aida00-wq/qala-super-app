@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface QalaLogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -7,15 +7,12 @@ interface QalaLogoProps {
   subtitle?: string;
 }
 
-/**
- * QALA Brand Emblem matching the reference mockup:
- * Bold geometric circular ring with crisp square terminal dot on bottom-right + QALA wordmark.
- */
 export function QalaLogo({ size = 'md', showWordmark = true, inverted = false, subtitle }: QalaLogoProps) {
+  const maskId = useId();
   const iconDim = size === 'sm' ? 28 : size === 'lg' ? 40 : 34;
   const textClass =
     size === 'sm' ? 'text-[17px]' : size === 'lg' ? 'text-[24px]' : 'text-[20px]';
-  const fill = inverted ? '#FFFFFF' : '#111111';
+  const fill = inverted ? '#FFFFFF' : '#141414';
 
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
@@ -28,8 +25,21 @@ export function QalaLogo({ size = 'md', showWordmark = true, inverted = false, s
         aria-hidden="true"
         className="shrink-0"
       >
-        <circle cx="16.5" cy="17.5" r="11.5" stroke={fill} strokeWidth="5.2" />
-        <rect x="26.5" y="25.5" width="5.5" height="5.5" rx="1.1" fill={fill} />
+        <defs>
+          <mask id={maskId}>
+            <rect width="36" height="36" fill="white" />
+            <path d="M18 19 L33 34" stroke="black" strokeWidth="7.8" strokeLinecap="butt" />
+          </mask>
+        </defs>
+        <circle
+          cx="16.2"
+          cy="16.8"
+          r="11.2"
+          stroke={fill}
+          strokeWidth="4.6"
+          mask={`url(#${maskId})`}
+        />
+        <polygon points="18.2,21.4 21.4,18.2 33.4,30.6 27.6,30.6" fill={fill} />
       </svg>
       {showWordmark && (
         <span className="flex flex-col leading-none">
@@ -40,7 +50,7 @@ export function QalaLogo({ size = 'md', showWordmark = true, inverted = false, s
             QALA
           </span>
           {subtitle && (
-            <span className="text-[11px] font-medium text-[#6B7280] mt-0.5 tracking-normal">
+            <span className="text-[11px] font-medium text-[#6F6A63] mt-0.5 tracking-normal">
               {subtitle}
             </span>
           )}
