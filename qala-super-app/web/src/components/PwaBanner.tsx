@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Download, Share, X } from 'lucide-react';
+import { Download, ExternalLink, PlusSquare, Share, X } from 'lucide-react';
+import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaLogo } from './QalaLogo';
 import { getDict } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
@@ -14,7 +15,8 @@ export function PwaBanner({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const [visible, setVisible] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [showIosGuide, setShowIosGuide] = useState(false);
+  const [showGuideSheet, setShowGuideSheet] = useState(false);
+  const [isInAppBrowser, setIsInAppBrowser] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
@@ -23,11 +25,16 @@ export function PwaBanner({ lang }: { lang: Lang }) {
       });
     }
 
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+    const isInApp = /Instagram|FBAN|FBAV|WhatsApp|TikTok|BytedanceWebview|Musical_ly|Telegram/i.test(
+      ua
+    );
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       Boolean((window.navigator as { standalone?: boolean }).standalone);
 
     Promise.resolve().then(() => {
+      setIsInAppBrowser(isInApp);
       if (isStandalone) return;
       const dismissed = localStorage.getItem('qala_pwa_dismissed');
       if (!dismissed) {
@@ -45,6 +52,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
 
     const handleInstalled = () => {
       setVisible(false);
+      setShowGuideSheet(false);
       setDeferredPrompt(null);
       localStorage.setItem('qala_pwa_dismissed', '1');
     };
@@ -60,23 +68,25 @@ export function PwaBanner({ lang }: { lang: Lang }) {
   if (!visible) return null;
 
   const handleInstall = async () => {
-    if (deferredPrompt) {
+    if (deferredPrompt && !isInAppBrowser) {
       await deferredPrompt.prompt();
       setDeferredPrompt(null);
       setVisible(false);
     } else {
-      setShowIosGuide((prev) => !prev);
+      setShowGuideSheet(true);
     }
   };
 
   return (
-    <div className="qala-container pt-3">
-      <div className="bg-[#F3EFEA] border border-[#E5DFD7] rounded-[16px] px-4 py-3 space-y-2.5">
-        <div className="flex items-center justify-between gap-3">
+    <>
+      <div className="qala-container pt-3">
+        <div className="bg-[#F3EFEA] border border-[#E5DFD7] rounded-[16px] px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <QalaLogo size="sm" showWordmark={false} />
             <div className="min-w-0">
-              <p className="text-[13.5px] font-bold text-[#141414] truncate">{t.pwaBannerTitle}</p>
+              <p className="text-[13.5px] font-bold text-[#141414] truncate">
+                {t.pwaBannerTitle}
+              </p>
               <p className="text-[12px] text-[#6F6A63] line-clamp-1">{t.pwaBannerSub}</p>
             </div>
           </div>
@@ -104,18 +114,112 @@ export function PwaBanner({ lang }: { lang: Lang }) {
             </button>
           </div>
         </div>
+      </div>
 
-        {showIosGuide && (
-          <div className="pt-2 border-t border-[#E5DFD7] flex items-center gap-2 text-[12px] text-[#141414]">
-            <Share size={15} strokeWidth={1.75} className="shrink-0 text-[#141414]" />
-            <span>
-              {lang === 'kz'
-                ? 'Safari мәзірінен «Бөлісу» батырмасын басып → «Басты экранға қосу» таңдаңыз'
-                : 'Нажмите «Поделиться» внизу экрана (иконка со стрелкой) → «На экран Домой»'}
-            </span>
+      {/* Smart 2-Step Install Guide Sheet for iOS Safari & In-App Browsers */}
+      <AnimatedOverlay
+        open={showGuideSheet}
+        onClose={() => setShowGuideSheet(false)}
+        variant="sheet"
+        zIndexClass="z-[80]"
+        ariaLabel={t.pwaBannerTitle}
+      >
+        {(sheetVisible) => (
+          <div
+            className={`w-full md:max-w-[460px] bg-[#FAF8F5] rounded-t-[24px] border-t border-[#E5DFD7] shadow-2xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              sheetVisible ? 'translate-y-0' : 'translate-y-full'
+            }`}
+          >
+            <div className="w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto -mt-1" />
+
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <QalaLogo size="sm" showWordmark={false} />
+                <div>
+                  <h3 className="text-[16px] font-bold text-[#141414]">
+                    {lang === 'kz'
+                      ? 'QALA-ны басты экранға қосу'
+                      : 'Добавить QALA на экран Домой'}
+                  </h3>
+                  <p className="text-[12px] text-[#6F6A63]">
+                    {isInAppBrowser
+                      ? lang === 'kz'
+                        ? 'Кірістірілген браузерден шығу керек'
+                        : 'Откройте в обычном браузере'
+                      : lang === 'kz'
+                      ? '2 қарапайым қадам — 5 секундта орнатылады'
+                      : '2 простых шага — откроется как приложение'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGuideSheet(false)}
+                className="p-1.5 text-[#141414] hover:opacity-70 cursor-pointer"
+                aria-label="Close"
+              >
+                <X size={20} strokeWidth={1.85} />
+              </button>
+            </div>
+
+            {isInAppBrowser ? (
+              <div className="space-y-2.5">
+                <div className="p-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[13px] font-bold text-[#141414]">
+                    1
+                  </span>
+                  <p className="text-[13.5px] text-[#141414]">
+                    {lang === 'kz'
+                      ? 'Экранның жоғарғы немесе төменгі бұрышындағы «⋯» немесе «Бөлісу» батырмасын басыңыз'
+                      : 'Нажмите «⋯» или иконку меню в углу экрана (внутри Instagram / WhatsApp)'}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                    <ExternalLink size={16} strokeWidth={1.8} />
+                  </span>
+                  <p className="text-[13.5px] text-[#141414]">
+                    {lang === 'kz'
+                      ? '«Браузерде ашу» (Safari / Chrome) таңдап, «Орнату» түймесін басыңыз'
+                      : 'Выберите «Открыть в браузере» (Safari или Chrome) и нажмите «Установить»'}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="p-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                    <Share size={16} strokeWidth={1.8} />
+                  </span>
+                  <p className="text-[13.5px] text-[#141414]">
+                    {lang === 'kz'
+                      ? '1. Төмендегі «Бөлісу» (көрсеткісі бар шаршы) батырмасын басыңыз'
+                      : '1. Нажмите «Поделиться» в нижней панели браузера (квадрат со стрелкой вверх)'}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                    <PlusSquare size={16} strokeWidth={1.8} />
+                  </span>
+                  <p className="text-[13.5px] text-[#141414]">
+                    {lang === 'kz'
+                      ? '2. Тізімнен «Басты экранға қосу» тармағын таңдап, «Қосу» батырмасын басыңыз'
+                      : '2. Выберите «На экран Домой» и нажмите «Добавить» в правом верхнем углу'}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowGuideSheet(false)}
+              className="qala-btn-primary w-full h-11 text-[14px]"
+            >
+              {lang === 'kz' ? 'Түсінікті' : 'Понятно'}
+            </button>
           </div>
         )}
-      </div>
-    </div>
+      </AnimatedOverlay>
+    </>
   );
 }
