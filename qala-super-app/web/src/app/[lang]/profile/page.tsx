@@ -46,7 +46,9 @@ type SubScreen =
   | 'payments'
   | 'favorites'
   | 'notifications'
-  | 'info';
+  | 'info'
+  | 'offer'
+  | 'privacy';
 
 function ProfilePageInner() {
   const params = useParams<{ lang: string }>();
@@ -110,9 +112,9 @@ function ProfilePageInner() {
 
   useEffect(() => {
     const screen = searchParams.get('screen');
-    if (screen === 'orders') {
+    if (screen === 'orders' || screen === 'offer' || screen === 'privacy') {
       Promise.resolve().then(() => {
-        setActiveScreen('orders');
+        setActiveScreen(screen);
       });
     }
   }, [searchParams]);
@@ -225,6 +227,8 @@ function ProfilePageInner() {
     favorites: t.favorites,
     notifications: t.notifications,
     info: lang === 'kz' ? 'Сервис туралы ақпарат' : 'Информация о QALA',
+    offer: t.publicOffer,
+    privacy: t.privacyPolicy,
   };
 
   return (
@@ -941,20 +945,72 @@ function ProfilePageInner() {
 
               {/* 11. INFO */}
               {activeScreen === 'info' && (
-                <div className="qala-card p-5 space-y-4 text-[13.5px] text-[#6B7280]">
-                  <div className="flex items-center gap-2 text-[#111111] font-bold text-[15px]">
-                    <ShieldCheck size={18} strokeWidth={1.75} />
-                    <span>QALA Super App • г. Абай</span>
+                <div className="space-y-3">
+                  <div className="qala-card p-5 space-y-4 text-[13.5px] text-[#6F6A63]">
+                    <div className="flex items-center gap-2 text-[#141414] font-bold text-[15px]">
+                      <ShieldCheck size={18} strokeWidth={1.75} />
+                      <span>QALA Super App • г. Абай</span>
+                    </div>
+                    <p className="leading-relaxed">{t.footerDesc}</p>
+                    <div className="pt-3 border-t border-[#E5DFD7] space-y-1 text-[12.5px]">
+                      <p className="font-semibold text-[#141414]">ТОО «QALA Tech Kazakhstan»</p>
+                      <p>БИН: 261240018921</p>
+                      <p>Республика Казахстан, Карагандинская обл., г. Абай, пр. Абая, 42</p>
+                      <p>Поддержка: +7 (701) 555-01-42 • support@qala.kz</p>
+                      <p className="pt-2 text-[#9C968E]">Версия 1.0 • Web & PWA</p>
+                    </div>
                   </div>
-                  <p className="leading-relaxed">
-                    {t.footerDesc}
+
+                  <div className="qala-card divide-y divide-[#E5DFD7] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => openSubScreen('offer')}
+                      className="w-full px-5 py-3.5 flex items-center justify-between text-[14px] font-semibold text-[#141414] hover:bg-[#FAF8F5] cursor-pointer"
+                    >
+                      <span>{t.publicOffer}</span>
+                      <ChevronRight size={17} className="text-[#6F6A63]" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openSubScreen('privacy')}
+                      className="w-full px-5 py-3.5 flex items-center justify-between text-[14px] font-semibold text-[#141414] hover:bg-[#FAF8F5] cursor-pointer"
+                    >
+                      <span>{t.privacyPolicy}</span>
+                      <ChevronRight size={17} className="text-[#6F6A63]" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* 12. PUBLIC OFFER */}
+              {activeScreen === 'offer' && (
+                <div className="qala-card p-5 space-y-3.5 text-[13px] text-[#6F6A63] leading-relaxed">
+                  <h3 className="text-[16px] font-bold text-[#141414]">{t.publicOffer}</h3>
+                  <p>
+                    Настоящий документ является официальным предложением (публичной офертой) ТОО «QALA Tech Kazakhstan» (БИН 261240018921, г. Абай, пр. Абая, 42) об оказании услуг по оформлению заказов и организации экспресс-доставки товаров от заведений-партнёров.
                   </p>
-                  <div className="pt-3 border-t border-[#E5E7EB] space-y-1 text-[12.5px]">
-                    <p className="font-semibold text-[#111111]">ТОО «QALA Tech Kazakhstan»</p>
-                    <p>БИН: 261240018921</p>
-                    <p>Карагандинская обл., г. Абай, пр. Абая, 42</p>
-                    <p className="pt-2 text-[#9CA3AF]">Версия 1.0 • Web & PWA</p>
-                  </div>
+                  <p>
+                    <strong className="text-[#141414]">1. Оформление и оплата:</strong> Оплата заказа производится через Kaspi Pay / Kaspi QR, банковскую карту (Visa, Mastercard), бонусами QALA или наличными курьеру.
+                  </p>
+                  <p>
+                    <strong className="text-[#141414]">2. Доставка и возврат:</strong> Среднее время доставки составляет 15–35 минут в пределах зоны покрытия г. Абай. В случае отмены заказа до начала приготовления или ненадлежащего качества товара возврат средств осуществляется тем же способом в течение 1–3 рабочих дней.
+                  </p>
+                </div>
+              )}
+
+              {/* 13. PRIVACY POLICY */}
+              {activeScreen === 'privacy' && (
+                <div className="qala-card p-5 space-y-3.5 text-[13px] text-[#6F6A63] leading-relaxed">
+                  <h3 className="text-[16px] font-bold text-[#141414]">{t.privacyPolicy}</h3>
+                  <p>
+                    ТОО «QALA Tech Kazakhstan» обрабатывает персональные данные пользователей (номер телефона, имя, адреса доставки, историю заказов) в соответствии с Законом Республики Казахстан «О персональных данных и их защите».
+                  </p>
+                  <p>
+                    <strong className="text-[#141414]">1. Цель обработки:</strong> Данные используются исключительно для авторизации по OTP, выполнения доставки, начисления бонусов QALA Plus и уведомлений о статусе заказа.
+                  </p>
+                  <p>
+                    <strong className="text-[#141414]">2. Безопасность:</strong> Платёжные реквизиты обрабатываются сертифицированными платёжными шлюзами (Kaspi Pay / PCI DSS). Для удаления данных обратитесь в службу поддержки: support@qala.kz.
+                  </p>
                 </div>
               )}
             </div>
