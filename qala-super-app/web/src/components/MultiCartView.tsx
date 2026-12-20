@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Gift, Minus, Plus, ShoppingBag, Trash2, Tag, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -8,7 +8,7 @@ import { useQala } from '@/context/QalaContext';
 import { EmptyState } from './EmptyState';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
-import type { Lang, StoreCartBucket } from '@/lib/types';
+import type { Lang, Product, Store, StoreCartBucket } from '@/lib/types';
 
 function StoreBucketCard({
   bucket,
@@ -20,12 +20,34 @@ function StoreBucketCard({
   onCheckoutClick: (storeSlug: string) => void;
 }) {
   const t = getDict(lang);
-  const { user, updateItemQuantity, clearStoreCart, setStorePromo } = useQala();
+  const { user, addToCart, updateItemQuantity, clearStoreCart, setStorePromo, fetchStoreDetailCached } = useQala();
 
   const [promoInput, setPromoInput] = useState(bucket.promoCode || '');
   const [promoError, setPromoError] = useState('');
   const [promoSuccess, setPromoSuccess] = useState(bucket.promoCode ? `${bucket.promoCode}` : '');
   const [validating, setValidating] = useState(false);
+  const [storeDetail, setStoreDetail] = useState<Store | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchStoreDetailCached(bucket.storeSlug)
+      .then((detail) => {
+        if (active && detail) setStoreDetail(detail);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [bucket.storeSlug, fetchStoreDetailCached]);
+
+  const upsellItems = useMemo(() => {
+    if (!storeDetail?.products) return [] as Product[];
+    const inCartIds = new Set(bucket.items.map((i) => i.productId));
+    return storeDetail.products
+      .filter((p) => p.inStock && !inCartIds.has(p.id) && (!p.modifiers || p.modifiers.length === 0))
+      .sort((a, b) => a.price - b.price)
+      .slice(0, 5);
+  }, [storeDetail, bucket.items]);
 
   const subtotal = bucket.items.reduce((s, item) => s + item.price * item.quantity, 0);
   const qalaPlusActive = Boolean(user?.qalaPlusActive);
@@ -73,9 +95,9 @@ function StoreBucketCard({
   };
 
   return (
-    <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-[16px] p-4 space-y-4">
+    <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[16px] p-4 space-y-4">
       {/* Store Header */}
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5E7EB]">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5DFD7]">
         <Link
           href={`/${lang}/store/${bucket.storeSlug}`}
           className="flex items-center gap-3 min-w-0 group"
@@ -83,13 +105,13 @@ function StoreBucketCard({
           <img
             src={bucket.storeImage}
             alt={pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}
-            className="w-11 h-11 rounded-[12px] object-cover shrink-0"
+            className="w-11 h-11 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
           />
           <div className="min-w-0">
-            <h3 className="text-[16px] font-bold text-[#111111] truncate group-hover:underline">
+            <h3 className="text-[16px] font-bold text-[#141414] truncate group-hover:underline">
               {pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}
             </h3>
-            <p className="text-[12px] text-[#6B7280]">
+            <p className="text-[12px] text-[#6F6A63]">
               {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin} •{' '}
               {effectiveDeliveryFee === 0 ? t.freeDelivery : `${t.deliveryFrom} ${formatTenge(effectiveDeliveryFee)}`}
             </p>
@@ -98,17 +120,17 @@ function StoreBucketCard({
         <button
           type="button"
           onClick={() => clearStoreCart(bucket.storeSlug)}
-          className="w-8 h-8 rounded-[10px] hover:bg-[#F3F4F6] text-[#6B7280] hover:text-[#111111] flex items-center justify-center cursor-pointer"
+          className="w-8 h-8 rounded-[10px] hover:bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414] flex items-center justify-center cursor-pointer"
           aria-label={t.clearCart}
         >
           <Trash2 size={16} strokeWidth={1.5} />
         </button>
       </div>
 
-      {/* Free Delivery Motivator Bar (Section 5.5: Gift icon + #111111 progress bar) */}
-      <div className="p-3 rounded-[12px] bg-[#F3F4F6] space-y-2">
-        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#111111]">
-          <Gift size={16} strokeWidth={1.5} className="shrink-0 text-[#111111]" />
+      {/* Free Delivery Motivator Bar */}
+      <div className="p-3 rounded-[12px] bg-[#F3EFEA] border border-[#E5DFD7]/70 space-y-2">
+        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#141414]">
+          <Gift size={16} strokeWidth={1.6} className="shrink-0 text-[#141414]" />
           <span>
             {qalaPlusActive
               ? t.qalaPlusFreeDelivery
@@ -117,9 +139,9 @@ function StoreBucketCard({
               : t.addMoreForFreeDelivery.replace('{amount}', formatTenge(remainingForFree))}
           </span>
         </div>
-        <div className="h-1.5 w-full rounded-full bg-[#E5E7EB] overflow-hidden">
+        <div className="h-1.5 w-full rounded-full bg-[#E5DFD7] overflow-hidden">
           <div
-            className="h-full bg-[#111111] rounded-full transition-all duration-300"
+            className="h-full bg-[#141414] rounded-full transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -135,36 +157,36 @@ function StoreBucketCard({
                 <img
                   src={item.image}
                   alt={pickText(lang, item.nameRu, item.nameKz)}
-                  className="w-12 h-12 rounded-[10px] object-cover shrink-0 bg-[#F3F4F6]"
+                  className="w-12 h-12 rounded-[10px] object-cover shrink-0 bg-[#F3EFEA]"
                 />
                 <div className="min-w-0">
-                  <p className="text-[14px] font-medium text-[#111111] line-clamp-2 leading-snug">
+                  <p className="text-[14px] font-medium text-[#141414] line-clamp-2 leading-snug">
                     {pickText(lang, item.nameRu, item.nameKz)}
                   </p>
                   {mods && mods.length > 0 && (
-                    <p className="text-[11.5px] text-[#6B7280] truncate">{mods.join(', ')}</p>
+                    <p className="text-[11.5px] text-[#6F6A63] truncate">{mods.join(', ')}</p>
                   )}
-                  <p className="text-[13px] font-semibold text-[#111111] mt-0.5">
+                  <p className="text-[13px] font-semibold text-[#141414] mt-0.5">
                     {formatTenge(item.price * item.quantity)}
                   </p>
                 </div>
               </div>
 
-              <div className="inline-flex items-center h-9 rounded-[10px] bg-[#F3F4F6] px-1 shrink-0">
+              <div className="inline-flex items-center h-9 rounded-[10px] bg-[#F3EFEA] px-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => updateItemQuantity(bucket.storeSlug, item.key, -1)}
-                  className="w-7 h-7 rounded-[8px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#111111] cursor-pointer"
+                  className="w-7 h-7 rounded-[8px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
                 >
                   <Minus size={14} strokeWidth={1.75} />
                 </button>
-                <span className="w-6 text-center text-[13px] font-bold text-[#111111]">
+                <span className="w-6 text-center text-[13px] font-bold text-[#141414]">
                   {item.quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => updateItemQuantity(bucket.storeSlug, item.key, 1)}
-                  className="w-7 h-7 rounded-[8px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#111111] cursor-pointer"
+                  className="w-7 h-7 rounded-[8px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
                 >
                   <Plus size={14} strokeWidth={1.75} />
                 </button>
@@ -174,14 +196,55 @@ function StoreBucketCard({
         })}
       </div>
 
+      {/* Quick Upsells inside Cart ("Добавить к заказу") */}
+      {storeDetail && upsellItems.length > 0 && (
+        <div className="pt-2.5 border-t border-[#E5DFD7] space-y-2">
+          <p className="text-[12.5px] font-bold text-[#141414]">
+            {lang === 'kz' ? 'Тапсырысқа қосу' : 'Добавить к заказу'}
+          </p>
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            {upsellItems.map((item) => (
+              <div
+                key={item.id}
+                className="w-[136px] shrink-0 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] p-2 flex flex-col justify-between gap-1.5"
+              >
+                <div className="space-y-1">
+                  <img
+                    src={item.image}
+                    alt={pickText(lang, item.nameRu, item.nameKz)}
+                    className="w-full h-[68px] rounded-[8px] object-cover"
+                  />
+                  <p className="text-[12px] font-semibold text-[#141414] line-clamp-2 leading-tight">
+                    {pickText(lang, item.nameRu, item.nameKz)}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between gap-1 pt-0.5">
+                  <span className="text-[12px] font-bold text-[#141414]">
+                    {formatTenge(item.price)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => addToCart(storeDetail, item, 1, item.price, [], [])}
+                    className="w-7 h-7 rounded-[8px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer qala-press"
+                    aria-label={`Add ${item.nameRu}`}
+                  >
+                    <Plus size={14} strokeWidth={2} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Individual Promocode Input per Store Card */}
-      <div className="space-y-1.5 pt-2 border-t border-[#E5E7EB]">
+      <div className="space-y-1.5 pt-2 border-t border-[#E5DFD7]">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Tag
               size={14}
               strokeWidth={1.5}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6A63]"
             />
             <input
               type="text"
@@ -214,7 +277,7 @@ function StoreBucketCard({
         )}
       </div>
 
-      {/* Individual Checkout CTA per Store Card (Disabled state #E5E7EB / #9CA3AF if below minOrder!) */}
+      {/* Individual Checkout CTA per Store Card */}
       <div className="pt-1">
         {remainingForMinOrder > 0 ? (
           <button type="button" disabled className="qala-btn-primary w-full py-3 text-[13.5px]">

@@ -201,6 +201,13 @@ function CheckoutInner() {
       if (!res.ok) {
         setSubmitErr(data.error || 'Не удалось оформить заказ');
       } else {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try {
+            navigator.vibrate([15, 30, 15]);
+          } catch {
+            // ignore
+          }
+        }
         clearStoreCart(bucket.storeSlug);
         await refreshUser(user.phone);
         await refreshActiveOrders();
@@ -221,12 +228,12 @@ function CheckoutInner() {
       <div>
         <Link
           href={`/${lang}/store/${bucket.storeSlug}`}
-          className="inline-flex items-center gap-1.5 text-[13px] text-[#6B7280] hover:text-[#111111] mb-2"
+          className="inline-flex items-center gap-1.5 text-[13px] text-[#6F6A63] hover:text-[#141414] mb-2"
         >
           <ArrowLeft size={15} strokeWidth={1.5} />
           <span>{pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}</span>
         </Link>
-        <h1 className="text-[24px] md:text-[32px] font-bold text-[#111111]">{t.checkoutTitle}</h1>
+        <h1 className="text-[24px] md:text-[32px] font-bold text-[#141414]">{t.checkoutTitle}</h1>
       </div>
 
       {/* Multi-cart switcher if user has items from 2+ establishments */}
@@ -257,11 +264,11 @@ function CheckoutInner() {
           {/* 1. Delivery Address & Parameters */}
           <section className="qala-card p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[18px] font-bold text-[#111111]">{t.deliveryDetails}</h2>
+              <h2 className="text-[18px] font-bold text-[#141414]">{t.deliveryDetails}</h2>
               <button
                 type="button"
                 onClick={() => setAddressModalOpen(true)}
-                className="text-[13px] font-semibold text-[#111111] underline cursor-pointer"
+                className="text-[13px] font-semibold text-[#141414] underline cursor-pointer"
               >
                 {t.changeAddress}
               </button>
@@ -274,13 +281,13 @@ function CheckoutInner() {
               </div>
             )}
 
-            <div className="flex items-center gap-3 p-3.5 rounded-[13px] bg-[#F3F4F6]">
-              <MapPin size={18} strokeWidth={1.75} className="text-[#111111] shrink-0" />
+            <div className="flex items-center gap-3 p-3.5 rounded-[13px] bg-[#F3EFEA]">
+              <MapPin size={18} strokeWidth={1.75} className="text-[#141414] shrink-0" />
               <div>
-                <p className="text-[14.5px] font-semibold text-[#111111]">
+                <p className="text-[14.5px] font-semibold text-[#141414]">
                   {t.cityAbay}, {address.street}
                 </p>
-                <p className="text-[12px] text-[#6B7280]">
+                <p className="text-[12px] text-[#6F6A63]">
                   Расчётное время доставки: {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin}
                 </p>
               </div>
@@ -318,10 +325,10 @@ function CheckoutInner() {
             </div>
 
             {/* Leave at door toggle */}
-            <div className="flex items-center justify-between p-3.5 rounded-[13px] border border-[#E5E7EB]">
+            <div className="flex items-center justify-between p-3.5 rounded-[13px] border border-[#E5DFD7]">
               <div>
-                <p className="text-[14px] font-semibold text-[#111111]">{t.leaveAtDoor}</p>
-                <p className="text-[12px] text-[#6B7280]">{t.leaveAtDoorSub}</p>
+                <p className="text-[14px] font-semibold text-[#141414]">{t.leaveAtDoor}</p>
+                <p className="text-[12px] text-[#6F6A63]">{t.leaveAtDoorSub}</p>
               </div>
               <button
                 type="button"
@@ -329,7 +336,7 @@ function CheckoutInner() {
                 aria-checked={leaveAtDoor}
                 onClick={() => setLeaveAtDoor((v) => !v)}
                 className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer ${
-                  leaveAtDoor ? 'bg-[#111111]' : 'bg-[#E5E7EB]'
+                  leaveAtDoor ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
                 }`}
               >
                 <span
@@ -342,7 +349,7 @@ function CheckoutInner() {
 
             {/* Delivery Time Choice */}
             <div className="space-y-2">
-              <label className="block text-[13px] font-semibold text-[#6B7280]">
+              <label className="block text-[13px] font-semibold text-[#6F6A63]">
                 {t.deliveryTime}
               </label>
               <div className="flex flex-wrap gap-2">
@@ -367,8 +374,8 @@ function CheckoutInner() {
 
             {/* Cutlery count & Courier Comment */}
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[14px] font-medium text-[#111111]">{t.cutlery}</span>
-              <div className="inline-flex items-center h-9 rounded-[10px] bg-[#F3F4F6] px-1">
+              <span className="text-[14px] font-medium text-[#141414]">{t.cutlery}</span>
+              <div className="inline-flex items-center h-9 rounded-[10px] bg-[#F3EFEA] px-1">
                 <button
                   type="button"
                   onClick={() => setCutleryCount((c) => Math.max(0, c - 1))}
@@ -398,7 +405,7 @@ function CheckoutInner() {
 
           {/* 2. Payment Methods (Kaspi Pay QR on Desktop / Deep-link on Mobile, Visa/MC, Apple/Google Pay, QALA Plus Bonuses) */}
           <section className="qala-card p-5 space-y-4">
-            <h2 className="text-[18px] font-bold text-[#111111]">{t.paymentMethod}</h2>
+            <h2 className="text-[18px] font-bold text-[#141414]">{t.paymentMethod}</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button
@@ -406,13 +413,13 @@ function CheckoutInner() {
                 onClick={() => setPaymentMethod('kaspi')}
                 className={`p-3.5 rounded-[13px] border text-left transition-all cursor-pointer ${
                   paymentMethod === 'kaspi'
-                    ? 'border-[#111111] bg-[#111111] text-[#FFFFFF]'
-                    : 'border-[#E5E7EB] hover:border-[#111111]'
+                    ? 'border-[#141414] bg-[#141414] text-[#FFFFFF]'
+                    : 'border-[#E5DFD7] hover:border-[#141414]'
                 }`}
               >
                 <QrCode size={20} strokeWidth={1.5} className="mb-2" />
                 <p className="text-[14px] font-bold">{t.kaspiPay}</p>
-                <p className={`text-[11.5px] ${paymentMethod === 'kaspi' ? 'text-[#FFFFFF]/75' : 'text-[#6B7280]'}`}>
+                <p className={`text-[11.5px] ${paymentMethod === 'kaspi' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
                   Kaspi QR / Kaspi Gold
                 </p>
               </button>
@@ -422,13 +429,13 @@ function CheckoutInner() {
                 onClick={() => setPaymentMethod('card')}
                 className={`p-3.5 rounded-[13px] border text-left transition-all cursor-pointer ${
                   paymentMethod === 'card'
-                    ? 'border-[#111111] bg-[#111111] text-[#FFFFFF]'
-                    : 'border-[#E5E7EB] hover:border-[#111111]'
+                    ? 'border-[#141414] bg-[#141414] text-[#FFFFFF]'
+                    : 'border-[#E5DFD7] hover:border-[#141414]'
                 }`}
               >
                 <CreditCard size={20} strokeWidth={1.5} className="mb-2" />
                 <p className="text-[14px] font-bold">Visa / Mastercard</p>
-                <p className={`text-[11.5px] ${paymentMethod === 'card' ? 'text-[#FFFFFF]/75' : 'text-[#6B7280]'}`}>
+                <p className={`text-[11.5px] ${paymentMethod === 'card' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
                   •••• 4400
                 </p>
               </button>
@@ -438,13 +445,13 @@ function CheckoutInner() {
                 onClick={() => setPaymentMethod('apple_pay')}
                 className={`p-3.5 rounded-[13px] border text-left transition-all cursor-pointer ${
                   paymentMethod === 'apple_pay'
-                    ? 'border-[#111111] bg-[#111111] text-[#FFFFFF]'
-                    : 'border-[#E5E7EB] hover:border-[#111111]'
+                    ? 'border-[#141414] bg-[#141414] text-[#FFFFFF]'
+                    : 'border-[#E5DFD7] hover:border-[#141414]'
                 }`}
               >
                 <Smartphone size={20} strokeWidth={1.5} className="mb-2" />
                 <p className="text-[14px] font-bold">Apple / Google Pay</p>
-                <p className={`text-[11.5px] ${paymentMethod === 'apple_pay' ? 'text-[#FFFFFF]/75' : 'text-[#6B7280]'}`}>
+                <p className={`text-[11.5px] ${paymentMethod === 'apple_pay' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
                   В одно касание
                 </p>
               </button>
@@ -452,52 +459,52 @@ function CheckoutInner() {
 
             {/* Kaspi Pay Specific View (Section 5.6: Desktop QR with timer / Mobile direct Kaspi button) */}
             {paymentMethod === 'kaspi' && (
-              <div className="p-4 rounded-[14px] bg-[#F3F4F6] border border-[#E5E7EB]">
+              <div className="p-4 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7]">
                 {/* Desktop Kaspi QR with live countdown */}
                 <div className="hidden md:flex items-center gap-5">
-                  <div className="w-[116px] h-[116px] rounded-[12px] bg-[#FFFFFF] p-2.5 border border-[#E5E7EB] shrink-0 flex items-center justify-center">
+                  <div className="w-[116px] h-[116px] rounded-[12px] bg-[#FFFFFF] p-2.5 border border-[#E5DFD7] shrink-0 flex items-center justify-center">
                     <svg viewBox="0 0 100 100" className="w-full h-full">
-                      <rect x="4" y="4" width="28" height="28" rx="4" fill="none" stroke="#111111" strokeWidth="6" />
-                      <rect x="12" y="12" width="12" height="12" fill="#111111" />
-                      <rect x="68" y="4" width="28" height="28" rx="4" fill="none" stroke="#111111" strokeWidth="6" />
-                      <rect x="76" y="12" width="12" height="12" fill="#111111" />
-                      <rect x="4" y="68" width="28" height="28" rx="4" fill="none" stroke="#111111" strokeWidth="6" />
-                      <rect x="12" y="76" width="12" height="12" fill="#111111" />
-                      <rect x="42" y="10" width="8" height="8" fill="#111111" />
-                      <rect x="54" y="18" width="8" height="8" fill="#111111" />
-                      <rect x="40" y="38" width="20" height="20" rx="4" fill="#111111" />
+                      <rect x="4" y="4" width="28" height="28" rx="4" fill="none" stroke="#141414" strokeWidth="6" />
+                      <rect x="12" y="12" width="12" height="12" fill="#141414" />
+                      <rect x="68" y="4" width="28" height="28" rx="4" fill="none" stroke="#141414" strokeWidth="6" />
+                      <rect x="76" y="12" width="12" height="12" fill="#141414" />
+                      <rect x="4" y="68" width="28" height="28" rx="4" fill="none" stroke="#141414" strokeWidth="6" />
+                      <rect x="12" y="76" width="12" height="12" fill="#141414" />
+                      <rect x="42" y="10" width="8" height="8" fill="#141414" />
+                      <rect x="54" y="18" width="8" height="8" fill="#141414" />
+                      <rect x="40" y="38" width="20" height="20" rx="4" fill="#141414" />
                       <circle cx="50" cy="48" r="5" fill="#FFFFFF" />
-                      <rect x="14" y="44" width="16" height="8" fill="#111111" />
-                      <rect x="70" y="44" width="20" height="8" fill="#111111" />
-                      <rect x="42" y="68" width="10" height="10" fill="#111111" />
-                      <rect x="60" y="66" width="12" height="12" fill="#111111" />
-                      <rect x="78" y="76" width="14" height="14" fill="#111111" />
-                      <rect x="44" y="84" width="24" height="8" fill="#111111" />
+                      <rect x="14" y="44" width="16" height="8" fill="#141414" />
+                      <rect x="70" y="44" width="20" height="8" fill="#141414" />
+                      <rect x="42" y="68" width="10" height="10" fill="#141414" />
+                      <rect x="60" y="66" width="12" height="12" fill="#141414" />
+                      <rect x="78" y="76" width="14" height="14" fill="#141414" />
+                      <rect x="44" y="84" width="24" height="8" fill="#141414" />
                     </svg>
                   </div>
                   <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11.5px] font-semibold">
+                    <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-semibold">
                       <span>Kaspi QR</span>
                       <span>•</span>
                       <span className="font-mono">{mm}:{ss}</span>
                     </div>
-                    <p className="text-[14px] font-semibold text-[#111111]">{t.kaspiQrDesc}</p>
-                    <p className="text-[12px] text-[#6B7280]">
-                      Сумма к оплате: <strong className="text-[#111111]">{formatTenge(total)}</strong>. Нажмите кнопку «Оплатить» справа для мгновенного подтверждения в песочнице.
+                    <p className="text-[14px] font-semibold text-[#141414]">{t.kaspiQrDesc}</p>
+                    <p className="text-[12px] text-[#6F6A63]">
+                      Сумма к оплате: <strong className="text-[#141414]">{formatTenge(total)}</strong>. Нажмите кнопку «Оплатить» справа для мгновенного подтверждения в песочнице.
                     </p>
                   </div>
                 </div>
 
                 {/* Mobile Web Direct Kaspi App Button */}
                 <div className="md:hidden space-y-2">
-                  <p className="text-[13px] font-medium text-[#111111]">
+                  <p className="text-[13px] font-medium text-[#141414]">
                     При нажатии откроется приложение Kaspi.kz с готовым счётом на{' '}
                     <strong>{formatTenge(total)}</strong>.
                   </p>
                   <button
                     type="button"
                     onClick={handlePlaceOrder}
-                    className="w-full py-3 rounded-[12px] bg-[#111111] text-[#FFFFFF] text-[13.5px] font-semibold cursor-pointer"
+                    className="w-full py-3 rounded-[12px] bg-[#141414] text-[#FFFFFF] text-[13.5px] font-semibold cursor-pointer"
                   >
                     {t.kaspiMobileBtn}
                   </button>
@@ -507,16 +514,16 @@ function CheckoutInner() {
 
             {/* QALA Plus Bonus Deduction Switch */}
             {user && (
-              <div className="flex items-center justify-between p-3.5 rounded-[13px] bg-[#F3F4F6]">
+              <div className="flex items-center justify-between p-3.5 rounded-[13px] bg-[#F3EFEA]">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center">
                     <Sparkles size={15} strokeWidth={1.5} />
                   </span>
                   <div>
-                    <p className="text-[14px] font-semibold text-[#111111]">
+                    <p className="text-[14px] font-semibold text-[#141414]">
                       {t.useQalaPlusBonuses}
                     </p>
-                    <p className="text-[12px] text-[#6B7280]">
+                    <p className="text-[12px] text-[#6F6A63]">
                       {t.availableBonuses}: {formatTenge(user.bonusBalance)}
                     </p>
                   </div>
@@ -528,7 +535,7 @@ function CheckoutInner() {
                   disabled={user.bonusBalance <= 0}
                   onClick={() => setUseBonuses((v) => !v)}
                   className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer ${
-                    useBonuses ? 'bg-[#111111]' : 'bg-[#D1D5DB]'
+                    useBonuses ? 'bg-[#141414]' : 'bg-[#D1D5DB]'
                   }`}
                 >
                   <span
@@ -545,9 +552,9 @@ function CheckoutInner() {
         {/* RIGHT COLUMN (5 cols): Sticky Order Summary Card */}
         <aside className="lg:col-span-5 lg:sticky lg:top-[90px]">
           <div className="qala-card p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-              <h2 className="text-[18px] font-bold text-[#111111]">{t.orderSummary}</h2>
-              <span className="text-[13px] font-semibold text-[#6B7280]">
+            <div className="flex items-center justify-between border-b border-[#E5DFD7] pb-3">
+              <h2 className="text-[18px] font-bold text-[#141414]">{t.orderSummary}</h2>
+              <span className="text-[13px] font-semibold text-[#6F6A63]">
                 {pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}
               </span>
             </div>
@@ -556,10 +563,10 @@ function CheckoutInner() {
             <div className="space-y-2.5 max-h-[220px] overflow-y-auto pr-1">
               {bucket.items.map((it) => (
                 <div key={it.key} className="flex items-start justify-between gap-3 text-[13.5px]">
-                  <span className="text-[#111111]">
+                  <span className="text-[#141414]">
                     {it.quantity} × {pickText(lang, it.nameRu, it.nameKz)}
                   </span>
-                  <span className="font-semibold text-[#111111] shrink-0">
+                  <span className="font-semibold text-[#141414] shrink-0">
                     {formatTenge(it.price * it.quantity)}
                   </span>
                 </div>
@@ -567,13 +574,13 @@ function CheckoutInner() {
             </div>
 
             {/* Promocode Box */}
-            <div className="space-y-1.5 pt-2 border-t border-[#E5E7EB]">
+            <div className="space-y-1.5 pt-2 border-t border-[#E5DFD7]">
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <Tag
                     size={14}
                     strokeWidth={1.5}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6A63]"
                   />
                   <input
                     id="checkout-promo-input"
@@ -603,10 +610,10 @@ function CheckoutInner() {
             </div>
 
             {/* Totals Breakdown */}
-            <div className="space-y-2 pt-3 border-t border-[#E5E7EB] text-[14px]">
-              <div className="flex justify-between text-[#6B7280]">
+            <div className="space-y-2 pt-3 border-t border-[#E5DFD7] text-[14px]">
+              <div className="flex justify-between text-[#6F6A63]">
                 <span>{t.itemsTotal}</span>
-                <span className="text-[#111111] font-medium">{formatTenge(subtotal)}</span>
+                <span className="text-[#141414] font-medium">{formatTenge(subtotal)}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-[#16A34A]">
@@ -620,17 +627,17 @@ function CheckoutInner() {
                   <span className="font-semibold">−{formatTenge(bonusUsed)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-[#6B7280]">
+              <div className="flex justify-between text-[#6F6A63]">
                 <span>{t.deliveryCost}</span>
-                <span className="text-[#111111] font-medium">
+                <span className="text-[#141414] font-medium">
                   {effectiveDeliveryFee === 0 ? '0 ₸' : formatTenge(effectiveDeliveryFee)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#6B7280]">
+              <div className="flex justify-between text-[#6F6A63]">
                 <span>{t.serviceFee}</span>
-                <span className="text-[#111111] font-medium">{formatTenge(serviceFee)}</span>
+                <span className="text-[#141414] font-medium">{formatTenge(serviceFee)}</span>
               </div>
-              <div className="flex justify-between text-[18px] font-bold text-[#111111] pt-2 border-t border-[#E5E7EB]">
+              <div className="flex justify-between text-[18px] font-bold text-[#141414] pt-2 border-t border-[#E5DFD7]">
                 <span>{t.totalToPay}</span>
                 <span>{formatTenge(total)}</span>
               </div>

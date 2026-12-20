@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
@@ -48,9 +48,10 @@ type SubScreen =
   | 'notifications'
   | 'info';
 
-export default function ProfilePage() {
+function ProfilePageInner() {
   const params = useParams<{ lang: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
 
@@ -106,6 +107,15 @@ export default function ProfilePage() {
       active = false;
     };
   }, [user]);
+
+  useEffect(() => {
+    const screen = searchParams.get('screen');
+    if (screen === 'orders') {
+      Promise.resolve().then(() => {
+        setActiveScreen('orders');
+      });
+    }
+  }, [searchParams]);
 
   const openSubScreen = (screen: Exclude<SubScreen, null>) => {
     if (screen === 'account' && user) {
@@ -952,5 +962,13 @@ export default function ProfilePage() {
         )}
       </AnimatedOverlay>
     </>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={<div className="qala-container py-10" />}>
+      <ProfilePageInner />
+    </Suspense>
   );
 }
