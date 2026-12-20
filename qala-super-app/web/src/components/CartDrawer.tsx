@@ -91,7 +91,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5] pb-[calc(16px+env(safe-area-inset-bottom))]">
+          <div className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5] pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-4">
             <MultiCartView
               lang={lang}
               onAfterNavigate={() => {

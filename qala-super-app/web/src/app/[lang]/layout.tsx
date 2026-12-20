@@ -7,6 +7,7 @@ import { AddressModal } from '@/components/AddressModal';
 import { AuthModal } from '@/components/AuthModal';
 import { ProductModal } from '@/components/ProductModal';
 import { CategorySheet } from '@/components/CategorySheet';
+import { SearchCatalogSheet } from '@/components/SearchCatalogSheet';
 import { StoreSheet } from '@/components/StoreSheet';
 import { PageTransition } from '@/components/PageTransition';
 import { PwaBanner } from '@/components/PwaBanner';
@@ -32,6 +33,7 @@ export default async function LocalizedLayout({
       </main>
       <Footer lang={lang} />
       <MobileTabBar lang={lang} />
+      <SearchCatalogSheet lang={lang} />
       <CategorySheet lang={lang} />
       <StoreSheet lang={lang} />
       <CartDrawer lang={lang} />

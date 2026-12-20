@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, LayoutGrid, ShoppingBag, User, ArrowRight, Navigation } from 'lucide-react';
+import { Home, Search, LayoutGrid, Package, User, ArrowRight, Navigation } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { getDict } from '@/lib/i18n';
 import { pickText } from '@/lib/format';
@@ -13,21 +13,20 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const pathname = usePathname();
   const {
-    totalCartCount,
     activeOrders,
     user,
     openAuthModal,
+    isSearchSheetOpen,
+    openSearchSheet,
     isCategorySheetOpen,
     openCategorySheet,
-    closeCategorySheet,
-    isCartDrawerOpen,
-    setCartDrawerOpen,
+    closeAllSheets,
   } = useQala();
 
   const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
-  const isSearch = pathname?.startsWith(`/${lang}/search`);
+  const isSearch = isSearchSheetOpen || pathname?.startsWith(`/${lang}/search`);
   const isCategories = isCategorySheetOpen || pathname?.startsWith(`/${lang}/categories`);
-  const isCart = isCartDrawerOpen || pathname?.startsWith(`/${lang}/cart`);
+  const isOrders = pathname?.includes('/orders/');
   const isProfile = pathname?.startsWith(`/${lang}/profile`);
   const isTrackingPage = pathname?.includes('/orders/');
 
@@ -40,7 +39,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
       case 'cooking':
         return t.orderStatusCooking;
       case 'on_the_way':
-        return t.orderStatusOnWay;
+        return t.orderStatusOnTheWay;
       case 'at_door':
         return t.orderStatusAtDoor;
       default:
@@ -50,12 +49,12 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
 
   return (
     <>
-      {/* Floating Active Order Pill (Section 5.1: bottom-right on Desktop, above Tab Bar on Mobile) */}
+      {/* Floating Active Order Pill */}
       {latestActiveOrder && !isTrackingPage && (
         <Link
           href={`/${lang}/orders/${latestActiveOrder.id}`}
           id="floating-active-order-pill"
-          className="fixed z-40 left-4 right-4 bottom-[calc(86px+env(safe-area-inset-bottom))] md:left-auto md:right-6 md:bottom-6 md:w-[360px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3 shadow-2xl flex items-center justify-between gap-3 transition-all qala-press"
+          className="fixed z-[74] left-4 right-4 bottom-[calc(86px+env(safe-area-inset-bottom))] md:left-auto md:right-6 md:bottom-6 md:w-[360px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3 shadow-2xl flex items-center justify-between gap-3 transition-all qala-press"
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-full bg-[#FFFFFF]/12 flex items-center justify-center shrink-0 relative">
@@ -80,43 +79,43 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
         </Link>
       )}
 
-      {/* Mobile Bottom Tab Bar (raised slightly higher + Safe Area, < 768px) */}
+      {/* Mobile Bottom Tab Bar — ALWAYS visible across all funnel stages (TZ Section 1) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF8F5]/98 backdrop-blur-md border-t border-[#E5DFD7] pb-[max(12px,env(safe-area-inset-bottom))]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-[75] bg-[#FAF8F5]/98 backdrop-blur-md border-t border-[#E5DFD7] pb-[max(12px,env(safe-area-inset-bottom))]"
       >
         <div className="h-[62px] grid grid-cols-5 items-center px-2 pt-1">
           {/* 1. Home */}
           <Link
             href={`/${lang}`}
             id="tab-home"
-            onClick={closeCategorySheet}
+            onClick={closeAllSheets}
             className={`flex flex-col items-center justify-center gap-0.5 ${
-              isHome && !isCategorySheetOpen ? 'text-[#111111]' : 'text-[#6B7280]'
+              isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'text-[#141414]' : 'text-[#6F6A63]'
             }`}
           >
             <Home
               size={21}
-              strokeWidth={isHome && !isCategorySheetOpen ? 2 : 1.5}
-              className={isHome && !isCategorySheetOpen ? 'fill-[#111111] text-[#111111]' : ''}
+              strokeWidth={isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 2 : 1.5}
+              className={isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'fill-[#141414] text-[#141414]' : ''}
             />
             <span className="text-[10.5px] font-medium truncate max-w-full">{t.home}</span>
           </Link>
 
           {/* 2. Search */}
-          <Link
-            href={`/${lang}/search`}
+          <button
+            type="button"
             id="tab-search"
-            onClick={closeCategorySheet}
-            className={`flex flex-col items-center justify-center gap-0.5 ${
-              isSearch ? 'text-[#111111]' : 'text-[#6B7280]'
+            onClick={() => openSearchSheet()}
+            className={`flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+              isSearch ? 'text-[#141414]' : 'text-[#6F6A63]'
             }`}
           >
             <Search size={21} strokeWidth={isSearch ? 2 : 1.5} />
             <span className="text-[10.5px] font-medium truncate max-w-full">{t.search}</span>
-          </Link>
+          </button>
 
-          {/* 3. Categories — Central raised 48px #111111 circular button opens slide-up CategorySheet */}
+          {/* 3. Categories — Central raised button */}
           <button
             type="button"
             id="tab-categories-center"
@@ -124,44 +123,65 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             className="flex flex-col items-center justify-center cursor-pointer"
           >
             <span
-              className={`w-[48px] h-[48px] rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center -translate-y-2.5 shadow-lg ring-4 ring-[#FFFFFF] transition-transform active:scale-90 ${
-                isCategories ? 'scale-105 ring-[#E5E7EB]' : ''
+              className={`w-[48px] h-[48px] rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center -translate-y-2.5 shadow-lg ring-4 ring-[#FAF8F5] transition-transform active:scale-90 ${
+                isCategories ? 'scale-105 ring-[#E5DFD7]' : ''
               }`}
             >
               <LayoutGrid size={21} strokeWidth={1.75} className="fill-[#FFFFFF]/15" />
             </span>
-            <span className="text-[10.5px] font-semibold -mt-2 truncate max-w-full text-[#111111]">
+            <span className="text-[10.5px] font-semibold -mt-2 truncate max-w-full text-[#141414]">
               {t.categories}
             </span>
           </button>
 
-          {/* 4. Cart with black circular counter */}
-          <button
-            type="button"
-            onClick={() => setCartDrawerOpen(true)}
-            id="tab-cart"
-            className={`flex flex-col items-center justify-center gap-0.5 relative cursor-pointer ${
-              isCart ? 'text-[#141414]' : 'text-[#6F6A63]'
-            }`}
-          >
-            <span className="relative">
-              <ShoppingBag size={21} strokeWidth={isCart ? 2 : 1.5} />
-              {totalCartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center">
-                  {totalCartCount}
-                </span>
-              )}
-            </span>
-            <span className="text-[10.5px] font-medium truncate max-w-full">{t.cart}</span>
-          </button>
+          {/* 4. Active / Past Orders */}
+          {latestActiveOrder ? (
+            <Link
+              href={`/${lang}/orders/${latestActiveOrder.id}`}
+              id="tab-orders"
+              onClick={closeAllSheets}
+              className={`flex flex-col items-center justify-center gap-0.5 relative ${
+                isOrders ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <span className="relative">
+                <Package size={21} strokeWidth={isOrders ? 2 : 1.5} />
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#16A34A]" />
+              </span>
+              <span className="text-[10.5px] font-medium truncate max-w-full">
+                {lang === 'kz' ? 'Тапсырыс' : 'Заказ'}
+              </span>
+            </Link>
+          ) : (
+            <Link
+              href={`/${lang}/profile`}
+              id="tab-orders"
+              onClick={(e) => {
+                closeAllSheets();
+                if (!user) {
+                  e.preventDefault();
+                  openAuthModal(`/${lang}/profile`);
+                }
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 ${
+                isOrders ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <Package size={21} strokeWidth={1.5} />
+              <span className="text-[10.5px] font-medium truncate max-w-full">
+                {lang === 'kz' ? 'Тапсырыс' : 'Заказы'}
+              </span>
+            </Link>
+          )}
 
           {/* 5. Profile */}
           {user ? (
             <Link
               href={`/${lang}/profile`}
               id="tab-profile"
+              onClick={closeAllSheets}
               className={`flex flex-col items-center justify-center gap-0.5 ${
-                isProfile ? 'text-[#111111]' : 'text-[#6B7280]'
+                isProfile ? 'text-[#141414]' : 'text-[#6F6A63]'
               }`}
             >
               <User size={21} strokeWidth={isProfile ? 2 : 1.5} />
@@ -172,7 +192,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               type="button"
               id="tab-profile-guest"
               onClick={() => openAuthModal(`/${lang}/profile`)}
-              className="flex flex-col items-center justify-center gap-0.5 text-[#6B7280] cursor-pointer"
+              className="flex flex-col items-center justify-center gap-0.5 text-[#6F6A63] cursor-pointer"
             >
               <User size={21} strokeWidth={1.5} />
               <span className="text-[10.5px] font-medium truncate max-w-full">{t.profile}</span>

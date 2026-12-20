@@ -6,33 +6,51 @@ import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
-import type { Lang } from '@/lib/types';
+import type { Lang, Product } from '@/lib/types';
 
 export function ProductModal({ lang }: { lang: Lang }) {
   const t = getDict(lang);
-  const { productModal, closeProductModal, addToCart } = useQala();
+  const { productModal, closeProductModal, addToCart, fetchStoreDetailCached } = useQala();
 
   const [quantity, setQuantity] = useState(1);
   const [radioChoices, setRadioChoices] = useState<Record<string, string>>({});
   const [checkboxChoices, setCheckboxChoices] = useState<Record<string, string[]>>({});
   const [snapshot, setSnapshot] = useState(productModal);
-
-  useEffect(() => {
-    if (productModal) setSnapshot(productModal);
-  }, [productModal]);
+  const [upsells, setUpsells] = useState<Product[]>([]);
 
   useEffect(() => {
     if (!productModal) return;
-    setQuantity(1);
-    const initialRadios: Record<string, string> = {};
-    for (const grp of productModal.product.modifiers || []) {
-      if (grp.type === 'radio' && grp.options.length > 0) {
-        initialRadios[grp.id] = grp.options[0].id;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setSnapshot(productModal);
+      setQuantity(1);
+      const initialRadios: Record<string, string> = {};
+      for (const grp of productModal.product.modifiers || []) {
+        if (grp.type === 'radio' && grp.options.length > 0) {
+          initialRadios[grp.id] = grp.options[0].id;
+        }
       }
-    }
-    setRadioChoices(initialRadios);
-    setCheckboxChoices({});
-  }, [productModal]);
+      setRadioChoices(initialRadios);
+      setCheckboxChoices({});
+    });
+
+    fetchStoreDetailCached(productModal.store.slug)
+      .then((detail) => {
+        if (!active) return;
+        const candidates = (detail?.products || [])
+          .filter((p) => p.id !== productModal.product.id && p.inStock)
+          .slice(0, 4);
+        setUpsells(candidates);
+      })
+      .catch(() => {
+        if (active) setUpsells([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [productModal, fetchStoreDetailCached]);
 
   const activeData = productModal || snapshot;
 
@@ -87,156 +105,198 @@ export function ProductModal({ lang }: { lang: Lang }) {
     <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal" zIndexClass="z-[60]">
       {(visible) => (
         <div
-          className={`bg-[#FFFFFF] w-full md:max-w-[540px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[24px] md:rounded-[18px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
-              : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
+              : 'translate-y-full md:translate-y-4 md:scale-[0.95] opacity-0'
           }`}
         >
-        {/* Top Photo */}
-        <div className="relative h-[230px] sm:h-[260px] bg-[#F3F4F6] shrink-0">
-          <img
-            src={product.image}
-            alt={pickText(lang, product.nameRu, product.nameKz)}
-            className={`w-full h-full object-cover ${!product.inStock ? 'grayscale opacity-65' : ''}`}
-          />
-          <button
-            type="button"
-            onClick={closeProductModal}
-            className="absolute top-3.5 right-3.5 p-1.5 text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:opacity-75 cursor-pointer transition-transform active:scale-90"
-            aria-label="Close"
-          >
-            <X size={22} strokeWidth={2} />
-          </button>
-          {product.oldPrice && (
-            <span className="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full bg-[#111111] text-[#FFFFFF] text-[12px] font-bold">
-              -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
-            </span>
-          )}
-        </div>
-
-        {/* Scrollable Details & Modifiers */}
-        <div className="p-5 overflow-y-auto space-y-5 flex-1">
-          <div>
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-[20px] font-bold text-[#111111] leading-snug">
-                {pickText(lang, product.nameRu, product.nameKz)}
-              </h2>
-              <span className="text-[13px] font-medium text-[#6B7280] shrink-0">
-                {pickText(lang, product.weightRu, product.weightKz)}
+          {/* Top Photo */}
+          <div className="relative h-[220px] sm:h-[250px] bg-[#F3EFEA] shrink-0">
+            <img
+              src={product.image}
+              alt={pickText(lang, product.nameRu, product.nameKz)}
+              className={`w-full h-full object-cover ${!product.inStock ? 'grayscale opacity-65' : ''}`}
+            />
+            <button
+              type="button"
+              onClick={closeProductModal}
+              className="absolute top-3.5 right-3.5 p-1.5 text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:opacity-75 cursor-pointer transition-transform active:scale-90"
+              aria-label="Close"
+            >
+              <X size={22} strokeWidth={2} />
+            </button>
+            {product.oldPrice && (
+              <span className="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold">
+                -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
               </span>
-            </div>
-            <p className="text-[14px] text-[#6B7280] mt-2 leading-relaxed">
-              {pickText(lang, product.compositionRu, product.compositionKz)}
-            </p>
+            )}
           </div>
 
-          {/* Modifier Groups (Radio required & Checkbox add-ons per Section 5.4) */}
-          {product.modifiers?.map((grp) => (
-            <div key={grp.id} className="pt-3 border-t border-[#E5E7EB]">
-              <div className="flex items-center justify-between mb-2.5">
-                <h3 className="text-[15px] font-semibold text-[#111111]">
-                  {pickText(lang, grp.titleRu, grp.titleKz)}
-                </h3>
-                <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280]">
-                  {grp.required ? t.requiredChoice : t.optionalAddons}
+          {/* Scrollable Details, Modifiers & Upsell ("С этим берут") */}
+          <div className="p-5 overflow-y-auto space-y-5 flex-1">
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[20px] font-bold text-[#141414] leading-snug">
+                  {pickText(lang, product.nameRu, product.nameKz)}
+                </h2>
+                <span className="text-[13px] font-medium text-[#6F6A63] shrink-0">
+                  {pickText(lang, product.weightRu, product.weightKz)}
                 </span>
               </div>
+              <p className="text-[14px] text-[#6F6A63] mt-2 leading-relaxed">
+                {pickText(lang, product.compositionRu, product.compositionKz)}
+              </p>
+            </div>
 
-              <div className="space-y-2">
-                {grp.options.map((opt) => {
-                  const isSelected =
-                    grp.type === 'radio'
-                      ? radioChoices[grp.id] === opt.id
-                      : (checkboxChoices[grp.id] || []).includes(opt.id);
+            {/* Modifier Groups */}
+            {product.modifiers?.map((grp) => (
+              <div key={grp.id} className="pt-3 border-t border-[#E5DFD7]">
+                <div className="flex items-center justify-between mb-2.5">
+                  <h3 className="text-[15px] font-semibold text-[#141414]">
+                    {pickText(lang, grp.titleRu, grp.titleKz)}
+                  </h3>
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F3EFEA] text-[#6F6A63]">
+                    {grp.required ? t.requiredChoice : t.optionalAddons}
+                  </span>
+                </div>
 
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => {
-                        if (grp.type === 'radio') {
-                          setRadioChoices((prev) => ({ ...prev, [grp.id]: opt.id }));
-                        } else {
-                          toggleCheckbox(grp.id, opt.id);
-                        }
-                      }}
-                      className={`w-full flex items-center justify-between p-3 rounded-[12px] border text-left transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-[#111111] bg-[#F3F4F6]/60'
-                          : 'border-[#E5E7EB] hover:border-[#111111]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`w-5 h-5 flex items-center justify-center border ${
-                            grp.type === 'radio' ? 'rounded-full' : 'rounded-[6px]'
-                          } ${
-                            isSelected
-                              ? 'bg-[#111111] border-[#111111] text-[#FFFFFF]'
-                              : 'border-[#9CA3AF] bg-[#FFFFFF]'
-                          }`}
-                        >
-                          {isSelected && <Check size={12} strokeWidth={2.5} />}
+                <div className="space-y-2">
+                  {grp.options.map((opt) => {
+                    const isSelected =
+                      grp.type === 'radio'
+                        ? radioChoices[grp.id] === opt.id
+                        : (checkboxChoices[grp.id] || []).includes(opt.id);
+
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          if (grp.type === 'radio') {
+                            setRadioChoices((prev) => ({ ...prev, [grp.id]: opt.id }));
+                          } else {
+                            toggleCheckbox(grp.id, opt.id);
+                          }
+                        }}
+                        className={`w-full flex items-center justify-between p-3 rounded-[12px] border text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-[#141414] bg-[#F3EFEA]'
+                            : 'border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`w-5 h-5 flex items-center justify-center border ${
+                              grp.type === 'radio' ? 'rounded-full' : 'rounded-[6px]'
+                            } ${
+                              isSelected
+                                ? 'bg-[#141414] border-[#141414] text-[#FFFFFF]'
+                                : 'border-[#9C968E] bg-[#FFFFFF]'
+                            }`}
+                          >
+                            {isSelected && <Check size={12} strokeWidth={2.5} />}
+                          </span>
+                          <span className="text-[14px] font-medium text-[#141414]">
+                            {pickText(lang, opt.labelRu, opt.labelKz)}
+                          </span>
+                        </div>
+                        <span className="text-[13px] font-semibold text-[#141414]">
+                          {opt.price > 0 ? `+${formatTenge(opt.price)}` : '0 ₸'}
                         </span>
-                        <span className="text-[14px] font-medium text-[#111111]">
-                          {pickText(lang, opt.labelRu, opt.labelKz)}
-                        </span>
-                      </div>
-                      <span className="text-[13px] font-semibold text-[#111111]">
-                        {opt.price > 0 ? `+${formatTenge(opt.price)}` : '0 ₸'}
-                      </span>
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
 
-        {/* Bottom Stepper (- 1 +) + Black CTA "Добавить • [цена] ₸" */}
-        <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-[#FFFFFF] flex items-center gap-3">
-          {canAdd && (
-            <div className="inline-flex items-center h-12 rounded-[13px] bg-[#F3F4F6] px-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="w-9 h-9 rounded-[10px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#111111] cursor-pointer"
-                aria-label="Decrease quantity"
-              >
-                <Minus size={16} strokeWidth={1.75} />
-              </button>
-              <span className="w-8 text-center text-[15px] font-bold text-[#111111]">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => q + 1)}
-                className="w-9 h-9 rounded-[10px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#111111] cursor-pointer"
-                aria-label="Increase quantity"
-              >
-                <Plus size={16} strokeWidth={1.75} />
-              </button>
-            </div>
-          )}
+            {/* Upsell Block ("С этим берут") per TZ Section 6 */}
+            {upsells.length > 0 && (
+              <div className="pt-3 border-t border-[#E5DFD7] space-y-2.5">
+                <h3 className="text-[14.5px] font-bold text-[#141414]">
+                  {lang === 'kz' ? 'Бұнымен бірге алады' : 'С этим берут'}
+                </h3>
+                <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                  {upsells.map((item) => (
+                    <div
+                      key={item.id}
+                      className="w-[152px] shrink-0 rounded-[14px] bg-[#FFFFFF] border border-[#E5DFD7] p-2 flex flex-col justify-between gap-2"
+                    >
+                      <div className="space-y-1.5">
+                        <img
+                          src={item.image}
+                          alt={pickText(lang, item.nameRu, item.nameKz)}
+                          className="w-full h-[84px] rounded-[10px] object-cover"
+                        />
+                        <p className="text-[12.5px] font-semibold text-[#141414] line-clamp-2 leading-tight">
+                          {pickText(lang, item.nameRu, item.nameKz)}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between gap-1.5 pt-1">
+                        <span className="text-[12.5px] font-bold text-[#141414]">
+                          {formatTenge(item.price)}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!store.isOpen}
+                          onClick={() => addToCart(store, item, 1, item.price, [], [])}
+                          className="w-7 h-7 rounded-[9px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer qala-press"
+                          aria-label={`Add ${item.nameRu}`}
+                        >
+                          <Plus size={14} strokeWidth={2} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
-          <button
-            type="button"
-            id="modal-add-to-cart-btn"
-            disabled={!canAdd}
-            onClick={() => {
-              addToCart(store, product, quantity, unitPrice, modsRu, modsKz);
-              closeProductModal();
-            }}
-            className="qala-btn-primary qala-press flex-1 h-12 px-5 text-[15px]"
-          >
-            {!product.inStock
-              ? t.outOfStock
-              : !store.isOpen
-              ? `${t.closedBadge}`
-              : `${t.addToCart} • ${formatTenge(unitPrice * quantity)}`}
-          </button>
-        </div>
+          {/* Bottom Stepper (- 1 +) + Black CTA (padded above persistent MobileTabBar) */}
+          <div className="p-4 pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-4 border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3 shrink-0">
+            {canAdd && (
+              <div className="inline-flex items-center h-12 rounded-[13px] bg-[#F3EFEA] border border-[#E5DFD7] px-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="w-9 h-9 rounded-[10px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
+                  aria-label="Decrease quantity"
+                >
+                  <Minus size={16} strokeWidth={1.75} />
+                </button>
+                <span className="w-8 text-center text-[15px] font-bold text-[#141414]">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  className="w-9 h-9 rounded-[10px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
+                  aria-label="Increase quantity"
+                >
+                  <Plus size={16} strokeWidth={1.75} />
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              id="modal-add-to-cart-btn"
+              disabled={!canAdd}
+              onClick={() => {
+                addToCart(store, product, quantity, unitPrice, modsRu, modsKz);
+                closeProductModal();
+              }}
+              className="qala-btn-primary qala-press flex-1 h-12 px-5 text-[15px]"
+            >
+              {!product.inStock
+                ? t.outOfStock
+                : !store.isOpen
+                ? `${t.closedBadge}`
+                : `${t.addToCart} • ${formatTenge(unitPrice * quantity)}`}
+            </button>
+          </div>
         </div>
       )}
     </AnimatedOverlay>

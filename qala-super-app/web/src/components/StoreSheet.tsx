@@ -468,9 +468,9 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* Sticky Bottom Cart Bar inside StoreSheet */}
+          {/* Sticky Bottom Cart Bar inside StoreSheet (cleared above persistent MobileTabBar) */}
           {store && storeBucketCount > 0 && (
-            <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] border-t border-[#E5E7EB] bg-[#FFFFFF] shrink-0">
+            <div className="p-4 pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-4 border-t border-[#E5DFD7] bg-[#FAF8F5] shrink-0">
               <button
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}

@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpDown, Check, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { StoreCard } from './StoreCard';
@@ -30,18 +30,21 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   const [stores, setStores] = useState<Store[]>([]);
   const [loadedStoresKey, setLoadedStoresKey] = useState('');
 
-  // Filters & sorting inside the sheet
+  // Search, Filters & Sort inside the sheet (TZ Sections 4 & 5)
+  const [categoryQuery, setCategoryQuery] = useState('');
   const [sort, setSort] = useState<'rating' | 'faster' | 'cheaper'>('rating');
+  const [pendingSort, setPendingSort] = useState<'rating' | 'faster' | 'cheaper'>('rating');
+  const [isSortOpen, setIsSortOpen] = useState(false);
   const [freeDelivery, setFreeDelivery] = useState(false);
   const [discount, setDiscount] = useState(false);
   const [openNow, setOpenNow] = useState(false);
   const [rating45, setRating45] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
-  // Touch drag-to-close state
-  const [dragY, setDragY] = useState(0);
-  const [draggingSheet, setDraggingSheet] = useState(false);
-  const touchStartY = useRef<number | null>(null);
+  // Left-edge swipe right-to-back state
+  const [dragX, setDragX] = useState(0);
+  const [swiping, setSwiping] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   const storesQueryKey = categorySheetSlug
     ? `${categorySheetSlug}|${sort}|${freeDelivery}|${discount}|${openNow}|${rating45}`
@@ -50,9 +53,11 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   const loadingStores = Boolean(categorySheetSlug) && loadedStoresKey !== storesQueryKey;
 
   const handleClose = () => {
-    setDragY(0);
-    setDraggingSheet(false);
-    touchStartY.current = null;
+    setDragX(0);
+    setSwiping(false);
+    touchStartX.current = null;
+    setCategoryQuery('');
+    setIsSortOpen(false);
     closeCategorySheet();
   };
 
@@ -103,7 +108,34 @@ export function CategorySheet({ lang }: { lang: Lang }) {
     return () => {
       active = false;
     };
-  }, [isCategorySheetOpen, categorySheetSlug, sort, freeDelivery, discount, openNow, rating45, storesQueryKey]);
+  }, [
+    isCategorySheetOpen,
+    categorySheetSlug,
+    sort,
+    freeDelivery,
+    discount,
+    openNow,
+    rating45,
+    storesQueryKey,
+    fetchCategoryStoresCached,
+    trackEvent,
+  ]);
+
+  const activeCategory = categories.find((c) => c.slug === categorySheetSlug) || null;
+  const activeFilterCount =
+    (freeDelivery ? 1 : 0) + (discount ? 1 : 0) + (openNow ? 1 : 0) + (rating45 ? 1 : 0);
+
+  const visibleStores = useMemo(() => {
+    const q = categoryQuery.trim().toLowerCase();
+    if (!q) return stores;
+    return stores.filter(
+      (s) =>
+        s.nameRu.toLowerCase().includes(q) ||
+        s.nameKz.toLowerCase().includes(q) ||
+        s.cuisineRu.toLowerCase().includes(q) ||
+        s.cuisineKz.toLowerCase().includes(q)
+    );
+  }, [stores, categoryQuery]);
 
   const resetFilters = () => {
     setSort('rating');
@@ -111,150 +143,168 @@ export function CategorySheet({ lang }: { lang: Lang }) {
     setDiscount(false);
     setOpenNow(false);
     setRating45(false);
+    setCategoryQuery('');
   };
 
-  const activeCategory = categories.find((c) => c.slug === categorySheetSlug) || null;
-  const activeFilterCount =
-    Number(freeDelivery) + Number(discount) + Number(openNow) + Number(rating45);
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartY.current = e.touches[0].clientY;
-    setDraggingSheet(true);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (touchStartY.current === null) return;
-    const delta = e.touches[0].clientY - touchStartY.current;
-    if (delta > 0) {
-      setDragY(delta);
-    }
-  };
-
-  const handleTouchEnd = () => {
-    setDraggingSheet(false);
-    if (dragY > 110) {
-      handleClose();
-    } else {
-      setDragY(0);
-    }
-    touchStartY.current = null;
-  };
+  const sortLabel = (s: 'rating' | 'faster' | 'cheaper') =>
+    s === 'rating' ? t.sortRating : s === 'faster' ? t.sortFaster : t.sortCheaper;
 
   return (
-    <AnimatedOverlay
-      open={isCategorySheetOpen}
-      onClose={handleClose}
-      variant="sheet"
-      ariaLabel={
-        activeCategory
-          ? pickText(lang, activeCategory.nameRu, activeCategory.nameKz)
-          : t.allCategories
-      }
-    >
-      {(visible) => (
-        <div
-          style={
-            visible && dragY > 0
-              ? {
-                  transform: `translateY(${dragY}px)`,
-                  transition: draggingSheet ? 'none' : undefined,
-                }
-              : undefined
-          }
-          className={`bg-[#FFFFFF] w-full h-[100dvh] rounded-none md:max-w-[1080px] md:h-[92dvh] md:rounded-t-[24px] md:border md:border-[#E5E7EB] shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            visible
-              ? storeSheetSlug
-                ? 'translate-y-0 scale-[0.97] brightness-95'
-                : 'translate-y-0 scale-100'
-              : 'translate-y-full'
-          }`}
-        >
-          {/* Touch Drag Handle + Header */}
+    <>
+      <AnimatedOverlay
+        open={isCategorySheetOpen}
+        onClose={handleClose}
+        variant="drawer-right"
+        zIndexClass="z-50"
+        ariaLabel={
+          activeCategory
+            ? pickText(lang, activeCategory.nameRu, activeCategory.nameKz)
+            : t.allCategories
+        }
+      >
+        {(visible) => (
           <div
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-            className="px-4 md:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-3.5 border-b border-[#E5E7EB] bg-[#FFFFFF] shrink-0 select-none"
+            onTouchStart={(e) => {
+              if (e.touches[0].clientX > 36) return;
+              touchStartX.current = e.touches[0].clientX;
+              setSwiping(true);
+            }}
+            onTouchMove={(e) => {
+              if (!swiping || touchStartX.current === null) return;
+              const dx = e.touches[0].clientX - touchStartX.current;
+              if (dx > 0) setDragX(dx);
+            }}
+            onTouchEnd={() => {
+              if (!swiping) return;
+              setSwiping(false);
+              if (dragX > 95) {
+                handleClose();
+              } else {
+                setDragX(0);
+              }
+              touchStartX.current = null;
+            }}
+            style={
+              visible && dragX > 0
+                ? { transform: `translateX(${dragX}px)`, transition: swiping ? 'none' : undefined }
+                : undefined
+            }
+            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#E5DFD7] shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              visible
+                ? storeSheetSlug
+                  ? 'translate-x-0 scale-[0.97] brightness-95'
+                  : 'translate-x-0 scale-100'
+                : 'translate-x-full'
+            }`}
           >
-            <div className="w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto mb-3" />
-
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                {categorySheetSlug && (
-                  <button
-                    type="button"
-                    onClick={() => setCategorySheetSlug(null)}
-                    className="p-1.5 -ml-1.5 text-[#111111] hover:opacity-70 shrink-0 cursor-pointer transition-opacity qala-press"
-                    aria-label={t.allCategories}
-                  >
-                    <ArrowLeft size={21} strokeWidth={1.85} />
-                  </button>
-                )}
-                <div className="min-w-0">
-                  <h2 className="text-[19px] md:text-[22px] font-bold text-[#111111] truncate leading-tight">
-                    {activeCategory
-                      ? pickText(lang, activeCategory.nameRu, activeCategory.nameKz)
-                      : t.allCategories}
-                  </h2>
-                  <p className="text-[12.5px] text-[#6B7280] truncate mt-0.5">
-                    {activeCategory
-                      ? pickText(lang, activeCategory.subtitleRu, activeCategory.subtitleKz)
-                      : lang === 'kz'
-                      ? 'Абай қаласы бойынша QALA жедел жеткізу бағыттары'
-                      : 'Выберите направление экспресс-доставки в г. Абай'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {categorySheetSlug && (
-                  <button
-                    type="button"
-                    onClick={() => setShowFilters((v) => !v)}
-                    className={`qala-btn-secondary px-3 py-2 text-[12.5px] relative ${
-                      showFilters || activeFilterCount > 0 ? '!border-[#111111]' : ''
-                    }`}
-                  >
-                    <SlidersHorizontal size={15} strokeWidth={1.6} />
-                    <span className="hidden sm:inline">{t.filters}</span>
-                    {activeFilterCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[10px] font-bold leading-none">
-                        {activeFilterCount}
-                      </span>
-                    )}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer transition-opacity"
-                  aria-label="Close"
-                >
-                  <X size={21} strokeWidth={1.85} />
-                </button>
-              </div>
-            </div>
-
-            {/* Collapsible Filter & Sort Bar */}
-            {categorySheetSlug && showFilters && (
-              <div className="mt-3 pt-3 border-t border-[#F3F4F6] space-y-2.5 qala-animate-in">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                  {(['rating', 'faster', 'cheaper'] as const).map((s) => (
+            {/* Header (TZ Section 4) */}
+            <div className="px-4 md:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-3 border-b border-[#E5DFD7] bg-[#FAF8F5] shrink-0 space-y-2.5">
+              {categorySheetSlug ? (
+                <>
+                  {/* Row 1: Back arrow (left) + Search with loupe (center) + Filter button (right) */}
+                  <div className="flex items-center gap-2">
                     <button
-                      key={s}
                       type="button"
-                      onClick={() => setSort(s)}
-                      className={`px-3 py-1.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer transition-colors ${
-                        sort === s
-                          ? 'bg-[#111111] text-[#FFFFFF]'
-                          : 'bg-[#F3F4F6] text-[#111111]'
+                      onClick={handleClose}
+                      className="p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 shrink-0 cursor-pointer transition-opacity"
+                      aria-label="Back"
+                    >
+                      <ArrowLeft size={21} strokeWidth={1.85} />
+                    </button>
+
+                    <div className="relative flex-1 flex items-center">
+                      <Search
+                        size={16}
+                        strokeWidth={1.65}
+                        className="absolute left-3 text-[#6F6A63] pointer-events-none"
+                      />
+                      <input
+                        type="text"
+                        value={categoryQuery}
+                        onChange={(e) => setCategoryQuery(e.target.value)}
+                        placeholder={
+                          activeCategory
+                            ? `${pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}...`
+                            : t.searchPlaceholder
+                        }
+                        className="w-full h-10 pl-9 pr-8 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#E5DFD7]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+                      />
+                      {categoryQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setCategoryQuery('')}
+                          className="absolute right-2.5 text-[#6F6A63] hover:text-[#141414] cursor-pointer"
+                          aria-label="Clear"
+                        >
+                          <X size={15} strokeWidth={1.8} />
+                        </button>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      id="category-filter-btn"
+                      onClick={() => setShowFilters((v) => !v)}
+                      className={`px-3 h-10 rounded-[12px] text-[13px] font-semibold inline-flex items-center gap-1.5 border shrink-0 cursor-pointer transition-colors ${
+                        showFilters || activeFilterCount > 0
+                          ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                          : 'bg-[#F3EFEA] text-[#141414] border-[#E5DFD7]'
                       }`}
                     >
-                      {s === 'rating' ? t.sortRating : s === 'faster' ? t.sortFaster : t.sortCheaper}
+                      <SlidersHorizontal size={14} strokeWidth={1.7} />
+                      <span>{lang === 'kz' ? 'Сүзгі' : 'Фильтр'}</span>
+                      {activeFilterCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[10px] font-bold leading-none">
+                          {activeFilterCount}
+                        </span>
+                      )}
                     </button>
-                  ))}
+                  </div>
+
+                  {/* Row 2: "Порядок" button on left (TZ Section 4) */}
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      id="category-sort-btn"
+                      onClick={() => {
+                        setPendingSort(sort);
+                        setIsSortOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#F3EFEA] border border-[#E5DFD7] text-[12.5px] font-semibold text-[#141414] hover:border-[#141414] cursor-pointer transition-colors"
+                    >
+                      <ArrowUpDown size={13} strokeWidth={1.75} />
+                      <span>{lang === 'kz' ? 'Тәртіп' : 'Порядок'}:</span>
+                      <span className="text-[#6F6A63] font-medium">{sortLabel(sort)}</span>
+                    </button>
+
+                    {activeCategory && (
+                      <span className="text-[12.5px] font-bold text-[#141414] truncate">
+                        {pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}
+                      </span>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <button
+                      type="button"
+                      onClick={handleClose}
+                      className="p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 shrink-0 cursor-pointer"
+                      aria-label="Back"
+                    >
+                      <ArrowLeft size={21} strokeWidth={1.85} />
+                    </button>
+                    <h2 className="text-[19px] font-bold text-[#141414] truncate">
+                      {t.allCategories}
+                    </h2>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+              )}
+
+              {/* Collapsible Quick Filter Chips */}
+              {categorySheetSlug && showFilters && (
+                <div className="pt-2 border-t border-[#E5DFD7] flex flex-wrap gap-1.5 qala-animate-in">
                   <button
                     type="button"
                     onClick={() => setFreeDelivery((v) => !v)}
@@ -295,112 +345,171 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="px-3 py-1.5 rounded-full text-[12px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 cursor-pointer"
+                      className="px-3 py-1.5 rounded-[11px] text-[12px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 cursor-pointer"
                     >
                       {t.resetFilters}
                     </button>
                   )}
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
-          {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-safe bg-[#FAF8F5]">
-            {!categorySheetSlug ? (
-              /* MODE 1: All Categories Grid */
-              loadingCats ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <div key={i} className="h-[168px] qala-skeleton" />
+            {/* Scrollable Body (keeps room above persistent Bottom Bar) */}
+            <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-[calc(92px+env(safe-area-inset-bottom))] bg-[#FAF8F5]">
+              {!categorySheetSlug ? (
+                loadingCats ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <div key={i} className="h-[168px] qala-skeleton" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 qala-animate-in">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat.slug}
+                        type="button"
+                        onClick={() => setCategorySheetSlug(cat.slug)}
+                        className="group relative h-[165px] md:h-[185px] rounded-[16px] overflow-hidden border border-[#E5DFD7] hover:border-[#141414] transition-all bg-[#F3EFEA] text-left flex flex-col justify-between cursor-pointer qala-press"
+                      >
+                        <img
+                          src={cat.image}
+                          alt={pickText(lang, cat.nameRu, cat.nameKz)}
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/80 via-[#141414]/25 to-[#141414]/35" />
+
+                        <div className="relative z-10 p-3 flex items-start justify-between gap-2 w-full">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/95 text-[#141414] text-[10.5px] font-semibold truncate max-w-[75%]">
+                            {pickText(lang, cat.badgeRu, cat.badgeKz)}
+                          </span>
+                          <span className="w-7 h-7 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[#FFFFFF] flex items-center justify-center group-hover:bg-[#FFFFFF] group-hover:text-[#141414] transition-colors shrink-0">
+                            <ArrowRight size={13} strokeWidth={1.75} />
+                          </span>
+                        </div>
+
+                        <div className="relative z-10 p-3">
+                          <h3 className="text-[16px] md:text-[18px] font-bold text-[#FFFFFF] leading-tight">
+                            {pickText(lang, cat.nameRu, cat.nameKz)}
+                          </h3>
+                          <p className="text-[11.5px] text-[#FFFFFF]/85 mt-0.5 line-clamp-1">
+                            {pickText(lang, cat.subtitleRu, cat.subtitleKz)}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )
+              ) : loadingStores ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="h-[235px] qala-skeleton" />
                   ))}
                 </div>
+              ) : visibleStores.length === 0 ? (
+                <EmptyState
+                  icon={Search}
+                  title={t.emptySearchTitle}
+                  description={t.emptySearchDesc}
+                  ctaLabel={t.resetFilters}
+                  onAction={resetFilters}
+                />
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 qala-animate-in">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat.slug}
-                      type="button"
-                      onClick={() => setCategorySheetSlug(cat.slug)}
-                      className="group relative h-[165px] md:h-[185px] rounded-[16px] overflow-hidden border border-[#E5E7EB] hover:border-[#111111] transition-all bg-[#F3F4F6] text-left flex flex-col justify-between cursor-pointer qala-press"
-                    >
-                      <img
-                        src={cat.image}
-                        alt={pickText(lang, cat.nameRu, cat.nameKz)}
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-[#111111]/25 to-[#111111]/35" />
-
-                      <div className="relative z-10 p-3 flex items-start justify-between gap-2 w-full">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/95 text-[#111111] text-[10.5px] font-semibold truncate max-w-[75%]">
-                          {pickText(lang, cat.badgeRu, cat.badgeKz)}
-                        </span>
-                        <span className="w-7 h-7 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[#FFFFFF] flex items-center justify-center group-hover:bg-[#FFFFFF] group-hover:text-[#111111] transition-colors shrink-0">
-                          <ArrowRight size={13} strokeWidth={1.75} />
-                        </span>
-                      </div>
-
-                      <div className="relative z-10 p-3">
-                        <h3 className="text-[16px] md:text-[18px] font-bold text-[#FFFFFF] leading-tight">
-                          {pickText(lang, cat.nameRu, cat.nameKz)}
-                        </h3>
-                        <p className="text-[11.5px] text-[#FFFFFF]/85 mt-0.5 line-clamp-1">
-                          {pickText(lang, cat.subtitleRu, cat.subtitleKz)}
-                        </p>
-                      </div>
-                    </button>
+                <div
+                  key={categorySheetSlug}
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 qala-animate-in"
+                >
+                  {visibleStores.map((st) => (
+                    <StoreCard
+                      key={st.slug}
+                      store={st}
+                      lang={lang}
+                      onSelect={(selected) => openStoreSheet(selected.slug)}
+                    />
                   ))}
                 </div>
-              )
-            ) : /* MODE 2: Stores inside selected category */
-            loadingStores ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="h-[235px] qala-skeleton" />
-                ))}
-              </div>
-            ) : stores.length === 0 ? (
-              <EmptyState
-                icon={Search}
-                title={t.emptySearchTitle}
-                description={t.emptySearchDesc}
-                ctaLabel={t.resetFilters}
-                onAction={resetFilters}
-              />
-            ) : (
-              <div
-                key={categorySheetSlug}
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 qala-animate-in"
-              >
-                {stores.map((st) => (
-                  <StoreCard
-                    key={st.slug}
-                    store={st}
-                    lang={lang}
-                    onSelect={(selected) => openStoreSheet(selected.slug)}
-                  />
-                ))}
-              </div>
-            )}
+              )}
 
-            {/* Direct page link fallback */}
-            {categorySheetSlug && (
-              <div className="mt-6 text-center">
-                <Link
-                  href={`/${lang}/${categorySheetSlug}`}
-                  onClick={closeCategorySheet}
-                  className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#6B7280] hover:text-[#111111]"
-                >
-                  <span>
-                    {lang === 'kz' ? 'Толық бетте ашу' : 'Открыть на отдельной странице'}
-                  </span>
-                  <ArrowRight size={13} strokeWidth={1.5} />
-                </Link>
-              </div>
-            )}
+              {categorySheetSlug && (
+                <div className="mt-6 text-center">
+                  <Link
+                    href={`/${lang}/${categorySheetSlug}`}
+                    onClick={closeCategorySheet}
+                    className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#6F6A63] hover:text-[#141414]"
+                  >
+                    <span>
+                      {lang === 'kz' ? 'Толық бетте ашу' : 'Открыть на отдельной странице'}
+                    </span>
+                    <ArrowRight size={13} strokeWidth={1.5} />
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-    </AnimatedOverlay>
+        )}
+      </AnimatedOverlay>
+
+      {/* Sort Sheet ("Порядок") ~1/3 screen height (TZ Section 5) */}
+      <AnimatedOverlay
+        open={isSortOpen}
+        onClose={() => setIsSortOpen(false)}
+        variant="sheet"
+        zIndexClass="z-[78]"
+        ariaLabel={lang === 'kz' ? 'Тәртіп' : 'Порядок'}
+      >
+        {(visible) => (
+          <div
+            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[24px] border-t border-[#E5DFD7] shadow-2xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              visible ? 'translate-y-0' : 'translate-y-full'
+            }`}
+          >
+            {/* Header: Закрыть (left) | Порядок (center) | Выбрать (right) */}
+            <div className="px-5 h-[56px] border-b border-[#E5DFD7] flex items-center justify-between shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsSortOpen(false)}
+                className="text-[14px] font-medium text-[#6F6A63] hover:text-[#141414] cursor-pointer"
+              >
+                {lang === 'kz' ? 'Жабу' : 'Закрыть'}
+              </button>
+              <h3 className="text-[16px] font-bold text-[#141414]">
+                {lang === 'kz' ? 'Тәртіп' : 'Порядок'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setSort(pendingSort);
+                  setIsSortOpen(false);
+                }}
+                className="text-[14px] font-bold text-[#141414] hover:opacity-70 cursor-pointer"
+              >
+                {lang === 'kz' ? 'Таңдау' : 'Выбрать'}
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-2 pb-[calc(16px+env(safe-area-inset-bottom))]">
+              {(['rating', 'faster', 'cheaper'] as const).map((option) => {
+                const active = pendingSort === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setPendingSort(option)}
+                    className={`w-full px-4 py-3 rounded-[14px] border flex items-center justify-between text-[14.5px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                        : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                    }`}
+                  >
+                    <span>{sortLabel(option)}</span>
+                    {active && <Check size={17} strokeWidth={2.2} />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </AnimatedOverlay>
+    </>
   );
 }
