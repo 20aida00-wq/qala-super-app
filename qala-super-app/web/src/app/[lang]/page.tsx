@@ -36,14 +36,17 @@ export default function HomePage() {
           setCategories(data.categories || []);
           setBanners(data.banners || []);
           setStores(data.stores || []);
+          setLoading(false);
         }
-      } finally {
-        if (mounted) setLoading(false);
+      } catch {
+        // Offline: keep warm beige skeleton visible until connection returns
       }
     };
     void load();
+    window.addEventListener('online', load);
     return () => {
       mounted = false;
+      window.removeEventListener('online', load);
     };
   }, []);
 
