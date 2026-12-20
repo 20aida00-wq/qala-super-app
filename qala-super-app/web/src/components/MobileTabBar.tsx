@@ -39,7 +39,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
       case 'cooking':
         return t.orderStatusCooking;
       case 'on_the_way':
-        return t.orderStatusOnTheWay;
+        return t.orderStatusOnWay;
       case 'at_door':
         return t.orderStatusAtDoor;
       default:
