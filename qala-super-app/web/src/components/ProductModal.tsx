@@ -102,7 +102,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
   const canAdd = product.inStock && store.isOpen;
 
   return (
-    <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal" zIndexClass="z-[60]">
+    <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal" zIndexClass="z-[90]">
       {(visible) => (
         <div
           className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[24px] md:rounded-[18px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -121,10 +121,10 @@ export function ProductModal({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={closeProductModal}
-              className="absolute top-3.5 right-3.5 p-1.5 text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:opacity-75 cursor-pointer transition-transform active:scale-90"
+              className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#E5DFD7]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer transition-transform active:scale-90"
               aria-label="Close"
             >
-              <X size={22} strokeWidth={2} />
+              <X size={19} strokeWidth={2} />
             </button>
             {product.oldPrice && (
               <span className="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold">
@@ -254,8 +254,8 @@ export function ProductModal({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* Bottom Stepper (- 1 +) + Black CTA (padded above persistent MobileTabBar) */}
-          <div className="p-4 pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-4 border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3 shrink-0">
+          {/* Bottom Stepper (- 1 +) + Black CTA */}
+          <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] md:pb-4 border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3 shrink-0">
             {canAdd && (
               <div className="inline-flex items-center h-12 rounded-[13px] bg-[#F3EFEA] border border-[#E5DFD7] px-1.5 shrink-0">
                 <button

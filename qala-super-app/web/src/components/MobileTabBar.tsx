@@ -21,6 +21,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
     isCategorySheetOpen,
     openCategorySheet,
     closeAllSheets,
+    productModal,
   } = useQala();
 
   const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
@@ -46,6 +47,10 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
         return t.activeOrderInWay;
     }
   };
+
+  if (productModal) {
+    return null;
+  }
 
   return (
     <>
