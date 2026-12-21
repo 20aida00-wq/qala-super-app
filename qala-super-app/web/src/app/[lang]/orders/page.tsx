@@ -58,7 +58,7 @@ export default function OrdersPage() {
         <button
           type="button"
           onClick={() => router.back()}
-          aria-label={t.back}
+          aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
           className="p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 transition-opacity cursor-pointer"
         >
           <ArrowLeft size={22} strokeWidth={1.8} />
@@ -86,7 +86,7 @@ export default function OrdersPage() {
             onClick={() => openAuthModal(`/${lang}/orders`)}
             className="qala-btn-primary px-6 py-3 text-[14.5px]"
           >
-            {t.login}
+            {t.signIn}
           </button>
         </div>
       ) : loading ? (
