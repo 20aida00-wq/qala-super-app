@@ -39,7 +39,7 @@ export function AnimatedOverlay({
       return () => cancelAnimationFrame(raf1);
     } else {
       setVisible(false);
-      const timer = setTimeout(() => setRendered(false), 310);
+      const timer = setTimeout(() => setRendered(false), 390);
       return () => clearTimeout(timer);
     }
   }, [open]);
@@ -75,7 +75,7 @@ export function AnimatedOverlay({
 
   return (
     <div
-      className={`fixed inset-0 ${zIndexClass} ${containerAlign} transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 ${zIndexClass} ${containerAlign} transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible
           ? 'bg-[#111111]/50 backdrop-blur-[3px]'
           : 'bg-[#111111]/0 backdrop-blur-none pointer-events-none'
