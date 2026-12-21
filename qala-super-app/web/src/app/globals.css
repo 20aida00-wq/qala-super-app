@@ -216,10 +216,10 @@ textarea:focus-visible {
 /* Skeleton shimmer */
 @keyframes qalaShimmer {
   0% {
-    background-position: -200% 0;
+    background-position: 200% 0;
   }
   100% {
-    background-position: 200% 0;
+    background-position: -200% 0;
   }
 }
 

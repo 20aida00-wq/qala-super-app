@@ -219,7 +219,7 @@ export default function HomePage() {
   const mainBanner = banners[0];
 
   return (
-    <div className="qala-container pt-4 pb-[calc(88px+env(safe-area-inset-bottom))] md:py-7 space-y-5 md:space-y-7">
+    <div className="qala-container pt-2.5 pb-[calc(86px+env(safe-area-inset-bottom))] md:py-7 space-y-3 md:space-y-7">
       <h1 className="sr-only">
         QALA — {lang === 'kz' ? 'Абай қаласында жедел жеткізу витринасы' : 'Городской сервис экспресс-доставки в г. Абай'}
       </h1>
@@ -229,15 +229,15 @@ export default function HomePage() {
         type="button"
         id="mobile-home-search-input"
         onClick={() => openSearchSheet()}
-        className="md:hidden w-full h-11 px-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7]/70 flex items-center gap-2.5 text-left text-[15px] text-[#6F6A63] cursor-pointer qala-press"
+        className="md:hidden w-full h-10 px-3 rounded-[13px] bg-[#F3EFEA] border border-[#E5DFD7]/70 flex items-center gap-2 text-left text-[14px] text-[#6F6A63] cursor-pointer qala-press"
       >
-        <Search size={18} strokeWidth={1.6} className="text-[#6F6A63] shrink-0" />
+        <Search size={17} strokeWidth={1.6} className="text-[#6F6A63] shrink-0" />
         <span className="truncate">{t.searchPlaceholder}</span>
       </button>
 
       {/* QUICK TAG CHIPS + CIRCULAR STORIES CAROUSEL */}
-      <section aria-label="Quick tags and collections" className="space-y-4">
-        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+      <section aria-label="Quick tags and collections" className="space-y-2.5 md:space-y-4">
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar pb-0.5">
           {quickTags.map((tag) => {
             const active = activeTag === tag.id;
             return (
@@ -245,7 +245,7 @@ export default function HomePage() {
                 key={tag.id}
                 type="button"
                 onClick={() => setActiveTag((prev) => (prev === tag.id ? '' : tag.id))}
-                className={`qala-chip px-3.5 py-2 text-[13.5px] shrink-0 ${
+                className={`qala-chip px-3 py-1.5 md:px-3.5 md:py-2 text-[12.5px] md:text-[13.5px] shrink-0 ${
                   active ? 'qala-chip-active' : ''
                 }`}
               >
@@ -264,7 +264,7 @@ export default function HomePage() {
         </div>
 
         {/* Circular Stories Row (Instagram-style with warm beige ring) */}
-        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center justify-start gap-4 sm:gap-6 overflow-x-auto no-scrollbar pt-1">
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center justify-start gap-3 sm:gap-6 overflow-x-auto no-scrollbar pt-0.5">
           {stories.map((story, idx) => {
             const isViewed = Boolean(viewedStories[story.id]);
             return (
@@ -272,10 +272,10 @@ export default function HomePage() {
                 key={story.id}
                 type="button"
                 onClick={() => setActiveStoryIndex(idx)}
-                className="group flex flex-col items-center gap-1.5 shrink-0 w-[68px] sm:w-[76px] cursor-pointer qala-press"
+                className="group flex flex-col items-center gap-1 shrink-0 w-[60px] sm:w-[76px] cursor-pointer qala-press"
               >
                 <div
-                  className={`relative w-[66px] h-[66px] sm:w-[72px] sm:h-[72px] rounded-full p-[3px] bg-[#FAF8F5] transition-all ${
+                  className={`relative w-[56px] h-[56px] sm:w-[72px] sm:h-[72px] rounded-full p-[2.5px] sm:p-[3px] bg-[#FAF8F5] transition-all ${
                     isViewed
                       ? 'ring-[1.5px] ring-[#E5DFD7]'
                       : 'ring-2 ring-[#CFC7BC]'
@@ -287,12 +287,12 @@ export default function HomePage() {
                     className="w-full h-full rounded-full object-cover"
                   />
                   {story.hasPercentBadge && (
-                    <span className="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shadow">
-                      <Percent size={12} strokeWidth={2.2} />
+                    <span className="absolute top-0 left-0 sm:top-0.5 sm:left-0.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shadow">
+                      <Percent size={10} strokeWidth={2.2} />
                     </span>
                   )}
                 </div>
-                <span className="text-[12px] font-medium text-[#141414] truncate max-w-full">
+                <span className="text-[11px] sm:text-[12px] font-medium text-[#141414] truncate max-w-full">
                   {story.label}
                 </span>
               </button>
@@ -304,16 +304,16 @@ export default function HomePage() {
       {/* BENTO CATEGORY SHOWCASE (Section 5.1: Asymmetric on Mobile matching imageоо.jpeg, 4-col 2-row Bento on Desktop) */}
       <section aria-label={t.categories}>
         {loading ? (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            <div className="col-span-2 h-[156px] md:h-[190px] qala-skeleton" />
-            <div className="col-span-1 h-[156px] md:h-[190px] qala-skeleton" />
-            <div className="col-span-1 h-[156px] md:h-[190px] qala-skeleton" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4">
+            <div className="col-span-2 h-[118px] md:h-[190px] qala-skeleton" />
+            <div className="col-span-1 h-[122px] md:h-[190px] qala-skeleton" />
+            <div className="col-span-1 h-[122px] md:h-[190px] qala-skeleton" />
             <div className="hidden md:block col-span-1 h-[190px] qala-skeleton" />
             <div className="hidden md:block col-span-1 h-[190px] qala-skeleton" />
-            <div className="col-span-2 h-[146px] md:h-[190px] qala-skeleton" />
+            <div className="col-span-2 h-[108px] md:h-[190px] qala-skeleton" />
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 qala-animate-in">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4 qala-animate-in">
             {/* 1. RESTAURANTS — Full-width on Mobile (col-span-2), 2 cols on Desktop */}
             {restaurantsCat && (
               <Link
@@ -323,7 +323,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('restaurants');
                 }}
-                className="col-span-2 relative h-[154px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="col-span-2 relative h-[118px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={restaurantsCat.image}
@@ -331,16 +331,16 @@ export default function HomePage() {
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/75 via-[#141414]/30 to-transparent" />
-                <div className="absolute inset-0 p-4 md:p-5 flex flex-col justify-between">
-                  <div className="space-y-1.5">
-                    <h2 className="text-[20px] md:text-[23px] font-bold text-[#FFFFFF] leading-tight">
+                <div className="absolute inset-0 p-3.5 md:p-5 flex flex-col justify-between">
+                  <div className="space-y-1 md:space-y-1.5">
+                    <h2 className="text-[18px] md:text-[23px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, restaurantsCat.nameRu, restaurantsCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-3 py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11.5px] font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] md:text-[11.5px] font-semibold">
                       {pickText(lang, restaurantsCat.badgeRu, restaurantsCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[12.5px] md:text-[13.5px] text-[#FFFFFF]/90 font-medium max-w-[260px]">
+                  <p className="text-[11.5px] md:text-[13.5px] text-[#FFFFFF]/90 font-medium max-w-[260px]">
                     {pickText(lang, restaurantsCat.subtitleRu, restaurantsCat.subtitleKz)}
                   </p>
                 </div>
@@ -356,23 +356,23 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('groceries');
                 }}
-                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="col-span-1 relative h-[122px] md:h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={groceriesCat.image}
                   alt={pickText(lang, groceriesCat.nameRu, groceriesCat.nameKz)}
                   className="w-full h-full object-cover object-right-bottom transition-transform duration-500 group-hover:scale-[1.04]"
                 />
-                <div className="absolute inset-0 p-3.5 md:p-4 flex flex-col justify-between">
-                  <div className="space-y-1.5">
-                    <h2 className="text-[18px] md:text-[20px] font-bold text-[#141414] leading-tight">
+                <div className="absolute inset-0 p-3 md:p-4 flex flex-col justify-between">
+                  <div className="space-y-1 md:space-y-1.5">
+                    <h2 className="text-[16px] md:text-[20px] font-bold text-[#141414] leading-tight">
                       {pickText(lang, groceriesCat.nameRu, groceriesCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[11px] font-semibold shadow-xs">
+                    <span className="inline-block px-2 py-0.5 md:px-2.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[10.5px] md:text-[11px] font-semibold shadow-xs">
                       {pickText(lang, groceriesCat.badgeRu, groceriesCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#6F6A63] font-medium max-w-[108px] leading-snug">
+                  <p className="text-[11px] md:text-[12px] text-[#6F6A63] font-medium max-w-[108px] leading-snug">
                     {pickText(lang, groceriesCat.subtitleRu, groceriesCat.subtitleKz)}
                   </p>
                 </div>
@@ -388,7 +388,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('coffee');
                 }}
-                className="col-span-1 relative h-[158px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="col-span-1 relative h-[122px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={coffeeCat.image}
@@ -396,16 +396,16 @@ export default function HomePage() {
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/60 via-[#141414]/20 to-[#141414]/65" />
-                <div className="absolute inset-0 p-3.5 md:p-4 flex flex-col justify-between">
-                  <div className="space-y-1.5">
-                    <h2 className="text-[17px] md:text-[20px] font-bold text-[#FFFFFF] leading-tight">
+                <div className="absolute inset-0 p-3 md:p-4 flex flex-col justify-between">
+                  <div className="space-y-1 md:space-y-1.5">
+                    <h2 className="text-[15.5px] md:text-[20px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, coffeeCat.nameRu, coffeeCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] font-semibold">
+                    <span className="inline-block px-2 py-0.5 md:px-2.5 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[10.5px] md:text-[11px] font-semibold">
                       {pickText(lang, coffeeCat.badgeRu, coffeeCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#FFFFFF]/90 font-medium max-w-[125px] leading-snug">
+                  <p className="text-[11px] md:text-[12px] text-[#FFFFFF]/90 font-medium max-w-[125px] leading-snug">
                     {pickText(lang, coffeeCat.subtitleRu, coffeeCat.subtitleKz)}
                   </p>
                 </div>
@@ -484,7 +484,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('flowers');
                 }}
-                className="col-span-2 relative h-[144px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="col-span-2 relative h-[108px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
               >
                 <img
                   src={flowersCat.image}
@@ -492,16 +492,16 @@ export default function HomePage() {
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/65 via-[#141414]/25 to-transparent" />
-                <div className="absolute inset-0 p-4 md:p-5 flex flex-col justify-between">
-                  <div className="space-y-1.5">
-                    <h2 className="text-[19px] md:text-[23px] font-bold text-[#FFFFFF] leading-tight">
+                <div className="absolute inset-0 p-3.5 md:p-5 flex flex-col justify-between">
+                  <div className="space-y-1 md:space-y-1.5">
+                    <h2 className="text-[17.5px] md:text-[23px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, flowersCat.nameRu, flowersCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-3 py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11.5px] font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] md:text-[11.5px] font-semibold">
                       {pickText(lang, flowersCat.badgeRu, flowersCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[12.5px] md:text-[13.5px] text-[#FFFFFF]/95 font-medium max-w-[250px]">
+                  <p className="text-[11.5px] md:text-[13.5px] text-[#FFFFFF]/95 font-medium max-w-[250px]">
                     {pickText(lang, flowersCat.subtitleRu, flowersCat.subtitleKz)}
                   </p>
                 </div>
@@ -514,7 +514,7 @@ export default function HomePage() {
       {/* HORIZONTAL PROMO BANNER */}
       {mainBanner && (
         <section aria-label="Promo">
-          <div className="relative rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] overflow-hidden flex items-center justify-between p-4 md:px-7 md:py-5 min-h-[88px] md:min-h-[116px]">
+          <div className="relative rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] overflow-hidden flex items-center justify-between px-3.5 py-2.5 md:px-7 md:py-5 min-h-[68px] md:min-h-[116px]">
             <img
               src={mainBanner.image}
               alt="QALA Express Delivery"
@@ -522,8 +522,8 @@ export default function HomePage() {
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#F3EFEA] via-[#F3EFEA]/95 to-transparent pointer-events-none" />
 
-            <div className="relative z-10 max-w-[65%] sm:max-w-[68%]">
-              <h2 className="text-[15.5px] md:text-[20px] font-bold text-[#141414] leading-snug">
+            <div className="relative z-10 max-w-[66%] sm:max-w-[68%]">
+              <h2 className="text-[14px] md:text-[20px] font-bold text-[#141414] leading-snug">
                 {pickText(lang, mainBanner.titleRu, mainBanner.titleKz)}
               </h2>
               <button
@@ -533,7 +533,7 @@ export default function HomePage() {
                   setCopiedPromo(true);
                   setTimeout(() => setCopiedPromo(false), 2000);
                 }}
-                className="text-[12px] md:text-[13.5px] text-[#6F6A63] hover:text-[#141414] mt-1 inline-flex items-center gap-1.5 text-left cursor-pointer"
+                className="text-[11px] md:text-[13.5px] text-[#6F6A63] hover:text-[#141414] mt-0.5 md:mt-1 inline-flex items-center gap-1.5 text-left cursor-pointer"
               >
                 <span>{pickText(lang, mainBanner.subtitleRu, mainBanner.subtitleKz)}</span>
                 {copiedPromo && (
@@ -547,7 +547,7 @@ export default function HomePage() {
             <Link
               href={`/${lang}${mainBanner.targetUrl || '/restaurants'}`}
               id="promo-order-cta"
-              className="relative z-10 px-4 md:px-6 py-2 md:py-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-[13px] md:text-[14px] font-semibold shadow-sm transition-all shrink-0"
+              className="relative z-10 px-3.5 py-1.5 md:px-6 md:py-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-[12.5px] md:text-[14px] font-semibold shadow-sm transition-all shrink-0"
             >
               {pickText(lang, mainBanner.ctaRu, mainBanner.ctaKz)}
             </Link>
@@ -556,10 +556,10 @@ export default function HomePage() {
       )}
 
       {/* RECOMMENDED FEED ("Рекомендуем вам" — 4 per row Desktop, 2 Tablet, 1–2 Mobile per Section 5.1) */}
-      <section aria-labelledby="recommended-heading" className="space-y-4">
+      <section aria-labelledby="recommended-heading" className="space-y-2.5 md:space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <h2 id="recommended-heading" className="text-[18px] md:text-[22px] font-bold text-[#141414]">
+            <h2 id="recommended-heading" className="text-[17px] md:text-[22px] font-bold text-[#141414]">
               {t.recommendedForYou}
             </h2>
             {activeTag && (

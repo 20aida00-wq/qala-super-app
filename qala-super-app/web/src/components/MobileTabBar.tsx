@@ -26,9 +26,9 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
   const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
   const isSearch = isSearchSheetOpen || pathname?.startsWith(`/${lang}/search`);
   const isCategories = isCategorySheetOpen || pathname?.startsWith(`/${lang}/categories`);
-  const isOrders = pathname?.includes('/orders/');
-  const isProfile = pathname?.startsWith(`/${lang}/profile`);
-  const isTrackingPage = pathname?.includes('/orders/');
+  const isOrders = !isCategorySheetOpen && !isSearchSheetOpen && (pathname?.startsWith(`/${lang}/orders`) ?? false);
+  const isProfile = !isCategorySheetOpen && !isSearchSheetOpen && (pathname?.startsWith(`/${lang}/profile`) ?? false);
+  const isTrackingPage = pathname?.startsWith(`/${lang}/orders/`) ?? false;
 
   const latestActiveOrder = activeOrders[0];
 
@@ -137,7 +137,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           {/* 4. My Orders */}
           {user ? (
             <Link
-              href={`/${lang}/profile?screen=orders`}
+              href={`/${lang}/orders`}
               id="tab-orders"
               onClick={closeAllSheets}
               className={`flex flex-col items-center justify-center gap-0.5 relative ${
@@ -145,12 +145,20 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               }`}
             >
               <span className="relative">
-                <Package size={21} strokeWidth={isOrders ? 2 : 1.5} />
+                <Package
+                  size={21}
+                  strokeWidth={isOrders ? 2 : 1.5}
+                  className={isOrders ? 'fill-[#141414]/15 text-[#141414]' : ''}
+                />
                 {latestActiveOrder && (
                   <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#16A34A]" />
                 )}
               </span>
-              <span className="text-[10.5px] font-medium truncate max-w-full">
+              <span
+                className={`text-[10.5px] truncate max-w-full ${
+                  isOrders ? 'font-semibold text-[#141414]' : 'font-medium'
+                }`}
+              >
                 {lang === 'kz' ? 'Тапсырыс' : 'Заказы'}
               </span>
             </Link>
@@ -160,12 +168,22 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               id="tab-orders"
               onClick={() => {
                 closeAllSheets();
-                openAuthModal(`/${lang}/profile?screen=orders`);
+                openAuthModal(`/${lang}/orders`);
               }}
-              className="flex flex-col items-center justify-center gap-0.5 text-[#6F6A63] cursor-pointer"
+              className={`flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                isOrders ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
             >
-              <Package size={21} strokeWidth={1.5} />
-              <span className="text-[10.5px] font-medium truncate max-w-full">
+              <Package
+                size={21}
+                strokeWidth={isOrders ? 2 : 1.5}
+                className={isOrders ? 'fill-[#141414]/15 text-[#141414]' : ''}
+              />
+              <span
+                className={`text-[10.5px] truncate max-w-full ${
+                  isOrders ? 'font-semibold text-[#141414]' : 'font-medium'
+                }`}
+              >
                 {lang === 'kz' ? 'Тапсырыс' : 'Заказы'}
               </span>
             </button>
