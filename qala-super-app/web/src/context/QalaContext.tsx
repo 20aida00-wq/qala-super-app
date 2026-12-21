@@ -109,12 +109,12 @@ interface QalaContextValue {
 
 const DEFAULT_ADDRESS: DeliveryAddress = {
   city: 'abay',
-  label: 'Дом',
+  label: '',
   street: 'пр. Абая, 42',
-  apartment: '18',
-  entrance: '2',
-  floor: '4',
-  intercom: '18К',
+  apartment: '',
+  entrance: '',
+  floor: '',
+  intercom: '',
   lat: 49.6369,
   lng: 72.8619,
   eta: '15–25',
