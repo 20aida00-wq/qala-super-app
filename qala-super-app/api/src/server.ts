@@ -543,7 +543,83 @@ app.post('/api/v1/analytics', (req: Request, res: Response) => {
 
 // ==================== AUTH & PROFILE ====================
 
-app.post('/api/v1/auth/send-otp', (req: Request, res: Response) => {
+async function sendRealOtpViaProvider(params: {
+  phone: string;
+  code: string;
+  channel: 'whatsapp' | 'sms';
+}): Promise<{ sent: boolean; provider: string }> {
+  const { phone, code, channel } = params;
+  const digits = phone.replace(/\D/g, '');
+  const messageText = `QALA: ваш код подтверждения ${code}. Никому не сообщайте этот код.`;
+
+  if (channel === 'whatsapp' && process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID) {
+    try {
+      const resp = await fetch(
+        `https://graph.facebook.com/v21.0/${process.env.WHATSAPP_PHONE_ID}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            to: digits,
+            type: 'text',
+            text: { body: messageText },
+          }),
+        }
+      );
+      if (resp.ok) return { sent: true, provider: 'whatsapp_cloud' };
+    } catch {
+      // fall through to fallback
+    }
+  }
+
+  if (channel === 'sms' && process.env.MOBIZON_API_KEY) {
+    try {
+      const qs = new URLSearchParams({
+        apiKey: process.env.MOBIZON_API_KEY,
+        recipient: digits,
+        text: messageText,
+      });
+      if (process.env.MOBIZON_SENDER_ID) {
+        qs.set('from', process.env.MOBIZON_SENDER_ID);
+      }
+      const resp = await fetch(`https://api.mobizon.kz/service/message/sendsmsmessage?${qs.toString()}`);
+      if (resp.ok) {
+        const data = (await resp.json()) as { code?: number };
+        if (data.code === 0) return { sent: true, provider: 'mobizon' };
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  if (channel === 'sms' && process.env.KAZINFOTECH_API_KEY) {
+    try {
+      const resp = await fetch('https://api.kazinfotech.kz/v1/sms/send', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.KAZINFOTECH_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          phone: digits,
+          text: messageText,
+          sender: process.env.KAZINFOTECH_SENDER || 'QALA',
+        }),
+      });
+      if (resp.ok) return { sent: true, provider: 'kazinfotech' };
+    } catch {
+      // fall through
+    }
+  }
+
+  return { sent: false, provider: 'sandbox' };
+}
+
+app.post('/api/v1/auth/send-otp', async (req: Request, res: Response) => {
   const phone = normalizePhone(req.body?.phone || '');
   const channel = req.body?.channel === 'sms' ? 'sms' : 'whatsapp';
   if (phone.length < 11) {
@@ -560,13 +636,21 @@ app.post('/api/v1/auth/send-otp', (req: Request, res: Response) => {
     ON CONFLICT(phone) DO UPDATE SET code = excluded.code, channel = excluded.channel, expires_at = excluded.expires_at
   `).run(phone, code, channel, expiresAt);
 
+  const delivery = await sendRealOtpViaProvider({ phone, code, channel });
+  const isSandbox = !delivery.sent;
+
   res.json({
     ok: true,
     phone,
     channel,
+    provider: delivery.provider,
+    sandboxMode: isSandbox,
     resendAfterSec: 45,
-    sandboxCode: code,
-    message: channel === 'whatsapp' ? `Код отправлен в WhatsApp на ${phone}` : `SMS с кодом отправлено на ${phone}`,
+    ...(isSandbox ? { sandboxCode: code } : {}),
+    message:
+      channel === 'whatsapp'
+        ? `Код отправлен в WhatsApp на ${phone}`
+        : `SMS с кодом отправлено на ${phone}`,
   });
 });
 
@@ -575,10 +659,22 @@ app.post('/api/v1/auth/verify-otp', (req: Request, res: Response) => {
   const code = String(req.body?.code || '').trim();
 
   const row = db.prepare('SELECT * FROM otp_codes WHERE phone = ?').get(phone) as Record<string, unknown> | undefined;
-  // Accept generated OTP or universal sandbox test OTP "1111"
-  if (code !== '1111' && (!row || String(row.code) !== code)) {
-    res.status(400).json({ error: 'Неверный код подтверждения' });
-    return;
+  const hasRealProvider = Boolean(
+    process.env.MOBIZON_API_KEY ||
+      process.env.KAZINFOTECH_API_KEY ||
+      (process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID)
+  );
+  const allowUniversalTestCode = !hasRealProvider && process.env.ALLOW_SANDBOX_OTP !== 'false';
+  const isExpired = row ? Number(row.expires_at || 0) < Date.now() : true;
+
+  if (!(allowUniversalTestCode && code === '1111')) {
+    if (!row || isExpired || String(row.code) !== code) {
+      res.status(400).json({
+        error: isExpired && row ? 'Срок действия кода истёк, запросите новый' : 'Неверный код подтверждения',
+      });
+      return;
+    }
+    db.prepare('DELETE FROM otp_codes WHERE phone = ?').run(phone);
   }
 
   let userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown> | undefined;

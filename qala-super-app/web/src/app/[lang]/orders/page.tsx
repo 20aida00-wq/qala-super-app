@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Check, Package, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Check, Package, RotateCcw, Star } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { EmptyState } from '@/components/EmptyState';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
@@ -38,6 +38,25 @@ export default function OrdersPage() {
   const [stores, setStores] = useState<Store[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<OrderFilter>('all');
+  const [ratingLoadingId, setRatingLoadingId] = useState<string | null>(null);
+
+  const rateOrderQuick = async (orderId: string, stars: number) => {
+    setRatingLoadingId(orderId);
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, ratingStore: stars, ratingCourier: stars } : o))
+    );
+    try {
+      await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/rate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ratingStore: stars, ratingCourier: stars }),
+      });
+    } catch {
+      // ignore
+    } finally {
+      setRatingLoadingId(null);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -278,6 +297,46 @@ export default function OrdersPage() {
                       .map((i) => `${i.quantity}× ${pickText(lang, i.nameRu, i.nameKz)}`)
                       .join(', ')}
                   </p>
+                )}
+
+                {/* 1-Tap 5-Star Rating for Delivered Orders */}
+                {ord.status === 'delivered' && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]/80">
+                    {ord.ratingStore ? (
+                      <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#141414]">
+                        <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
+                        <span>
+                          {lang === 'kz'
+                            ? `Бағаланды: ${ord.ratingStore}/5`
+                            : `Ваша оценка: ${ord.ratingStore}/5`}
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="text-[12.5px] font-medium text-[#6F6A63]">
+                          {lang === 'kz' ? 'Тапсырысты бағалаңыз:' : 'Оцените заказ:'}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              disabled={ratingLoadingId === ord.id}
+                              onClick={() => void rateOrderQuick(ord.id, star)}
+                              aria-label={`${star} stars`}
+                              className="p-1 rounded-full hover:bg-[#F3EFEA] transition-transform active:scale-125 cursor-pointer"
+                            >
+                              <Star
+                                size={18}
+                                strokeWidth={1.6}
+                                className="text-[#9C968E] hover:text-[#F59E0B] hover:fill-[#F59E0B] transition-colors"
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )}
 
                 {/* Footer: Total + Детали + Повторить заказ / Отследить */}

@@ -55,7 +55,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
       } else {
         setStep('otp');
         setTimer(data.resendAfterSec || 45);
-        setSandboxHint(data.sandboxCode || '1111');
+        setSandboxHint(data.sandboxMode === false ? '' : data.sandboxCode || '');
       }
     } catch {
       setError('Ошибка соединения с сервером');

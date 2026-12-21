@@ -313,3 +313,25 @@ textarea:focus-visible {
   animation: qalaPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+@keyframes qalaShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.qala-shake {
+  animation: qalaShake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
