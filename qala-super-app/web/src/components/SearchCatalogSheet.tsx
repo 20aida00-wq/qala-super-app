@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Clock, Search, Sparkles, Star, X } from 'lucide-react';
+import { Clock, Search, Star, X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { formatTenge, pickText } from '@/lib/format';
@@ -377,51 +377,62 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                   </section>
                 )}
 
-                {/* Rectangular Kitchens Grid — unified #F3EFEA background, 1st card strictly Sponsor with oval pill along bottom */}
+                {/* 4-Column Vertical Rectangular Kitchens Grid (matching reference) — 1st card strictly Sponsor */}
                 <section className="space-y-2.5">
                   <h3 className="text-[13px] font-bold uppercase tracking-wider text-[#6F6A63]">
                     {lang === 'kz' ? 'Асханалар мен санаттар' : 'Кухни и категории'}
                   </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
-                    {KITCHEN_TILES.map((tile) => (
-                      <button
-                        key={tile.id}
-                        type="button"
-                        onClick={() => {
-                          if (tile.isSponsor && tile.sponsorStoreSlug) {
-                            openStoreSheet(tile.sponsorStoreSlug);
-                          } else {
-                            openCategorySheet(tile.categorySlug);
-                          }
-                        }}
-                        className={`group relative h-[82px] sm:h-[88px] rounded-[16px] px-3 py-2.5 bg-[#F3EFEA] border text-left flex items-center justify-between gap-2 overflow-hidden transition-colors cursor-pointer qala-press ${
-                          tile.isSponsor
-                            ? 'border-[#141414]/45 hover:border-[#141414]'
-                            : 'border-[#E5DFD7] hover:border-[#141414]'
-                        }`}
-                      >
-                        <div className="min-w-0 flex flex-col justify-between h-full py-0.5">
-                          <span className="text-[13.5px] sm:text-[14px] font-bold text-[#141414] leading-tight line-clamp-2">
-                            {tile.isSponsor
-                              ? lang === 'kz'
-                                ? 'Додо Пицца'
-                                : 'Додо Пицца'
-                              : pickText(lang, tile.labelRu, tile.labelKz)}
+                  <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                    {KITCHEN_TILES.map((tile) =>
+                      tile.isSponsor ? (
+                        <button
+                          key={tile.id}
+                          type="button"
+                          onClick={() => {
+                            if (tile.sponsorStoreSlug) {
+                              openStoreSheet(tile.sponsorStoreSlug);
+                            } else {
+                              openCategorySheet(tile.categorySlug);
+                            }
+                          }}
+                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-gradient-to-b from-[#E04F26] to-[#B83214] border border-[#B83214] p-1.5 flex flex-col items-center justify-between text-center shadow-sm cursor-pointer qala-press"
+                        >
+                          <div className="w-11 h-11 sm:w-14 sm:h-14 mt-1 rounded-full overflow-hidden border-2 border-[#FFFFFF]/85 shadow-sm shrink-0">
+                            <img
+                              src={tile.image}
+                              alt="Додо Пицца"
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          </div>
+                          <span className="text-[11px] sm:text-[12px] font-extrabold text-[#FFFFFF] leading-tight px-0.5 line-clamp-2">
+                            Додо Пицца
                           </span>
-                          {tile.isSponsor && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-semibold whitespace-nowrap w-fit">
-                              <Sparkles size={10} strokeWidth={2.2} className="text-[#F59E0B] shrink-0" />
-                              <span>{lang === 'kz' ? 'Демеушілік' : 'Спонсорская'}</span>
+                          <span className="inline-flex items-center justify-center px-2 py-[3px] rounded-full bg-[#FFFFFF] text-[#141414] text-[9px] sm:text-[10px] font-bold leading-none whitespace-nowrap shadow-xs mb-0.5">
+                            {lang === 'kz' ? 'Демеушілік' : 'Спонсорская'}
+                          </span>
+                        </button>
+                      ) : (
+                        <button
+                          key={tile.id}
+                          type="button"
+                          onClick={() => openCategorySheet(tile.categorySlug)}
+                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] flex flex-col text-center shadow-[0_1px_2px_rgba(20,20,20,0.03)] transition-colors cursor-pointer qala-press"
+                        >
+                          <div className="w-full h-[64%] bg-[#FAF8F5] overflow-hidden shrink-0">
+                            <img
+                              src={tile.image}
+                              alt={pickText(lang, tile.labelRu, tile.labelKz)}
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          </div>
+                          <div className="flex-1 w-full px-1 py-1 flex items-center justify-center">
+                            <span className="text-[11px] sm:text-[12px] font-semibold text-[#141414] leading-[1.15] line-clamp-2">
+                              {pickText(lang, tile.labelRu, tile.labelKz)}
                             </span>
-                          )}
-                        </div>
-                        <img
-                          src={tile.image}
-                          alt={pickText(lang, tile.labelRu, tile.labelKz)}
-                          className="w-12 h-12 sm:w-14 sm:h-14 rounded-[12px] object-cover shrink-0 border border-[#E5DFD7]/80 transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </button>
-                    ))}
+                          </div>
+                        </button>
+                      )
+                    )}
                   </div>
                 </section>
               </>
