@@ -19,6 +19,8 @@ export function ProductModal({ lang }: { lang: Lang }) {
   const [upsells, setUpsells] = useState<Product[]>([]);
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [shakeMissing, setShakeMissing] = useState(false);
+  const [hasStartedChoosing, setHasStartedChoosing] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
@@ -34,13 +36,9 @@ export function ProductModal({ lang }: { lang: Lang }) {
       setQuantity(1);
       setDragY(0);
       setDragging(false);
-      const initialRadios: Record<string, string> = {};
-      for (const grp of productModal.product.modifiers || []) {
-        if (grp.type === 'radio' && grp.options.length > 0) {
-          initialRadios[grp.id] = grp.options[0].id;
-        }
-      }
-      setRadioChoices(initialRadios);
+      setShakeMissing(false);
+      setHasStartedChoosing(false);
+      setRadioChoices({});
       setCheckboxChoices({});
     });
 
@@ -98,7 +96,27 @@ export function ProductModal({ lang }: { lang: Lang }) {
     };
   }, [activeData, radioChoices, checkboxChoices]);
 
+  const requiredGroups = useMemo(
+    () => (activeData?.product.modifiers || []).filter((g) => g.required),
+    [activeData]
+  );
+
+  const missingRequired = useMemo(
+    () =>
+      requiredGroups.filter((g) =>
+        g.type === 'radio'
+          ? !radioChoices[g.id]
+          : (checkboxChoices[g.id]?.length || 0) === 0
+      ),
+    [requiredGroups, radioChoices, checkboxChoices]
+  );
+
+  const allRequiredSelected = missingRequired.length === 0;
+  const activeStepGroup = missingRequired[0] || null;
+  const completedRequiredCount = requiredGroups.length - missingRequired.length;
+
   const toggleCheckbox = (groupId: string, optionId: string) => {
+    setHasStartedChoosing(true);
     setCheckboxChoices((prev) => {
       const cur = prev[groupId] || [];
       const next = cur.includes(optionId) ? cur.filter((x) => x !== optionId) : [...cur, optionId];
@@ -217,66 +235,88 @@ export function ProductModal({ lang }: { lang: Lang }) {
             </div>
 
             {/* Modifier Groups */}
-            {product.modifiers?.map((grp) => (
-              <div key={grp.id} className="pt-3 border-t border-[#E5DFD7]">
-                <div className="flex items-center justify-between mb-2.5">
-                  <h3 className="text-[15px] font-semibold text-[#141414]">
-                    {pickText(lang, grp.titleRu, grp.titleKz)}
-                  </h3>
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F3EFEA] text-[#6F6A63]">
-                    {grp.required ? t.requiredChoice : t.optionalAddons}
-                  </span>
-                </div>
+            {product.modifiers?.map((grp) => {
+              const isMissing = missingRequired.some((m) => m.id === grp.id);
+              return (
+                <div
+                  key={grp.id}
+                  id={`mod-group-${grp.id}`}
+                  className={`pt-3 border-t transition-colors ${
+                    shakeMissing && isMissing
+                      ? 'border-[#DC2626] qala-shake'
+                      : 'border-[#E5DFD7]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2.5">
+                    <h3 className="text-[15px] font-semibold text-[#141414]">
+                      {pickText(lang, grp.titleRu, grp.titleKz)}
+                    </h3>
+                    <span
+                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full transition-colors ${
+                        shakeMissing && isMissing
+                          ? 'bg-[#DC2626]/15 text-[#DC2626]'
+                          : grp.required
+                          ? 'bg-[#141414]/10 text-[#141414]'
+                          : 'bg-[#F3EFEA] text-[#6F6A63]'
+                      }`}
+                    >
+                      {grp.required ? t.requiredChoice : t.optionalAddons}
+                    </span>
+                  </div>
 
-                <div className="space-y-2">
-                  {grp.options.map((opt) => {
-                    const isSelected =
-                      grp.type === 'radio'
-                        ? radioChoices[grp.id] === opt.id
-                        : (checkboxChoices[grp.id] || []).includes(opt.id);
+                  <div className="space-y-2">
+                    {grp.options.map((opt) => {
+                      const isSelected =
+                        grp.type === 'radio'
+                          ? radioChoices[grp.id] === opt.id
+                          : (checkboxChoices[grp.id] || []).includes(opt.id);
 
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          if (grp.type === 'radio') {
-                            setRadioChoices((prev) => ({ ...prev, [grp.id]: opt.id }));
-                          } else {
-                            toggleCheckbox(grp.id, opt.id);
-                          }
-                        }}
-                        className={`w-full flex items-center justify-between p-3 rounded-[12px] border text-left transition-all cursor-pointer ${
-                          isSelected
-                            ? 'border-[#141414] bg-[#F3EFEA]'
-                            : 'border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`w-5 h-5 flex items-center justify-center border ${
-                              grp.type === 'radio' ? 'rounded-full' : 'rounded-[6px]'
-                            } ${
-                              isSelected
-                                ? 'bg-[#141414] border-[#141414] text-[#FFFFFF]'
-                                : 'border-[#9C968E] bg-[#FFFFFF]'
-                            }`}
-                          >
-                            {isSelected && <Check size={12} strokeWidth={2.5} />}
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setHasStartedChoosing(true);
+                            if (grp.type === 'radio') {
+                              setRadioChoices((prev) => ({ ...prev, [grp.id]: opt.id }));
+                            } else {
+                              toggleCheckbox(grp.id, opt.id);
+                            }
+                          }}
+                          className={`w-full flex items-center justify-between p-3 rounded-[12px] border text-left transition-all cursor-pointer ${
+                            isSelected
+                              ? 'border-[#141414] bg-[#F3EFEA]'
+                              : shakeMissing && isMissing
+                              ? 'border-[#DC2626]/55 bg-[#FFFFFF]'
+                              : 'border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={`w-5 h-5 flex items-center justify-center border ${
+                                grp.type === 'radio' ? 'rounded-full' : 'rounded-[6px]'
+                              } ${
+                                isSelected
+                                  ? 'bg-[#141414] border-[#141414] text-[#FFFFFF]'
+                                  : 'border-[#9C968E] bg-[#FFFFFF]'
+                              }`}
+                            >
+                              {isSelected && <Check size={12} strokeWidth={2.5} />}
+                            </span>
+                            <span className="text-[14px] font-medium text-[#141414]">
+                              {pickText(lang, opt.labelRu, opt.labelKz)}
+                            </span>
+                          </div>
+                          <span className="text-[13px] font-semibold text-[#141414]">
+                            {opt.price > 0 ? `+${formatTenge(opt.price)}` : '0 ₸'}
                           </span>
-                          <span className="text-[14px] font-medium text-[#141414]">
-                            {pickText(lang, opt.labelRu, opt.labelKz)}
-                          </span>
-                        </div>
-                        <span className="text-[13px] font-semibold text-[#141414]">
-                          {opt.price > 0 ? `+${formatTenge(opt.price)}` : '0 ₸'}
-                        </span>
-                      </button>
-                    );
-                  })}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             {/* Upsell Block ("С этим берут") per TZ Section 6 */}
             {upsells.length > 0 && (
@@ -321,6 +361,53 @@ export function ProductModal({ lang }: { lang: Lang }) {
             )}
           </div>
 
+          {/* Step-by-Step Bottom Sheet Bar (slides up as soon as user starts choosing or taps Add with missing required options) */}
+          {canAdd && requiredGroups.length > 0 && activeStepGroup && (hasStartedChoosing || shakeMissing) && (
+            <div className="px-4 py-2.5 bg-[#F3EFEA] border-t border-[#E5DFD7] space-y-2 shrink-0 qala-animate-in">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-bold text-[#141414] truncate">
+                  {lang === 'kz'
+                    ? `Қадам ${completedRequiredCount + 1}/${requiredGroups.length}: ${pickText(lang, activeStepGroup.titleRu, activeStepGroup.titleKz)}`
+                    : `Шаг ${completedRequiredCount + 1} из ${requiredGroups.length}: ${pickText(lang, activeStepGroup.titleRu, activeStepGroup.titleKz)}`}
+                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  {requiredGroups.map((g, i) => (
+                    <span
+                      key={g.id}
+                      className={`h-1.5 rounded-full transition-all ${
+                        i < completedRequiredCount
+                          ? 'w-4 bg-[#16A34A]'
+                          : i === completedRequiredCount
+                          ? 'w-5 bg-[#141414]'
+                          : 'w-2 bg-[#CFC7BC]'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {activeStepGroup.options.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setHasStartedChoosing(true);
+                      if (activeStepGroup.type === 'radio') {
+                        setRadioChoices((prev) => ({ ...prev, [activeStepGroup.id]: opt.id }));
+                      } else {
+                        toggleCheckbox(activeStepGroup.id, opt.id);
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-[12px] font-semibold text-[#141414] whitespace-nowrap shrink-0 cursor-pointer qala-press"
+                  >
+                    {pickText(lang, opt.labelRu, opt.labelKz)}
+                    {opt.price > 0 ? ` +${formatTenge(opt.price)}` : ''}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Bottom Stepper (- 1 +) + Black CTA */}
           <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] md:pb-4 border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3 shrink-0">
             {canAdd && (
@@ -352,15 +439,36 @@ export function ProductModal({ lang }: { lang: Lang }) {
               id="modal-add-to-cart-btn"
               disabled={!canAdd}
               onClick={() => {
+                if (!allRequiredSelected && missingRequired[0]) {
+                  setHasStartedChoosing(true);
+                  setShakeMissing(true);
+                  setTimeout(() => setShakeMissing(false), 500);
+                  document
+                    .getElementById(`mod-group-${missingRequired[0].id}`)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  return;
+                }
                 addToCart(store, product, quantity, unitPrice, modsRu, modsKz);
                 closeProductModal();
               }}
-              className="qala-btn-primary qala-press flex-1 h-12 px-5 text-[15px]"
+              className={`qala-press flex-1 h-12 px-5 text-[15px] rounded-[13px] font-semibold transition-all cursor-pointer ${
+                shakeMissing ? 'qala-shake' : ''
+              } ${
+                !canAdd
+                  ? 'bg-[#E5DFD7] text-[#9C968E] cursor-not-allowed'
+                  : !allRequiredSelected
+                  ? 'bg-[#141414]/85 text-[#FFFFFF]'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+              }`}
             >
               {!product.inStock
                 ? t.outOfStock
                 : !store.isOpen
                 ? `${t.closedBadge}`
+                : !allRequiredSelected
+                ? lang === 'kz'
+                  ? `Міндетті таңдау (${missingRequired.length})`
+                  : `Выберите опции (${missingRequired.length})`
                 : `${t.addToCart} • ${formatTenge(unitPrice * quantity)}`}
             </button>
           </div>

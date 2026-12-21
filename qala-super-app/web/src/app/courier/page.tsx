@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
+  BellRing,
   Bike,
   CheckCircle2,
   ExternalLink,
@@ -11,12 +12,34 @@ import {
   Navigation,
   PackageCheck,
   Phone,
+  Volume2,
+  VolumeX,
   Wallet,
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { formatTenge } from '@/lib/format';
 import type { Order } from '@/lib/types';
+
+function playCourierChime() {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(587, ctx.currentTime);
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.48);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.48);
+  } catch {
+    // ignore autoplay restriction before interaction
+  }
+}
 
 interface CourierSummary {
   courierProfile: {
@@ -37,13 +60,26 @@ interface CourierSummary {
 function CourierModulePageInner() {
   const [summary, setSummary] = useState<CourierSummary | null>(null);
   const [gpsSentToast, setGpsSentToast] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const prevAvailableIdsRef = useRef<Set<string> | null>(null);
 
   const loadSummary = useCallback(async () => {
     const res = await fetch('/api/v1/courier/summary');
     if (res.ok) {
-      setSummary(await res.json());
+      const data: CourierSummary = await res.json();
+      setSummary(data);
+      const nextIds = new Set((data.available || []).map((o) => o.id));
+      if (prevAvailableIdsRef.current !== null && soundEnabled) {
+        for (const id of nextIds) {
+          if (!prevAvailableIdsRef.current.has(id)) {
+            playCourierChime();
+            break;
+          }
+        }
+      }
+      prevAvailableIdsRef.current = nextIds;
     }
-  }, []);
+  }, [soundEnabled]);
 
   useEffect(() => {
     void loadSummary();
@@ -92,15 +128,42 @@ function CourierModulePageInner() {
       {/* Mobile Web / Telegram WebApp Shell (Section 9.3) */}
       <div className="max-w-lg mx-auto bg-[#FFFFFF] min-h-dvh md:min-h-[820px] md:rounded-[22px] md:border md:border-[#E5DFD7] md:shadow-xl overflow-hidden flex flex-col">
         {/* Top Bar */}
-        <header className="px-5 py-4 border-b border-[#E5DFD7] flex items-center justify-between">
+        <header className="px-5 py-4 border-b border-[#E5DFD7] flex items-center justify-between gap-2">
           <QalaLogo size="sm" subtitle="QALA Courier • WebApp" />
-          <Link href="/ru" className="qala-btn-secondary px-3 py-1.5 text-[12px]">
-            <ArrowLeft size={14} strokeWidth={1.5} />
-            <span>Витрина</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                if (next) playCourierChime();
+              }}
+              className={`p-2 rounded-full border cursor-pointer transition-colors ${
+                soundEnabled
+                  ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
+              }`}
+              title="Звуковой сигнал новых доставок"
+              aria-label="Toggle sound"
+            >
+              {soundEnabled ? <Volume2 size={15} strokeWidth={1.7} /> : <VolumeX size={15} strokeWidth={1.7} />}
+            </button>
+            <Link href="/ru" className="qala-btn-secondary px-3 py-1.5 text-[12px]">
+              <ArrowLeft size={14} strokeWidth={1.5} />
+              <span>Витрина</span>
+            </Link>
+          </div>
         </header>
 
         <div className="p-5 space-y-5 flex-1 overflow-y-auto">
+          {summary && summary.available.length > 0 && (
+            <div className="rounded-[14px] bg-[#141414] text-[#FFFFFF] px-3.5 py-2.5 flex items-center gap-2 border border-[#F59E0B] animate-pulse">
+              <BellRing size={16} className="text-[#F59E0B] shrink-0" />
+              <span className="text-[13px] font-bold">
+                Доступно новых заказов: {summary.available.length}
+              </span>
+            </div>
+          )}
           {/* Courier Profile & Earnings Card */}
           {summary && (
             <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-4 flex items-center justify-between gap-3">

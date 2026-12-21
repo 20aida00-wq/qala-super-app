@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
   Users,
   UtensilsCrossed,
   Volume2,
+  VolumeX,
   Wallet,
   X,
 } from 'lucide-react';
@@ -30,12 +31,12 @@ function playPartnerChime() {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(660, ctx.currentTime);
     osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.18, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.45);
+    osc.stop(ctx.currentTime + 0.5);
   } catch {
     // Browser autoplay policy may block until user interacts
   }
@@ -48,6 +49,8 @@ function PartnerCabinetPageInner() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [tab, setTab] = useState<'orders' | 'crm' | 'menu' | 'payouts'>('orders');
   const [crmQuery, setCrmQuery] = useState('');
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const prevCreatedIdsRef = useRef<Set<string> | null>(null);
 
   // New menu item form
   const [newName, setNewName] = useState('');
@@ -71,9 +74,20 @@ function PartnerCabinetPageInner() {
       setEditingPrices(priceMap);
     }
     if (ordRes.ok) {
-      setOrders(await ordRes.json());
+      const list: Order[] = await ordRes.json();
+      setOrders(list);
+      const createdIds = new Set(list.filter((o) => o.status === 'created').map((o) => o.id));
+      if (prevCreatedIdsRef.current !== null && soundEnabled) {
+        for (const id of createdIds) {
+          if (!prevCreatedIdsRef.current.has(id)) {
+            playPartnerChime();
+            break;
+          }
+        }
+      }
+      prevCreatedIdsRef.current = createdIds;
     }
-  }, []);
+  }, [soundEnabled]);
 
   useEffect(() => {
     fetch('/api/v1/stores')
@@ -83,6 +97,7 @@ function PartnerCabinetPageInner() {
   }, []);
 
   useEffect(() => {
+    prevCreatedIdsRef.current = null;
     void loadStoreAndOrders(selectedSlug);
   }, [selectedSlug, loadStoreAndOrders]);
 
@@ -273,12 +288,20 @@ function PartnerCabinetPageInner() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={playPartnerChime}
-              className="qala-btn-secondary px-3 py-2 text-[12.5px]"
-              title="Тест звукового сигнала нового заказа"
+              onClick={() => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                if (next) playPartnerChime();
+              }}
+              className={`px-3 py-2 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer transition-colors ${
+                soundEnabled
+                  ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
+              }`}
+              title="Звуковой сигнал новых заказов"
             >
-              <Volume2 size={15} strokeWidth={1.5} />
-              <span className="hidden sm:inline">Тест звука</span>
+              {soundEnabled ? <Volume2 size={15} strokeWidth={1.6} /> : <VolumeX size={15} strokeWidth={1.6} />}
+              <span className="hidden sm:inline">{soundEnabled ? 'Звук вкл' : 'Без звука'}</span>
             </button>
 
             {storeDetail && (
@@ -304,6 +327,23 @@ function PartnerCabinetPageInner() {
       </header>
 
       <div className="qala-container py-6 space-y-6">
+        {incomingCount > 0 && (
+          <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse">
+            <div className="flex items-center gap-2.5">
+              <BellRing size={18} className="text-[#F59E0B] shrink-0" />
+              <span className="text-[14px] font-bold">
+                Новый заказ на кухню ({incomingCount})! Примите в работу
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTab('orders')}
+              className="px-3.5 py-1.5 rounded-full bg-[#F59E0B] text-[#141414] text-[12.5px] font-bold shrink-0 cursor-pointer"
+            >
+              Открыть
+            </button>
+          </div>
+        )}
         {/* Top Sales KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-4">
