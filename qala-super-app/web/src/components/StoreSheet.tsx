@@ -228,23 +228,23 @@ export function StoreSheet({ lang }: { lang: Lang }) {
           }`}
         >
           {/* Sticky Top Bar */}
-          <div className="px-4 py-3 pt-[max(12px,env(safe-area-inset-top))] border-b border-[#E5DFD7] bg-[#FAF8F5] flex items-center justify-between gap-3 shrink-0">
+          <div className="relative px-4 py-3 pt-[max(12px,env(safe-area-inset-top))] border-b border-[#E5DFD7] bg-[#FAF8F5] flex items-center justify-center min-h-[52px] shrink-0">
             <button
               type="button"
               onClick={handleClose}
-              className="p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 cursor-pointer qala-press"
+              className="absolute left-3 p-1.5 text-[#141414] hover:opacity-70 cursor-pointer qala-press"
               aria-label="Back"
             >
               <ArrowLeft size={21} strokeWidth={1.85} />
             </button>
 
             {store && (
-              <span className="text-[15px] font-bold text-[#141414] truncate">
+              <span className="text-[15.5px] font-bold text-[#141414] truncate max-w-[58%] text-center">
                 {pickText(lang, store.nameRu, store.nameKz)}
               </span>
             )}
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="absolute right-3 flex items-center gap-1.5 shrink-0">
               {store && (
                 <button
                   type="button"
@@ -262,7 +262,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={closeAllSheets}
-                className="p-1.5 -mr-1 text-[#141414] hover:opacity-70 cursor-pointer"
+                className="p-1.5 text-[#141414] hover:opacity-70 cursor-pointer"
                 aria-label="Close all"
               >
                 <X size={21} strokeWidth={1.85} />

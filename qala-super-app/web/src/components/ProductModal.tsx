@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Minus, Plus, Check } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
@@ -17,6 +17,13 @@ export function ProductModal({ lang }: { lang: Lang }) {
   const [checkboxChoices, setCheckboxChoices] = useState<Record<string, string[]>>({});
   const [snapshot, setSnapshot] = useState(productModal);
   const [upsells, setUpsells] = useState<Product[]>([]);
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const touchStartY = useRef<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  const canDragRef = useRef(false);
 
   useEffect(() => {
     if (!productModal) return;
@@ -25,6 +32,8 @@ export function ProductModal({ lang }: { lang: Lang }) {
       if (!active) return;
       setSnapshot(productModal);
       setQuantity(1);
+      setDragY(0);
+      setDragging(false);
       const initialRadios: Record<string, string> = {};
       for (const grp of productModal.product.modifiers || []) {
         if (grp.type === 'radio' && grp.options.length > 0) {
@@ -97,6 +106,43 @@ export function ProductModal({ lang }: { lang: Lang }) {
     });
   };
 
+  const handleTouchStart = (e: React.TouchEvent, fromPhoto: boolean) => {
+    const touch = e.touches[0];
+    const atTop = (scrollRef.current?.scrollTop ?? 0) <= 2;
+    canDragRef.current = fromPhoto || atTop;
+    if (canDragRef.current) {
+      touchStartY.current = touch.clientY;
+      touchStartX.current = touch.clientX;
+    } else {
+      touchStartY.current = null;
+      touchStartX.current = null;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!canDragRef.current || touchStartY.current === null || touchStartX.current === null) return;
+    const dy = e.touches[0].clientY - touchStartY.current;
+    const dx = Math.abs(e.touches[0].clientX - touchStartX.current);
+    if (dy > 6 && dy > dx) {
+      setDragging(true);
+      setDragY(dy);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (!canDragRef.current) return;
+    setDragging(false);
+    if (dragY > 85) {
+      setDragY(0);
+      closeProductModal();
+    } else {
+      setDragY(0);
+    }
+    touchStartY.current = null;
+    touchStartX.current = null;
+    canDragRef.current = false;
+  };
+
   if (!activeData) return null;
   const { product, store } = activeData;
   const canAdd = product.inStock && store.isOpen;
@@ -105,14 +151,35 @@ export function ProductModal({ lang }: { lang: Lang }) {
     <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal" zIndexClass="z-[90]">
       {(visible) => (
         <div
-          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[24px] md:rounded-[18px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          onTouchStart={(e) => handleTouchStart(e, false)}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          style={
+            visible && dragY > 0
+              ? {
+                  transform: `translateY(${dragY}px)`,
+                  transition: dragging ? 'none' : undefined,
+                }
+              : undefined
+          }
+          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[24px] md:rounded-[18px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
-              : 'translate-y-full md:translate-y-4 md:scale-[0.95] opacity-0'
+              : 'translate-y-full md:translate-y-6 md:scale-[0.94] opacity-0'
           }`}
         >
-          {/* Top Photo */}
-          <div className="relative h-[220px] sm:h-[250px] bg-[#F3EFEA] shrink-0">
+          {/* Top Photo (swipe-down handle) */}
+          <div
+            onTouchStart={(e) => {
+              e.stopPropagation();
+              handleTouchStart(e, true);
+            }}
+            className="relative h-[220px] sm:h-[250px] bg-[#F3EFEA] shrink-0"
+          >
+            <span
+              aria-hidden="true"
+              className="md:hidden absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[#FFFFFF]/85 shadow-sm z-10 pointer-events-none"
+            />
             <img
               src={product.image}
               alt={pickText(lang, product.nameRu, product.nameKz)}
@@ -134,7 +201,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
           </div>
 
           {/* Scrollable Details, Modifiers & Upsell ("С этим берут") */}
-          <div className="p-5 overflow-y-auto space-y-5 flex-1">
+          <div ref={scrollRef} className="p-5 overflow-y-auto space-y-5 flex-1">
             <div>
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-[20px] font-bold text-[#141414] leading-snug">
