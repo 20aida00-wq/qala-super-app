@@ -377,12 +377,12 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                   </section>
                 )}
 
-                {/* 4-Column Square Kitchens Grid — 1st card strictly "Спонсорская" (TZ Section 3) */}
+                {/* Rectangular Kitchens Grid — unified #F3EFEA background, 1st card strictly Sponsor with oval pill along bottom */}
                 <section className="space-y-2.5">
                   <h3 className="text-[13px] font-bold uppercase tracking-wider text-[#6F6A63]">
                     {lang === 'kz' ? 'Асханалар мен санаттар' : 'Кухни и категории'}
                   </h3>
-                  <div className="grid grid-cols-4 gap-2 sm:gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
                     {KITCHEN_TILES.map((tile) => (
                       <button
                         key={tile.id}
@@ -394,26 +394,32 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                             openCategorySheet(tile.categorySlug);
                           }
                         }}
-                        className={`group relative aspect-square rounded-[14px] overflow-hidden border text-left cursor-pointer qala-press ${
+                        className={`group relative h-[82px] sm:h-[88px] rounded-[16px] px-3 py-2.5 bg-[#F3EFEA] border text-left flex items-center justify-between gap-2 overflow-hidden transition-colors cursor-pointer qala-press ${
                           tile.isSponsor
-                            ? 'border-[#141414] ring-1 ring-[#141414]/25'
+                            ? 'border-[#141414]/45 hover:border-[#141414]'
                             : 'border-[#E5DFD7] hover:border-[#141414]'
                         }`}
                       >
+                        <div className="min-w-0 flex flex-col justify-between h-full py-0.5">
+                          <span className="text-[13.5px] sm:text-[14px] font-bold text-[#141414] leading-tight line-clamp-2">
+                            {tile.isSponsor
+                              ? lang === 'kz'
+                                ? 'Додо Пицца'
+                                : 'Додо Пицца'
+                              : pickText(lang, tile.labelRu, tile.labelKz)}
+                          </span>
+                          {tile.isSponsor && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-semibold whitespace-nowrap w-fit">
+                              <Sparkles size={10} strokeWidth={2.2} className="text-[#F59E0B] shrink-0" />
+                              <span>{lang === 'kz' ? 'Демеушілік' : 'Спонсорская'}</span>
+                            </span>
+                          )}
+                        </div>
                         <img
                           src={tile.image}
                           alt={pickText(lang, tile.labelRu, tile.labelKz)}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="w-12 h-12 sm:w-14 sm:h-14 rounded-[12px] object-cover shrink-0 border border-[#E5DFD7]/80 transition-transform duration-300 group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/85 via-[#141414]/20 to-transparent" />
-                        {tile.isSponsor && (
-                          <span className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-[#141414] text-[#F59E0B] flex items-center justify-center shadow">
-                            <Sparkles size={11} strokeWidth={2.2} />
-                          </span>
-                        )}
-                        <span className="absolute bottom-1.5 left-1.5 right-1.5 text-[11px] sm:text-[12px] font-bold text-[#FFFFFF] leading-tight line-clamp-2">
-                          {pickText(lang, tile.labelRu, tile.labelKz)}
-                        </span>
                       </button>
                     ))}
                   </div>

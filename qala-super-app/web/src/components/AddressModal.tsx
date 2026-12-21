@@ -35,14 +35,22 @@ export function AddressModal({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     if (!isAddressModalOpen) return;
-    setStreet(address.street);
-    setApartment(address.apartment || '');
-    setEntrance(address.entrance || '');
-    setFloor(address.floor || '');
-    setIntercom(address.intercom || '');
-    setCoords({ lat: address.lat, lng: address.lng });
-    setEta(address.eta || '15–25');
-    setInZone(address.inZone);
+    let hasSavedAddress = false;
+    try {
+      hasSavedAddress = Boolean(localStorage.getItem('qala_address'));
+    } catch {
+      // ignore
+    }
+    Promise.resolve().then(() => {
+      setStreet(hasSavedAddress ? address.street : '');
+      setApartment(address.apartment || '');
+      setEntrance(address.entrance || '');
+      setFloor(address.floor || '');
+      setIntercom(address.intercom || '');
+      setCoords({ lat: address.lat, lng: address.lng });
+      setEta(address.eta || '15–25');
+      setInZone(address.inZone);
+    });
   }, [isAddressModalOpen, address]);
 
   useEffect(() => {
@@ -132,15 +140,15 @@ export function AddressModal({ lang }: { lang: Lang }) {
       open={isAddressModalOpen}
       onClose={() => setAddressModalOpen(false)}
       variant="modal"
-      zIndexClass="z-[60]"
+      zIndexClass="z-[90]"
       ariaLabelledBy="address-modal-title"
     >
       {(visible) => (
         <div
-          className={`bg-[#FFFFFF] w-full md:max-w-[600px] rounded-t-[20px] md:rounded-[16px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[600px] rounded-t-[24px] md:rounded-[18px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
-              : 'translate-y-10 md:translate-y-3 md:scale-[0.96] opacity-0'
+              : 'translate-y-full md:translate-y-6 md:scale-[0.94] opacity-0'
           }`}
         >
           {/* Header */}
@@ -225,17 +233,29 @@ export function AddressModal({ lang }: { lang: Lang }) {
 
             {/* Street input + Quick Directory Chips */}
             <div className="space-y-2">
-              <input
-                id="address-street-input"
-                type="text"
-                value={street}
-                onChange={(e) => {
-                  setStreet(e.target.value);
-                  void verifyGeocode(e.target.value);
-                }}
-                placeholder="Улица и номер дома (например, пр. Абая, 42)"
-                className="qala-input"
-              />
+              <div className="relative flex items-center">
+                <input
+                  id="address-street-input"
+                  type="text"
+                  value={street}
+                  onChange={(e) => {
+                    setStreet(e.target.value);
+                    void verifyGeocode(e.target.value);
+                  }}
+                  placeholder="Улица и номер дома (например, пр. Абая, 42)"
+                  className="qala-input pr-9"
+                />
+                {street.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStreet('')}
+                    aria-label="Clear address"
+                    className="absolute right-2.5 p-1 text-[#6F6A63] hover:text-[#141414] cursor-pointer"
+                  >
+                    <X size={15} strokeWidth={1.8} />
+                  </button>
+                )}
+              </div>
               <div className="flex flex-wrap gap-1.5">
                 {suggestions.slice(0, 5).map((sug) => {
                   const label = lang === 'kz' ? sug.streetKz : sug.streetRu;
