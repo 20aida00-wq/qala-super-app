@@ -147,19 +147,19 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               <span className="relative">
                 <Package
                   size={21}
-                  strokeWidth={isOrders ? 2 : 1.5}
-                  className={isOrders ? 'fill-[#141414]/15 text-[#141414]' : ''}
+                  strokeWidth={isOrders ? 2.15 : 1.5}
+                  className={isOrders ? 'text-[#141414]' : ''}
                 />
                 {latestActiveOrder && (
                   <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#16A34A]" />
                 )}
               </span>
               <span
-                className={`text-[10.5px] truncate max-w-full ${
+                className={`text-[10px] whitespace-nowrap truncate max-w-full ${
                   isOrders ? 'font-semibold text-[#141414]' : 'font-medium'
                 }`}
               >
-                {lang === 'kz' ? 'Тапсырыс' : 'Заказы'}
+                {lang === 'kz' ? 'Тапсырыстар' : 'Мои заказы'}
               </span>
             </Link>
           ) : (
@@ -176,15 +176,15 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             >
               <Package
                 size={21}
-                strokeWidth={isOrders ? 2 : 1.5}
-                className={isOrders ? 'fill-[#141414]/15 text-[#141414]' : ''}
+                strokeWidth={isOrders ? 2.15 : 1.5}
+                className={isOrders ? 'text-[#141414]' : ''}
               />
               <span
-                className={`text-[10.5px] truncate max-w-full ${
+                className={`text-[10px] whitespace-nowrap truncate max-w-full ${
                   isOrders ? 'font-semibold text-[#141414]' : 'font-medium'
                 }`}
               >
-                {lang === 'kz' ? 'Тапсырыс' : 'Заказы'}
+                {lang === 'kz' ? 'Тапсырыстар' : 'Мои заказы'}
               </span>
             </button>
           )}

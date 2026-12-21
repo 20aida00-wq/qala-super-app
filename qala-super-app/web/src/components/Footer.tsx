@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { MessageCircle, ShieldCheck } from 'lucide-react';
 import { QalaLogo } from './QalaLogo';
 import { getDict } from '@/lib/i18n';
@@ -9,6 +10,11 @@ import type { Lang } from '@/lib/types';
 
 export function Footer({ lang }: { lang: Lang }) {
   const t = getDict(lang);
+  const pathname = usePathname();
+
+  if (pathname?.includes('/orders')) {
+    return null;
+  }
 
   return (
     <footer className="bg-[#FAF8F5] border-t border-[#E5DFD7] mt-8 pb-[calc(86px+env(safe-area-inset-bottom))] md:pb-8">
