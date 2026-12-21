@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Download, ExternalLink, PlusSquare, Share, X } from 'lucide-react';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaLogo } from './QalaLogo';
@@ -13,6 +14,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 export function PwaBanner({ lang }: { lang: Lang }) {
   const t = getDict(lang);
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showGuideSheet, setShowGuideSheet] = useState(false);
@@ -65,7 +67,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
     };
   }, []);
 
-  if (!visible) return null;
+  if (!visible || pathname?.includes('/orders') || pathname?.includes('/profile')) return null;
 
   const handleInstall = async () => {
     if (deferredPrompt && !isInAppBrowser) {

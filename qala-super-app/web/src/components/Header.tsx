@@ -128,7 +128,7 @@ export function Header({ lang }: { lang: Lang }) {
   const isCategoriesActive = isCategorySheetOpen || pathname?.includes('/categories');
   const inAppNotifications = notifications.filter((n) => n.channel === 'in_app');
 
-  if (pathname?.includes('/profile')) {
+  if (pathname?.includes('/profile') || pathname?.includes('/orders')) {
     return null;
   }
 
