@@ -14,11 +14,14 @@ export function CartDrawer({ lang }: { lang: Lang }) {
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const touchStartY = useRef<number | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const canDragRef = useRef(false);
 
   const handleClose = () => {
     setDragY(0);
     setDragging(false);
     touchStartY.current = null;
+    canDragRef.current = false;
     setCartDrawerOpen(false);
   };
 
@@ -34,16 +37,22 @@ export function CartDrawer({ lang }: { lang: Lang }) {
         <aside
           onTouchStart={(e) => {
             if (window.innerWidth >= 768) return;
-            touchStartY.current = e.touches[0].clientY;
-            setDragging(true);
+            const atTop = (scrollRef.current?.scrollTop ?? 0) <= 2;
+            canDragRef.current = atTop;
+            if (atTop) {
+              touchStartY.current = e.touches[0].clientY;
+            }
           }}
           onTouchMove={(e) => {
-            if (!dragging || touchStartY.current === null) return;
+            if (!canDragRef.current || touchStartY.current === null) return;
             const dy = e.touches[0].clientY - touchStartY.current;
-            if (dy > 0) setDragY(dy);
+            if (dy > 6) {
+              setDragging(true);
+              setDragY(dy);
+            }
           }}
           onTouchEnd={() => {
-            if (!dragging) return;
+            if (!canDragRef.current) return;
             setDragging(false);
             if (dragY > 85) {
               handleClose();
@@ -51,6 +60,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
               setDragY(0);
             }
             touchStartY.current = null;
+            canDragRef.current = false;
           }}
           style={
             dragY > 0
@@ -64,11 +74,26 @@ export function CartDrawer({ lang }: { lang: Lang }) {
           }`}
         >
           {/* Mobile grab handle */}
-          <div className="md:hidden pt-2.5 pb-1 flex justify-center shrink-0">
+          <div
+            onTouchStart={(e) => {
+              e.stopPropagation();
+              canDragRef.current = true;
+              touchStartY.current = e.touches[0].clientY;
+            }}
+            className="md:hidden pt-2.5 pb-1 flex justify-center shrink-0"
+          >
             <span className="w-10 h-1 rounded-full bg-[#D7D0C6]" />
           </div>
 
-          <div className="h-[58px] md:h-[68px] px-5 border-b border-[#E5DFD7] flex items-center justify-between shrink-0">
+          <div
+            onTouchStart={(e) => {
+              if (window.innerWidth >= 768) return;
+              e.stopPropagation();
+              canDragRef.current = true;
+              touchStartY.current = e.touches[0].clientY;
+            }}
+            className="h-[58px] md:h-[68px] px-5 border-b border-[#E5DFD7] flex items-center justify-between shrink-0"
+          >
             <h2 className="text-[20px] font-bold text-[#141414]">{t.cart}</h2>
             <div className="flex items-center gap-2">
               {cartBuckets.length > 0 && (
@@ -91,7 +116,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5] pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-4">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5] pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-4">
             <MultiCartView
               lang={lang}
               onAfterNavigate={() => {
