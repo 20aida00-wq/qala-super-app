@@ -116,6 +116,19 @@ export function ProductModal({ lang }: { lang: Lang }) {
   const activeStepGroup = missingRequired[0] || null;
   const completedRequiredCount = requiredGroups.length - missingRequired.length;
 
+  const scrollToNextRequired = (nextRadios: Record<string, string>, nextCheckboxes: Record<string, string[]>) => {
+    const nextMissing = requiredGroups.find((g) =>
+      g.type === 'radio' ? !nextRadios[g.id] : (nextCheckboxes[g.id]?.length || 0) === 0
+    );
+    if (nextMissing) {
+      setTimeout(() => {
+        document
+          .getElementById(`mod-group-${nextMissing.id}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 110);
+    }
+  };
+
   const toggleCheckbox = (groupId: string, optionId: string) => {
     setHasStartedChoosing(true);
     setCheckboxChoices((prev) => {
@@ -279,7 +292,9 @@ export function ProductModal({ lang }: { lang: Lang }) {
                           onClick={() => {
                             setHasStartedChoosing(true);
                             if (grp.type === 'radio') {
-                              setRadioChoices((prev) => ({ ...prev, [grp.id]: opt.id }));
+                              const nextRadios = { ...radioChoices, [grp.id]: opt.id };
+                              setRadioChoices(nextRadios);
+                              scrollToNextRequired(nextRadios, checkboxChoices);
                             } else {
                               toggleCheckbox(grp.id, opt.id);
                             }
@@ -394,7 +409,9 @@ export function ProductModal({ lang }: { lang: Lang }) {
                     onClick={() => {
                       setHasStartedChoosing(true);
                       if (activeStepGroup.type === 'radio') {
-                        setRadioChoices((prev) => ({ ...prev, [activeStepGroup.id]: opt.id }));
+                        const nextRadios = { ...radioChoices, [activeStepGroup.id]: opt.id };
+                        setRadioChoices(nextRadios);
+                        scrollToNextRequired(nextRadios, checkboxChoices);
                       } else {
                         toggleCheckbox(activeStepGroup.id, opt.id);
                       }
