@@ -224,7 +224,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
@@ -287,7 +287,11 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 setSelectedSection(current);
               }
             }}
-            className="flex-1 overflow-y-auto p-4 md:p-6 pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-6 space-y-5 bg-[#FAF8F5]"
+            className={`flex-1 overflow-y-auto p-4 md:p-6 ${
+              storeBucketCount > 0
+                ? 'pb-[calc(154px+env(safe-area-inset-bottom))] md:pb-24'
+                : 'pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-6'
+            } space-y-5 bg-[#FAF8F5]`}
           >
             {loading ? (
               <div className="space-y-5">
@@ -585,13 +589,13 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* Sticky Bottom Cart Bar inside StoreSheet (cleared above persistent MobileTabBar) */}
+          {/* Floating Bottom Cart Pill inside StoreSheet (transparent container — zero background strip behind button) */}
           {store && storeBucketCount > 0 && (
-            <div className="p-4 pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-4 border-t border-[#E5DFD7] bg-[#FAF8F5] shrink-0">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[calc(86px+env(safe-area-inset-bottom))] md:pb-5 pt-2 bg-transparent">
               <button
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}
-                className="w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[14px] px-4 py-3.5 shadow-lg flex items-center justify-between text-[14.5px] font-semibold cursor-pointer qala-press"
+                className="pointer-events-auto w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-2xl flex items-center justify-between text-[14.5px] font-semibold cursor-pointer qala-press"
               >
                 <span className="flex items-center gap-2">
                   <ShoppingBag size={18} strokeWidth={1.6} />
