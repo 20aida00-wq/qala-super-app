@@ -38,19 +38,19 @@ export default function BecomePartnerPage() {
     <div className="qala-container py-8 md:py-12 max-w-4xl space-y-8">
       <div className="rounded-[16px] bg-[#111111] text-[#FFFFFF] p-7 md:p-10 space-y-4">
         <span className="inline-block px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[12px] font-semibold">
-          QALA Partners • {t.cityAbay}
+          QALA Partners • {t.cityAbay} • 0% комиссии на старте
         </span>
         <h1 className="text-[26px] md:text-[36px] font-bold leading-tight">
-          Подключите ваш ресторан, магазин или аптеку к QALA
+          Подключите ваш ресторан, магазин или аптеку к QALA под 0%
         </h1>
         <p className="text-[14.5px] text-[#FFFFFF]/80 max-w-2xl leading-relaxed">
-          Получайте онлайн-заказы жителей города Абай с доставкой нашими курьерами за 15–25 минут, удобным планшетным кабинетом и прозрачными ежедневными выплатами.
+          На этапе запуска платформа полностью бесплатна — 0% комиссии с заказов. Получайте онлайн-заказы жителей города Абай с бесплатной доставкой нашими курьерами за 15–25 минут.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { icon: TrendingUp, title: '+35% к выручке', desc: 'Доступ к базе подписчиков QALA Plus без затрат на маркетинг.' },
+          { icon: TrendingUp, title: '0% комиссии на старте', desc: '100% выручки с каждого заказа остаётся у вашего заведения без скрытых сборов.' },
           { icon: Zap, title: 'Запуск за 24 часа', desc: 'Бесплатная фотосъёмка меню и загрузка каталога нашей командой.' },
           { icon: Store, title: 'Удобный Кабинет', desc: 'Приём заказов со звуковым сигналом и управление стоп-листом в 1 клик.' },
         ].map((b) => {

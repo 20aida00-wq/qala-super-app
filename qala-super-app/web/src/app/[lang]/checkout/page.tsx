@@ -110,12 +110,9 @@ function CheckoutInner() {
 
   const subtotal = bucket.items.reduce((s, i) => s + i.price * i.quantity, 0);
   const qalaPlusActive = Boolean(user?.qalaPlusActive);
-  const effectiveDeliveryFee =
-    qalaPlusActive || bucket.promoFreeDelivery || subtotal >= (bucket.freeDeliveryFrom || 4000)
-      ? 0
-      : bucket.deliveryFee;
+  const effectiveDeliveryFee = 0;
   const discount = bucket.promoDiscount || 0;
-  const serviceFee = 190;
+  const serviceFee = 0;
   const maxBonusDeductible = Math.max(0, subtotal - discount);
   const bonusUsed =
     useBonuses && user ? Math.min(user.bonusBalance, maxBonusDeductible) : 0;

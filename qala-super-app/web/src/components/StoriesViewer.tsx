@@ -159,31 +159,48 @@ export function StoriesViewer({
     [cubeAnimating, cubeAngle, catIndex, stories.length]
   );
 
+  useEffect(() => {
+    if (!isOpen) return;
+    stories.forEach((st) => {
+      st.slides.forEach((sl) => {
+        const img = new window.Image();
+        img.src = sl.image;
+      });
+    });
+  }, [isOpen, stories]);
+
   // 10-second auto-advance per slide (50ms * 200 = 10s)
   useEffect(() => {
     if (!isOpen || paused || cubeAnimating) return;
     const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          if (slideIndex < currentSlides.length - 1) {
-            setSlideIndex((s) => s + 1);
-            return 0;
-          } else {
-            rotateToCategory('next');
-            return 100;
-          }
-        }
-        return prev + 0.5;
-      });
+      setProgress((prev) => (prev >= 100 ? 100 : prev + 0.5));
     }, 50);
     return () => clearInterval(interval);
+  }, [isOpen, paused, cubeAnimating]);
+
+  useEffect(() => {
+    if (!isOpen || paused || cubeAnimating || progress < 100) return;
+    const t = setTimeout(() => {
+      if (slideIndex < currentSlides.length - 1) {
+        setSlideIndex((s) => s + 1);
+        setProgress(0);
+      } else if (stories.length > 1) {
+        rotateToCategory('next');
+      } else {
+        onClose();
+      }
+    }, 0);
+    return () => clearTimeout(t);
   }, [
     isOpen,
     paused,
     cubeAnimating,
+    progress,
     slideIndex,
     currentSlides.length,
+    stories.length,
     rotateToCategory,
+    onClose,
   ]);
 
   if (!isOpen || !currentCat || !currentSlide || typeof document === 'undefined') {
@@ -295,7 +312,7 @@ export function StoriesViewer({
     if (!slide) return null;
     return (
       <div
-        key={`${cat.id}-${keySuffix}`}
+        key={stories.length > 2 ? cat.id : `${cat.id}-${keySuffix}`}
         style={{
           transform: faceTransform,
           backfaceVisibility: 'hidden',
@@ -305,6 +322,7 @@ export function StoriesViewer({
         <img
           src={slide.image}
           alt={cat.label}
+          decoding="sync"
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#000000]/45 to-transparent pointer-events-none" />

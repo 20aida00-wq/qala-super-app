@@ -1015,3 +1015,185 @@ function seedIfNeeded() {
 }
 
 seedIfNeeded();
+
+function seedLaunchCatalog() {
+  // Enforce launch-period 0% commission & 0 ₸ city-wide free delivery
+  db.prepare(`UPDATE cities SET base_delivery_fee = 0, service_fee = 0, commission_pct = 0 WHERE slug = 'abay'`).run();
+  db.prepare(`UPDATE stores SET delivery_fee = 0`).run();
+
+  const insertStore = db.prepare(`
+    INSERT OR IGNORE INTO stores (
+      slug, city_slug, category_slug, name_ru, name_kz, description_ru, description_kz,
+      cuisine_ru, cuisine_kz, image, rating, reviews_count, eta_min, eta_max,
+      delivery_fee, free_delivery_from, min_order, working_hours, is_open, opens_at,
+      lat, lng, address_ru, address_kz, tags_json, has_discount, discount_label_ru, discount_label_kz
+    ) VALUES (?, 'abay', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, 1, '09:00', ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const insertProd = db.prepare(`
+    INSERT OR IGNORE INTO products (
+      id, store_slug, section_ru, section_kz, name_ru, name_kz, weight_ru, weight_kz,
+      composition_ru, composition_kz, price, old_price, image, in_stock, is_popular, modifiers_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, '[]')
+  `);
+
+  // 1. Flowers
+  insertStore.run(
+    'abai-gulderi',
+    'flowers',
+    'Абай Гүлдері',
+    'Абай Гүлдері',
+    'Свежие букеты роз, пионов и подарочные боксы с доставкой за 25 минут',
+    '25 минутта жеткізілетін балғын раушандар мен сыйлық бокстары',
+    'Цветы • Подарки',
+    'Гүлдер • Сыйлықтар',
+    'https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=900&q=80',
+    4.9, 148, 20, 30, 3000, '08:00 – 23:00', 49.6378, 72.8634,
+    'пр. Абая, 31', 'Абай даңғ., 31', JSON.stringify(['flowers', 'express']), 1, 'Открытка 0 ₸', 'Ашықхат 0 ₸'
+  );
+  insertProd.run(
+    'fl-ag-1', 'abai-gulderi', 'Букеты', 'Букеттер',
+    'Букет «25 красных роз»', '«25 қызыл раушан» букеті', '50 см', '50 см',
+    'Свежие эквадорские розы в крафтовой упаковке с лентой', 'Крафт орамындағы балғын эквадор раушандары',
+    14900, 16900, 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'fl-ag-2', 'abai-gulderi', 'Букеты', 'Букеттер',
+    'Нежный микс «Пионы и эустома»', '«Пион мен эустома» нәзік миксі', '45 см', '45 см',
+    'Авторский весенний букет в пастельных тонах', 'Пастель реңкті авторлық букет',
+    11500, null, 'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'fl-ag-3', 'abai-gulderi', 'Подарки', 'Сыйлықтар',
+    'Коробка с гипсофилой и макаронс', 'Гипсофила мен макаронс қорабы', '1 шт', '1 дана',
+    'Шляпная коробка с цветами и 6 свежими макаронс', 'Гүлдер және 6 балғын макаронс салынған қорап',
+    9800, null, 'https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=700&q=80', 0
+  );
+
+  // 2. Pharmacy
+  insertStore.run(
+    'apteka-366-abay',
+    'pharmacy',
+    'Аптека 36.6 • Абай',
+    '36.6 Дәріханасы • Абай',
+    'Лекарства, витамины, тонометры и уходовая косметика круглосуточно',
+    'Дәрілер, дәрумендер және күтім тауарлары тәулік бойы',
+    'Аптека 24/7 • Здоровье',
+    'Дәріхана 24/7 • Денсаулық',
+    'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=900&q=80',
+    4.9, 210, 15, 25, 1000, '00:00 – 24:00', 49.6359, 72.8602,
+    'ул. Токтарова, 12', 'Тоқтаров көш., 12', JSON.stringify(['express']), 0, '', ''
+  );
+  insertProd.run(
+    'ph-366-1', 'apteka-366-abay', 'Витамины', 'Дәрумендер',
+    'Витамин D3 2000 МЕ (60 капсул)', 'D3 дәрумені 2000 ХБ (60 капсула)', '60 капс', '60 капс',
+    'Поддержка иммунитета и костной ткани для всей семьи', 'Бүкіл отбасының иммунитетін қолдау',
+    3490, null, 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'ph-366-2', 'apteka-366-abay', 'Первая помощь', 'Алғашқы көмек',
+    'Домашняя аптечка (набор 18 предметов)', 'Үй дәрі қобдишасы (18 зат)', '1 уп', '1 жиынтық',
+    'Бинты, пластыри, антисептик и термометр в компактном кейсе', 'Бинт, жабыстырғыш, антисептик және термометр',
+    4200, 4900, 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'ph-366-3', 'apteka-366-abay', 'Уход', 'Күтім',
+    'Термальная вода La Roche-Posay 150 мл', 'La Roche-Posay термалды суы 150 мл', '150 мл', '150 мл',
+    'Успокаивающая и увлажняющая термальная вода для чувствительной кожи', 'Сезімтал теріге арналған тыныштандыратын су',
+    5100, null, 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=700&q=80', 0
+  );
+
+  // 3. Grocery / Market
+  insertStore.run(
+    'qala-market-24',
+    'groceries',
+    'QALA Маркет 24/7',
+    'QALA Маркет 24/7',
+    'Свежие овощи, фрукты, молочная продукция, хлеб и напитки у дома',
+    'Балғын көкөністер, жемістер, сүт өнімдері және сусындар',
+    'Продукты • Супермаркет',
+    'Азық-түлік • Супермаркет',
+    'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80',
+    4.8, 320, 15, 20, 1500, '00:00 – 24:00', 49.6382, 72.8615,
+    'пр. Абая, 55', 'Абай даңғ., 55', JSON.stringify(['express', 'discounts']), 1, 'Свежее утро', 'Таңғы өнімдер'
+  );
+  insertProd.run(
+    'gr-qm-1', 'qala-market-24', 'Молочные продукты', 'Сүт өнімдері',
+    'Молоко «Родина» 3.2% (1 л)', '«Родина» сүті 3.2% (1 л)', '1 л', '1 л',
+    'Свежее пастеризованное цельное молоко высшего качества', 'Жоғары сапалы балғын сүт',
+    620, null, 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'gr-qm-2', 'qala-market-24', 'Фрукты и овощи', 'Жеміс-жидек',
+    'Сладкие бананы Эквадор (1 кг)', 'Тәтті банандар (1 кг)', '1 кг', '1 кг',
+    'Спелые отборные бананы', 'Піскен іріктелген банандар',
+    990, 1190, 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'gr-qm-3', 'qala-market-24', 'Выпечка', 'Нан өнімдері',
+    'Хрустящий багет из печи', 'Пештен шыққан қытырлақ багет', '280 г', '280 г',
+    'Свежая утренняя выпечка на пшеничной закваске', 'Таңғы балғын багет',
+    450, null, 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'gr-qm-4', 'qala-market-24', 'Напитки', 'Сусындар',
+    'Апельсиновый сок свежевыжатый 1 л', 'Жаңа сығылған апельсин шырыны 1 л', '1 л', '1 л',
+    '100% натуральный сок без добавления сахара', 'Қантсыз 100% табиғи шырын',
+    1650, null, 'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=700&q=80', 0
+  );
+
+  // 4. Restaurants / Deliveries
+  insertStore.run(
+    'shashlyk-no1-abay',
+    'restaurants',
+    'Шашлычная №1 • Абай',
+    '№1 Кәуапхана • Абай',
+    'Сочный шашлык на углях, люля-кебаб, горячие лепёшки и соусы',
+    'Көмірдегі шырынды кәуап, люля-кебаб және ыстық тандыр нан',
+    'Гриль • Шашлыки',
+    'Гриль • Кәуаптар',
+    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+    4.9, 195, 25, 35, 2000, '11:00 – 23:30', 49.6345, 72.8648,
+    'ул. Абая, 18', 'Абай көш., 18', JSON.stringify(['express', 'discounts']), 1, '-15% на сеты', 'Сеттерге -15%'
+  );
+  insertProd.run(
+    'rs-sh-1', 'shashlyk-no1-abay', 'Шашлыки', 'Кәуаптар',
+    'Шашлык из баранины (мякоть)', 'Қой етінен кәуап', '250 г', '250 г',
+    'Нежная баранина на мангале с маринованным луком и лавашом', 'Маринадталған пияз бен лаваш қосылған қой кәуабы',
+    2600, null, 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'rs-sh-2', 'shashlyk-no1-abay', 'Шашлыки', 'Кәуаптар',
+    'Люля-кебаб из говядины', 'Сиыр етінен люля-кебаб', '220 г', '220 г',
+    'Рубленая говядина со специями, томатным соусом и зеленью', 'Дәмдеуіштер мен қызанақ соусы қосылған люля-кебаб',
+    2100, 2400, 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=700&q=80', 1
+  );
+
+  insertStore.run(
+    'sushi-wok-abay',
+    'restaurants',
+    'Sushi & Wok • Абай',
+    'Sushi & Wok • Абай',
+    'Роллы Филадельфия, тёплые сеты и лапша удон в коробочках',
+    'Филадельфия роллдары, ыстық сеттер және удон кеспесі',
+    'Суши • Азиатская',
+    'Суши • Азия асханасы',
+    'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=80',
+    4.8, 260, 20, 30, 2000, '10:00 – 23:00', 49.6391, 72.8588,
+    'ул. Курчатова, 7', 'Курчатов көш., 7', JSON.stringify(['asian', 'express']), 1, 'Ролл в подарок', 'Ролл сыйлыққа'
+  );
+  insertProd.run(
+    'rs-sw-1', 'sushi-wok-abay', 'Роллы', 'Роллдар',
+    'Филадельфия классик (8 шт)', 'Филадельфия классик (8 дана)', '260 г', '260 г',
+    'Свежий лосось, сливочный сыр Cremette, огурец и рис', 'Балғын ақсерке, кілегейлі ірімшік және қияр',
+    2950, null, 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=700&q=80', 1
+  );
+  insertProd.run(
+    'rs-sw-2', 'sushi-wok-abay', 'Wok', 'Wok',
+    'Удон с курицей терияки', 'Терияки тауық етімен удон', '340 г', '340 г',
+    'Пшеничная лапша удон, филе курицы, овощи и кунжут', 'Удон кеспесі, тауық еті және көкөністер',
+    2250, null, 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=700&q=80', 1
+  );
+}
+
+seedLaunchCatalog();

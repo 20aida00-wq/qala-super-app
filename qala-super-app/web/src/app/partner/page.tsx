@@ -175,7 +175,7 @@ function PartnerCabinetPageInner() {
   const cancelledCount = orders.filter((o) => o.status === 'cancelled').length;
   const grossSales = completedOrders.reduce((s, o) => s + o.subtotal, 0);
   const avgCheck = completedOrders.length > 0 ? Math.round(grossSales / completedOrders.length) : 0;
-  const commission = Math.round(grossSales * 0.15);
+  const commission = 0;
   const netPayout = grossSales - commission;
 
   const topDishes = useMemo(() => {
@@ -713,7 +713,7 @@ function PartnerCabinetPageInner() {
               <p className="text-[26px] font-extrabold text-[#141414] mt-1">{formatTenge(grossSales)}</p>
             </div>
             <div className="qala-card p-5">
-              <span className="text-[12.5px] text-[#6F6A63]">Комиссия платформы QALA (15%)</span>
+              <span className="text-[12.5px] text-[#6F6A63]">Комиссия платформы QALA (0% — тариф запуска)</span>
               <p className="text-[26px] font-extrabold text-[#6F6A63] mt-1">−{formatTenge(commission)}</p>
             </div>
             <div className="rounded-[16px] border border-[#141414] p-5 bg-[#141414] text-[#FFFFFF]">
