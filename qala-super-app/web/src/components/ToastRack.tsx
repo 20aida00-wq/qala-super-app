@@ -1,11 +1,15 @@
 'use client';
 
 import React from 'react';
-import { CheckCircle2, ShoppingBag } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 
 export function ToastRack() {
-  const { toastMessage, setCartDrawerOpen } = useQala();
+  const { toastMessage, isCartDrawerOpen, setCartDrawerOpen } = useQala();
+
+  if (isCartDrawerOpen) {
+    return null;
+  }
 
   return (
     <div
@@ -16,18 +20,14 @@ export function ToastRack() {
       }`}
     >
       {toastMessage && (
-        <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-[#141414]/95 backdrop-blur-md text-[#FFFFFF] shadow-[0_12px_32px_rgba(0,0,0,0.28)] border border-[#FFFFFF]/15 text-[13px] font-medium max-w-[92vw]">
+        <button
+          type="button"
+          onClick={() => setCartDrawerOpen(true)}
+          className="pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#141414]/95 backdrop-blur-md text-[#FFFFFF] shadow-[0_12px_32px_rgba(0,0,0,0.28)] border border-[#FFFFFF]/12 text-[13px] font-medium max-w-[92vw] text-left cursor-pointer"
+        >
           <CheckCircle2 size={16} strokeWidth={2.2} className="text-[#16A34A] shrink-0" />
-          <span className="truncate">{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => setCartDrawerOpen(true)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF]/15 hover:bg-[#FFFFFF]/25 text-[11.5px] font-semibold shrink-0 cursor-pointer transition-colors"
-          >
-            <ShoppingBag size={12} strokeWidth={1.75} />
-            <span>Открыть</span>
-          </button>
-        </div>
+          <span className="leading-snug line-clamp-2">{toastMessage}</span>
+        </button>
       )}
     </div>
   );
