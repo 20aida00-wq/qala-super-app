@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
+import { AnimatedNumber } from './AnimatedNumber';
 import { EmptyState } from './EmptyState';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -525,7 +526,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     >
                                       <Minus size={14} strokeWidth={2} />
                                     </button>
-                                    <span className="text-[13.5px] font-bold">{plainItem.quantity}</span>
+                                    <AnimatedNumber value={plainItem.quantity} className="text-[13.5px] font-bold" />
                                     <button
                                       type="button"
                                       onClick={() => updateItemQuantity(store.slug, plainKey, 1)}
@@ -549,7 +550,15 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     <Plus size={14} strokeWidth={1.75} />
                                     <span>
                                       {t.addToCart}
-                                      {totalQtyOfProduct > 0 ? ` (${totalQtyOfProduct})` : ''}
+                                      {totalQtyOfProduct > 0 ? (
+                                        <>
+                                          {' ('}
+                                          <AnimatedNumber value={totalQtyOfProduct} />
+                                          {')'}
+                                        </>
+                                      ) : (
+                                        ''
+                                      )}
                                     </span>
                                   </button>
                                 )}
@@ -586,10 +595,12 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 <span className="flex items-center gap-2">
                   <ShoppingBag size={18} strokeWidth={1.6} />
                   <span>
-                    {t.cart} ({storeBucketCount})
+                    {t.cart} (<AnimatedNumber value={storeBucketCount} />)
                   </span>
                 </span>
-                <span>{formatTenge(storeBucketTotal)} →</span>
+                <span>
+                  <AnimatedNumber value={storeBucketTotal} format={formatTenge} /> →
+                </span>
               </button>
             </div>
           )}

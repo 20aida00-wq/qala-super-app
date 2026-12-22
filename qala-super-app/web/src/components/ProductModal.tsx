@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Minus, Plus, Check } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
+import { AnimatedNumber } from './AnimatedNumber';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Lang, Product } from '@/lib/types';
@@ -420,9 +421,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 >
                   <Minus size={16} strokeWidth={1.75} />
                 </button>
-                <span className="w-8 text-center text-[15px] font-bold text-[#141414]">
-                  {quantity}
-                </span>
+                <AnimatedNumber value={quantity} className="w-8 text-center text-[15px] font-bold text-[#141414]" />
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
@@ -461,15 +460,21 @@ export function ProductModal({ lang }: { lang: Lang }) {
                   : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
               }`}
             >
-              {!product.inStock
-                ? t.outOfStock
-                : !store.isOpen
-                ? `${t.closedBadge}`
-                : !allRequiredSelected
-                ? lang === 'kz'
-                  ? `Міндетті таңдау (${missingRequired.length})`
-                  : `Выберите опции (${missingRequired.length})`
-                : `${t.addToCart} • ${formatTenge(unitPrice * quantity)}`}
+              {!product.inStock ? (
+                t.outOfStock
+              ) : !store.isOpen ? (
+                `${t.closedBadge}`
+              ) : !allRequiredSelected ? (
+                lang === 'kz' ? (
+                  `Міндетті таңдау (${missingRequired.length})`
+                ) : (
+                  `Выберите опции (${missingRequired.length})`
+                )
+              ) : (
+                <>
+                  {t.addToCart} • <AnimatedNumber value={unitPrice * quantity} format={formatTenge} />
+                </>
+              )}
             </button>
           </div>
         </div>
