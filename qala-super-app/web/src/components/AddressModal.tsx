@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Check, AlertTriangle } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
@@ -32,6 +32,11 @@ export function AddressModal({ lang }: { lang: Lang }) {
   const [inZone, setInZone] = useState(address.inZone);
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [resolvingAddress, setResolvingAddress] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const touchStartY = useRef<number | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const canDragRef = useRef(false);
 
   useEffect(() => {
     if (!isAddressModalOpen) return;
@@ -138,21 +143,66 @@ export function AddressModal({ lang }: { lang: Lang }) {
   return (
     <AnimatedOverlay
       open={isAddressModalOpen}
-      onClose={() => setAddressModalOpen(false)}
+      onClose={() => {
+        setDragY(0);
+        setDragging(false);
+        setAddressModalOpen(false);
+      }}
       variant="modal"
       zIndexClass="z-[90]"
       ariaLabelledBy="address-modal-title"
     >
       {(visible) => (
         <div
+          onTouchStart={(e) => {
+            if (window.innerWidth >= 768) return;
+            const atTop = (scrollRef.current?.scrollTop ?? 0) <= 2;
+            canDragRef.current = atTop;
+            if (atTop) {
+              touchStartY.current = e.touches[0].clientY;
+            }
+          }}
+          onTouchMove={(e) => {
+            if (!canDragRef.current || touchStartY.current === null) return;
+            const dy = e.touches[0].clientY - touchStartY.current;
+            if (dy > 6) {
+              setDragging(true);
+              setDragY(dy);
+            }
+          }}
+          onTouchEnd={() => {
+            if (!canDragRef.current) return;
+            setDragging(false);
+            if (dragY > 85) {
+              setDragY(0);
+              setAddressModalOpen(false);
+            } else {
+              setDragY(0);
+            }
+            touchStartY.current = null;
+            canDragRef.current = false;
+          }}
+          style={
+            visible && dragY > 0
+              ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
+              : undefined
+          }
           className={`bg-[#FAF8F5] w-full md:max-w-[600px] rounded-t-[24px] md:rounded-[18px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.94] opacity-0'
           }`}
         >
-          {/* Header */}
-          <div className="px-5 pt-2.5 pb-4 md:pt-4 border-b border-[#E5DFD7]">
+          {/* Header (swipe-down handle) */}
+          <div
+            onTouchStart={(e) => {
+              if (window.innerWidth >= 768) return;
+              e.stopPropagation();
+              canDragRef.current = true;
+              touchStartY.current = e.touches[0].clientY;
+            }}
+            className="px-5 pt-2.5 pb-4 md:pt-4 border-b border-[#E5DFD7]"
+          >
             <div className="md:hidden w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto mb-2.5" />
             <div className="flex items-center justify-between">
               <div>
@@ -174,7 +224,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="p-5 overflow-y-auto space-y-4">
+          <div ref={scrollRef} className="p-5 overflow-y-auto space-y-4">
             {/* Real Interactive Monochrome Street Map of Abay */}
             <QalaRealMap
               mode="picker"

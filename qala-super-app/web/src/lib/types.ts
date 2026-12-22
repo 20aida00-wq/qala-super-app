@@ -127,6 +127,7 @@ export interface CartLineItem {
   image: string;
   selectedModifiersRu: string[];
   selectedModifiersKz: string[];
+  comment?: string;
 }
 
 export interface StoreCartBucket {

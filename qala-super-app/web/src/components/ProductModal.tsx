@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { X, Minus, Plus, Check } from 'lucide-react';
+import { X, Minus, Plus, Check, Heart } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { AnimatedNumber } from './AnimatedNumber';
@@ -11,7 +11,14 @@ import type { Lang, Product } from '@/lib/types';
 
 export function ProductModal({ lang }: { lang: Lang }) {
   const t = getDict(lang);
-  const { productModal, closeProductModal, addToCart, fetchStoreDetailCached } = useQala();
+  const {
+    productModal,
+    closeProductModal,
+    addToCart,
+    fetchStoreDetailCached,
+    favoriteProductIds,
+    toggleFavoriteProduct,
+  } = useQala();
 
   const [quantity, setQuantity] = useState(1);
   const [radioChoices, setRadioChoices] = useState<Record<string, string>>({});
@@ -22,6 +29,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
   const [dragging, setDragging] = useState(false);
   const [shakeMissing, setShakeMissing] = useState(false);
   const [hasStartedChoosing, setHasStartedChoosing] = useState(false);
+  const [dishComment, setDishComment] = useState('');
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
@@ -39,6 +47,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
       setDragging(false);
       setShakeMissing(false);
       setHasStartedChoosing(false);
+      setDishComment('');
       setRadioChoices({});
       setCheckboxChoices({});
     });
@@ -219,6 +228,22 @@ export function ProductModal({ lang }: { lang: Lang }) {
             />
             <button
               type="button"
+              onClick={() => toggleFavoriteProduct(product.id)}
+              className="absolute top-3.5 right-14 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#E5DFD7]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer transition-transform active:scale-90"
+              aria-label={t.favorites}
+            >
+              <Heart
+                size={18}
+                strokeWidth={1.9}
+                className={
+                  favoriteProductIds.includes(product.id)
+                    ? 'fill-[#DC2626] text-[#DC2626]'
+                    : 'text-[#141414]'
+                }
+              />
+            </button>
+            <button
+              type="button"
               onClick={closeProductModal}
               className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#E5DFD7]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer transition-transform active:scale-90"
               aria-label="Close"
@@ -333,6 +358,51 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 </div>
               );
             })}
+
+            {/* Dish Comment ("Без лука", "Поострее", "Меньше льда") */}
+            <div className="pt-3 border-t border-[#E5DFD7] space-y-2">
+              <label
+                htmlFor="product-dish-comment"
+                className="block text-[13.5px] font-semibold text-[#141414]"
+              >
+                {lang === 'kz' ? 'Тағамға пікір' : 'Комментарий к блюду'}
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {(lang === 'kz'
+                  ? ['Пиязсыз', 'Ащырақ', 'Мұзсыз', 'Соуссыз']
+                  : ['Без лука', 'Поострее', 'Меньше льда', 'Без соуса']
+                ).map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() =>
+                      setDishComment((prev) =>
+                        prev.includes(preset)
+                          ? prev
+                          : prev.trim()
+                          ? `${prev.trim()}, ${preset}`
+                          : preset
+                      )
+                    }
+                    className="px-2.5 py-1 rounded-full bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[11.5px] font-medium text-[#141414] cursor-pointer transition-colors"
+                  >
+                    + {preset}
+                  </button>
+                ))}
+              </div>
+              <input
+                id="product-dish-comment"
+                type="text"
+                value={dishComment}
+                onChange={(e) => setDishComment(e.target.value)}
+                placeholder={
+                  lang === 'kz'
+                    ? 'Мысалы: пияз қоспаңыз...'
+                    : 'Например: без лука, нарезать на 8 кусков...'
+                }
+                className="qala-input text-[13.5px]"
+              />
+            </div>
 
             {/* Upsell Block ("С этим берут") per TZ Section 6 */}
             {upsells.length > 0 && (
@@ -464,7 +534,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                     ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   return;
                 }
-                addToCart(store, product, quantity, unitPrice, modsRu, modsKz);
+                addToCart(store, product, quantity, unitPrice, modsRu, modsKz, dishComment);
                 closeProductModal();
               }}
               className={`qala-press flex-1 h-12 px-5 text-[15px] rounded-[13px] font-semibold transition-all cursor-pointer ${

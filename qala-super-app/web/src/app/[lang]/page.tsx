@@ -51,6 +51,7 @@ export default function HomePage() {
   }, []);
 
   const quickTags = [
+    { id: 'open_now', label: lang === 'kz' ? 'Қазір ашық' : 'Работают сейчас', isLive: true },
     { id: 'pizza', label: t.tags.pizza },
     { id: 'breakfast', label: t.tags.breakfast },
     { id: 'coffee', label: t.tags.coffee },
@@ -212,9 +213,12 @@ export default function HomePage() {
   const pharmacyCat = catBySlug('pharmacy');
   const petsCat = catBySlug('pets');
 
-  const filteredStores = activeTag
-    ? stores.filter((s) => s.tags.includes(activeTag))
-    : stores;
+  const filteredStores =
+    activeTag === 'open_now'
+      ? stores.filter((s) => s.isOpen)
+      : activeTag
+      ? stores.filter((s) => s.tags.includes(activeTag))
+      : stores;
 
   const mainBanner = banners[0];
 
@@ -245,11 +249,14 @@ export default function HomePage() {
                 key={tag.id}
                 type="button"
                 onClick={() => setActiveTag((prev) => (prev === tag.id ? '' : tag.id))}
-                className={`qala-chip px-3 py-1.5 md:px-3.5 md:py-2 text-[12.5px] md:text-[13.5px] shrink-0 ${
+                className={`qala-chip px-3 py-1.5 md:px-3.5 md:py-2 text-[12.5px] md:text-[13.5px] shrink-0 inline-flex items-center gap-1.5 ${
                   active ? 'qala-chip-active' : ''
                 }`}
               >
-                {tag.label}
+                {'isLive' in tag && tag.isLive && (
+                  <span className="w-2 h-2 rounded-full bg-[#16A34A] shrink-0" />
+                )}
+                <span>{tag.label}</span>
               </button>
             );
           })}

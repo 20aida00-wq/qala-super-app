@@ -36,6 +36,8 @@ interface QalaContextValue {
   refreshUser: (phoneOverride?: string) => Promise<void>;
   signOut: () => void;
   toggleFavoriteStore: (storeSlug: string) => Promise<void>;
+  favoriteProductIds: string[];
+  toggleFavoriteProduct: (productId: string) => void;
 
   address: DeliveryAddress;
   setAddress: (addr: DeliveryAddress) => void;
@@ -51,7 +53,8 @@ interface QalaContextValue {
     quantity: number,
     unitPrice: number,
     selectedModifiersRu: string[],
-    selectedModifiersKz: string[]
+    selectedModifiersKz: string[],
+    comment?: string
   ) => void;
   updateItemQuantity: (storeSlug: string, itemKey: string, delta: number) => void;
   clearStoreCart: (storeSlug: string) => void;
@@ -125,6 +128,7 @@ const QalaContext = createContext<QalaContextValue | null>(null);
 
 export function QalaProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [favoriteProductIds, setFavoriteProductIds] = useState<string[]>([]);
   const [address, setAddressState] = useState<DeliveryAddress>(DEFAULT_ADDRESS);
   const [carts, setCarts] = useState<Record<string, StoreCartBucket>>({});
   const [hydrated, setHydrated] = useState(false);
@@ -398,6 +402,34 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     [user]
   );
 
+  useEffect(() => {
+    try {
+      const savedFavs = localStorage.getItem('qala_fav_products');
+      if (savedFavs) {
+        const parsed = JSON.parse(savedFavs);
+        if (Array.isArray(parsed)) {
+          Promise.resolve().then(() => setFavoriteProductIds(parsed));
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleFavoriteProduct = useCallback((productId: string) => {
+    setFavoriteProductIds((prev) => {
+      const next = prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId];
+      try {
+        localStorage.setItem('qala_fav_products', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
   const addToCart = useCallback(
     (
       store: ActiveProductModalState['store'],
@@ -405,9 +437,13 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       quantity: number,
       unitPrice: number,
       selectedModifiersRu: string[],
-      selectedModifiersKz: string[]
+      selectedModifiersKz: string[],
+      comment?: string
     ) => {
-      const key = `${product.id}::${selectedModifiersRu.join('|')}`;
+      const cleanComment = (comment || '').trim();
+      const key = cleanComment
+        ? `${product.id}::${selectedModifiersRu.join('|')}::${cleanComment}`
+        : `${product.id}::${selectedModifiersRu.join('|')}`;
       setCarts((prev) => {
         const existingBucket = prev[store.slug] || {
           storeSlug: store.slug,
@@ -444,6 +480,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
               image: product.image,
               selectedModifiersRu,
               selectedModifiersKz,
+              ...(cleanComment ? { comment: cleanComment } : {}),
             },
           ];
         }
@@ -757,6 +794,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       refreshUser,
       signOut,
       toggleFavoriteStore,
+      favoriteProductIds,
+      toggleFavoriteProduct,
       address,
       setAddress,
       carts,
@@ -812,6 +851,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       refreshUser,
       signOut,
       toggleFavoriteStore,
+      favoriteProductIds,
+      toggleFavoriteProduct,
       address,
       setAddress,
       carts,

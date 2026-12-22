@@ -167,6 +167,11 @@ function StoreBucketCard({
                   {mods && mods.length > 0 && (
                     <p className="text-[11.5px] text-[#6F6A63] truncate">{mods.join(', ')}</p>
                   )}
+                  {item.comment && (
+                    <p className="text-[11.5px] italic text-[#6F6A63] truncate">
+                      «{item.comment}»
+                    </p>
+                  )}
                   <p className="text-[13px] font-semibold text-[#141414] mt-0.5">
                     <AnimatedNumber value={item.price * item.quantity} format={formatTenge} />
                   </p>
