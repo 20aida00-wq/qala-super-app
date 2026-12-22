@@ -393,9 +393,21 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                   </div>
                 )}
 
-                {/* Sticky Section Tabs + Search */}
-                <div className="sticky top-0 z-20 -mx-4 px-4 md:-mx-6 md:px-6 py-2.5 bg-[#FAF8F5]/95 backdrop-blur-sm border-b border-[#E5DFD7]/60 space-y-2.5">
-                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                {/* Menu Search (placed above section tabs, scrolls away cleanly) */}
+                <div className="relative flex items-center">
+                  <Search size={17} strokeWidth={1.5} className="absolute left-3.5 text-[#6F6A63]" />
+                  <input
+                    type="text"
+                    value={menuQuery}
+                    onChange={(e) => setMenuQuery(e.target.value)}
+                    placeholder={t.searchInsideStore}
+                    className="w-full h-10 pl-10 pr-4 rounded-[13px] bg-[#F3EFEA] text-[15px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+                  />
+                </div>
+
+                {/* Sticky Section Tabs ONLY — solid #FAF8F5 at -top-px so nothing peeks through above or behind */}
+                <div className="sticky -top-px z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-[9px] pb-2 bg-[#FAF8F5] border-b border-[#E5DFD7]">
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar">
                     {sections.map((sec) => (
                       <button
                         key={sec.title}
@@ -406,7 +418,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                             .getElementById(`sheet-sec-${sec.title}`)
                             ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className={`px-3.5 py-2 rounded-[11px] text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-[11px] text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                           activeSection === sec.title
                             ? 'bg-[#141414] text-[#FFFFFF]'
                             : 'bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414]'
@@ -415,17 +427,6 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                         {sec.title}
                       </button>
                     ))}
-                  </div>
-
-                  <div className="relative flex items-center">
-                    <Search size={17} strokeWidth={1.5} className="absolute left-3.5 text-[#6F6A63]" />
-                    <input
-                      type="text"
-                      value={menuQuery}
-                      onChange={(e) => setMenuQuery(e.target.value)}
-                      placeholder={t.searchInsideStore}
-                      className="w-full h-11 pl-10 pr-4 rounded-[13px] bg-[#F3EFEA] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
-                    />
                   </div>
                 </div>
 
@@ -440,7 +441,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                   />
                 ) : (
                   sections.map((sec) => (
-                    <section key={sec.title} id={`sheet-sec-${sec.title}`} className="space-y-3">
+                    <section key={sec.title} id={`sheet-sec-${sec.title}`} className="space-y-3 scroll-mt-[52px]">
                       <h3 className="text-[18px] md:text-[20px] font-bold text-[#141414]">
                         {sec.title}
                       </h3>
