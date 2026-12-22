@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Gift, Minus, Plus, ShoppingBag, Trash2, Tag, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { EmptyState } from './EmptyState';
+import { AnimatedNumber } from './AnimatedNumber';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Lang, Product, Store, StoreCartBucket } from '@/lib/types';
@@ -167,7 +168,7 @@ function StoreBucketCard({
                     <p className="text-[11.5px] text-[#6F6A63] truncate">{mods.join(', ')}</p>
                   )}
                   <p className="text-[13px] font-semibold text-[#141414] mt-0.5">
-                    {formatTenge(item.price * item.quantity)}
+                    <AnimatedNumber value={item.price * item.quantity} format={formatTenge} />
                   </p>
                 </div>
               </div>
@@ -180,9 +181,7 @@ function StoreBucketCard({
                 >
                   <Minus size={14} strokeWidth={1.75} />
                 </button>
-                <span className="w-6 text-center text-[13px] font-bold text-[#141414]">
-                  {item.quantity}
-                </span>
+                <AnimatedNumber value={item.quantity} className="w-6 text-center text-[13px] font-bold text-[#141414]" />
                 <button
                   type="button"
                   onClick={() => updateItemQuantity(bucket.storeSlug, item.key, 1)}
