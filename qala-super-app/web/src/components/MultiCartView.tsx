@@ -20,7 +20,7 @@ function StoreBucketCard({
   onCheckoutClick: (storeSlug: string) => void;
 }) {
   const t = getDict(lang);
-  const { user, addToCart, updateItemQuantity, clearStoreCart, setStorePromo, fetchStoreDetailCached } = useQala();
+  const { addToCart, updateItemQuantity, clearStoreCart, setStorePromo, fetchStoreDetailCached } = useQala();
 
   const [promoInput, setPromoInput] = useState(bucket.promoCode || '');
   const [promoError, setPromoError] = useState('');
@@ -50,17 +50,10 @@ function StoreBucketCard({
   }, [storeDetail, bucket.items]);
 
   const subtotal = bucket.items.reduce((s, item) => s + item.price * item.quantity, 0);
-  const qalaPlusActive = Boolean(user?.qalaPlusActive);
-  const freeThreshold = bucket.freeDeliveryFrom || 4000;
-  const progressPct = qalaPlusActive
-    ? 100
-    : Math.min(100, Math.round((subtotal / freeThreshold) * 100));
-  const remainingForFree = Math.max(0, freeThreshold - subtotal);
+  const progressPct = 100;
+  const remainingForFree = 0;
 
-  const effectiveDeliveryFee =
-    qalaPlusActive || bucket.promoFreeDelivery || subtotal >= freeThreshold
-      ? 0
-      : bucket.deliveryFee;
+  const effectiveDeliveryFee = 0;
   const discount = bucket.promoDiscount || 0;
   const remainingForMinOrder = Math.max(0, bucket.minOrder - subtotal);
 
@@ -132,10 +125,10 @@ function StoreBucketCard({
         <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#141414]">
           <Gift size={16} strokeWidth={1.6} className="shrink-0 text-[#141414]" />
           <span>
-            {qalaPlusActive
-              ? t.qalaPlusFreeDelivery
-              : remainingForFree === 0
-              ? t.freeDeliveryUnlocked
+            {remainingForFree === 0
+              ? lang === 'kz'
+                ? 'Абай қ. бойынша тегін жеткізу • 0 ₸'
+                : 'Бесплатная доставка по г. Абай • 0 ₸'
               : t.addMoreForFreeDelivery.replace('{amount}', formatTenge(remainingForFree))}
           </span>
         </div>

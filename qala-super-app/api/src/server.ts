@@ -924,9 +924,7 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
   const qalaPlusActive = userRow ? Boolean(userRow.qala_plus_active) : false;
   const userName = body.userName || (userRow?.full_name as string) || 'Клиент QALA';
 
-  const baseStoreFee = Number(storeRow.delivery_fee);
-  const freeThreshold = Number(storeRow.free_delivery_from);
-  let deliveryFee = qalaPlusActive || subtotal >= freeThreshold ? 0 : baseStoreFee;
+  let deliveryFee = 0;
 
   let discount = 0;
   const promoCode = String(body.promoCode || '').trim().toUpperCase();
@@ -946,7 +944,7 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     }
   }
 
-  const serviceFee = 190;
+  const serviceFee = 0;
   let bonusUsed = 0;
   if (body.useBonuses && userRow) {
     const available = Number(userRow.bonus_balance);
