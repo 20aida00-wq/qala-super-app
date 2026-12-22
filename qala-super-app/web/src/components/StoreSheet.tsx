@@ -410,7 +410,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 </div>
 
                 {/* Sticky Section Tabs ONLY — solid #FAF8F5 at -top-px so nothing peeks through above or behind */}
-                <div className="sticky -top-px z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-[9px] pb-2 bg-[#FAF8F5] border-b border-[#E5DFD7]">
+                <div className="!mt-2 sticky -top-px z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1.5 pb-1.5 bg-[#FAF8F5] border-b border-[#E5DFD7]">
                   <div className="flex gap-2 overflow-x-auto no-scrollbar">
                     {sections.map((sec) => (
                       <button
