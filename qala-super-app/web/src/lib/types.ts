@@ -19,6 +19,8 @@ export interface StoreLegalInfo {
   ownerName?: string;
   ownerPhone?: string;
   legalAddress?: string;
+  offerAcceptedAt?: string;
+  offerVersion?: string;
 }
 
 export interface Store {
