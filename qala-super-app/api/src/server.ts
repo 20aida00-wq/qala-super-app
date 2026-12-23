@@ -156,6 +156,7 @@ function mapProduct(row: Record<string, unknown>) {
     inStock: Boolean(row.in_stock),
     isPopular: Boolean(row.is_popular),
     moderationStatus: (row.moderation_status as string) || 'approved',
+    dailyLimit: row.daily_limit !== null && row.daily_limit !== undefined ? Number(row.daily_limit) : null,
     modifiers: JSON.parse((row.modifiers_json as string) || '[]'),
   };
 }
@@ -213,6 +214,7 @@ function mapOrder(row: Record<string, unknown>) {
     ratingReasons: JSON.parse((row.rating_reasons_json as string) || '[]'),
     ratingComment: (row.rating_comment as string) || '',
     proofPhoto: (row.proof_photo as string) || '',
+    fulfillmentType: ((row.fulfillment_type as string) || 'delivery') as 'delivery' | 'pickup',
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };
@@ -964,9 +966,45 @@ app.get('/api/v1/orders/:id', (req: Request, res: Response) => {
   res.json(mapOrder(row));
 });
 
+function getCashCancelledCount14d(phone: string): number {
+  const cutoff = new Date(Date.now() - 14 * 86400000).toISOString();
+  const row = db
+    .prepare(
+      "SELECT COUNT(*) as cnt FROM orders WHERE user_phone = ? AND payment_method = 'cash' AND status = 'cancelled' AND created_at >= ?"
+    )
+    .get(phone, cutoff) as { cnt: number };
+  return Number(row?.cnt || 0);
+}
+
+app.get('/api/v1/users/cash-eligibility', (req: Request, res: Response) => {
+  const phone = normalizePhone(String(req.query.phone || ''));
+  if (!phone) {
+    res.json({ cashAllowed: true, cancelledCashCount: 0 });
+    return;
+  }
+  const cnt = getCashCancelledCount14d(phone);
+  res.json({
+    cashAllowed: cnt < 2,
+    cancelledCashCount: cnt,
+    reasonRu:
+      cnt >= 2
+        ? 'Оплата наличными временно отключена из-за частых отмен. Доступна предоплата Kaspi или картой.'
+        : '',
+  });
+});
+
 app.post('/api/v1/orders', (req: Request, res: Response) => {
   const body = req.body || {};
   const userPhone = normalizePhone(body.userPhone || '+77015550142');
+  const fulfillmentType: 'delivery' | 'pickup' = body.fulfillmentType === 'pickup' ? 'pickup' : 'delivery';
+
+  if (body.paymentMethod === 'cash' && getCashCancelledCount14d(userPhone) >= 2) {
+    res.status(400).json({
+      error: 'Оплата наличными временно недоступна (2+ отмен за 14 дней). Выберите Kaspi или карту.',
+    });
+    return;
+  }
+
   const storeRow = db.prepare('SELECT * FROM stores WHERE slug = ?').get(String(body.storeSlug || '')) as
     | Record<string, unknown>
     | undefined;
@@ -997,7 +1035,8 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
 
   const baseStoreFee = Number(storeRow.delivery_fee);
   const freeThreshold = Number(storeRow.free_delivery_from);
-  let deliveryFee = qalaPlusActive || subtotal >= freeThreshold ? 0 : baseStoreFee;
+  let deliveryFee =
+    fulfillmentType === 'pickup' || qalaPlusActive || subtotal >= freeThreshold ? 0 : baseStoreFee;
 
   let discount = 0;
   const promoCode = String(body.promoCode || '').trim().toUpperCase();
@@ -1062,8 +1101,8 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
       address_json, leave_at_door, delivery_time_slot, courier_comment, cutlery_count,
       courier_id, courier_name, courier_phone, courier_transport,
       courier_lat, courier_lng, store_lat, store_lng, client_lat, client_lng,
-      eta_minutes, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      eta_minutes, fulfillment_type, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     orderNumber,
@@ -1095,9 +1134,31 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     clientLat,
     clientLng,
     Number(storeRow.eta_max || 25),
+    fulfillmentType,
     now,
     now
   );
+
+  // Decrement daily portion limit & auto-stop if 0
+  for (const it of items as Array<{ productId?: string; quantity?: number }>) {
+    if (!it.productId) continue;
+    const pRow = db.prepare('SELECT * FROM products WHERE id = ?').get(String(it.productId)) as
+      | Record<string, unknown>
+      | undefined;
+    if (pRow && pRow.daily_limit !== null && pRow.daily_limit !== undefined) {
+      const nextLimit = Math.max(0, Number(pRow.daily_limit) - Number(it.quantity || 1));
+      const nextInStock = nextLimit === 0 ? 0 : Number(pRow.in_stock);
+      db.prepare('UPDATE products SET daily_limit = ?, in_stock = ? WHERE id = ?').run(
+        nextLimit,
+        nextInStock,
+        String(it.productId)
+      );
+      const updatedProd = mapProduct(
+        db.prepare('SELECT * FROM products WHERE id = ?').get(String(it.productId)) as Record<string, unknown>
+      );
+      broadcastEvent('product.updated', updatedProd);
+    }
+  }
 
   const createdRow = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>;
   const createdOrder = mapOrder(createdRow);
@@ -1362,10 +1423,18 @@ app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
     req.body?.modifiers !== undefined
       ? JSON.stringify(req.body.modifiers)
       : (row.modifiers_json as string);
+  const dailyLimit =
+    req.body?.dailyLimit !== undefined
+      ? req.body.dailyLimit === null || req.body.dailyLimit === ''
+        ? null
+        : Math.max(0, Number(req.body.dailyLimit))
+      : row.daily_limit !== null && row.daily_limit !== undefined
+      ? Number(row.daily_limit)
+      : null;
 
   db.prepare(
-    'UPDATE products SET in_stock = ?, price = ?, old_price = ?, name_ru = ?, name_kz = ?, modifiers_json = ? WHERE id = ?'
-  ).run(inStock, price, oldPrice, nameRu, nameKz, modifiersJson, id);
+    'UPDATE products SET in_stock = ?, price = ?, old_price = ?, name_ru = ?, name_kz = ?, modifiers_json = ?, daily_limit = ? WHERE id = ?'
+  ).run(inStock, price, oldPrice, nameRu, nameKz, modifiersJson, dailyLimit, id);
   const updated = mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>);
   broadcastEvent('product.updated', updated);
   res.json(updated);
@@ -1402,8 +1471,13 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
 
 // ==================== COURIER MODULE ====================
 
-app.get('/api/v1/courier/summary', (_req: Request, res: Response) => {
-  const allOrders = (db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[]).map(mapOrder);
+app.get('/api/v1/courier/summary', (req: Request, res: Response) => {
+  const storeSlug = String(req.query?.storeSlug || '').trim();
+  const allOrders = (db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[])
+    .map(mapOrder)
+    .filter((o) => o.fulfillmentType !== 'pickup')
+    .filter((o) => !storeSlug || o.storeSlug === storeSlug);
+
   const available = allOrders
     .filter((o) => (o.status === 'cooking' || o.status === 'created') && !o.courierId)
     .map(maskOrderForCourier);
@@ -1421,9 +1495,9 @@ app.get('/api/v1/courier/summary', (_req: Request, res: Response) => {
   res.json({
     courierProfile: {
       id: 'cour-1',
-      name: 'Дамир Ахметов',
+      name: 'Курьер заведения',
       phone: '+7 707 812 34 56',
-      transport: 'Электровелосипед QALA #07',
+      transport: 'Авто / Байк заведения',
       rating: 4.96,
       city: 'Абай',
     },
@@ -1522,6 +1596,27 @@ app.post('/api/v1/courier/sos', (req: Request, res: Response) => {
     `[SOS курьера] ${String(reason)}`,
     now
   );
+  const created = db.prepare('SELECT * FROM leads WHERE id = ?').get(id);
+  broadcastEvent('lead.created', created);
+  res.status(201).json(created);
+});
+
+app.post('/api/v1/partner/anti-sleep-alert', (req: Request, res: Response) => {
+  const { storeName = 'Заведение', storeSlug = '', orderNumber = '', minutes = 5 } = req.body || {};
+  const tag = `[Анти-сон] Заказ ${String(orderNumber)} не принят уже ${Number(minutes)} мин`;
+  const existing = db
+    .prepare("SELECT id FROM leads WHERE lead_type = 'partner_support' AND extra = ? AND comment LIKE ?")
+    .get(String(storeSlug || storeName), `%${String(orderNumber)}%`) as { id: string } | undefined;
+  if (existing) {
+    res.json({ ok: true, id: existing.id, deduplicated: true });
+    return;
+  }
+  const id = 'sleep-' + crypto.randomUUID().slice(0, 8);
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO leads (id, lead_type, name, phone, city, extra, comment, status, created_at)
+    VALUES (?, 'partner_support', ?, 'Авто-мониторинг', 'Абай', ?, ?, 'new', ?)
+  `).run(id, String(storeName), String(storeSlug || storeName), tag, now);
   const created = db.prepare('SELECT * FROM leads WHERE id = ?').get(id);
   broadcastEvent('lead.created', created);
   res.status(201).json(created);

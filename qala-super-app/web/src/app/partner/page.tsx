@@ -314,6 +314,48 @@ function PartnerCabinetPageInner() {
     return () => clearInterval(interval);
   }, [selectedSlug, loadStoreAndOrders]);
 
+  // Anti-sleep monitor: 3 min -> chime + owner Telegram; 5 min -> Super Admin alert
+  const antiSleep3Ref = useRef<Set<string>>(new Set());
+  const antiSleep5Ref = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const t = setInterval(() => {
+      const now = Date.now();
+      setLiveNow(now);
+      for (const ord of orders) {
+        if (ord.status !== 'created') continue;
+        const mins = Math.floor((now - new Date(ord.createdAt).getTime()) / 60000);
+        if (mins >= 3 && !antiSleep3Ref.current.has(ord.id)) {
+          antiSleep3Ref.current.add(ord.id);
+          if (soundEnabled) playPartnerChime();
+          if (tgBotToken.trim() && tgChatId.trim() && tgNotifyAlerts) {
+            fetch(`https://api.telegram.org/bot${tgBotToken.trim()}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                chat_id: tgChatId.trim(),
+                text: `⚠ Анти-сон QALA: заказ ${ord.orderNumber} (${formatTenge(ord.total)}) ждёт на кассе «${storeDetail?.nameRu || selectedSlug}» уже ${mins} мин!`,
+              }),
+            }).catch(() => {});
+          }
+        }
+        if (mins >= 5 && !antiSleep5Ref.current.has(ord.id)) {
+          antiSleep5Ref.current.add(ord.id);
+          fetch('/api/v1/partner/anti-sleep-alert', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              storeName: storeDetail?.nameRu || selectedSlug,
+              storeSlug: selectedSlug,
+              orderNumber: ord.orderNumber,
+              minutes: mins,
+            }),
+          }).catch(() => {});
+        }
+      }
+    }, 15000);
+    return () => clearInterval(t);
+  }, [orders, soundEnabled, tgBotToken, tgChatId, tgNotifyAlerts, storeDetail?.nameRu, selectedSlug]);
+
   // Auto-reopen store when temporary pause expires
   useEffect(() => {
     if (!pauseUntil) return;
@@ -1625,35 +1667,126 @@ function PartnerCabinetPageInner() {
               </div>
             </div>
 
-            {/* Period KPI Strip */}
+            {/* Period KPI Strip (Green = Good, Red = Needs Attention) */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-              <div className="qala-card p-4">
+              <div
+                className={`qala-card p-4 border ${
+                  crmGrossSales > 0
+                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
+                    : '!bg-[#FFFFFF] !border-[#E5DFD7]'
+                }`}
+              >
                 <span className="text-[12px] text-[#6F6A63]">Выручка за период</span>
-                <p className="text-[20px] font-extrabold text-[#141414] mt-1">{formatTenge(crmGrossSales)}</p>
+                <p
+                  className={`text-[20px] font-extrabold mt-1 ${
+                    crmGrossSales > 0 ? 'text-[#15803D]' : 'text-[#141414]'
+                  }`}
+                >
+                  {formatTenge(crmGrossSales)}
+                </p>
                 <p className="text-[11.5px] text-[#6F6A63] mt-0.5">{crmCompletedOrders.length} заказов</p>
               </div>
-              <div className="qala-card p-4">
+              <div
+                className={`qala-card p-4 border ${
+                  crmCompletedOrders.length === 0
+                    ? '!bg-[#FFFFFF] !border-[#E5DFD7]'
+                    : crmAvgCheck >= 2500
+                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
+                    : '!bg-[#FEF2F2] !border-[#FECACA]'
+                }`}
+              >
                 <span className="text-[12px] text-[#6F6A63]">Средний чек</span>
-                <p className="text-[20px] font-extrabold text-[#141414] mt-1">{formatTenge(crmAvgCheck)}</p>
-                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">Без отмен</p>
+                <p
+                  className={`text-[20px] font-extrabold mt-1 ${
+                    crmCompletedOrders.length === 0
+                      ? 'text-[#141414]'
+                      : crmAvgCheck >= 2500
+                      ? 'text-[#15803D]'
+                      : 'text-[#DC2626]'
+                  }`}
+                >
+                  {formatTenge(crmAvgCheck)}
+                </p>
+                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                  {crmCompletedOrders.length === 0 ? 'Нет данных' : crmAvgCheck >= 2500 ? 'Хороший чек ✓' : 'Ниже цели'}
+                </p>
               </div>
-              <div className="qala-card p-4">
+              <div
+                className={`qala-card p-4 border ${
+                  crmCompletedOrders.length === 0
+                    ? '!bg-[#FFFFFF] !border-[#E5DFD7]'
+                    : crmRetentionPct >= 20
+                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
+                    : '!bg-[#FEF2F2] !border-[#FECACA]'
+                }`}
+              >
                 <span className="text-[12px] text-[#6F6A63]">Повторные заказы</span>
-                <p className="text-[20px] font-extrabold text-[#141414] mt-1">{crmRetentionPct}%</p>
-                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">Анонимный индекс</p>
+                <p
+                  className={`text-[20px] font-extrabold mt-1 ${
+                    crmCompletedOrders.length === 0
+                      ? 'text-[#141414]'
+                      : crmRetentionPct >= 20
+                      ? 'text-[#15803D]'
+                      : 'text-[#DC2626]'
+                  }`}
+                >
+                  {crmRetentionPct}%
+                </p>
+                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                  {crmRetentionPct >= 20 ? 'Высокая лояльность ✓' : 'Нужен возврат'}
+                </p>
               </div>
-              <div className="qala-card p-4">
+              <div
+                className={`qala-card p-4 border ${
+                  crmRatedOrders.length === 0
+                    ? '!bg-[#FFFFFF] !border-[#E5DFD7]'
+                    : Number(crmAvgRating || 0) >= 4.5
+                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
+                    : '!bg-[#FEF2F2] !border-[#FECACA]'
+                }`}
+              >
                 <span className="text-[12px] text-[#6F6A63]">Средняя оценка</span>
-                <p className="text-[20px] font-extrabold text-[#141414] mt-1 flex items-center gap-1">
-                  <Star size={17} className="fill-[#141414] text-[#141414]" />
+                <p
+                  className={`text-[20px] font-extrabold mt-1 flex items-center gap-1 ${
+                    crmRatedOrders.length === 0
+                      ? 'text-[#141414]'
+                      : Number(crmAvgRating || 0) >= 4.5
+                      ? 'text-[#15803D]'
+                      : 'text-[#DC2626]'
+                  }`}
+                >
+                  <Star
+                    size={17}
+                    className={
+                      crmRatedOrders.length === 0
+                        ? 'fill-[#141414] text-[#141414]'
+                        : Number(crmAvgRating || 0) >= 4.5
+                        ? 'fill-[#16A34A] text-[#16A34A]'
+                        : 'fill-[#DC2626] text-[#DC2626]'
+                    }
+                  />
                   <span>{crmAvgRating || '—'}</span>
                 </p>
                 <p className="text-[11.5px] text-[#6F6A63] mt-0.5">{crmRatedOrders.length} отзывов</p>
               </div>
-              <div className="qala-card p-4">
+              <div
+                className={`qala-card p-4 border ${
+                  crmCancelRate <= 3
+                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
+                    : '!bg-[#FEF2F2] !border-[#FECACA]'
+                }`}
+              >
                 <span className="text-[12px] text-[#6F6A63]">Отмены</span>
-                <p className="text-[20px] font-extrabold text-[#141414] mt-1">{crmCancelRate}%</p>
-                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">{crmCancelledCount} отменённых</p>
+                <p
+                  className={`text-[20px] font-extrabold mt-1 ${
+                    crmCancelRate <= 3 ? 'text-[#15803D]' : 'text-[#DC2626]'
+                  }`}
+                >
+                  {crmCancelRate}%
+                </p>
+                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                  {crmCancelRate <= 3 ? `${crmCancelledCount} отмен (норма ✓)` : `${crmCancelledCount} отмен (много!)`}
+                </p>
               </div>
             </div>
 
@@ -1978,13 +2111,31 @@ function PartnerCabinetPageInner() {
                 return visibleOrders.map((ord) => {
                 const chosenPrep = orderPrepMins[ord.id] || 15;
                 const photoUrl = orderPhotos[ord.id];
+                const waitMin =
+                  ord.status === 'created'
+                    ? Math.max(0, Math.floor((liveNow - new Date(ord.createdAt).getTime()) / 60000))
+                    : 0;
+                const isAntiSleepWarn = ord.status === 'created' && waitMin >= 3;
+                const isPickup = ord.fulfillmentType === 'pickup';
                 return (
-                  <div key={ord.id} className="qala-card p-5 flex flex-col justify-between gap-4">
+                  <div
+                    key={ord.id}
+                    className={`qala-card p-5 flex flex-col justify-between gap-4 ${
+                      isAntiSleepWarn ? '!border-2 !border-[#DC2626] bg-[#FEF2F2]/40' : ''
+                    }`}
+                  >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[17px] font-extrabold text-[#141414]">
-                          {ord.orderNumber}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[17px] font-extrabold text-[#141414]">
+                            {ord.orderNumber}
+                          </span>
+                          {isPickup && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-bold">
+                              🏃 Самовывоз
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
@@ -2026,15 +2177,27 @@ function PartnerCabinetPageInner() {
                               : ord.status === 'on_the_way'
                               ? 'В пути'
                               : ord.status === 'at_door'
-                              ? 'У двери'
+                              ? isPickup
+                                ? 'Готов к выдаче'
+                                : 'У двери'
                               : ord.status === 'delivered'
-                              ? 'Доставлен'
+                              ? isPickup
+                                ? 'Выдан'
+                                : 'Доставлен'
                               : ord.status === 'cancelled'
                               ? 'Отменён'
                               : ord.status}
                           </span>
                         </div>
                       </div>
+
+                      {isAntiSleepWarn && (
+                        <div className="px-3 py-2 rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-[12px] font-extrabold animate-pulse">
+                          {waitMin >= 5
+                            ? `🚨 Анти-сон: заказ ждёт ${waitMin} мин! Сигнал отправлен в /admin`
+                            : `⚠ Анти-сон: заказ ждёт ${waitMin} мин! Примите на кухне`}
+                        </div>
+                      )}
 
                       {ord.paymentStatus === 'awaiting_verification' && (
                         <div className="p-3 rounded-[12px] bg-[#FFFBEB] border border-[#FDE68A] flex flex-wrap items-center justify-between gap-2">
@@ -2157,13 +2320,33 @@ function PartnerCabinetPageInner() {
                             }}
                           />
                         </label>
-                        <Link
-                          href="/courier"
-                          className="qala-btn-secondary w-full py-2.5 text-[13px] text-center"
-                        >
-                          Готово к выдаче → Модуль курьера
-                        </Link>
+                        {isPickup ? (
+                          <button
+                            type="button"
+                            onClick={() => updateOrderStatus(ord.id, 'at_door', ord.orderNumber)}
+                            className="qala-btn-primary w-full py-2.5 text-[13px]"
+                          >
+                            ✓ Готов к выдаче (самовывоз)
+                          </button>
+                        ) : (
+                          <Link
+                            href={`/courier?store=${encodeURIComponent(selectedSlug)}`}
+                            className="qala-btn-secondary w-full py-2.5 text-[13px] text-center"
+                          >
+                            Готово → Курьеру заведения
+                          </Link>
+                        )}
                       </div>
+                    )}
+
+                    {isPickup && ord.status === 'at_door' && (
+                      <button
+                        type="button"
+                        onClick={() => updateOrderStatus(ord.id, 'delivered', ord.orderNumber)}
+                        className="qala-btn-primary w-full py-2.5 text-[13px]"
+                      >
+                        ✓ Клиент забрал заказ (выдан)
+                      </button>
                     )}
                   </div>
                 );
@@ -2517,6 +2700,62 @@ function PartnerCabinetPageInner() {
                           </button>
                         </div>
                       )}
+
+                      {/* Daily Portion Limit (Auto-Stop) */}
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                        <span className="text-[#6F6A63] font-semibold">Лимит на день:</span>
+                        {p.dailyLimit !== null && p.dailyLimit !== undefined ? (
+                          <span
+                            className={`px-2 py-0.5 rounded-full font-bold ${
+                              p.dailyLimit === 0
+                                ? 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]'
+                                : 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]'
+                            }`}
+                          >
+                            {p.dailyLimit === 0 ? '0 порций (Авто-стоп)' : `Осталось ${p.dailyLimit} порц.`}
+                          </span>
+                        ) : (
+                          <span className="text-[#9A948C]">Без лимита</span>
+                        )}
+                        {[10, 15, 25].map((cnt) => (
+                          <button
+                            key={cnt}
+                            type="button"
+                            onClick={async () => {
+                              await fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ dailyLimit: cnt, inStock: true }),
+                              });
+                              addStaffLog(`Поставил лимит ${cnt} порц. на «${p.nameRu}»`);
+                              await loadStoreAndOrders(selectedSlug);
+                            }}
+                            className={`px-2 py-0.5 rounded-full border font-bold cursor-pointer ${
+                              p.dailyLimit === cnt
+                                ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                                : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                            }`}
+                          >
+                            {cnt}
+                          </button>
+                        ))}
+                        {p.dailyLimit !== null && p.dailyLimit !== undefined && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ dailyLimit: null }),
+                              });
+                              await loadStoreAndOrders(selectedSlug);
+                            }}
+                            className="px-2 py-0.5 rounded-full text-[#6F6A63] hover:text-[#141414] cursor-pointer"
+                          >
+                            ∞
+                          </button>
+                        )}
+                      </div>
 
                       {/* Variant / Modifier Stop-List */}
                       {p.modifiers && p.modifiers.length > 0 && (
@@ -3135,6 +3374,27 @@ function PartnerCabinetPageInner() {
                         const url = `${window.location.origin}/cashier?store=${encodeURIComponent(selectedSlug)}`;
                         navigator.clipboard?.writeText(url);
                         addStaffLog('Скопировал ссылку для кассира', 'owner');
+                      }}
+                      className="qala-btn-secondary px-3 py-1.5 text-[12px] font-bold shrink-0"
+                    >
+                      <Copy size={13} />
+                      <span>Скопировать ссылку</span>
+                    </button>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD7] flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-bold text-[#141414]">Ссылка для курьера вашего заведения</p>
+                      <p className="text-[11.5px] text-[#6F6A63] truncate">
+                        /courier?store={selectedSlug} (видит только заказы вашей точки)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = `${window.location.origin}/courier?store=${encodeURIComponent(selectedSlug)}`;
+                        navigator.clipboard?.writeText(url);
+                        addStaffLog('Скопировал ссылку для курьера заведения', 'owner');
                       }}
                       className="qala-btn-secondary px-3 py-1.5 text-[12px] font-bold shrink-0"
                     >

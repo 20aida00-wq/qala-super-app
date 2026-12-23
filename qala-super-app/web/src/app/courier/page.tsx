@@ -65,6 +65,19 @@ interface CourierSummary {
 
 function CourierModulePageInner() {
   const [summary, setSummary] = useState<CourierSummary | null>(null);
+  const [storesList, setStoresList] = useState<Array<{ slug: string; nameRu: string }>>([]);
+  const [storeSlug, setStoreSlug] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('store') || 'dodo-pizza';
+    }
+    return 'dodo-pizza';
+  });
+  const [lockedByUrl] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return Boolean(new URLSearchParams(window.location.search).get('store'));
+    }
+    return false;
+  });
   const [gpsSentToast, setGpsSentToast] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [onShift, setOnShift] = useState(true);
@@ -75,8 +88,19 @@ function CourierModulePageInner() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const prevAvailableIdsRef = useRef<Set<string> | null>(null);
 
+  useEffect(() => {
+    fetch('/api/v1/stores')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((list) => {
+        if (Array.isArray(list)) {
+          setStoresList(list.map((s) => ({ slug: String(s.slug), nameRu: String(s.nameRu) })));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const loadSummary = useCallback(async () => {
-    const res = await fetch('/api/v1/courier/summary');
+    const res = await fetch(`/api/v1/courier/summary?storeSlug=${encodeURIComponent(storeSlug)}`);
     if (res.ok) {
       const data: CourierSummary = await res.json();
       setSummary(data);
@@ -91,7 +115,7 @@ function CourierModulePageInner() {
       }
       prevAvailableIdsRef.current = nextIds;
     }
-  }, [soundEnabled, onShift]);
+  }, [soundEnabled, onShift, storeSlug]);
 
   useEffect(() => {
     void loadSummary();
@@ -246,6 +270,35 @@ function CourierModulePageInner() {
       </header>
 
       <div className="qala-container max-w-3xl mx-auto py-4 sm:py-6 space-y-4 sm:space-y-5">
+        {/* Store-Bound Courier Bar (all couriers belong to stores) */}
+        <div className="rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[12.5px]">
+            <span className="text-[#6F6A63]">Заведение: </span>
+            <strong className="text-[#141414]">
+              {storesList.find((s) => s.slug === storeSlug)?.nameRu || storeSlug}
+            </strong>
+          </div>
+          {lockedByUrl ? (
+            <span className="px-2.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold">
+              Только заказы этой точки
+            </span>
+          ) : (
+            <select
+              value={storeSlug}
+              onChange={(e) => {
+                prevAvailableIdsRef.current = null;
+                setStoreSlug(e.target.value);
+              }}
+              className="qala-input !py-1.5 !px-3 text-[12.5px] font-bold max-w-[220px]"
+            >
+              {storesList.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.nameRu}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
         {availableCount > 0 && onShift && (
           <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse">
             <div className="flex items-center gap-2.5">
