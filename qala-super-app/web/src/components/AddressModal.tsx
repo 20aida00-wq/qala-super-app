@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Check, AlertTriangle } from 'lucide-react';
+import { X, Check, AlertTriangle, Search } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaRealMap } from './QalaRealMap';
@@ -32,11 +32,29 @@ export function AddressModal({ lang }: { lang: Lang }) {
   const [inZone, setInZone] = useState(address.inZone);
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [resolvingAddress, setResolvingAddress] = useState(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const touchStartY = useRef<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const canDragRef = useRef(false);
+
+  const handleFieldFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+    setIsInputFocused(true);
+    const el = e.currentTarget;
+    setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 180);
+  };
+
+  const handleFieldBlur = () => {
+    if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+    blurTimerRef.current = setTimeout(() => {
+      setIsInputFocused(false);
+    }, 160);
+  };
 
   useEffect(() => {
     if (!isAddressModalOpen) return;
@@ -225,23 +243,25 @@ export function AddressModal({ lang }: { lang: Lang }) {
           </div>
 
           <div ref={scrollRef} className="p-5 overflow-y-auto space-y-4">
-            {/* Real Interactive Monochrome Street Map of Abay */}
-            <QalaRealMap
-              mode="picker"
-              centerLat={coords.lat}
-              centerLng={coords.lng}
-              zoom={15}
-              heightClass="h-[235px]"
-              inZone={inZone}
-              pinLabel={
-                resolvingAddress
-                  ? 'Определяем адрес...'
-                  : inZone
-                  ? `${eta} ${t.deliveryMin}`
-                  : 'Вне зоны'
-              }
-              onCenterChange={handleMapPanSettled}
-            />
+            {/* Real Interactive Monochrome Street Map of Abay (shrinks smoothly when keyboard is open) */}
+            <div className="transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+              <QalaRealMap
+                mode="picker"
+                centerLat={coords.lat}
+                centerLng={coords.lng}
+                zoom={15}
+                heightClass={isInputFocused ? 'h-[112px] transition-all duration-300' : 'h-[235px] transition-all duration-300'}
+                inZone={inZone}
+                pinLabel={
+                  resolvingAddress
+                    ? 'Определяем адрес...'
+                    : inZone
+                    ? `${eta} ${t.deliveryMin}`
+                    : 'Вне зоны'
+                }
+                onCenterChange={handleMapPanSettled}
+              />
+            </div>
 
             {/* Out-of-zone warning inside modal */}
             {!inZone && (
@@ -281,28 +301,36 @@ export function AddressModal({ lang }: { lang: Lang }) {
               </div>
             )}
 
-            {/* Street input + Quick Directory Chips */}
+            {/* Street input with Search loupe + Clear X + Quick Directory Chips */}
             <div className="space-y-2">
               <div className="relative flex items-center">
+                <Search
+                  size={16}
+                  strokeWidth={1.75}
+                  className="absolute left-3.5 text-[#6F6A63] pointer-events-none"
+                />
                 <input
                   id="address-street-input"
                   type="text"
                   value={street}
+                  onFocus={handleFieldFocus}
+                  onBlur={handleFieldBlur}
                   onChange={(e) => {
                     setStreet(e.target.value);
                     void verifyGeocode(e.target.value);
                   }}
                   placeholder="Улица и номер дома (например, пр. Абая, 42)"
-                  className="qala-input pr-9"
+                  className="qala-input pl-10 pr-10"
                 />
                 {street.length > 0 && (
                   <button
                     type="button"
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setStreet('')}
-                    aria-label="Clear address"
-                    className="absolute right-2.5 p-1 text-[#6F6A63] hover:text-[#141414] cursor-pointer"
+                    aria-label="Очистить адрес"
+                    className="absolute right-2.5 w-6 h-6 rounded-full bg-[#E5DFD7]/70 hover:bg-[#E5DFD7] flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
                   >
-                    <X size={15} strokeWidth={1.8} />
+                    <X size={13} strokeWidth={2.2} />
                   </button>
                 )}
               </div>
@@ -337,6 +365,8 @@ export function AddressModal({ lang }: { lang: Lang }) {
               <input
                 type="text"
                 value={apartment}
+                onFocus={handleFieldFocus}
+                onBlur={handleFieldBlur}
                 onChange={(e) => setApartment(e.target.value)}
                 placeholder={t.apartment}
                 className="qala-input text-[13px]"
@@ -344,6 +374,8 @@ export function AddressModal({ lang }: { lang: Lang }) {
               <input
                 type="text"
                 value={entrance}
+                onFocus={handleFieldFocus}
+                onBlur={handleFieldBlur}
                 onChange={(e) => setEntrance(e.target.value)}
                 placeholder={t.entrance}
                 className="qala-input text-[13px]"
@@ -351,6 +383,8 @@ export function AddressModal({ lang }: { lang: Lang }) {
               <input
                 type="text"
                 value={floor}
+                onFocus={handleFieldFocus}
+                onBlur={handleFieldBlur}
                 onChange={(e) => setFloor(e.target.value)}
                 placeholder={t.floor}
                 className="qala-input text-[13px]"
@@ -358,6 +392,8 @@ export function AddressModal({ lang }: { lang: Lang }) {
               <input
                 type="text"
                 value={intercom}
+                onFocus={handleFieldFocus}
+                onBlur={handleFieldBlur}
                 onChange={(e) => setIntercom(e.target.value)}
                 placeholder={t.intercom}
                 className="qala-input text-[13px]"

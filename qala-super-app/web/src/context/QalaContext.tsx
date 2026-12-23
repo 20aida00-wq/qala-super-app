@@ -500,7 +500,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
           // ignore
         }
       }
-      showToast(`Добавлено: ${product.nameRu}`);
+      showToast(`${product.nameRu} в корзине`);
     },
     [showToast]
   );
