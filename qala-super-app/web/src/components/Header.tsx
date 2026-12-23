@@ -176,13 +176,7 @@ export function Header({ lang }: { lang: Lang }) {
             <button
               type="button"
               id="mobile-address-btn"
-              onClick={() => {
-                if (user?.addresses && user.addresses.length > 0) {
-                  setAddrOpen((o) => !o);
-                } else {
-                  setAddressModalOpen(true);
-                }
-              }}
+              onClick={() => setAddressModalOpen(true)}
               className="md:hidden flex flex-col items-start min-w-0 text-left cursor-pointer"
             >
               <img
@@ -473,27 +467,8 @@ export function Header({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* RIGHT: Cart (mobile next to bell) + Notifications Bell + Desktop controls */}
+          {/* RIGHT: Notifications Bell + Desktop controls */}
           <div className="flex items-center gap-1.5 lg:gap-3 shrink-0">
-            {/* Mobile Cart Button next to Notification Bell (TZ Section 2) */}
-            <button
-              type="button"
-              id="mobile-header-cart-btn"
-              aria-label={t.cart}
-              onClick={() => setCartDrawerOpen(true)}
-              className="md:hidden w-10 h-10 rounded-full hover:bg-[#F3EFEA] flex items-center justify-center relative transition-colors cursor-pointer"
-            >
-              <ShoppingBag size={20} strokeWidth={1.6} className="text-[#141414]" />
-              {totalCartCount > 0 && (
-                <span
-                  key={totalCartCount}
-                  className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center qala-cart-bump"
-                >
-                  {totalCartCount}
-                </span>
-              )}
-            </button>
-
             {/* Notification Bell */}
             <div ref={notifRef} className="relative">
               <button
