@@ -13,6 +13,14 @@ export interface Category {
   bentoFeatured: boolean;
 }
 
+export interface StoreLegalInfo {
+  entityName?: string;
+  iinBin?: string;
+  ownerName?: string;
+  ownerPhone?: string;
+  legalAddress?: string;
+}
+
 export interface Store {
   slug: string;
   citySlug: string;
@@ -42,6 +50,7 @@ export interface Store {
   hasDiscount: boolean;
   discountLabelRu: string;
   discountLabelKz: string;
+  legalInfo?: StoreLegalInfo;
   products?: Product[];
 }
 
@@ -77,6 +86,7 @@ export interface Product {
   image: string;
   inStock: boolean;
   isPopular: boolean;
+  moderationStatus?: 'approved' | 'pending' | 'rejected';
   modifiers: ModifierGroup[];
   // Optional enriched fields in live search
   storeNameRu?: string;

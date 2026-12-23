@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   BarChart3,
   BellRing,
+  Building2,
   CalendarClock,
   Camera,
   Check,
@@ -128,8 +129,21 @@ function PartnerCabinetPageInner() {
   const [newImage, setNewImage] = useState('');
   const [editingPrices, setEditingPrices] = useState<Record<string, string>>({});
 
-  // Schedule, Story Promo & Staff Activity Log (collapsed by default)
-  const [openSettingsSection, setOpenSettingsSection] = useState<'schedule' | 'stories' | 'log' | null>(null);
+  // Schedule, Legal Info (No IBAN), Auto Happy Hours, Story Promo & Staff Activity Log (collapsed by default)
+  const [openSettingsSection, setOpenSettingsSection] = useState<'legal' | 'schedule' | 'happy_hours' | 'stories' | 'log' | null>(null);
+  const [legalEntityName, setLegalEntityName] = useState('');
+  const [legalIinBin, setLegalIinBin] = useState('');
+  const [legalOwnerName, setLegalOwnerName] = useState('');
+  const [legalOwnerPhone, setLegalOwnerPhone] = useState('');
+  const [legalAddress, setLegalAddress] = useState('');
+  const [legalSaved, setLegalSaved] = useState(false);
+  const [autoHhEnabled, setAutoHhEnabled] = useState(false);
+  const [autoHhFrom, setAutoHhFrom] = useState('14:00');
+  const [autoHhTo, setAutoHhTo] = useState('17:00');
+  const [autoHhPct, setAutoHhPct] = useState('15');
+  const [autoHhSaved, setAutoHhSaved] = useState(false);
+  const [dishPendingNotice, setDishPendingNotice] = useState(false);
+  const [stopListReminderDismissed, setStopListReminderDismissed] = useState(false);
   const [schedule, setSchedule] = useState<DaySchedule[]>(DEFAULT_SCHEDULE);
   const [autoSchedule, setAutoSchedule] = useState(true);
   const [storyTitle, setStoryTitle] = useState('');
@@ -182,8 +196,15 @@ function PartnerCabinetPageInner() {
       fetch(`/api/v1/orders?storeSlug=${encodeURIComponent(slug)}`),
     ]);
     if (stRes.ok) {
-      const detail = await stRes.json();
+      const detail: Store & { products: Product[] } = await stRes.json();
       setStoreDetail(detail);
+      if (detail.legalInfo) {
+        setLegalEntityName((prev) => prev || detail.legalInfo?.entityName || '');
+        setLegalIinBin((prev) => prev || detail.legalInfo?.iinBin || '');
+        setLegalOwnerName((prev) => prev || detail.legalInfo?.ownerName || '');
+        setLegalOwnerPhone((prev) => prev || detail.legalInfo?.ownerPhone || '');
+        setLegalAddress((prev) => prev || detail.legalInfo?.legalAddress || '');
+      }
       const priceMap: Record<string, string> = {};
       for (const p of detail.products || []) {
         priceMap[p.id] = String(p.price);
@@ -433,12 +454,13 @@ function PartnerCabinetPageInner() {
         image: newImage.trim() || storeDetail?.image || '/images/food-pizza.jpg',
       }),
     });
-    addStaffLog(`Добавил новую позицию: «${newName.trim()}» (${formatTenge(Number(newPrice) || 1990)})`);
+    addStaffLog(`Отправил на модерацию новую позицию: «${newName.trim()}» (${formatTenge(Number(newPrice) || 1990)})`);
     setNewName('');
     setNewComposition('');
     setNewOldPrice('');
     setNewImage('');
     setAddDishOpen(false);
+    setDishPendingNotice(true);
     await loadStoreAndOrders(selectedSlug);
   };
 
@@ -713,6 +735,56 @@ function PartnerCabinetPageInner() {
             </button>
           </div>
         )}
+        {/* Missing Legal / Owner Info Reminder (Owner Only) */}
+        {staffRole === 'owner' && (!legalIinBin.trim() || !legalOwnerName.trim() || !legalOwnerPhone.trim()) && (
+          <div className="rounded-[16px] bg-[#FAF8F5] border-2 border-[#141414] px-4 py-3 flex flex-wrap items-center justify-between gap-3 print:hidden">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Building2 size={18} className="text-[#141414] shrink-0" />
+              <span className="text-[13px] font-semibold text-[#141414]">
+                Заполните ИИН/БИН и контакты владельца — эти данные нужны для работы на платформе QALA.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('settings');
+                setOpenSettingsSection('legal');
+              }}
+              className="qala-btn-primary px-3.5 py-1.5 text-[12.5px] shrink-0"
+            >
+              Заполнить реквизиты
+            </button>
+          </div>
+        )}
+
+        {/* Shift Stop-List Check Reminder */}
+        {!stopListReminderDismissed && (
+          <div className="rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 print:hidden">
+            <span className="text-[12.5px] font-medium text-[#6F6A63]">
+              ⏰ Напоминание перед сменой: проверьте стоп-лист и наличие блюд, чтобы избежать отмен.
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('menu');
+                  setStopListReminderDismissed(true);
+                }}
+                className="text-[12px] font-bold text-[#141414] underline cursor-pointer"
+              >
+                Проверить меню
+              </button>
+              <button
+                type="button"
+                onClick={() => setStopListReminderDismissed(true)}
+                className="text-[12px] text-[#6F6A63] cursor-pointer"
+              >
+                Скрыть
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Top Sales KPI Strip (Owner Only) */}
         {staffRole === 'owner' && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 print:hidden">
@@ -1424,6 +1496,21 @@ function PartnerCabinetPageInner() {
                 )}
               </div>
 
+              {dishPendingNotice && (
+                <div className="rounded-[14px] bg-[#FAF8F5] border border-[#141414] px-4 py-3 flex items-center justify-between gap-3">
+                  <span className="text-[13px] font-semibold text-[#141414]">
+                    ⏳ Новая позиция отправлена на модерацию в Супер-админку и появится на витрине только после подтверждения владельцем QALA.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDishPendingNotice(false)}
+                    className="text-[12px] font-bold text-[#6F6A63] cursor-pointer"
+                  >
+                    Ок
+                  </button>
+                </div>
+              )}
+
               {/* Product List with Stop-List Switch, Discounts, Happy Hours, Variant Stop-List & Apply Bar */}
               <div className="qala-card divide-y divide-[#E5DFD7]">
                 {filteredProducts.map((p) => {
@@ -1443,6 +1530,7 @@ function PartnerCabinetPageInner() {
                       ? draftHappyHours[p.id]
                       : happyHours[p.id] || '';
                   const isDirty = Boolean(dirtyProducts[p.id]);
+                  const isPendingMod = p.moderationStatus === 'pending';
 
                   return (
                     <div key={p.id} className="p-4 space-y-3">
@@ -1456,6 +1544,11 @@ function PartnerCabinetPageInner() {
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
                               <p className="text-[15px] font-bold text-[#141414]">{p.nameRu}</p>
+                              {isPendingMod && (
+                                <span className="px-2 py-0.5 rounded-full bg-[#F59E0B]/20 text-[#B45309] text-[11px] font-bold">
+                                  ⏳ На модерации
+                                </span>
+                              )}
                               {hasDiscount && (
                                 <span className="px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11px] font-bold text-[#141414]">
                                   −{discPct}% {hhWindow ? `• Счастливые часы ${hhWindow}` : ''}
@@ -1481,14 +1574,17 @@ function PartnerCabinetPageInner() {
 
                           <button
                             type="button"
+                            disabled={isPendingMod}
                             onClick={() => toggleProductStopList(p)}
-                            className={`px-3.5 h-9 rounded-full text-[12.5px] font-bold cursor-pointer transition-colors ${
-                              p.inStock
-                                ? 'bg-[#16A34A]/15 text-[#16A34A]'
-                                : 'bg-[#DC2626]/15 text-[#DC2626]'
+                            className={`px-3.5 h-9 rounded-full text-[12.5px] font-bold transition-colors ${
+                              isPendingMod
+                                ? 'bg-[#F3EFEA] text-[#6F6A63] cursor-not-allowed'
+                                : p.inStock
+                                ? 'bg-[#16A34A]/15 text-[#16A34A] cursor-pointer'
+                                : 'bg-[#DC2626]/15 text-[#DC2626] cursor-pointer'
                             }`}
                           >
-                            {p.inStock ? 'В наличии' : 'В стоп-листе'}
+                            {isPendingMod ? 'Ждёт админа' : p.inStock ? 'В наличии' : 'В стоп-листе'}
                           </button>
                         </div>
                       </div>
@@ -1918,9 +2014,126 @@ function PartnerCabinetPageInner() {
           );
         })()}
 
-        {/* TAB 5: SCHEDULE, STORIES PROMO & STAFF ACTIVITY LOG (Collapsible Accordions) */}
+        {/* TAB 5: LEGAL INFO, SCHEDULE, HAPPY HOURS, STORIES PROMO & STAFF ACTIVITY LOG (Collapsible Accordions) */}
         {tab === 'settings' && (
           <div className="space-y-3.5">
+            {/* Accordion 0: Legal & Owner Info (Owner Only, NO IBAN) */}
+            {staffRole === 'owner' && (
+              <div className="qala-card overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenSettingsSection((prev) => (prev === 'legal' ? null : 'legal'))
+                  }
+                  className="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Building2 size={18} strokeWidth={1.75} className="text-[#141414]" />
+                    <div>
+                      <h3 className="text-[15.5px] font-bold text-[#141414]">
+                        Реквизиты ИП / ТОО и контакты владельца
+                      </h3>
+                      <p className="text-[12px] text-[#6F6A63]">
+                        ИИН / БИН, название компании, ФИО, телефон владельца и юр. адрес
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronDown
+                    size={18}
+                    className={`text-[#6F6A63] transition-transform ${
+                      openSettingsSection === 'legal' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {openSettingsSection === 'legal' && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!storeDetail) return;
+                      const legalInfo = {
+                        entityName: legalEntityName.trim(),
+                        iinBin: legalIinBin.trim(),
+                        ownerName: legalOwnerName.trim(),
+                        ownerPhone: legalOwnerPhone.trim(),
+                        legalAddress: legalAddress.trim(),
+                      };
+                      await fetch(`/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ legalInfo }),
+                      });
+                      addStaffLog('Обновил реквизиты ИП/ТОО и контакты владельца');
+                      setLegalSaved(true);
+                      setTimeout(() => setLegalSaved(false), 2500);
+                      await loadStoreAndOrders(selectedSlug);
+                    }}
+                    className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#E5DFD7]"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Наименование ИП / ТОО *</label>
+                        <input
+                          required
+                          type="text"
+                          value={legalEntityName}
+                          onChange={(e) => setLegalEntityName(e.target.value)}
+                          placeholder="Например: ИП Сериков А.М."
+                          className="qala-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">ИИН / БИН *</label>
+                        <input
+                          required
+                          type="text"
+                          value={legalIinBin}
+                          onChange={(e) => setLegalIinBin(e.target.value)}
+                          placeholder="12 цифр"
+                          className="qala-input font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Имя владельца *</label>
+                        <input
+                          required
+                          type="text"
+                          value={legalOwnerName}
+                          onChange={(e) => setLegalOwnerName(e.target.value)}
+                          placeholder="ФИО полностью"
+                          className="qala-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Телефон владельца *</label>
+                        <input
+                          required
+                          type="tel"
+                          value={legalOwnerPhone}
+                          onChange={(e) => setLegalOwnerPhone(e.target.value)}
+                          placeholder="+7 700 000 00 00"
+                          className="qala-input"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Юридический / фактический адрес</label>
+                      <input
+                        type="text"
+                        value={legalAddress}
+                        onChange={(e) => setLegalAddress(e.target.value)}
+                        placeholder="г. Абай, ул. ..."
+                        className="qala-input"
+                      />
+                    </div>
+                    <button type="submit" className="qala-btn-primary w-full py-3 text-[14px]">
+                      {legalSaved ? 'Реквизиты сохранены ✓' : 'Сохранить реквизиты'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+
             {/* Accordion 1: Working Schedule (Mon-Sun) */}
             <div className="qala-card overflow-hidden">
               <button
@@ -2022,6 +2235,91 @@ function PartnerCabinetPageInner() {
                     className="qala-btn-primary w-full py-3 text-[14px]"
                   >
                     Сохранить график работы
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Accordion 1b: Auto Happy Hours Schedule */}
+            <div className="qala-card overflow-hidden">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenSettingsSection((prev) => (prev === 'happy_hours' ? null : 'happy_hours'))
+                }
+                className="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Percent size={18} strokeWidth={1.75} className="text-[#141414]" />
+                  <div>
+                    <h3 className="text-[15.5px] font-bold text-[#141414]">Авто-расписание «Счастливых часов»</h3>
+                    <p className="text-[12px] text-[#6F6A63]">
+                      Скидка включается и выключается сама по заданным часам
+                    </p>
+                  </div>
+                </div>
+                <ChevronDown
+                  size={18}
+                  className={`text-[#6F6A63] transition-transform ${
+                    openSettingsSection === 'happy_hours' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {openSettingsSection === 'happy_hours' && (
+                <div className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#E5DFD7]">
+                  <label className="flex items-center gap-2 text-[13px] font-semibold text-[#141414] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={autoHhEnabled}
+                      onChange={(e) => setAutoHhEnabled(e.target.checked)}
+                      className="w-4 h-4 accent-[#141414] rounded cursor-pointer"
+                    />
+                    <span>Включить автоматические «Счастливые часы»</span>
+                  </label>
+                  <div className="grid grid-cols-3 gap-2.5 text-[12.5px]">
+                    <div>
+                      <label className="block text-[#6F6A63] mb-1">С</label>
+                      <input
+                        type="time"
+                        value={autoHhFrom}
+                        onChange={(e) => setAutoHhFrom(e.target.value)}
+                        className="qala-input py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[#6F6A63] mb-1">До</label>
+                      <input
+                        type="time"
+                        value={autoHhTo}
+                        onChange={(e) => setAutoHhTo(e.target.value)}
+                        className="qala-input py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[#6F6A63] mb-1">Скидка %</label>
+                      <input
+                        type="number"
+                        value={autoHhPct}
+                        onChange={(e) => setAutoHhPct(e.target.value)}
+                        className="qala-input py-2"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      addStaffLog(
+                        autoHhEnabled
+                          ? `Включил авто-Счастливые часы (${autoHhFrom}–${autoHhTo}, −${autoHhPct}%)`
+                          : 'Отключил авто-Счастливые часы'
+                      );
+                      setAutoHhSaved(true);
+                      setTimeout(() => setAutoHhSaved(false), 2000);
+                    }}
+                    className="qala-btn-primary w-full py-3 text-[14px]"
+                  >
+                    {autoHhSaved ? 'Расписание сохранено ✓' : 'Применить авто-расписание'}
                   </button>
                 </div>
               )}

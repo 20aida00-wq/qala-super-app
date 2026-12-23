@@ -237,15 +237,30 @@ export default function HomePage() {
     (filters.pickup ? 1 : 0) +
     (filters.rating45 ? 1 : 0);
 
-  const filteredStores = applyHomeFilters(stores, filters).filter((s) => {
-    if (!activeTag) return true;
-    if (activeTag === 'open_now') return s.isOpen;
-    if (activeTag === 'under_30') return s.etaMax <= 30;
-    if (activeTag === 'discounts') return s.hasDiscount;
-    if (activeTag === 'pickup') return true;
-    if (activeTag === 'rating45') return s.rating >= 4.5;
-    return s.tags.includes(activeTag);
+  const [isNightHour] = useState(() => {
+    const h = new Date().getHours();
+    return h >= 23 || h < 7;
   });
+
+  const filteredStores = applyHomeFilters(stores, filters)
+    .filter((s) => {
+      if (!activeTag) return true;
+      if (activeTag === 'open_now') return s.isOpen;
+      if (activeTag === 'under_30') return s.etaMax <= 30;
+      if (activeTag === 'discounts') return s.hasDiscount;
+      if (activeTag === 'pickup') return true;
+      if (activeTag === 'rating45') return s.rating >= 4.5;
+      return s.tags.includes(activeTag);
+    })
+    .sort((a, b) => {
+      if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
+      if (isNightHour) {
+        const aNight = a.workingHours?.includes('24/7') || a.categorySlug === 'pharmacy' ? 1 : 0;
+        const bNight = b.workingHours?.includes('24/7') || b.categorySlug === 'pharmacy' ? 1 : 0;
+        if (aNight !== bNight) return bNight - aNight;
+      }
+      return 0;
+    });
 
   const mainBanner = banners[0];
 
