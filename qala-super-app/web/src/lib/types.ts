@@ -21,6 +21,7 @@ export interface StoreLegalInfo {
   legalAddress?: string;
   offerAcceptedAt?: string;
   offerVersion?: string;
+  pendingImage?: string;
 }
 
 export interface Store {

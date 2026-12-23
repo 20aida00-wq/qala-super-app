@@ -87,6 +87,7 @@ function CheckoutInner() {
   const [promoErr, setPromoErr] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
+  const [offerAccepted, setOfferAccepted] = useState(false);
 
   const currentStoreSlug = bucket?.storeSlug || '';
   useEffect(() => {
@@ -190,6 +191,15 @@ function CheckoutInner() {
     }
     if (!address.inZone) {
       setSubmitErr(t.outOfZoneWarning);
+      return;
+    }
+
+    if (!offerAccepted) {
+      setSubmitErr(
+        lang === 'kz'
+          ? 'Тапсырыс беру алдында жария офертамен келісіңіз'
+          : 'Для оформления заказа подтвердите согласие с публичной офертой'
+      );
       return;
     }
 
@@ -800,12 +810,36 @@ function CheckoutInner() {
               <p className="text-[13px] text-[#DC2626] font-medium">{submitErr}</p>
             )}
 
+            <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] cursor-pointer text-[12.5px] leading-snug text-[#141414]">
+              <input
+                type="checkbox"
+                checked={offerAccepted}
+                onChange={(e) => setOfferAccepted(e.target.checked)}
+                className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0 cursor-pointer"
+              />
+              <span>
+                {lang === 'kz' ? 'Мен ' : 'Я согласен с условиями '}
+                <Link
+                  href="/offer"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-bold underline text-[#141414] hover:opacity-75"
+                >
+                  {lang === 'kz' ? 'жария оферта шарттарымен' : 'публичной оферты QALA'}
+                </Link>
+                {lang === 'kz'
+                  ? ' және ҚР аумағында дербес деректерді өңдеуге келісемін'
+                  : ' и обработки персональных данных на территории РК'}
+              </span>
+            </label>
+
             <button
               type="button"
               id="checkout-pay-submit-btn"
-              disabled={submitting || !address.inZone}
+              disabled={submitting || !address.inZone || !offerAccepted}
               onClick={handlePlaceOrder}
-              className="qala-btn-primary w-full py-4 text-[16px]"
+              className="qala-btn-primary w-full py-4 text-[16px] disabled:opacity-50"
             >
               {submitting
                 ? 'Обработка платежа...'

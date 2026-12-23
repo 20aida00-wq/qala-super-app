@@ -184,6 +184,9 @@ function PartnerCabinetPageInner() {
   const [storyOffer, setStoryOffer] = useState('');
   const [storyImage, setStoryImage] = useState('');
   const [storySent, setStorySent] = useState(false);
+  const [coverDraft, setCoverDraft] = useState('');
+  const [coverSubmitting, setCoverSubmitting] = useState(false);
+  const [coverNotice, setCoverNotice] = useState(false);
   const [staffLog, setStaffLog] = useState<StaffLogEntry[]>([]);
 
   const addStaffLog = useCallback(
@@ -696,6 +699,7 @@ function PartnerCabinetPageInner() {
     try {
       const nowIso = new Date().toISOString();
       const legalInfo = {
+        ...(storeDetail.legalInfo || {}),
         entityName: legalEntityName.trim() || storeDetail.legalInfo?.entityName || storeDetail.nameRu,
         iinBin: legalIinBin.trim() || storeDetail.legalInfo?.iinBin || '',
         ownerName: legalOwnerName.trim() || storeDetail.legalInfo?.ownerName || '',
@@ -3122,6 +3126,7 @@ function PartnerCabinetPageInner() {
                       e.preventDefault();
                       if (!storeDetail) return;
                       const legalInfo = {
+                        ...(storeDetail.legalInfo || {}),
                         entityName: legalEntityName.trim(),
                         iinBin: legalIinBin.trim(),
                         ownerName: legalOwnerName.trim(),
@@ -3230,6 +3235,106 @@ function PartnerCabinetPageInner() {
 
               {openSettingsSection === 'schedule' && (
                 <div className="px-4 sm:px-5 pb-5 pt-2 space-y-4 border-t border-[#E5DFD7]">
+                  {/* Обложка заведения (16:9) — с модерацией Супер-админом */}
+                  <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[13px] font-extrabold text-[#141414] flex items-center gap-1.5">
+                        <Camera size={15} />
+                        Обложка заведения (16:9)
+                      </span>
+                      {storeDetail?.legalInfo?.pendingImage ? (
+                        <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[11px] font-bold">
+                          ⏳ На модерации у администратора QALA
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-semibold text-[#6F6A63]">
+                          Публикуется после проверки QALA
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-3 items-center">
+                      <div className="aspect-video w-full rounded-[12px] overflow-hidden bg-[#F3EFEA] border border-[#E5DFD7] relative">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={coverDraft || storeDetail?.legalInfo?.pendingImage || storeDetail?.image || '/images/food-pizza.jpg'}
+                          alt="Обложка заведения"
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-[#141414]/75 text-[#FFFFFF] text-[10px] font-bold">
+                          16:9 Витрина
+                        </span>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] hover:border-[#141414] cursor-pointer">
+                            <Camera size={14} />
+                            <span>Выбрать фото</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const reader = new FileReader();
+                                reader.onload = () => {
+                                  if (typeof reader.result === 'string') setCoverDraft(reader.result);
+                                };
+                                reader.readAsDataURL(file);
+                              }}
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            value={coverDraft}
+                            onChange={(e) => setCoverDraft(e.target.value)}
+                            placeholder="или вставьте URL фото..."
+                            className="qala-input flex-1 min-w-[160px] text-[12px]"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          disabled={coverSubmitting || !coverDraft.trim() || !storeDetail}
+                          onClick={async () => {
+                            if (!storeDetail || !coverDraft.trim()) return;
+                            setCoverSubmitting(true);
+                            try {
+                              const nextLegal = {
+                                ...(storeDetail.legalInfo || {}),
+                                pendingImage: coverDraft.trim(),
+                              };
+                              const res = await fetch(
+                                `/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`,
+                                {
+                                  method: 'PATCH',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ legalInfo: nextLegal }),
+                                }
+                              );
+                              if (res.ok) {
+                                setCoverDraft('');
+                                setCoverNotice(true);
+                                addStaffLog('Отправил новую обложку 16:9 на модерацию QALA');
+                                await loadStoreAndOrders(selectedSlug);
+                                setTimeout(() => setCoverNotice(false), 3000);
+                              }
+                            } finally {
+                              setCoverSubmitting(false);
+                            }
+                          }}
+                          className="qala-btn-primary px-4 py-2 text-[12.5px] disabled:opacity-50"
+                        >
+                          {coverSubmitting
+                            ? 'Отправка...'
+                            : coverNotice
+                            ? 'Отправлено на модерацию ✓'
+                            : 'Отправить обложку на модерацию'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
                   <label className="flex items-center gap-2 text-[12.5px] font-semibold text-[#141414] cursor-pointer">
                     <input
                       type="checkbox"

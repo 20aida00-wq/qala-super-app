@@ -8,12 +8,14 @@ import {
   Bell,
   BellRing,
   Bike,
+  Camera,
   Check,
   ChevronDown,
   Download,
   FileText,
   Globe2,
   Home,
+  ImagePlus,
   LayoutGrid,
   MapPin,
   Megaphone,
@@ -162,7 +164,10 @@ function SuperAdminPageInner() {
   const [newStoreName, setNewStoreName] = useState('');
   const [newStoreCat, setNewStoreCat] = useState('restaurants');
   const [newStoreAddress, setNewStoreAddress] = useState('г. Абай, центр');
+  const [newStoreImage, setNewStoreImage] = useState('/images/food-pizza.jpg');
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
+  const [storeCoverInput, setStoreCoverInput] = useState('');
+  const [storeCoverSaving, setStoreCoverSaving] = useState(false);
 
   // Daily 22:00 Telegram Report & Free Delivery Budget
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -266,6 +271,47 @@ function SuperAdminPageInner() {
     await loadDashboard();
   };
 
+  const readCoverFile = (file: File, onDone: (dataUrl: string) => void) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') onDone(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const updateStoreImage = async (slug: string, image: string) => {
+    if (!image.trim()) return;
+    setStoreCoverSaving(true);
+    try {
+      const res = await fetch(`/api/v1/admin/stores/${encodeURIComponent(slug)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: image.trim() }),
+      });
+      if (res.ok) {
+        const updated = (await res.json()) as Store;
+        setSelectedStore((prev) => (prev && prev.slug === slug ? updated : prev));
+        setStoreCoverInput(updated.image);
+        await loadDashboard();
+      }
+    } finally {
+      setStoreCoverSaving(false);
+    }
+  };
+
+  const moderateStoreImage = async (slug: string, action: 'approve' | 'reject') => {
+    const res = await fetch(`/api/v1/admin/stores/${encodeURIComponent(slug)}/moderate-image`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action }),
+    });
+    if (res.ok) {
+      const updated = (await res.json()) as Store;
+      setSelectedStore((prev) => (prev && prev.slug === slug ? updated : prev));
+      await loadDashboard();
+    }
+  };
+
   const handleAddStore = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStoreName.trim()) return;
@@ -276,10 +322,12 @@ function SuperAdminPageInner() {
         nameRu: newStoreName.trim(),
         categorySlug: newStoreCat,
         addressRu: newStoreAddress.trim(),
+        image: newStoreImage.trim() || '/images/food-pizza.jpg',
       }),
     });
     if (res.ok) {
       setNewStoreName('');
+      setNewStoreImage('/images/food-pizza.jpg');
       setAddStoreOpen(false);
       await loadDashboard();
     }
@@ -873,36 +921,76 @@ function SuperAdminPageInner() {
             {/* Collapsible Add New Store */}
             {addStoreOpen && (
               <div className="qala-card overflow-hidden">
-                <form onSubmit={handleAddStore} className="p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
-                  <input
-                    required
-                    type="text"
-                    value={newStoreName}
-                    onChange={(e) => setNewStoreName(e.target.value)}
-                    placeholder="Название (напр. Абай Букет)"
-                    className="qala-input"
-                  />
-                  <select
-                    value={newStoreCat}
-                    onChange={(e) => setNewStoreCat(e.target.value)}
-                    className="qala-input"
-                  >
-                    <option value="restaurants">Рестораны и кафе</option>
-                    <option value="flowers">Цветы и подарки</option>
-                    <option value="groceries">Продукты и маркет</option>
-                    <option value="pharmacy">Аптека</option>
-                    <option value="coffee">Кофе и пекарня</option>
-                  </select>
-                  <input
-                    type="text"
-                    value={newStoreAddress}
-                    onChange={(e) => setNewStoreAddress(e.target.value)}
-                    placeholder="Адрес"
-                    className="qala-input"
-                  />
-                  <button type="submit" className="qala-btn-primary py-2.5 text-[13.5px]">
-                    Создать точку
-                  </button>
+                <form onSubmit={handleAddStore} className="p-4 space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input
+                      required
+                      type="text"
+                      value={newStoreName}
+                      onChange={(e) => setNewStoreName(e.target.value)}
+                      placeholder="Название (напр. Абай Букет)"
+                      className="qala-input"
+                    />
+                    <select
+                      value={newStoreCat}
+                      onChange={(e) => setNewStoreCat(e.target.value)}
+                      className="qala-input"
+                    >
+                      <option value="restaurants">Рестораны и кафе</option>
+                      <option value="flowers">Цветы и подарки</option>
+                      <option value="groceries">Продукты и маркет</option>
+                      <option value="pharmacy">Аптека</option>
+                      <option value="coffee">Кофе и пекарня</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={newStoreAddress}
+                      onChange={(e) => setNewStoreAddress(e.target.value)}
+                      placeholder="Адрес"
+                      className="qala-input"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-3 items-center pt-1">
+                    <div className="aspect-video w-full rounded-[14px] overflow-hidden bg-[#F3EFEA] border border-[#E5DFD7] relative">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={newStoreImage || '/images/food-pizza.jpg'}
+                        alt="Предпросмотр обложки 16:9"
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-[#141414]/75 text-[#FFFFFF] text-[10px] font-bold">
+                        16:9 Витрина
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] font-bold text-[#141414] hover:border-[#141414] cursor-pointer">
+                          <ImagePlus size={14} />
+                          <span>Загрузить фото обложки</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) readCoverFile(file, (url) => setNewStoreImage(url));
+                            }}
+                          />
+                        </label>
+                        <input
+                          type="text"
+                          value={newStoreImage}
+                          onChange={(e) => setNewStoreImage(e.target.value)}
+                          placeholder="или вставьте URL обложки..."
+                          className="qala-input flex-1 min-w-[180px]"
+                        />
+                      </div>
+                      <button type="submit" className="qala-btn-primary w-full sm:w-auto px-5 py-2.5 text-[13.5px]">
+                        Создать точку
+                      </button>
+                    </div>
+                  </div>
                 </form>
               </div>
             )}
@@ -1419,7 +1507,85 @@ function SuperAdminPageInner() {
               </button>
             </div>
 
-            <div className="p-5 space-y-3 text-[13.5px]">
+            <div className="p-5 space-y-3 text-[13.5px] max-h-[80vh] overflow-y-auto">
+              {/* Обложка заведения (16:9) — прямой контроль Супер-админа */}
+              <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-extrabold text-[#141414] flex items-center gap-1.5">
+                    <Camera size={14} />
+                    Обложка заведения (16:9)
+                  </span>
+                  <label className="text-[11.5px] font-bold text-[#141414] underline cursor-pointer">
+                    Загрузить файл
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) readCoverFile(file, (url) => setStoreCoverInput(url));
+                      }}
+                    />
+                  </label>
+                </div>
+                <div className="aspect-video w-full rounded-[12px] overflow-hidden bg-[#F3EFEA] border border-[#E5DFD7]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={storeCoverInput || selectedStore.image}
+                    alt={selectedStore.nameRu}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={storeCoverInput}
+                    onChange={(e) => setStoreCoverInput(e.target.value)}
+                    placeholder="URL фото обложки..."
+                    className="qala-input flex-1 text-[12px]"
+                  />
+                  <button
+                    type="button"
+                    disabled={storeCoverSaving || !storeCoverInput.trim()}
+                    onClick={() => updateStoreImage(selectedStore.slug, storeCoverInput)}
+                    className="px-3.5 py-2 rounded-xl bg-[#141414] text-[#FFFFFF] text-[12px] font-bold shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    {storeCoverSaving ? 'Сохранение...' : 'Обновить фото заведения'}
+                  </button>
+                </div>
+                {selectedStore.legalInfo?.pendingImage && (
+                  <div className="pt-2 border-t border-[#E5DFD7] space-y-2">
+                    <p className="text-[11.5px] font-bold text-[#B45309]">
+                      ⏳ Владелец отправил новую обложку на модерацию:
+                    </p>
+                    <div className="aspect-video w-full rounded-[10px] overflow-hidden border-2 border-[#F59E0B]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={selectedStore.legalInfo.pendingImage}
+                        alt="Новая обложка"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => moderateStoreImage(selectedStore.slug, 'approve')}
+                        className="flex-1 py-2 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-[12px] font-bold cursor-pointer"
+                      >
+                        ✓ Одобрить
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moderateStoreImage(selectedStore.slug, 'reject')}
+                        className="flex-1 py-2 rounded-xl bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA] text-[12px] font-bold cursor-pointer"
+                      >
+                        Отклонить
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2">
                 <div className="flex justify-between gap-2">
                   <span className="text-[#6F6A63]">ИП / ТОО:</span>

@@ -1635,6 +1635,55 @@ app.post('/api/v1/admin/stores', (req: Request, res: Response) => {
   res.status(201).json(created);
 });
 
+app.patch('/api/v1/admin/stores/:slug', (req: Request, res: Response) => {
+  const slug = String(req.params.slug);
+  const row = db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заведение не найдено' });
+    return;
+  }
+  const image = req.body?.image !== undefined ? String(req.body.image).trim() : String(row.image);
+  if (!image) {
+    res.status(400).json({ error: 'Укажите URL или фото обложки' });
+    return;
+  }
+  db.prepare('UPDATE stores SET image = ? WHERE slug = ?').run(image, slug);
+  const updated = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
+  broadcastEvent('store.updated', updated);
+  res.json(updated);
+});
+
+app.patch('/api/v1/admin/stores/:slug/moderate-image', (req: Request, res: Response) => {
+  const slug = String(req.params.slug);
+  const row = db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заведение не найдено' });
+    return;
+  }
+  const action = String(req.body?.action || '');
+  if (action !== 'approve' && action !== 'reject') {
+    res.status(400).json({ error: 'action must be approve or reject' });
+    return;
+  }
+  let legal: Record<string, unknown> = {};
+  try {
+    legal = JSON.parse((row.legal_json as string) || '{}');
+  } catch {
+    legal = {};
+  }
+  const pendingImage = typeof legal.pendingImage === 'string' ? legal.pendingImage.trim() : '';
+  const nextImage = action === 'approve' && pendingImage ? pendingImage : String(row.image);
+  delete legal.pendingImage;
+  db.prepare('UPDATE stores SET image = ?, legal_json = ? WHERE slug = ?').run(
+    nextImage,
+    JSON.stringify(legal),
+    slug
+  );
+  const updated = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
+  broadcastEvent('store.updated', updated);
+  res.json(updated);
+});
+
 // ==================== REAL-TIME COURIER GPS TELEMETRY LOOP (every 5 sec per Section 8) ====================
 setInterval(() => {
   const inTransit = db
