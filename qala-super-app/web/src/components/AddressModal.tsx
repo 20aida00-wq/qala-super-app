@@ -203,7 +203,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
             }}
             className="px-5 pt-2.5 pb-4 md:pt-4 border-b border-[#E5DFD7]"
           >
-            <div className="md:hidden w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto mb-2.5" />
+            <div className="md:hidden w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto mb-2.5" />
             <div className="flex items-center justify-between">
               <div>
                 <h2 id="address-modal-title" className="text-[18px] font-bold text-[#141414]">

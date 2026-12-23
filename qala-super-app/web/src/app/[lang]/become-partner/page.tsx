@@ -59,7 +59,7 @@ export default function BecomePartnerPage() {
             <div key={b.title} className="qala-card p-5 space-y-2">
               <Icon size={24} strokeWidth={1.5} className="text-[#111111]" />
               <h2 className="text-[16px] font-bold text-[#111111]">{b.title}</h2>
-              <p className="text-[13px] text-[#6B7280] leading-relaxed">{b.desc}</p>
+              <p className="text-[13px] text-[#6F6A63] leading-relaxed">{b.desc}</p>
             </div>
           );
         })}
@@ -70,7 +70,7 @@ export default function BecomePartnerPage() {
           <div className="py-6 text-center space-y-3">
             <CheckCircle2 size={42} strokeWidth={1.5} className="text-[#16A34A] mx-auto" />
             <h3 className="text-[20px] font-bold text-[#111111]">Заявка отправлена в Супер-админку QALA!</h3>
-            <p className="text-[14px] text-[#6B7280]">
+            <p className="text-[14px] text-[#6F6A63]">
               Менеджер по работе с партнёрами в г. Абай свяжется с вами в течение 30 минут.
             </p>
           </div>

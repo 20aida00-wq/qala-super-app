@@ -110,7 +110,7 @@ function SearchPageInner() {
 
       {/* Live Search Input */}
       <div className="relative flex items-center">
-        <Search size={19} strokeWidth={1.5} className="absolute left-4 text-[#6B7280]" />
+        <Search size={19} strokeWidth={1.5} className="absolute left-4 text-[#6F6A63]" />
         <input
           id="search-page-input"
           type="text"
@@ -118,13 +118,13 @@ function SearchPageInner() {
           onChange={(e) => setQuery(e.target.value)}
           onBlur={() => rememberQuery(query)}
           placeholder={t.searchPlaceholder}
-          className="w-full h-12 pl-11 pr-10 rounded-[14px] bg-[#F3F4F6] text-[15px] text-[#111111] placeholder-[#6B7280] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
+          className="w-full h-12 pl-11 pr-10 rounded-[14px] bg-[#F3EFEA] text-[15px] text-[#111111] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="absolute right-3 w-7 h-7 rounded-full hover:bg-[#E5E7EB] flex items-center justify-center text-[#6B7280] cursor-pointer"
+            className="absolute right-3 w-7 h-7 rounded-full hover:bg-[#E5DFD7] flex items-center justify-center text-[#6F6A63] cursor-pointer"
           >
             <X size={15} strokeWidth={1.5} />
           </button>
@@ -137,7 +137,7 @@ function SearchPageInner() {
           {recentQueries.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[12px] font-semibold text-[#6B7280] uppercase tracking-wider">
+                <span className="text-[12px] font-semibold text-[#6F6A63] uppercase tracking-wider">
                   {t.recentSearches}
                 </span>
                 <button
@@ -146,7 +146,7 @@ function SearchPageInner() {
                     setRecentQueries([]);
                     localStorage.removeItem('qala_recent_searches');
                   }}
-                  className="text-[12px] text-[#6B7280] hover:text-[#111111] cursor-pointer"
+                  className="text-[12px] text-[#6F6A63] hover:text-[#111111] cursor-pointer"
                 >
                   {t.clearHistory}
                 </button>
@@ -159,7 +159,7 @@ function SearchPageInner() {
                     onClick={() => setQuery(rq)}
                     className="qala-chip px-3.5 py-1.5 text-[13px]"
                   >
-                    <Clock size={13} strokeWidth={1.5} className="text-[#6B7280]" />
+                    <Clock size={13} strokeWidth={1.5} className="text-[#6F6A63]" />
                     <span>{rq}</span>
                   </button>
                 ))}
@@ -168,7 +168,7 @@ function SearchPageInner() {
           )}
 
           <div>
-            <span className="block text-[12px] font-semibold text-[#6B7280] uppercase tracking-wider mb-2">
+            <span className="block text-[12px] font-semibold text-[#6F6A63] uppercase tracking-wider mb-2">
               {t.popularNow}
             </span>
             <div className="flex flex-wrap gap-2">
@@ -191,7 +191,7 @@ function SearchPageInner() {
       )}
 
       {/* Desktop Filter Panel */}
-      <div className="hidden md:flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[16px] bg-[#F3F4F6]">
+      <div className="hidden md:flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[16px] bg-[#F3EFEA]">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -232,7 +232,7 @@ function SearchPageInner() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[12.5px] text-[#6B7280]">{t.sortBy}:</span>
+          <span className="text-[12.5px] text-[#6F6A63]">{t.sortBy}:</span>
           {(['rating', 'faster', 'cheaper'] as const).map((s) => (
             <button
               key={s}
@@ -264,19 +264,19 @@ function SearchPageInner() {
                     openProductModal(pr, st);
                   }
                 }}
-                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#E5E7EB] hover:border-[#111111] text-left transition-all cursor-pointer"
+                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#111111] text-left transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img
                     src={pr.image}
                     alt={pickText(lang, pr.nameRu, pr.nameKz)}
-                    className="w-16 h-16 rounded-[12px] object-cover shrink-0 bg-[#F3F4F6]"
+                    className="w-16 h-16 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
                   />
                   <div className="min-w-0">
                     <p className="text-[14.5px] font-semibold text-[#111111] line-clamp-2 leading-snug">
                       {pickText(lang, pr.nameRu, pr.nameKz)}
                     </p>
-                    <p className="text-[12px] text-[#6B7280] mt-0.5 truncate">
+                    <p className="text-[12px] text-[#6F6A63] mt-0.5 truncate">
                       {pickText(lang, pr.storeNameRu || '', pr.storeNameKz || '')}
                     </p>
                     <p className="text-[14px] font-bold text-[#111111] mt-1">
@@ -284,7 +284,7 @@ function SearchPageInner() {
                     </p>
                   </div>
                 </div>
-                <span className="w-9 h-9 rounded-full bg-[#F3F4F6] flex items-center justify-center shrink-0 text-[#111111]">
+                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] flex items-center justify-center shrink-0 text-[#111111]">
                   <Plus size={17} strokeWidth={1.75} />
                 </span>
               </button>

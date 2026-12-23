@@ -105,7 +105,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
               : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
           }`}
         >
-        <div className="md:hidden w-10 h-1 rounded-full bg-[#D1D5DB] mx-auto" />
+        <div className="md:hidden w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto" />
         <div className="flex items-center justify-between">
           <QalaLogo size="sm" />
           <button

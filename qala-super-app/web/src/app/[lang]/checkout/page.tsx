@@ -535,7 +535,7 @@ function CheckoutInner() {
                   disabled={user.bonusBalance <= 0}
                   onClick={() => setUseBonuses((v) => !v)}
                   className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer ${
-                    useBonuses ? 'bg-[#141414]' : 'bg-[#D1D5DB]'
+                    useBonuses ? 'bg-[#141414]' : 'bg-[#D7D0C6]'
                   }`}
                 >
                   <span

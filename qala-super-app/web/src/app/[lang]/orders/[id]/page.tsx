@@ -206,7 +206,7 @@ export default function OrderTrackingPage() {
       {/* Top Status Heading */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-[12.5px] font-semibold text-[#6B7280]">
+          <span className="text-[12.5px] font-semibold text-[#6F6A63]">
             Заказ {order.orderNumber} • {pickText(lang, order.storeNameRu, order.storeNameKz)}
           </span>
           <h1 className="text-[24px] md:text-[32px] font-bold text-[#111111] mt-0.5">
@@ -221,7 +221,7 @@ export default function OrderTrackingPage() {
         </div>
 
         {order.paymentStatus === 'refunded' ? (
-          <span className="px-3.5 py-1.5 rounded-full bg-[#F3F4F6] text-[#111111] text-[13px] font-semibold inline-flex items-center gap-1.5">
+          <span className="px-3.5 py-1.5 rounded-full bg-[#F3EFEA] text-[#111111] text-[13px] font-semibold inline-flex items-center gap-1.5">
             <RotateCcw size={14} strokeWidth={1.75} />
             Автовозврат {formatTenge(order.total)} выполнен
           </span>
@@ -253,7 +253,7 @@ export default function OrderTrackingPage() {
                 <div key={st.key} className="space-y-2">
                   <div
                     className={`h-2 rounded-full transition-colors ${
-                      done ? 'bg-[#111111]' : 'bg-[#E5E7EB]'
+                      done ? 'bg-[#111111]' : 'bg-[#E5DFD7]'
                     }`}
                   />
                   <p
@@ -270,14 +270,14 @@ export default function OrderTrackingPage() {
 
           {/* Courier Contact Row when assigned */}
           {order.courierName && (
-            <div className="pt-3 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-3 border-t border-[#E5DFD7] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-full bg-[#111111] text-[#FFFFFF] font-bold flex items-center justify-center text-[15px]">
                   {order.courierName.slice(0, 1)}
                 </div>
                 <div>
                   <p className="text-[14.5px] font-bold text-[#111111]">{order.courierName}</p>
-                  <p className="text-[12px] text-[#6B7280]">{order.courierTransport}</p>
+                  <p className="text-[12px] text-[#6F6A63]">{order.courierTransport}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -311,7 +311,7 @@ export default function OrderTrackingPage() {
               <p className="text-[14.5px] font-semibold text-[#111111]">
                 Заказ передан в заведение
               </p>
-              <p className="text-[12.5px] text-[#6B7280]">
+              <p className="text-[12.5px] text-[#6F6A63]">
                 До начала готовки доступна мгновенная отмена с автовозвратом средств.
               </p>
             </div>
@@ -352,7 +352,7 @@ export default function OrderTrackingPage() {
               <p className="text-[14.5px] font-semibold text-[#16A34A]">
                 Заказ успешно доставлен
               </p>
-              <p className="text-[12.5px] text-[#6B7280]">
+              <p className="text-[12.5px] text-[#6F6A63]">
                 {order.ratingStore
                   ? `Ваша оценка: Заведение ${order.ratingStore}★ • Курьер ${order.ratingCourier}★`
                   : 'Оцените качество блюд и скорость курьера QALA'}
@@ -376,7 +376,7 @@ export default function OrderTrackingPage() {
               <p className="text-[14.5px] font-semibold text-[#111111]">
                 Нужна помощь по заказу?
               </p>
-              <p className="text-[12.5px] text-[#6B7280]">
+              <p className="text-[12.5px] text-[#6F6A63]">
                 После начала готовки изменения и отмена оформляются через службу заботы QALA.
               </p>
             </div>
@@ -395,7 +395,7 @@ export default function OrderTrackingPage() {
 
       {/* Interactive Ecosystem End-to-End Simulator Panel (plus direct links to Partner & Courier modules) */}
       {!['delivered', 'cancelled'].includes(order.status) && (
-        <div className="p-4 rounded-[16px] bg-[#F3F4F6] border border-[#E5E7EB] space-y-3">
+        <div className="p-4 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[12.5px] font-bold text-[#111111] uppercase tracking-wider">
               Песочница сквозного теста экосистемы QALA
@@ -447,21 +447,21 @@ export default function OrderTrackingPage() {
       {/* Order Composition Receipt */}
       <div className="qala-card p-5 space-y-3">
         <h2 className="text-[17px] font-bold text-[#111111]">Состав заказа</h2>
-        <div className="divide-y divide-[#F3F4F6]">
+        <div className="divide-y divide-[#F3EFEA]">
           {order.items.map((it, idx) => (
             <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-[14px]">
               <div className="flex items-center gap-3">
                 <img
                   src={it.image}
                   alt={pickText(lang, it.nameRu, it.nameKz)}
-                  className="w-11 h-11 rounded-[10px] object-cover bg-[#F3F4F6]"
+                  className="w-11 h-11 rounded-[10px] object-cover bg-[#F3EFEA]"
                 />
                 <div>
                   <p className="font-medium text-[#111111]">
                     {it.quantity} × {pickText(lang, it.nameRu, it.nameKz)}
                   </p>
                   {it.selectedModifiers && it.selectedModifiers.length > 0 && (
-                    <p className="text-[12px] text-[#6B7280]">{it.selectedModifiers.join(', ')}</p>
+                    <p className="text-[12px] text-[#6F6A63]">{it.selectedModifiers.join(', ')}</p>
                   )}
                 </div>
               </div>
@@ -471,7 +471,7 @@ export default function OrderTrackingPage() {
             </div>
           ))}
         </div>
-        <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between text-[16px] font-bold text-[#111111]">
+        <div className="pt-3 border-t border-[#E5DFD7] flex items-center justify-between text-[16px] font-bold text-[#111111]">
           <span>{t.totalToPay}</span>
           <span>{formatTenge(order.total)}</span>
         </div>
@@ -485,7 +485,7 @@ export default function OrderTrackingPage() {
       >
         {(visible) => (
           <div
-            className={`bg-[#FFFFFF] w-full md:max-w-[480px] rounded-t-[20px] md:rounded-[16px] border border-[#E5E7EB] shadow-2xl p-6 space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`bg-[#FFFFFF] w-full md:max-w-[480px] rounded-t-[20px] md:rounded-[16px] border border-[#E5DFD7] shadow-2xl p-6 space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible
                 ? 'translate-y-0 md:scale-100 opacity-100'
                 : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
@@ -512,7 +512,7 @@ export default function OrderTrackingPage() {
                       className={
                         star <= ratingStore
                           ? 'fill-[#F59E0B] text-[#F59E0B]'
-                          : 'text-[#D1D5DB]'
+                          : 'text-[#D7D0C6]'
                       }
                     />
                   </button>
@@ -539,7 +539,7 @@ export default function OrderTrackingPage() {
                       className={
                         star <= ratingCourier
                           ? 'fill-[#F59E0B] text-[#F59E0B]'
-                          : 'text-[#D1D5DB]'
+                          : 'text-[#D7D0C6]'
                       }
                     />
                   </button>
