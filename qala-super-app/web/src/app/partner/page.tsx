@@ -2737,8 +2737,8 @@ function PartnerCabinetPageInner() {
               <div className="qala-card p-5 space-y-3">
                 <h3 className="text-[15px] font-bold text-[#141414]">Пиковые часы заказов</h3>
                 <div className="space-y-2">
-                  {crmPeakHours.map((b) => {
-                    const max = Math.max(1, ...crmPeakHours.map((x) => x.count));
+                  {hourlyLoad.map((b) => {
+                    const max = Math.max(1, ...hourlyLoad.map((x) => x.count));
                     const w = Math.round((b.count / max) * 100);
                     return (
                       <div key={b.label} className="flex items-center gap-3 text-[12.5px]">
