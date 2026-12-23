@@ -5,18 +5,13 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
   Check,
+  CheckCircle2,
   ChevronRight,
-  Clock,
-  Coffee,
-  Flower2,
   Percent,
-  Pizza,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Star,
   Store as StoreIcon,
-  Utensils,
   Zap,
 } from 'lucide-react';
 import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
@@ -74,17 +69,11 @@ export default function HomePage() {
   }, []);
 
   const quickTags = [
-    { id: 'open_now', label: lang === 'kz' ? 'Қазір ашық' : 'Работают сейчас', isLive: true },
-    { id: 'under_30', label: lang === 'kz' ? '30 мин дейін' : 'До 30 мин', Icon: Clock },
+    { id: 'open_now', label: lang === 'kz' ? 'Қазір ашық' : 'Работают сейчас', Icon: CheckCircle2 },
+    { id: 'under_30', label: lang === 'kz' ? '30 мин дейін' : 'До 30 мин', Icon: Zap },
     { id: 'discounts', label: lang === 'kz' ? 'Акциялар' : 'Акции', Icon: Percent },
     { id: 'pickup', label: lang === 'kz' ? 'Өзі алып кету' : 'Самовывоз', Icon: StoreIcon },
     { id: 'rating45', label: lang === 'kz' ? 'Рейтинг 4.5+' : 'Рейтинг 4.5+', Icon: Star, iconClass: 'fill-[#F59E0B] text-[#F59E0B]' },
-    { id: 'pizza', label: t.tags.pizza, Icon: Pizza },
-    { id: 'breakfast', label: t.tags.breakfast, Icon: Sparkles },
-    { id: 'coffee', label: t.tags.coffee, Icon: Coffee },
-    { id: 'flowers', label: t.tags.flowers, Icon: Flower2 },
-    { id: 'express', label: t.tags.express, Icon: Zap },
-    { id: 'asian', label: t.tags.asian, Icon: Utensils },
   ];
 
   // Instagram-style Circular Stories (each category has 3 slides; 3D cube rotates between categories)
@@ -302,7 +291,7 @@ export default function HomePage() {
 
           {quickTags.map((tag) => {
             const active = activeTag === tag.id;
-            const TagIcon = 'Icon' in tag ? tag.Icon : undefined;
+            const TagIcon = tag.Icon;
             return (
               <button
                 key={tag.id}
@@ -312,28 +301,15 @@ export default function HomePage() {
                   active ? 'qala-chip-active' : ''
                 }`}
               >
-                {'isLive' in tag && tag.isLive && (
-                  <span className="w-2 h-2 rounded-full bg-[#16A34A] shrink-0" />
-                )}
-                {TagIcon && (
-                  <TagIcon
-                    size={13}
-                    strokeWidth={1.85}
-                    className={`shrink-0 ${'iconClass' in tag && tag.iconClass ? tag.iconClass : ''}`}
-                  />
-                )}
+                <TagIcon
+                  size={13}
+                  strokeWidth={1.85}
+                  className={`shrink-0 ${'iconClass' in tag && tag.iconClass ? tag.iconClass : ''}`}
+                />
                 <span>{tag.label}</span>
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => openCategorySheet(null)}
-            className="hidden md:inline-flex qala-chip px-3.5 py-2 text-[13.5px] shrink-0 text-[#6F6A63]"
-          >
-            <span>{t.allCategories}</span>
-            <ChevronRight size={14} strokeWidth={1.5} />
-          </button>
         </div>
 
         {/* Circular Stories Row (Instagram-style with warm beige ring) */}
@@ -750,7 +726,6 @@ export default function HomePage() {
       <HomeFilterSheet
         open={filterSheetOpen}
         lang={lang}
-        stores={stores}
         appliedFilters={filters}
         onClose={() => setFilterSheetOpen(false)}
         onApply={(next) => setFilters(next)}
