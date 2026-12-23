@@ -619,7 +619,7 @@ function CashierScreenInner() {
                                   await fetch(`/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
                                     method: 'POST',
                                   });
-                                  await loadData();
+                                  await loadStoreAndOrders(selectedSlug);
                                 }}
                                 className="px-3 py-1.5 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-[12px] font-bold cursor-pointer shrink-0"
                               >
