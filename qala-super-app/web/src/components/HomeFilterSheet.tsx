@@ -271,7 +271,7 @@ export function HomeFilterSheet({
                   </span>
                 )}
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {cuisineOptions.map((item) => {
                   const selected = draft.cuisines.includes(item.id);
                   const Icon = item.Icon;
@@ -280,15 +280,21 @@ export function HomeFilterSheet({
                       key={item.id}
                       type="button"
                       onClick={() => toggleCuisine(item.id)}
-                      className={`px-3.5 py-2 rounded-full border text-[13px] font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer qala-press ${
+                      className={`w-full px-3 py-2.5 rounded-[14px] border text-[12.5px] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer qala-press ${
                         selected
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                           : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
                       }`}
                     >
-                      <Icon size={14} strokeWidth={1.8} />
-                      <span>{item.label}</span>
-                      {selected && <Check size={13} strokeWidth={2.5} />}
+                      <span className="flex items-center gap-2 min-w-0">
+                        <Icon size={14} strokeWidth={1.8} className="shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <Check
+                        size={13}
+                        strokeWidth={2.5}
+                        className={`shrink-0 transition-opacity ${selected ? 'opacity-100' : 'opacity-0'}`}
+                      />
                     </button>
                   );
                 })}
@@ -391,22 +397,26 @@ export function HomeFilterSheet({
             </section>
           </div>
 
-          {/* Fixed Bottom Bar: Left = Отменить, Right = Применить */}
-          <div className="shrink-0 px-4 py-3 pb-[max(14px,env(safe-area-inset-bottom))] border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 h-12 rounded-[14px] bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[14.5px] font-semibold cursor-pointer transition-colors qala-press"
-            >
-              {lang === 'kz' ? 'Болдырмау' : 'Отменить'}
-            </button>
+          {/* Fixed Bottom Bar: full-width Apply when empty, Cancel + Apply once any option is chosen */}
+          <div className="shrink-0 px-4 pt-3.5 pb-[max(24px,env(safe-area-inset-bottom))] border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3">
+            {hasAnyDraft && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="flex-1 h-12 rounded-[14px] bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[14.5px] font-semibold cursor-pointer transition-colors qala-press"
+              >
+                {lang === 'kz' ? 'Болдырмау' : 'Отменить'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 onApply(draft);
                 onClose();
               }}
-              className="flex-[1.5] h-12 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[14.5px] font-semibold cursor-pointer transition-colors qala-press"
+              className={`${
+                hasAnyDraft ? 'flex-[1.5]' : 'w-full'
+              } h-12 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[14.5px] font-semibold cursor-pointer transition-all qala-press`}
             >
               {lang === 'kz' ? 'Қолдану' : 'Применить'}
             </button>
