@@ -25,7 +25,7 @@ export function Footer({ lang }: { lang: Lang }) {
       {/* Mobile: Minimal native-like 2-line legal & partner strip */}
       <div className="md:hidden qala-container py-5 text-center space-y-2">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-[#6F6A63]">
-          <Link href={`/${lang}/profile?screen=offer`} className="hover:text-[#141414]">
+          <Link href="/offer" className="hover:text-[#141414]">
             {t.publicOffer}
           </Link>
           <span>•</span>
@@ -92,7 +92,7 @@ export function Footer({ lang }: { lang: Lang }) {
             <h3 className="text-[14px] font-bold text-[#141414] mb-3">{t.footerLegal}</h3>
             <ul className="space-y-2 text-[13px] text-[#6F6A63]">
               <li>
-                <Link href={`/${lang}/profile?screen=offer`} className="hover:text-[#141414] transition-colors">
+                <Link href="/offer" className="hover:text-[#141414] transition-colors">
                   {t.publicOffer}
                 </Link>
               </li>
