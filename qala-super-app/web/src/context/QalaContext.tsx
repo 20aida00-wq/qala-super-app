@@ -702,6 +702,10 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setStoreSheetSlug(null);
     setIsCategorySheetOpen(false);
     setIsSearchSheetOpen(false);
+    setCartDrawerOpen(false);
+    setAddressModalOpen(false);
+    setIsAuthModalOpen(false);
+    setProductModal(null);
   }, []);
 
   const pushedCountRef = useRef(0);

@@ -300,20 +300,18 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                   </div>
                 </>
               ) : (
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <button
-                      type="button"
-                      onClick={handleClose}
-                      className="p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 shrink-0 cursor-pointer"
-                      aria-label="Back"
-                    >
-                      <ArrowLeft size={21} strokeWidth={1.85} />
-                    </button>
-                    <h2 className="text-[19px] font-bold text-[#141414] truncate">
-                      {t.allCategories}
-                    </h2>
-                  </div>
+                <div className="relative flex items-center justify-center min-h-[36px]">
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    className="absolute left-0 p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 shrink-0 cursor-pointer"
+                    aria-label="Back"
+                  >
+                    <ArrowLeft size={21} strokeWidth={1.85} />
+                  </button>
+                  <h2 className="text-[19px] font-bold text-[#141414] truncate max-w-[65%] text-center">
+                    {t.allCategories}
+                  </h2>
                 </div>
               )}
 

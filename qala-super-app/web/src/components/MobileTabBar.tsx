@@ -136,7 +136,10 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           <button
             type="button"
             id="tab-categories"
-            onClick={() => openCategorySheet(null)}
+            onClick={() => {
+              closeAllSheets();
+              openCategorySheet(null);
+            }}
             className={`flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
               isCategories ? 'text-[#141414]' : 'text-[#6F6A63]'
             }`}
@@ -149,7 +152,10 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           <button
             type="button"
             id="tab-cart-center"
-            onClick={() => setCartDrawerOpen(true)}
+            onClick={() => {
+              closeAllSheets();
+              setCartDrawerOpen(true);
+            }}
             className="flex flex-col items-center justify-center cursor-pointer"
           >
             <span

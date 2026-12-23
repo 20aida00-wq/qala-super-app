@@ -189,7 +189,7 @@ export function HomeFilterSheet({
               ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
               : undefined
           }
-          className={`bg-[#FAF8F5] w-full md:max-w-[540px] h-[88dvh] md:h-auto md:max-h-[86dvh] rounded-t-[24px] md:rounded-[20px] border border-[#E5DFD7] shadow-2xl overflow-hidden flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[540px] h-[100dvh] md:h-auto md:max-h-[86dvh] rounded-none md:rounded-[20px] border-0 md:border md:border-[#E5DFD7] shadow-2xl overflow-hidden flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.95] opacity-0'
@@ -203,7 +203,7 @@ export function HomeFilterSheet({
               canDragRef.current = true;
               touchStartY.current = e.touches[0].clientY;
             }}
-            className="px-5 pt-2.5 pb-3.5 border-b border-[#E5DFD7] bg-[#FAF8F5] shrink-0"
+            className="px-5 pt-[max(12px,env(safe-area-inset-top))] pb-3.5 border-b border-[#E5DFD7] bg-[#FAF8F5] shrink-0"
           >
             <div className="md:hidden w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto mb-2.5" />
             <div className="relative flex items-center justify-center">
