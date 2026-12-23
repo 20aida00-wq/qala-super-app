@@ -88,13 +88,17 @@ function CheckoutInner() {
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
   const [offerAccepted, setOfferAccepted] = useState(false);
+  const [storeKaspiPayUrl, setStoreKaspiPayUrl] = useState('');
 
   const currentStoreSlug = bucket?.storeSlug || '';
   useEffect(() => {
     let active = true;
     if (!currentStoreSlug) {
       Promise.resolve().then(() => {
-        if (active) setIsFlowerStore(false);
+        if (active) {
+          setIsFlowerStore(false);
+          setStoreKaspiPayUrl('');
+        }
       });
       return () => {
         active = false;
@@ -106,9 +110,13 @@ function CheckoutInner() {
         if (!active) return;
         const cat = String(data?.categorySlug || '').toLowerCase();
         setIsFlowerStore(cat === 'flowers');
+        setStoreKaspiPayUrl(String(data?.legalInfo?.kaspiPayUrl || '').trim());
       })
       .catch(() => {
-        if (active) setIsFlowerStore(false);
+        if (active) {
+          setIsFlowerStore(false);
+          setStoreKaspiPayUrl('');
+        }
       });
     return () => {
       active = false;
@@ -253,6 +261,7 @@ function CheckoutInner() {
           promoCode: bucket.promoCode || '',
           useBonuses,
           paymentMethod,
+          paymentStatus: paymentMethod === 'kaspi' && storeKaspiPayUrl ? 'awaiting_verification' : 'paid',
           address: updatedAddr,
           leaveAtDoor,
           deliveryTimeSlot: timeSlot,
@@ -660,18 +669,52 @@ function CheckoutInner() {
 
                 {/* Mobile Web Direct Kaspi App Button */}
                 <div className="md:hidden space-y-2">
-                  <p className="text-[13px] font-medium text-[#141414]">
-                    При нажатии откроется приложение Kaspi.kz с готовым счётом на{' '}
-                    <strong>{formatTenge(total)}</strong>.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handlePlaceOrder}
-                    className="w-full py-3 rounded-[12px] bg-[#141414] text-[#FFFFFF] text-[13.5px] font-semibold cursor-pointer"
-                  >
-                    {t.kaspiMobileBtn}
-                  </button>
+                  {storeKaspiPayUrl ? (
+                    <>
+                      <p className="text-[13px] font-medium text-[#141414]">
+                        Оплатите <strong>{formatTenge(total)}</strong> по прямой ссылке Kaspi Pay заведения, затем нажмите «Оплатить» ниже — кассир подтвердит поступление за 1 минуту.
+                      </p>
+                      <a
+                        href={storeKaspiPayUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-3 rounded-[12px] bg-[#141414] text-[#FFFFFF] text-[13.5px] font-semibold flex items-center justify-center"
+                      >
+                        Открыть Kaspi Pay заведения ({formatTenge(total)}) →
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[13px] font-medium text-[#141414]">
+                        При нажатии откроется приложение Kaspi.kz с готовым счётом на{' '}
+                        <strong>{formatTenge(total)}</strong>.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handlePlaceOrder}
+                        className="w-full py-3 rounded-[12px] bg-[#141414] text-[#FFFFFF] text-[13.5px] font-semibold cursor-pointer"
+                      >
+                        {t.kaspiMobileBtn}
+                      </button>
+                    </>
+                  )}
                 </div>
+
+                {storeKaspiPayUrl && (
+                  <div className="hidden md:flex items-center justify-between gap-3 pt-3 mt-3 border-t border-[#E5DFD7]">
+                    <span className="text-[12px] text-[#6F6A63]">
+                      Прямая ссылка Kaspi Pay заведения подключена (без передачи номера телефона):
+                    </span>
+                    <a
+                      href={storeKaspiPayUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3.5 py-2 rounded-xl bg-[#141414] text-[#FFFFFF] text-[12px] font-bold shrink-0"
+                    >
+                      Оплатить в Kaspi Pay →
+                    </a>
+                  </div>
+                )}
               </div>
             )}
 

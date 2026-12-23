@@ -1052,6 +1052,8 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
   const storeLat = Number(storeRow.lat);
   const storeLng = Number(storeRow.lng);
 
+  const paymentStatus = body.paymentStatus === 'awaiting_verification' ? 'awaiting_verification' : 'paid';
+
   db.prepare(`
     INSERT INTO orders (
       id, order_number, user_phone, user_name, store_slug, store_name_ru, store_name_kz,
@@ -1061,7 +1063,7 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
       courier_id, courier_name, courier_phone, courier_transport,
       courier_lat, courier_lng, store_lat, store_lng, client_lat, client_lng,
       eta_minutes, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?, ?, ?, '', '', '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     orderNumber,
@@ -1080,6 +1082,7 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     serviceFee,
     total,
     body.paymentMethod || 'kaspi',
+    paymentStatus,
     JSON.stringify(address),
     body.leaveAtDoor ? 1 : 0,
     body.deliveryTimeSlot || 'asap',
@@ -1473,6 +1476,33 @@ app.post('/api/v1/orders/:id/proof-photo', (req: Request, res: Response) => {
   const now = new Date().toISOString();
   db.prepare('UPDATE orders SET proof_photo = ?, updated_at = ? WHERE id = ?').run(photo, now, id);
   const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>);
+  broadcastEvent('order.updated', updated);
+  res.json(updated);
+});
+
+app.post('/api/v1/orders/:id/verify-payment', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+  const now = new Date().toISOString();
+  const nextStatus = row.status === 'created' ? 'cooking' : String(row.status);
+  db.prepare("UPDATE orders SET payment_status = 'paid', status = ?, updated_at = ? WHERE id = ?").run(
+    nextStatus,
+    now,
+    id
+  );
+  const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>);
+  createOrderNotifications(
+    updated.userPhone,
+    updated.id,
+    updated.orderNumber,
+    'cooking',
+    updated.storeNameRu,
+    updated.storeNameKz
+  );
   broadcastEvent('order.updated', updated);
   res.json(updated);
 });

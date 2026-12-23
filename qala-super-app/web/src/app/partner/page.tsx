@@ -96,7 +96,7 @@ function PartnerCabinetPageInner() {
   const [selectedSlug, setSelectedSlug] = useState('dodo-pizza');
   const [storeDetail, setStoreDetail] = useState<(Store & { products: Product[] }) | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [tab, setTab] = useState<'orders' | 'crm' | 'reviews' | 'clients' | 'menu' | 'payouts' | 'qr' | 'settings'>('orders');
+  const [tab, setTab] = useState<'orders' | 'crm' | 'reviews' | 'clients' | 'menu' | 'payouts' | 'qr' | 'telegram' | 'settings'>('orders');
   const [qrCopied, setQrCopied] = useState(false);
   const [qrFormat, setQrFormat] = useState<'a4' | 'a5' | 'sticker' | 'qr-only'>('a5');
   const [crmPeriod, setCrmPeriod] = useState<'today' | '7d' | '30d' | 'all'>('all');
@@ -115,11 +115,14 @@ function PartnerCabinetPageInner() {
   const [newCashierPinInput, setNewCashierPinInput] = useState('');
   const [cashierPinSaved, setCashierPinSaved] = useState(false);
 
-  // Owner Telegram Bot Right Panel, Cashier Anti-Cheat Alerts & Monthly Revenue Goal
+  // Owner Telegram Bot Tab, Cashier Anti-Cheat Alerts & Monthly Revenue Goal
   const [tgBotToken, setTgBotToken] = useState('');
   const [tgChatId, setTgChatId] = useState('');
   const [tgNotifyOrders, setTgNotifyOrders] = useState(true);
+  const [tgNotifyKaspiCheck, setTgNotifyKaspiCheck] = useState(true);
   const [tgNotifyAlerts, setTgNotifyAlerts] = useState(true);
+  const [tgNotifyCourier, setTgNotifyCourier] = useState(true);
+  const [tgNotifyReviews, setTgNotifyReviews] = useState(true);
   const [tgNotifySummary, setTgNotifySummary] = useState(true);
   const [tgSaved, setTgSaved] = useState(false);
   const [tgTestStatus, setTgTestStatus] = useState('');
@@ -164,6 +167,7 @@ function PartnerCabinetPageInner() {
   const [legalOwnerName, setLegalOwnerName] = useState('');
   const [legalOwnerPhone, setLegalOwnerPhone] = useState('');
   const [legalAddress, setLegalAddress] = useState('');
+  const [legalKaspiPayUrl, setLegalKaspiPayUrl] = useState('');
   const [legalOfferAcceptedAt, setLegalOfferAcceptedAt] = useState('');
   const [legalOfferVersion, setLegalOfferVersion] = useState('');
   const [legalSaved, setLegalSaved] = useState(false);
@@ -261,6 +265,7 @@ function PartnerCabinetPageInner() {
         setLegalOwnerName((prev) => prev || detail.legalInfo?.ownerName || '');
         setLegalOwnerPhone((prev) => prev || detail.legalInfo?.ownerPhone || '');
         setLegalAddress((prev) => prev || detail.legalInfo?.legalAddress || '');
+        setLegalKaspiPayUrl((prev) => prev || detail.legalInfo?.kaspiPayUrl || '');
         setLegalOfferAcceptedAt(detail.legalInfo?.offerAcceptedAt || '');
         setLegalOfferVersion(detail.legalInfo?.offerVersion || '');
       } else {
@@ -896,6 +901,22 @@ function PartnerCabinetPageInner() {
 
               <button
                 type="button"
+                onClick={() => setTab('telegram')}
+                className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                  tab === 'telegram' ? 'bg-[#141414] text-white' : 'text-[#141414] hover:bg-[#FAF8F5]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Send size={16} />
+                  <span>Telegram-бот</span>
+                </span>
+                {tgBotToken.trim() && (
+                  <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setOfferModalOpen(true)}
                 className="w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between gap-2 text-[#141414] hover:bg-[#FAF8F5] cursor-pointer transition-colors"
               >
@@ -1233,8 +1254,8 @@ function PartnerCabinetPageInner() {
             </div>
           )}
 
-        {/* Shift Stop-List Check Reminder */}
-        {!stopListReminderDismissed && (
+        {/* Shift Stop-List Check Reminder (Main tab only) */}
+        {tab === 'orders' && !stopListReminderDismissed && (
           <div className="flex items-center justify-between gap-2 px-1 text-[12px] text-[#6F6A63] print:hidden">
             <button
               type="button"
@@ -1289,8 +1310,8 @@ function PartnerCabinetPageInner() {
           </div>
         )}
 
-        {/* 2x2 KPI Grid matching mockup (Owner Only) */}
-        {staffRole === 'owner' && (
+        {/* 2x2 KPI Grid matching mockup (Owner Only, Main tab only) */}
+        {tab === 'orders' && staffRole === 'owner' && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
             {/* Dark Featured Revenue Card with Green Sparkline & Monthly Plan/Fact */}
             <div className="rounded-[18px] bg-[#141414] text-[#FFFFFF] p-3.5 sm:p-4 flex flex-col justify-between min-h-[112px] relative overflow-hidden">
@@ -1998,10 +2019,44 @@ function PartnerCabinetPageInner() {
                                 : 'bg-[#F3EFEA] text-[#6F6A63]'
                             }`}
                           >
-                            {ord.status.toUpperCase()}
+                            {ord.status === 'created'
+                              ? 'Новый'
+                              : ord.status === 'cooking'
+                              ? 'Готовится'
+                              : ord.status === 'on_the_way'
+                              ? 'В пути'
+                              : ord.status === 'at_door'
+                              ? 'У двери'
+                              : ord.status === 'delivered'
+                              ? 'Доставлен'
+                              : ord.status === 'cancelled'
+                              ? 'Отменён'
+                              : ord.status}
                           </span>
                         </div>
                       </div>
+
+                      {ord.paymentStatus === 'awaiting_verification' && (
+                        <div className="p-3 rounded-[12px] bg-[#FFFBEB] border border-[#FDE68A] flex flex-wrap items-center justify-between gap-2">
+                          <div className="text-[12px] text-[#92400E]">
+                            <p className="font-extrabold">⏳ Проверьте поступление {formatTenge(ord.total)} в Kaspi Pay</p>
+                            <p className="text-[11px]">Заказ {ord.orderNumber} оплачен по вашей ссылке Kaspi</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await fetch(`/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
+                                method: 'POST',
+                              });
+                              addStaffLog(`Подтвердил оплату Kaspi Pay по заказу ${ord.orderNumber}`);
+                              await loadStoreAndOrders(selectedSlug);
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-[12px] font-bold cursor-pointer shrink-0"
+                          >
+                            ✓ Оплата пришла — готовим
+                          </button>
+                        </div>
+                      )}
 
                       <div className="text-[13px] text-[#6F6A63]">
                         Приборов: {ord.cutleryCount} шт.{' '}
@@ -3132,6 +3187,7 @@ function PartnerCabinetPageInner() {
                         ownerName: legalOwnerName.trim(),
                         ownerPhone: legalOwnerPhone.trim(),
                         legalAddress: legalAddress.trim(),
+                        kaspiPayUrl: legalKaspiPayUrl.trim(),
                       };
                       await fetch(`/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
                         method: 'PATCH',
@@ -3200,6 +3256,21 @@ function PartnerCabinetPageInner() {
                         placeholder="г. Абай, ул. ..."
                         className="qala-input"
                       />
+                    </div>
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">
+                        Ссылка на оплату Kaspi Pay заведения (pay.kaspi.kz/...)
+                      </label>
+                      <input
+                        type="url"
+                        value={legalKaspiPayUrl}
+                        onChange={(e) => setLegalKaspiPayUrl(e.target.value)}
+                        placeholder="https://pay.kaspi.kz/pay/..."
+                        className="qala-input font-mono text-[13px]"
+                      />
+                      <p className="text-[11px] text-[#6F6A63] mt-1">
+                        Клиенты смогут оплатить заказ по вашей ссылке Kaspi без передачи их номера телефона
+                      </p>
                     </div>
                     <button type="submit" className="qala-btn-primary w-full py-3 text-[14px]">
                       {legalSaved ? 'Реквизиты сохранены ✓' : 'Сохранить реквизиты'}
@@ -4018,22 +4089,22 @@ function PartnerCabinetPageInner() {
         </div>
       )}
 
-      </div>
-
-      {/* Owner Right Telegram Bot Panel (xl+ desktop) */}
-      {staffRole === 'owner' && (
-        <aside className="hidden xl:flex xl:flex-col xl:w-[300px] xl:shrink-0 xl:sticky xl:top-0 xl:h-[100dvh] bg-[#FFFFFF] border-l border-[#E5DFD7] print:hidden">
-          <div className="p-4 border-b border-[#E5DFD7] flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-xl bg-[#141414] text-white flex items-center justify-center shrink-0">
-              <Send size={15} />
-            </span>
-            <div className="min-w-0">
-              <h3 className="text-[14px] font-extrabold text-[#141414] truncate">Telegram-бот владельца</h3>
-              <p className="text-[11px] text-[#6F6A63] truncate">Мгновенные отчёты и заказы</p>
+      {/* TAB: OWNER TELEGRAM BOT (opened from left sidebar) */}
+      {tab === 'telegram' && staffRole === 'owner' && (
+        <div className="qala-container max-w-3xl py-4 sm:py-6 space-y-4">
+          <div className="qala-card p-5 space-y-4">
+            <div className="flex items-center gap-3 border-b border-[#E5DFD7] pb-3.5">
+              <span className="w-10 h-10 rounded-xl bg-[#141414] text-white flex items-center justify-center shrink-0">
+                <Send size={17} />
+              </span>
+              <div>
+                <h2 className="text-[17px] font-extrabold text-[#141414]">Telegram-бот владельца</h2>
+                <p className="text-[12.5px] text-[#6F6A63]">
+                  Выберите уведомления и отчёты, которые бот будет присылать вам автоматически
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -4044,7 +4115,10 @@ function PartnerCabinetPageInner() {
                       token: tgBotToken.trim(),
                       chatId: tgChatId.trim(),
                       notifyOrders: tgNotifyOrders,
+                      notifyKaspiCheck: tgNotifyKaspiCheck,
                       notifyAlerts: tgNotifyAlerts,
+                      notifyCourier: tgNotifyCourier,
+                      notifyReviews: tgNotifyReviews,
                       notifySummary: tgNotifySummary,
                     })
                   );
@@ -4055,115 +4129,173 @@ function PartnerCabinetPageInner() {
                 addStaffLog('Сохранил настройки Telegram-бота владельца', 'owner');
                 setTimeout(() => setTgSaved(false), 2500);
               }}
-              className="space-y-3"
+              className="space-y-4"
             >
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[#6F6A63] mb-1">
-                  Bot Token (от @BotFather)
-                </label>
-                <input
-                  type="password"
-                  value={tgBotToken}
-                  onChange={(e) => setTgBotToken(e.target.value)}
-                  placeholder="123456:ABC-DEF..."
-                  className="qala-input text-[12.5px] font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11.5px] font-semibold text-[#6F6A63] mb-1">
-                  Ваш Chat ID (или ID группы)
-                </label>
-                <input
-                  type="text"
-                  value={tgChatId}
-                  onChange={(e) => setTgChatId(e.target.value)}
-                  placeholder="Например: 512345678"
-                  className="qala-input text-[12.5px] font-mono"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">
+                    Bot Token (от @BotFather)
+                  </label>
+                  <input
+                    type="password"
+                    value={tgBotToken}
+                    onChange={(e) => setTgBotToken(e.target.value)}
+                    placeholder="123456:ABC-DEF..."
+                    className="qala-input text-[13px] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">
+                    Ваш Chat ID (или ID группы)
+                  </label>
+                  <input
+                    type="text"
+                    value={tgChatId}
+                    onChange={(e) => setTgChatId(e.target.value)}
+                    placeholder="Например: 512345678"
+                    className="qala-input text-[13px] font-mono"
+                  />
+                </div>
               </div>
 
               <div className="space-y-2 pt-1">
-                <p className="text-[11.5px] font-bold text-[#141414]">Что присылать в бот:</p>
-                <label className="flex items-center gap-2 text-[12px] text-[#141414] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={tgNotifyOrders}
-                    onChange={(e) => setTgNotifyOrders(e.target.checked)}
-                    className="w-4 h-4 accent-[#141414] rounded"
-                  />
-                  <span>Новые заказы и суммы</span>
-                </label>
-                <label className="flex items-center gap-2 text-[12px] text-[#141414] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={tgNotifyAlerts}
-                    onChange={(e) => setTgNotifyAlerts(e.target.checked)}
-                    className="w-4 h-4 accent-[#141414] rounded"
-                  />
-                  <span>Отмены и алерты кассира</span>
-                </label>
-                <label className="flex items-center gap-2 text-[12px] text-[#141414] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={tgNotifySummary}
-                    onChange={(e) => setTgNotifySummary(e.target.checked)}
-                    className="w-4 h-4 accent-[#141414] rounded"
-                  />
-                  <span>Итоги дня в 22:00</span>
-                </label>
+                <p className="text-[13px] font-extrabold text-[#141414]">
+                  Функции бота (отметьте нужные):
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] text-[#141414] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tgNotifyOrders}
+                      onChange={(e) => setTgNotifyOrders(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0"
+                    />
+                    <div>
+                      <p className="font-bold">Новые заказы и суммы</p>
+                      <p className="text-[11px] text-[#6F6A63]">Состав, сумма и способ оплаты сразу после оформления</p>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] text-[#141414] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tgNotifyKaspiCheck}
+                      onChange={(e) => setTgNotifyKaspiCheck(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0"
+                    />
+                    <div>
+                      <p className="font-bold">Проверка оплаты Kaspi Pay</p>
+                      <p className="text-[11px] text-[#6F6A63]">Сигнал о переводе по вашей ссылке Kaspi до старта готовки</p>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] text-[#141414] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tgNotifyAlerts}
+                      onChange={(e) => setTgNotifyAlerts(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0"
+                    />
+                    <div>
+                      <p className="font-bold">Отмены и действия кассира</p>
+                      <p className="text-[11px] text-[#6F6A63]">Стоп-лист, отмена заказа, открытие/пауза точки</p>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] text-[#141414] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tgNotifyCourier}
+                      onChange={(e) => setTgNotifyCourier(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0"
+                    />
+                    <div>
+                      <p className="font-bold">Задержки и статусы курьера</p>
+                      <p className="text-[11px] text-[#6F6A63]">Уведомление, если заказ не забрали вовремя</p>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] text-[#141414] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tgNotifyReviews}
+                      onChange={(e) => setTgNotifyReviews(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0"
+                    />
+                    <div>
+                      <p className="font-bold">Новые анонимные отзывы</p>
+                      <p className="text-[11px] text-[#6F6A63]">Оценки 1–5★ и комментарии гостей без телефонов</p>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] text-[#141414] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tgNotifySummary}
+                      onChange={(e) => setTgNotifySummary(e.target.checked)}
+                      className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0"
+                    />
+                    <div>
+                      <p className="font-bold">Итоги дня (Z-отчёт 22:00)</p>
+                      <p className="text-[11px] text-[#6F6A63]">Выручка, количество заказов, средний чек и отмены</p>
+                    </div>
+                  </label>
+                </div>
               </div>
 
-              <button type="submit" className="qala-btn-primary w-full py-2.5 text-[13px]">
-                {tgSaved ? 'Бот подключён ✓' : 'Сохранить бота'}
-              </button>
-
-              <button
-                type="button"
-                onClick={async () => {
-                  const tok = tgBotToken.trim();
-                  const cid = tgChatId.trim();
-                  if (!tok || !cid) {
-                    setTgTestStatus('Укажите Token и Chat ID');
-                    return;
-                  }
-                  setTgTestStatus('Отправка...');
-                  try {
-                    const res = await fetch(`https://api.telegram.org/bot${tok}/sendMessage`, {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({
-                        chat_id: cid,
-                        text: `✅ Бот QALA подключён для «${storeDetail?.nameRu || selectedSlug}»!\nВыручка: ${formatTenge(grossSales)}`,
-                      }),
-                    });
-                    if (res.ok) {
-                      setTgTestStatus('Тест отправлен в Telegram ✓');
-                    } else {
-                      setTgTestStatus('Ошибка: проверьте Token или Chat ID');
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <button type="submit" className="qala-btn-primary flex-1 py-3 text-[13.5px]">
+                  {tgSaved ? 'Настройки бота сохранены ✓' : 'Сохранить настройки бота'}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const tok = tgBotToken.trim();
+                    const cid = tgChatId.trim();
+                    if (!tok || !cid) {
+                      setTgTestStatus('Укажите Token и Chat ID');
+                      return;
                     }
-                  } catch {
-                    setTgTestStatus('Настройки сохранены (проверьте сеть)');
-                  }
-                }}
-                className="qala-btn-secondary w-full py-2 text-[12.5px] font-bold"
-              >
-                Отправить тест в Telegram
-              </button>
+                    setTgTestStatus('Отправка...');
+                    try {
+                      const res = await fetch(`https://api.telegram.org/bot${tok}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          chat_id: cid,
+                          text: `✅ Бот QALA подключён для «${storeDetail?.nameRu || selectedSlug}»!\nВыручка: ${formatTenge(grossSales)}`,
+                        }),
+                      });
+                      if (res.ok) {
+                        setTgTestStatus('Тест отправлен в Telegram ✓');
+                      } else {
+                        setTgTestStatus('Ошибка: проверьте Token или Chat ID');
+                      }
+                    } catch {
+                      setTgTestStatus('Настройки сохранены (проверьте сеть)');
+                    }
+                  }}
+                  className="qala-btn-secondary flex-1 py-3 text-[13.5px] font-bold"
+                >
+                  Отправить тест в Telegram
+                </button>
+              </div>
               {tgTestStatus && (
-                <p className="text-[11.5px] font-semibold text-center text-[#141414]">{tgTestStatus}</p>
+                <p className="text-[12.5px] font-semibold text-center text-[#141414]">{tgTestStatus}</p>
               )}
             </form>
 
-            <div className="rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] p-3 space-y-1.5 text-[11.5px] text-[#6F6A63]">
+            <div className="rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] p-4 space-y-1.5 text-[12px] text-[#6F6A63]">
               <p className="font-bold text-[#141414]">Как подключить за 1 минуту:</p>
               <p>1. Откройте @BotFather в Telegram и создайте бота (/newbot).</p>
-              <p>2. Скопируйте выданный Token и вставьте выше.</p>
+              <p>2. Скопируйте выданный Token и вставьте в поле выше.</p>
               <p>3. Узнайте свой Chat ID через @userinfobot и нажмите «Старт» в своём боте.</p>
             </div>
           </div>
-        </aside>
+        </div>
       )}
+
+      </div>
 
       {/* Mobile Bottom Tab Bar (matches QALA Partner mockup; Cashier sees only Заказы + Стоп-лист) */}
       <nav className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-2 pb-[env(safe-area-inset-bottom)] print:hidden">

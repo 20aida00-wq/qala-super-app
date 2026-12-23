@@ -22,6 +22,7 @@ export interface StoreLegalInfo {
   offerAcceptedAt?: string;
   offerVersion?: string;
   pendingImage?: string;
+  kaspiPayUrl?: string;
 }
 
 export interface Store {
@@ -207,7 +208,7 @@ export interface Order {
   serviceFee: number;
   total: number;
   paymentMethod: 'kaspi' | 'card' | 'apple_pay' | 'cash';
-  paymentStatus: 'paid' | 'refunded';
+  paymentStatus: 'paid' | 'refunded' | 'awaiting_verification';
   address: DeliveryAddress;
   leaveAtDoor: boolean;
   deliveryTimeSlot: string;
