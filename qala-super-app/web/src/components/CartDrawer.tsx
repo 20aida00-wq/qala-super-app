@@ -1,16 +1,28 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { MultiCartView } from './MultiCartView';
+import { formatTenge } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
 
 export function CartDrawer({ lang }: { lang: Lang }) {
   const t = getDict(lang);
-  const { isCartDrawerOpen, setCartDrawerOpen, cartBuckets, clearAllCarts, closeAllSheets } = useQala();
+  const router = useRouter();
+  const {
+    isCartDrawerOpen,
+    setCartDrawerOpen,
+    cartBuckets,
+    clearAllCarts,
+    closeAllSheets,
+    user,
+    openAuthModal,
+  } = useQala();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const touchStartY = useRef<number | null>(null);
@@ -24,6 +36,21 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     canDragRef.current = false;
     setCartDrawerOpen(false);
   };
+
+  const singleBucket = cartBuckets.length === 1 ? cartBuckets[0] : null;
+  const singleSubtotal = singleBucket
+    ? singleBucket.items.reduce((s, item) => s + item.price * item.quantity, 0)
+    : 0;
+  const singleFreeThreshold = singleBucket?.freeDeliveryFrom || 4000;
+  const singleDeliveryFee = singleBucket
+    ? Boolean(user?.qalaPlusActive) || singleBucket.promoFreeDelivery || singleSubtotal >= singleFreeThreshold
+      ? 0
+      : singleBucket.deliveryFee
+    : 0;
+  const singleTotal = singleBucket
+    ? Math.max(0, singleSubtotal - (singleBucket.promoDiscount || 0) + singleDeliveryFee)
+    : 0;
+  const singleRemainingMin = singleBucket ? Math.max(0, singleBucket.minOrder - singleSubtotal) : 0;
 
   return (
     <AnimatedOverlay
@@ -116,15 +143,52 @@ export function CartDrawer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5] pb-[max(20px,env(safe-area-inset-bottom))] md:pb-4">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5]">
             <MultiCartView
               lang={lang}
+              hideSingleCheckoutCta
               onAfterNavigate={() => {
                 handleClose();
                 closeAllSheets();
               }}
             />
           </div>
+
+          {/* Pinned Bottom Checkout CTA for Single Store */}
+          {singleBucket && (
+            <div className="shrink-0 border-t border-[#E5DFD7] bg-[#FFFFFF] px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] space-y-1.5">
+              {singleRemainingMin > 0 ? (
+                <button type="button" disabled className="qala-btn-primary w-full py-3.5 text-[14px] opacity-60">
+                  {t.minOrderNotice.replace('{amount}', formatTenge(singleRemainingMin))}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  id={`checkout-store-${singleBucket.storeSlug}-btn`}
+                  onClick={() => {
+                    const targetUrl = `/${lang}/checkout?store=${encodeURIComponent(singleBucket.storeSlug)}`;
+                    handleClose();
+                    closeAllSheets();
+                    if (!user) {
+                      openAuthModal(targetUrl);
+                      return;
+                    }
+                    router.push(targetUrl);
+                  }}
+                  className="qala-btn-primary w-full py-3.5 text-[15px] flex items-center justify-between px-4 cursor-pointer"
+                >
+                  <span>{t.proceedToCheckout}</span>
+                  <span>{formatTenge(singleTotal)}</span>
+                </button>
+              )}
+              <p className="text-[11px] text-[#6F6A63] text-center leading-snug">
+                {lang === 'kz' ? 'Тапсырыс бере отырып, ' : 'Оформляя заказ, вы принимаете условия '}
+                <Link href="/offer" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-[#141414]">
+                  {lang === 'kz' ? 'жария офертамен' : 'публичной оферты QALA'}
+                </Link>
+              </p>
+            </div>
+          )}
         </aside>
       )}
     </AnimatedOverlay>
