@@ -67,7 +67,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
               ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
               : undefined
           }
-          className={`w-full h-[88dvh] rounded-t-[24px] md:rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl border-t md:border-t-0 md:border-l border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full h-[calc(100dvh-max(12px,env(safe-area-inset-top)))] rounded-t-[24px] md:rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl border-t md:border-t-0 md:border-l border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:translate-x-0'
               : 'translate-y-full md:translate-y-0 md:translate-x-full'
@@ -116,7 +116,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5] pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-4">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 bg-[#FAF8F5] pb-[max(20px,env(safe-area-inset-bottom))] md:pb-4">
             <MultiCartView
               lang={lang}
               onAfterNavigate={() => {
