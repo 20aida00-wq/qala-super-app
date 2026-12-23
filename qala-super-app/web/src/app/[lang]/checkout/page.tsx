@@ -949,11 +949,20 @@ function CheckoutInner() {
               <p className="text-[13px] text-[#DC2626] font-medium">{submitErr}</p>
             )}
 
-            <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] cursor-pointer text-[12.5px] leading-snug text-[#141414]">
+            <label
+              className={`flex items-start gap-2.5 p-3 rounded-[14px] border cursor-pointer text-[12.5px] leading-snug text-[#141414] transition-colors ${
+                submitErr && !offerAccepted
+                  ? 'bg-[#FEF2F2] border-[#DC2626]'
+                  : 'bg-[#FAF8F5] border-[#E5DFD7]'
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={offerAccepted}
-                onChange={(e) => setOfferAccepted(e.target.checked)}
+                onChange={(e) => {
+                  setOfferAccepted(e.target.checked);
+                  if (e.target.checked) setSubmitErr('');
+                }}
                 className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0 cursor-pointer"
               />
               <span>
@@ -976,7 +985,7 @@ function CheckoutInner() {
             <button
               type="button"
               id="checkout-pay-submit-btn"
-              disabled={submitting || (fulfillmentType === 'delivery' && !address.inZone) || !offerAccepted}
+              disabled={submitting}
               onClick={handlePlaceOrder}
               className="qala-btn-primary w-full py-4 text-[16px] disabled:opacity-50"
             >
