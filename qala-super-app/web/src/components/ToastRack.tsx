@@ -5,7 +5,7 @@ import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 
 export function ToastRack() {
-  const { toastMessage, isCartDrawerOpen, setCartDrawerOpen, cart } = useQala();
+  const { toastMessage, isCartDrawerOpen, setCartDrawerOpen, totalCartCount } = useQala();
 
   if (isCartDrawerOpen) {
     return null;
@@ -29,7 +29,7 @@ export function ToastRack() {
             <CheckCircle2 size={17} strokeWidth={2.2} className="text-[#22C55E] shrink-0" />
             <span className="leading-snug line-clamp-2">{toastMessage}</span>
           </div>
-          {isCartNotification && cart.length > 0 && (
+          {isCartNotification && totalCartCount > 0 && (
             <button
               type="button"
               onClick={() => setCartDrawerOpen(true)}
