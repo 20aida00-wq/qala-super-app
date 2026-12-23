@@ -292,8 +292,8 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                       )}
                       <p className="text-[11.5px] text-[#6F6A63]">
                         {lang === 'kz'
-                          ? `${filteredStores.length} мекеме`
-                          : `${filteredStores.length} заведений`}
+                          ? `${visibleStores.length} мекеме`
+                          : `${visibleStores.length} заведений`}
                       </p>
                     </div>
 
