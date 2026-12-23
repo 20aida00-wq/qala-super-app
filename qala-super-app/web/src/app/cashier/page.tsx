@@ -94,12 +94,14 @@ function CashierScreenInner() {
   const stopListStreakRef = useRef(0);
 
   useEffect(() => {
-    try {
-      const sp = new URLSearchParams(window.location.search).get('store');
-      if (sp) setSelectedSlug(sp);
-    } catch {
-      // ignore
-    }
+    Promise.resolve().then(() => {
+      try {
+        const sp = new URLSearchParams(window.location.search).get('store');
+        if (sp) setSelectedSlug(sp);
+      } catch {
+        // ignore
+      }
+    });
   }, []);
 
   const loadStoreAndOrders = useCallback(async (slug: string) => {
