@@ -157,7 +157,7 @@ function SuperAdminPageInner() {
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
   // Leads filter
-  const [leadFilter, setLeadFilter] = useState<'all' | 'partner' | 'courier' | 'story_promo' | 'partner_support'>('all');
+  const [leadFilter, setLeadFilter] = useState<'all' | 'partner' | 'courier' | 'story_promo' | 'partner_support' | 'courier_sos'>('all');
 
   // Add Store collapsible form & Store Legal/Owner Detail Modal
   const [addStoreOpen, setAddStoreOpen] = useState(false);
