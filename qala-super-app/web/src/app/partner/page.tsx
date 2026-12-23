@@ -48,7 +48,7 @@ import type { Order, Product, Store } from '@/lib/types';
 
 interface StaffLogEntry {
   id: string;
-  actor: 'Владелец' | 'Кухня';
+  actor: 'Владелец' | 'Кассир';
   action: string;
   time: string;
 }
@@ -102,11 +102,14 @@ function PartnerCabinetPageInner() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const prevCreatedIdsRef = useRef<Set<string> | null>(null);
 
-  // Staff role (Owner vs Kitchen/Cashier)
+  // Staff role (Owner vs Cashier)
   const [staffRole, setStaffRole] = useState<'owner' | 'kitchen'>('owner');
   const [ownerPinModalOpen, setOwnerPinModalOpen] = useState(false);
   const [ownerPinInput, setOwnerPinInput] = useState('');
   const [ownerPinErr, setOwnerPinErr] = useState('');
+  const [customOwnerPin, setCustomOwnerPin] = useState('');
+  const [newOwnerPinInput, setNewOwnerPinInput] = useState('');
+  const [ownerPinSaved, setOwnerPinSaved] = useState(false);
 
   // Temporary pause modal & timer
   const [pauseModalOpen, setPauseModalOpen] = useState(false);
@@ -138,8 +141,8 @@ function PartnerCabinetPageInner() {
   const [newImage, setNewImage] = useState('');
   const [editingPrices, setEditingPrices] = useState<Record<string, string>>({});
 
-  // Schedule, Legal Info (No IBAN), Auto Happy Hours, Story Promo & Staff Activity Log (collapsed by default)
-  const [openSettingsSection, setOpenSettingsSection] = useState<'legal' | 'schedule' | 'happy_hours' | 'stories' | 'log' | null>(null);
+  // Schedule, Legal Info (No IBAN), Auto Happy Hours, Story Promo, PIN & Staff Activity Log (collapsed by default)
+  const [openSettingsSection, setOpenSettingsSection] = useState<'legal' | 'schedule' | 'happy_hours' | 'stories' | 'log' | 'pin' | null>(null);
   const [legalEntityName, setLegalEntityName] = useState('');
   const [legalIinBin, setLegalIinBin] = useState('');
   const [legalOwnerName, setLegalOwnerName] = useState('');
@@ -169,7 +172,7 @@ function PartnerCabinetPageInner() {
 
   const addStaffLog = useCallback(
     (action: string, roleOverride?: 'owner' | 'kitchen') => {
-      const actor = (roleOverride ?? staffRole) === 'owner' ? 'Владелец' : 'Кухня';
+      const actor = (roleOverride ?? staffRole) === 'owner' ? 'Владелец' : 'Кассир';
       const entry: StaffLogEntry = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         actor,
@@ -189,7 +192,7 @@ function PartnerCabinetPageInner() {
     [staffRole, selectedSlug]
   );
 
-  // Load persisted log & schedule per store
+  // Load persisted log, schedule & custom owner PIN per store
   useEffect(() => {
     Promise.resolve().then(() => {
       try {
@@ -199,6 +202,8 @@ function PartnerCabinetPageInner() {
         setSchedule(rawSched ? JSON.parse(rawSched) : DEFAULT_SCHEDULE);
         const rawPause = localStorage.getItem(`qala_partner_pause_${selectedSlug}`);
         setPauseUntil(rawPause ? Number(rawPause) : null);
+        const rawPin = localStorage.getItem(`qala_owner_pin_${selectedSlug}`);
+        setCustomOwnerPin(rawPin || '');
       } catch {
         // ignore
       }
@@ -817,103 +822,125 @@ function PartnerCabinetPageInner() {
             </>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              setTab('settings');
-              setOpenSettingsSection('schedule');
-            }}
-            className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2.5 cursor-pointer transition-colors ${
-              tab === 'settings' && openSettingsSection === 'schedule'
-                ? 'bg-[#141414] text-white'
-                : 'text-[#141414] hover:bg-[#FAF8F5]'
-            }`}
-          >
-            <StoreIcon size={16} />
-            <span>Заведения и график</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setTab('settings');
-              setOpenSettingsSection('log');
-            }}
-            className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2.5 cursor-pointer transition-colors ${
-              tab === 'settings' && openSettingsSection === 'log'
-                ? 'bg-[#141414] text-white'
-                : 'text-[#141414] hover:bg-[#FAF8F5]'
-            }`}
-          >
-            <History size={16} />
-            <span>Сотрудники и журнал</span>
-          </button>
-
           {staffRole === 'owner' && (
-            <button
-              type="button"
-              onClick={() => setOfferModalOpen(true)}
-              className="w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between gap-2 text-[#141414] hover:bg-[#FAF8F5] cursor-pointer transition-colors"
-            >
-              <span className="inline-flex items-center gap-2.5">
-                <FileText size={16} />
-                <span>Документы и оферта</span>
-              </span>
-              <span
-                className={`text-[10.5px] font-bold px-1.5 py-0.5 rounded ${
-                  legalOfferAcceptedAt
-                    ? 'bg-[#16A34A]/12 text-[#15803D]'
-                    : 'bg-[#FEF3C7] text-[#92400E]'
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('settings');
+                  setOpenSettingsSection('schedule');
+                }}
+                className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2.5 cursor-pointer transition-colors ${
+                  tab === 'settings' && openSettingsSection === 'schedule'
+                    ? 'bg-[#141414] text-white'
+                    : 'text-[#141414] hover:bg-[#FAF8F5]'
                 }`}
               >
-                {legalOfferAcceptedAt ? '✓' : '!'}
-              </span>
-            </button>
-          )}
+                <StoreIcon size={16} />
+                <span>Заведения и график</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setTab('qr')}
-            className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2.5 cursor-pointer transition-colors ${
-              tab === 'qr' ? 'bg-[#141414] text-white' : 'text-[#141414] hover:bg-[#FAF8F5]'
-            }`}
-          >
-            <QrCode size={16} />
-            <span>QR-плакат</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('settings');
+                  setOpenSettingsSection('log');
+                }}
+                className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2.5 cursor-pointer transition-colors ${
+                  tab === 'settings' && openSettingsSection === 'log'
+                    ? 'bg-[#141414] text-white'
+                    : 'text-[#141414] hover:bg-[#FAF8F5]'
+                }`}
+              >
+                <History size={16} />
+                <span>Сотрудники и журнал</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setOfferModalOpen(true)}
+                className="w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center justify-between gap-2 text-[#141414] hover:bg-[#FAF8F5] cursor-pointer transition-colors"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <FileText size={16} />
+                  <span>Документы и оферта</span>
+                </span>
+                <span
+                  className={`text-[10.5px] font-bold px-1.5 py-0.5 rounded ${
+                    legalOfferAcceptedAt
+                      ? 'bg-[#16A34A]/12 text-[#15803D]'
+                      : 'bg-[#FEF3C7] text-[#92400E]'
+                  }`}
+                >
+                  {legalOfferAcceptedAt ? '✓' : '!'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTab('qr')}
+                className={`w-full px-3 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2.5 cursor-pointer transition-colors ${
+                  tab === 'qr' ? 'bg-[#141414] text-white' : 'text-[#141414] hover:bg-[#FAF8F5]'
+                }`}
+              >
+                <QrCode size={16} />
+                <span>QR-плакат</span>
+              </button>
+            </>
+          )}
         </nav>
 
-        {/* Bottom: Owner Profile + Photo + Name + Settings */}
+        {/* Bottom: Owner Profile + Photo + Name + Settings (or Cashier Unlock button) */}
         <div className="p-3 border-t border-[#E5DFD7] bg-[#FAF8F5]/70 space-y-2">
-          <div className="flex items-center gap-2.5 p-2 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD7]">
-            <div className="w-10 h-10 rounded-full overflow-hidden bg-[#141414] text-white flex items-center justify-center shrink-0 font-bold text-[14px]">
-              {storeDetail?.image ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={storeDetail.image} alt="Владелец" className="w-full h-full object-cover" />
-              ) : (
-                (legalOwnerName.trim()[0] || 'В').toUpperCase()
-              )}
+          {staffRole === 'owner' ? (
+            <div className="flex items-center gap-2.5 p-2 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD7]">
+              <div className="w-10 h-10 rounded-full overflow-hidden bg-[#141414] text-white flex items-center justify-center shrink-0 font-bold text-[14px]">
+                {storeDetail?.image ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={storeDetail.image} alt="Владелец" className="w-full h-full object-cover" />
+                ) : (
+                  (legalOwnerName.trim()[0] || 'В').toUpperCase()
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[12.5px] font-extrabold text-[#141414] truncate">
+                  {legalOwnerName.trim() || 'Владелец заведения'}
+                </p>
+                <p className="text-[11px] font-semibold text-[#6F6A63]">Владелец</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('settings');
+                  setOpenSettingsSection('legal');
+                }}
+                title="Настройки и реквизиты"
+                className="w-8 h-8 rounded-xl bg-[#FAF8F5] hover:bg-[#F3EFEA] border border-[#E5DFD7] flex items-center justify-center text-[#141414] cursor-pointer shrink-0"
+              >
+                <Settings size={15} />
+              </button>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-extrabold text-[#141414] truncate">
-                {legalOwnerName.trim() || 'Владелец заведения'}
-              </p>
-              <p className="text-[11px] font-semibold text-[#6F6A63]">
-                {staffRole === 'owner' ? 'Владелец' : 'Кухня'}
-              </p>
-            </div>
+          ) : (
             <button
               type="button"
               onClick={() => {
-                setTab('settings');
-                setOpenSettingsSection('legal');
+                setOwnerPinInput('');
+                setOwnerPinErr('');
+                setOwnerPinModalOpen(true);
               }}
-              title="Настройки и реквизиты"
-              className="w-8 h-8 rounded-xl bg-[#FAF8F5] hover:bg-[#F3EFEA] border border-[#E5DFD7] flex items-center justify-center text-[#141414] cursor-pointer shrink-0"
+              className="w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-left cursor-pointer transition-colors"
             >
-              <Settings size={15} />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-8 h-8 rounded-full bg-[#F59E0B]/15 text-[#B45309] flex items-center justify-center shrink-0">
+                  <Lock size={14} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-bold text-[#141414] truncate">Режим «Кассир»</p>
+                  <p className="text-[10.5px] text-[#6F6A63] truncate">Вход для владельца (PIN)</p>
+                </div>
+              </div>
             </button>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -934,8 +961,8 @@ function PartnerCabinetPageInner() {
               onClick={() => {
                 if (staffRole === 'owner') {
                   setStaffRole('kitchen');
-                  if (tab === 'crm' || tab === 'payouts' || tab === 'reviews' || tab === 'clients') setTab('orders');
-                  addStaffLog('Переключил кабинет в режим «Кухня»', 'owner');
+                  if (tab !== 'orders' && tab !== 'menu') setTab('orders');
+                  addStaffLog('Переключил кабинет в режим «Кассир»', 'owner');
                 } else {
                   setOwnerPinInput('');
                   setOwnerPinErr('');
@@ -949,7 +976,7 @@ function PartnerCabinetPageInner() {
               }`}
             >
               {staffRole === 'owner' ? <UserCheck size={13} strokeWidth={1.7} /> : <Lock size={13} strokeWidth={1.7} />}
-              <span>{staffRole === 'owner' ? 'Владелец' : 'Кухня'}</span>
+              <span>{staffRole === 'owner' ? 'Владелец' : 'Кассир'}</span>
             </button>
 
             {storeDetail && (
@@ -992,13 +1019,15 @@ function PartnerCabinetPageInner() {
               )}
             </button>
 
-            <Link
-              href="/ru"
-              className="px-3.5 py-1.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold inline-flex items-center gap-1 hover:bg-[#262626] whitespace-nowrap"
-            >
-              <span>На витрину</span>
-              <span aria-hidden>→</span>
-            </Link>
+            {staffRole === 'owner' && (
+              <Link
+                href="/ru"
+                className="px-3.5 py-1.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold inline-flex items-center gap-1 hover:bg-[#262626] whitespace-nowrap"
+              >
+                <span>На витрину</span>
+                <span aria-hidden>→</span>
+              </Link>
+            )}
           </div>
         </header>
 
@@ -1007,7 +1036,7 @@ function PartnerCabinetPageInner() {
           <div className="qala-container py-2.5 flex flex-col gap-2">
             {/* Row 1: Logo + Store Selector */}
             <div className="flex items-center justify-between gap-2.5 min-w-0">
-              <QalaLogo size="sm" subtitle="Кабинет партнёра" />
+              <QalaLogo size="sm" subtitle={staffRole === 'owner' ? 'Кабинет партнёра' : 'Экран кассира'} />
               <select
                 value={selectedSlug}
                 onChange={(e) => setSelectedSlug(e.target.value)}
@@ -1028,8 +1057,8 @@ function PartnerCabinetPageInner() {
                 onClick={() => {
                   if (staffRole === 'owner') {
                     setStaffRole('kitchen');
-                    if (tab === 'crm' || tab === 'payouts' || tab === 'reviews' || tab === 'clients') setTab('orders');
-                    addStaffLog('Переключил планшет в режим «Кухня»', 'owner');
+                    if (tab !== 'orders' && tab !== 'menu') setTab('orders');
+                    addStaffLog('Переключил планшет в режим «Кассир»', 'owner');
                   } else {
                     setOwnerPinInput('');
                     setOwnerPinErr('');
@@ -1041,10 +1070,10 @@ function PartnerCabinetPageInner() {
                     ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
                     : 'bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/40'
                 }`}
-                title="Режим доступа: Владелец или Кухня"
+                title="Режим доступа: Владелец или Кассир"
               >
                 {staffRole === 'owner' ? <UserCheck size={13} strokeWidth={1.7} /> : <Lock size={13} strokeWidth={1.7} />}
-                <span>{staffRole === 'owner' ? 'Владелец' : 'Кухня'}</span>
+                <span>{staffRole === 'owner' ? 'Владелец' : 'Кассир'}</span>
               </button>
 
               <div className="flex items-center gap-1.5">
@@ -1260,8 +1289,9 @@ function PartnerCabinetPageInner() {
           </div>
         )}
 
-        {/* БЫСТРЫЕ ДЕЙСТВИЯ (2x2 Grid + Pill Strip — Mobile/Tablet only, desktop uses Sidebar) */}
-        <div className="lg:hidden space-y-2.5 print:hidden">
+        {/* БЫСТРЫЕ ДЕЙСТВИЯ (2x2 Grid + Pill Strip — Owner Mobile/Tablet only) */}
+        {staffRole === 'owner' && (
+          <div className="lg:hidden space-y-2.5 print:hidden">
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#6F6A63] px-0.5">
             БЫСТРЫЕ ДЕЙСТВИЯ
           </div>
@@ -1392,6 +1422,7 @@ function PartnerCabinetPageInner() {
             )}
           </div>
         </div>
+        )}
 
         {/* Tablet Section Switcher (visible on md only, lg+ uses persistent left sidebar) */}
         <div className="hidden md:flex lg:hidden flex-wrap items-center gap-2 print:hidden">
@@ -1422,31 +1453,33 @@ function PartnerCabinetPageInner() {
             <span>Стоп-лист и меню ({storeDetail?.products?.length || 0})</span>
           </button>
           {staffRole === 'owner' && (
-            <button
-              type="button"
-              onClick={() => setTab('payouts')}
-              className={`qala-chip px-4 py-2 text-[13px] ${tab === 'payouts' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
-            >
-              <Wallet size={14} strokeWidth={1.5} />
-              <span>Выплаты (0%)</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setTab('payouts')}
+                className={`qala-chip px-4 py-2 text-[13px] ${tab === 'payouts' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+              >
+                <Wallet size={14} strokeWidth={1.5} />
+                <span>Выплаты (0%)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('qr')}
+                className={`qala-chip px-4 py-2 text-[13px] ${tab === 'qr' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+              >
+                <QrCode size={14} strokeWidth={1.5} />
+                <span>QR-плакат</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('settings')}
+                className={`qala-chip px-4 py-2 text-[13px] ${tab === 'settings' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+              >
+                <CalendarClock size={14} strokeWidth={1.5} />
+                <span>Настройки и реквизиты</span>
+              </button>
+            </>
           )}
-          <button
-            type="button"
-            onClick={() => setTab('qr')}
-            className={`qala-chip px-4 py-2 text-[13px] ${tab === 'qr' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
-          >
-            <QrCode size={14} strokeWidth={1.5} />
-            <span>QR-плакат</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('settings')}
-            className={`qala-chip px-4 py-2 text-[13px] ${tab === 'settings' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
-          >
-            <CalendarClock size={14} strokeWidth={1.5} />
-            <span>Настройки и реквизиты</span>
-          </button>
         </div>
 
         {/* TAB: CRM & SALES ANALYTICS */}
@@ -1991,8 +2024,9 @@ function PartnerCabinetPageInner() {
                 </div>
               </div>
 
-              {/* Collapsible Add New Dish Form */}
-              <div className="qala-card overflow-hidden">
+              {/* Collapsible Add New Dish Form (Owner Only) */}
+              {staffRole === 'owner' && (
+                <div className="qala-card overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setAddDishOpen((v) => !v)}
@@ -2127,7 +2161,8 @@ function PartnerCabinetPageInner() {
                     </button>
                   </form>
                 )}
-              </div>
+                </div>
+              )}
 
               {dishPendingNotice && (
                 <div className="rounded-[14px] bg-[#FAF8F5] border border-[#141414] px-4 py-3 flex items-center justify-between gap-3">
@@ -2195,15 +2230,17 @@ function PartnerCabinetPageInner() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <input
-                            type="number"
-                            value={editingPrices[p.id] ?? p.price}
-                            onChange={(e) => {
-                              setEditingPrices((prev) => ({ ...prev, [p.id]: e.target.value }));
-                              setDirtyProducts((prev) => ({ ...prev, [p.id]: true }));
-                            }}
-                            className="w-24 h-9 px-2.5 rounded-[10px] bg-[#F3EFEA] text-[13.5px] font-semibold text-[#141414]"
-                          />
+                          {staffRole === 'owner' && (
+                            <input
+                              type="number"
+                              value={editingPrices[p.id] ?? p.price}
+                              onChange={(e) => {
+                                setEditingPrices((prev) => ({ ...prev, [p.id]: e.target.value }));
+                                setDirtyProducts((prev) => ({ ...prev, [p.id]: true }));
+                              }}
+                              className="w-24 h-9 px-2.5 rounded-[10px] bg-[#F3EFEA] text-[13.5px] font-semibold text-[#141414]"
+                            />
+                          )}
 
                           <button
                             type="button"
@@ -2222,51 +2259,53 @@ function PartnerCabinetPageInner() {
                         </div>
                       </div>
 
-                      {/* Quick Discounts & Happy Hours */}
-                      <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                        <span className="inline-flex items-center gap-1 text-[#6F6A63] font-semibold">
-                          <Percent size={13} />
-                          Скидка / Счастливые часы:
-                        </span>
-                        {[10, 15, 20].map((pct) => (
+                      {/* Quick Discounts & Happy Hours (Owner Only) */}
+                      {staffRole === 'owner' && (
+                        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                          <span className="inline-flex items-center gap-1 text-[#6F6A63] font-semibold">
+                            <Percent size={13} />
+                            Скидка / Счастливые часы:
+                          </span>
+                          {[10, 15, 20].map((pct) => (
+                            <button
+                              key={pct}
+                              type="button"
+                              onClick={() => stageProductDiscount(p, pct)}
+                              className={`px-2.5 py-1 rounded-full font-bold cursor-pointer border ${
+                                discPct === pct
+                                  ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                                  : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                              }`}
+                            >
+                              −{pct}%
+                            </button>
+                          ))}
+                          {hasDiscount && (
+                            <button
+                              type="button"
+                              onClick={() => stageProductDiscount(p, 0)}
+                              className="px-2.5 py-1 rounded-full font-semibold bg-[#FAF8F5] text-[#DC2626] border border-[#E5DFD7] cursor-pointer"
+                            >
+                              Сбросить
+                            </button>
+                          )}
                           <button
-                            key={pct}
                             type="button"
-                            onClick={() => stageProductDiscount(p, pct)}
-                            className={`px-2.5 py-1 rounded-full font-bold cursor-pointer border ${
-                              discPct === pct
+                            onClick={() => {
+                              const nextVal = hhWindow ? '' : '14:00–17:00';
+                              setDraftHappyHours((prev) => ({ ...prev, [p.id]: nextVal }));
+                              setDirtyProducts((prev) => ({ ...prev, [p.id]: true }));
+                            }}
+                            className={`px-2.5 py-1 rounded-full font-semibold cursor-pointer border ${
+                              hhWindow
                                 ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                                : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                                : 'bg-[#FAF8F5] text-[#6F6A63] border-[#E5DFD7]'
                             }`}
                           >
-                            −{pct}%
+                            {hhWindow ? `⏰ ${hhWindow}` : '⏰ Счастливые часы'}
                           </button>
-                        ))}
-                        {hasDiscount && (
-                          <button
-                            type="button"
-                            onClick={() => stageProductDiscount(p, 0)}
-                            className="px-2.5 py-1 rounded-full font-semibold bg-[#FAF8F5] text-[#DC2626] border border-[#E5DFD7] cursor-pointer"
-                          >
-                            Сбросить
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nextVal = hhWindow ? '' : '14:00–17:00';
-                            setDraftHappyHours((prev) => ({ ...prev, [p.id]: nextVal }));
-                            setDirtyProducts((prev) => ({ ...prev, [p.id]: true }));
-                          }}
-                          className={`px-2.5 py-1 rounded-full font-semibold cursor-pointer border ${
-                            hhWindow
-                              ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                              : 'bg-[#FAF8F5] text-[#6F6A63] border-[#E5DFD7]'
-                          }`}
-                        >
-                          {hhWindow ? `⏰ ${hhWindow}` : '⏰ Счастливые часы'}
-                        </button>
-                      </div>
+                        </div>
+                      )}
 
                       {/* Variant / Modifier Stop-List */}
                       {p.modifiers && p.modifiers.length > 0 && (
@@ -2772,9 +2811,74 @@ function PartnerCabinetPageInner() {
           </div>
         )}
 
-        {/* TAB 5: LEGAL INFO, SCHEDULE, HAPPY HOURS, STORIES PROMO & STAFF ACTIVITY LOG (Collapsible Accordions) */}
-        {tab === 'settings' && (
+        {/* TAB 5: LEGAL INFO, OWNER PIN, SCHEDULE, HAPPY HOURS, STORIES PROMO & STAFF ACTIVITY LOG (Owner Only) */}
+        {tab === 'settings' && staffRole === 'owner' && (
           <div className="space-y-3.5">
+            {/* Accordion -1: Owner Password / PIN Setup */}
+            <div className="qala-card overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setOpenSettingsSection((prev) => (prev === 'pin' ? null : 'pin'))}
+                className="w-full p-4 sm:p-5 flex items-center justify-between text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Lock size={18} strokeWidth={1.75} className="text-[#141414]" />
+                  <div>
+                    <h3 className="text-[15.5px] font-bold text-[#141414]">
+                      Пароль (PIN-код) владельца
+                    </h3>
+                    <p className="text-[12px] text-[#6F6A63]">
+                      {customOwnerPin
+                        ? 'Персональный пароль установлен — кассир не сможет открыть разделы владельца'
+                        : 'Задайте свой пароль для защиты отчётов, договоров и настроек от кассира'}
+                    </p>
+                  </div>
+                </div>
+                <ChevronDown
+                  size={18}
+                  className={`text-[#6F6A63] transition-transform ${
+                    openSettingsSection === 'pin' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {openSettingsSection === 'pin' && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const trimmed = newOwnerPinInput.trim();
+                    if (trimmed.length < 4) return;
+                    setCustomOwnerPin(trimmed);
+                    try {
+                      localStorage.setItem(`qala_owner_pin_${selectedSlug}`, trimmed);
+                    } catch {
+                      // ignore
+                    }
+                    setNewOwnerPinInput('');
+                    setOwnerPinSaved(true);
+                    addStaffLog('Установил новый пароль владельца', 'owner');
+                    setTimeout(() => setOwnerPinSaved(false), 2500);
+                  }}
+                  className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#E5DFD7]"
+                >
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      type="password"
+                      required
+                      minLength={4}
+                      value={newOwnerPinInput}
+                      onChange={(e) => setNewOwnerPinInput(e.target.value)}
+                      placeholder="Новый пароль / PIN (минимум 4 символа)"
+                      className="qala-input flex-1"
+                    />
+                    <button type="submit" className="qala-btn-primary px-5 py-2.5 text-[13.5px] shrink-0">
+                      {ownerPinSaved ? 'Пароль сохранён ✓' : 'Сохранить пароль'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+
             {/* Accordion 0: Legal & Owner Info (Owner Only, NO IBAN) */}
             {staffRole === 'owner' && (
               <div className="qala-card overflow-hidden">
@@ -3337,13 +3441,13 @@ function PartnerCabinetPageInner() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                const expected = process.env.NEXT_PUBLIC_PARTNER_PIN || 'partner2026';
+                const expected = customOwnerPin || process.env.NEXT_PUBLIC_PARTNER_PIN || 'partner2026';
                 if (ownerPinInput.trim() === expected) {
                   setStaffRole('owner');
                   setOwnerPinModalOpen(false);
                   addStaffLog('Разблокировал режим «Владелец»', 'owner');
                 } else {
-                  setOwnerPinErr('Неверный PIN-код');
+                  setOwnerPinErr('Неверный пароль');
                 }
               }}
               className="space-y-3"
@@ -3355,7 +3459,7 @@ function PartnerCabinetPageInner() {
                   setOwnerPinInput(e.target.value);
                   setOwnerPinErr('');
                 }}
-                placeholder="PIN-код (partner2026)"
+                placeholder="Введите пароль владельца"
                 className="qala-input"
               />
               {ownerPinErr && <p className="text-[12px] text-[#DC2626] font-semibold">{ownerPinErr}</p>}
@@ -3543,74 +3647,107 @@ function PartnerCabinetPageInner() {
 
       </div>
 
-      {/* Mobile Bottom Tab Bar (matches QALA Partner mockup) */}
+      {/* Mobile Bottom Tab Bar (matches QALA Partner mockup; Cashier sees only Заказы + Стоп-лист) */}
       <nav className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-2 pb-[env(safe-area-inset-bottom)] print:hidden">
-        <div className="grid grid-cols-5 h-15">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('orders');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
-              tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
-            }`}
-          >
-            <Home size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
-            <span>Главная</span>
-          </button>
+        {staffRole === 'owner' ? (
+          <div className="grid grid-cols-5 h-15">
+            <button
+              type="button"
+              onClick={() => {
+                setTab('orders');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+                tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <Home size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
+              <span>Главная</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setTab('orders')}
-            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
-              tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
-            }`}
-          >
-            <div className="relative">
-              <BellRing size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
-              {incomingCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[9.5px] font-extrabold flex items-center justify-center">
-                  {incomingCount}
-                </span>
-              )}
-            </div>
-            <span>Заказы</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setTab('orders')}
+              className={`relative flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+                tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <div className="relative">
+                <BellRing size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
+                {incomingCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[9.5px] font-extrabold flex items-center justify-center">
+                    {incomingCount}
+                  </span>
+                )}
+              </div>
+              <span>Заказы</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setTab('menu')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
-              tab === 'menu' ? 'text-[#141414]' : 'text-[#6F6A63]'
-            }`}
-          >
-            <UtensilsCrossed size={19} strokeWidth={tab === 'menu' ? 2.2 : 1.7} />
-            <span>Меню</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setTab('menu')}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+                tab === 'menu' ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <UtensilsCrossed size={19} strokeWidth={tab === 'menu' ? 2.2 : 1.7} />
+              <span>Меню</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setTab(staffRole === 'owner' ? 'payouts' : 'qr')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
-              tab === 'payouts' || tab === 'qr' ? 'text-[#141414]' : 'text-[#6F6A63]'
-            }`}
-          >
-            <Wallet size={19} strokeWidth={tab === 'payouts' || tab === 'qr' ? 2.2 : 1.7} />
-            <span>{staffRole === 'owner' ? 'Финансы' : 'QR'}</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setTab('payouts')}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+                tab === 'payouts' ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <Wallet size={19} strokeWidth={tab === 'payouts' ? 2.2 : 1.7} />
+              <span>Финансы</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setTab('settings')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
-              tab === 'settings' ? 'text-[#141414]' : 'text-[#6F6A63]'
-            }`}
-          >
-            <User size={19} strokeWidth={tab === 'settings' ? 2.2 : 1.7} />
-            <span>Профиль</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setTab('settings')}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+                tab === 'settings' ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <User size={19} strokeWidth={tab === 'settings' ? 2.2 : 1.7} />
+              <span>Профиль</span>
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 h-15">
+            <button
+              type="button"
+              onClick={() => setTab('orders')}
+              className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
+                tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <div className="relative">
+                <BellRing size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
+                {incomingCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[9.5px] font-extrabold flex items-center justify-center">
+                    {incomingCount}
+                  </span>
+                )}
+              </div>
+              <span>Заказы</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTab('menu')}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
+                tab === 'menu' ? 'text-[#141414]' : 'text-[#6F6A63]'
+              }`}
+            >
+              <UtensilsCrossed size={19} strokeWidth={tab === 'menu' ? 2.2 : 1.7} />
+              <span>Стоп-лист</span>
+            </button>
+          </div>
+        )}
       </nav>
     </div>
   );
