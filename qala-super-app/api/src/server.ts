@@ -1112,7 +1112,8 @@ app.patch('/api/v1/orders/:id/status', (req: Request, res: Response) => {
   let paymentStatus = row.payment_status as string;
 
   if (status === 'cooking') {
-    eta = Math.max(15, eta - 3);
+    const customEta = Number(req.body?.etaMinutes);
+    eta = Number.isFinite(customEta) && customEta > 0 ? customEta : Math.max(15, eta - 3);
   } else if (status === 'on_the_way') {
     nextCourierName = courierName || nextCourierName || 'Дамир Ахметов';
     nextCourierPhone = courierPhone || nextCourierPhone || '+7 707 812 34 56';
@@ -1259,16 +1260,24 @@ app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
 
   const inStock = req.body?.inStock !== undefined ? (req.body.inStock ? 1 : 0) : Number(row.in_stock);
   const price = req.body?.price !== undefined ? Number(req.body.price) : Number(row.price);
+  const oldPrice =
+    req.body?.oldPrice !== undefined
+      ? req.body.oldPrice === null
+        ? null
+        : Number(req.body.oldPrice)
+      : row.old_price !== null
+      ? Number(row.old_price)
+      : null;
   const nameRu = req.body?.nameRu ?? (row.name_ru as string);
   const nameKz = req.body?.nameKz ?? (row.name_kz as string);
+  const modifiersJson =
+    req.body?.modifiers !== undefined
+      ? JSON.stringify(req.body.modifiers)
+      : (row.modifiers_json as string);
 
-  db.prepare('UPDATE products SET in_stock = ?, price = ?, name_ru = ?, name_kz = ? WHERE id = ?').run(
-    inStock,
-    price,
-    nameRu,
-    nameKz,
-    id
-  );
+  db.prepare(
+    'UPDATE products SET in_stock = ?, price = ?, old_price = ?, name_ru = ?, name_kz = ?, modifiers_json = ? WHERE id = ?'
+  ).run(inStock, price, oldPrice, nameRu, nameKz, modifiersJson, id);
   const updated = mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>);
   broadcastEvent('product.updated', updated);
   res.json(updated);

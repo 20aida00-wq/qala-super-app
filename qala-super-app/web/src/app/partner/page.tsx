@@ -3,18 +3,27 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   ArrowLeft,
   BarChart3,
   BellRing,
+  CalendarClock,
+  Camera,
   Check,
   Clock,
   Copy,
   Download,
+  History,
+  Lock,
+  Percent,
   Plus,
   Printer,
   QrCode,
+  Search,
+  Sparkles,
   Star,
   TrendingUp,
+  UserCheck,
   UtensilsCrossed,
   Volume2,
   VolumeX,
@@ -25,6 +34,30 @@ import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { formatTenge } from '@/lib/format';
 import type { Order, Product, Store } from '@/lib/types';
+
+interface StaffLogEntry {
+  id: string;
+  actor: 'Владелец' | 'Кухня';
+  action: string;
+  time: string;
+}
+
+interface DaySchedule {
+  day: string;
+  open: boolean;
+  from: string;
+  to: string;
+}
+
+const DEFAULT_SCHEDULE: DaySchedule[] = [
+  { day: 'Пн', open: true, from: '09:00', to: '23:00' },
+  { day: 'Вт', open: true, from: '09:00', to: '23:00' },
+  { day: 'Ср', open: true, from: '09:00', to: '23:00' },
+  { day: 'Чт', open: true, from: '09:00', to: '23:00' },
+  { day: 'Пт', open: true, from: '09:00', to: '00:00' },
+  { day: 'Сб', open: true, from: '10:00', to: '00:00' },
+  { day: 'Вс', open: true, from: '10:00', to: '23:00' },
+];
 
 function playPartnerChime() {
   try {
@@ -51,19 +84,88 @@ function PartnerCabinetPageInner() {
   const [selectedSlug, setSelectedSlug] = useState('dodo-pizza');
   const [storeDetail, setStoreDetail] = useState<(Store & { products: Product[] }) | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [tab, setTab] = useState<'orders' | 'crm' | 'menu' | 'payouts' | 'qr'>('orders');
+  const [tab, setTab] = useState<'orders' | 'crm' | 'menu' | 'payouts' | 'qr' | 'settings'>('orders');
   const [qrCopied, setQrCopied] = useState(false);
   const [qrFormat, setQrFormat] = useState<'a4' | 'a5' | 'sticker' | 'qr-only'>('a5');
   const [crmPeriod, setCrmPeriod] = useState<'today' | '7d' | '30d' | 'all'>('all');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const prevCreatedIdsRef = useRef<Set<string> | null>(null);
 
-  // New menu item form
+  // Staff role (Owner vs Kitchen/Cashier)
+  const [staffRole, setStaffRole] = useState<'owner' | 'kitchen'>('owner');
+  const [ownerPinModalOpen, setOwnerPinModalOpen] = useState(false);
+  const [ownerPinInput, setOwnerPinInput] = useState('');
+  const [ownerPinErr, setOwnerPinErr] = useState('');
+
+  // Temporary pause modal & timer
+  const [pauseModalOpen, setPauseModalOpen] = useState(false);
+  const [pauseUntil, setPauseUntil] = useState<number | null>(null);
+  const [liveNow, setLiveNow] = useState(() => Date.now());
+
+  // Order prep time (10/15/25/40 min), bouquet photos & support ticket
+  const [orderPrepMins, setOrderPrepMins] = useState<Record<string, number>>({});
+  const [orderPhotos, setOrderPhotos] = useState<Record<string, string>>({});
+  const [supportOrder, setSupportOrder] = useState<Order | null>(null);
+  const [supportReason, setSupportReason] = useState('Курьер задерживается');
+  const [supportComment, setSupportComment] = useState('');
+  const [supportSent, setSupportSent] = useState(false);
+
+  // Menu search, category filter, Happy Hours, & New dish form
+  const [menuSearch, setMenuSearch] = useState('');
+  const [menuSectionFilter, setMenuSectionFilter] = useState('Все');
+  const [happyHours, setHappyHours] = useState<Record<string, string>>({});
   const [newName, setNewName] = useState('');
   const [newSection, setNewSection] = useState('Популярное');
   const [newWeight, setNewWeight] = useState('350 г');
   const [newPrice, setNewPrice] = useState('2490');
   const [editingPrices, setEditingPrices] = useState<Record<string, string>>({});
+
+  // Schedule, Story Promo & Staff Activity Log
+  const [schedule, setSchedule] = useState<DaySchedule[]>(DEFAULT_SCHEDULE);
+  const [autoSchedule, setAutoSchedule] = useState(true);
+  const [storyTitle, setStoryTitle] = useState('');
+  const [storyOffer, setStoryOffer] = useState('');
+  const [storyImage, setStoryImage] = useState('');
+  const [storySent, setStorySent] = useState(false);
+  const [staffLog, setStaffLog] = useState<StaffLogEntry[]>([]);
+
+  const addStaffLog = useCallback(
+    (action: string, roleOverride?: 'owner' | 'kitchen') => {
+      const actor = (roleOverride ?? staffRole) === 'owner' ? 'Владелец' : 'Кухня';
+      const entry: StaffLogEntry = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        actor,
+        action,
+        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+      };
+      setStaffLog((prev) => {
+        const next = [entry, ...prev].slice(0, 50);
+        try {
+          localStorage.setItem(`qala_partner_log_${selectedSlug}`, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    },
+    [staffRole, selectedSlug]
+  );
+
+  // Load persisted log & schedule per store
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      try {
+        const rawLog = localStorage.getItem(`qala_partner_log_${selectedSlug}`);
+        setStaffLog(rawLog ? JSON.parse(rawLog) : []);
+        const rawSched = localStorage.getItem(`qala_partner_sched_${selectedSlug}`);
+        setSchedule(rawSched ? JSON.parse(rawSched) : DEFAULT_SCHEDULE);
+        const rawPause = localStorage.getItem(`qala_partner_pause_${selectedSlug}`);
+        setPauseUntil(rawPause ? Number(rawPause) : null);
+      } catch {
+        // ignore
+      }
+    });
+  }, [selectedSlug]);
 
   const loadStoreAndOrders = useCallback(async (slug: string) => {
     const [stRes, ordRes] = await Promise.all([
@@ -115,22 +217,86 @@ function PartnerCabinetPageInner() {
     return () => clearInterval(interval);
   }, [selectedSlug, loadStoreAndOrders]);
 
-  const updateOrderStatus = async (orderId: string, status: string) => {
+  // Auto-reopen store when temporary pause expires
+  useEffect(() => {
+    if (!pauseUntil) return;
+    const timer = setInterval(() => {
+      const now = Date.now();
+      setLiveNow(now);
+      if (now >= pauseUntil) {
+        setPauseUntil(null);
+        try {
+          localStorage.removeItem(`qala_partner_pause_${selectedSlug}`);
+        } catch {
+          // ignore
+        }
+        fetch(`/api/v1/partner/stores/${encodeURIComponent(selectedSlug)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ isOpen: true }),
+        }).then(() => {
+          addStaffLog('Точка автоматически открылась после таймера паузы');
+          void loadStoreAndOrders(selectedSlug);
+        });
+      }
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [pauseUntil, selectedSlug, addStaffLog, loadStoreAndOrders]);
+
+  const updateOrderStatus = async (orderId: string, status: string, orderNumber?: string) => {
+    const prepMins = orderPrepMins[orderId] || 15;
     await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({
+        status,
+        etaMinutes: status === 'cooking' ? prepMins : undefined,
+      }),
     });
+    if (status === 'cooking') {
+      addStaffLog(`Принял заказ ${orderNumber || ''} (${prepMins} мин)`);
+    } else if (status === 'cancelled') {
+      addStaffLog(`Отменил заказ ${orderNumber || ''}`);
+    }
     await loadStoreAndOrders(selectedSlug);
   };
 
-  const toggleStoreOpen = async () => {
+  const applyStorePause = async (minutes: number | null, openNow = false) => {
     if (!storeDetail) return;
+    const nextOpen = openNow;
     await fetch(`/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ isOpen: !storeDetail.isOpen }),
+      body: JSON.stringify({ isOpen: nextOpen }),
     });
+    if (nextOpen) {
+      setPauseUntil(null);
+      try {
+        localStorage.removeItem(`qala_partner_pause_${storeDetail.slug}`);
+      } catch {
+        // ignore
+      }
+      addStaffLog('Открыл заведение для приёма заказов');
+    } else if (minutes) {
+      const until = Date.now() + minutes * 60 * 1000;
+      setPauseUntil(until);
+      setLiveNow(Date.now());
+      try {
+        localStorage.setItem(`qala_partner_pause_${storeDetail.slug}`, String(until));
+      } catch {
+        // ignore
+      }
+      addStaffLog(`Поставил заведение на паузу (${minutes} мин)`);
+    } else {
+      setPauseUntil(null);
+      try {
+        localStorage.removeItem(`qala_partner_pause_${storeDetail.slug}`);
+      } catch {
+        // ignore
+      }
+      addStaffLog('Закрыл заведение до ручного включения');
+    }
+    setPauseModalOpen(false);
     await loadStoreAndOrders(selectedSlug);
   };
 
@@ -140,6 +306,73 @@ function PartnerCabinetPageInner() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ inStock: !product.inStock }),
     });
+    addStaffLog(
+      product.inStock
+        ? `Убрал в стоп-лист: «${product.nameRu}»`
+        : `Вернул в наличие: «${product.nameRu}»`
+    );
+    await loadStoreAndOrders(selectedSlug);
+  };
+
+  const toggleSectionStopList = async (sectionName: string, makeInStock: boolean) => {
+    const targets = (storeDetail?.products || []).filter((p) => p.sectionRu === sectionName);
+    await Promise.all(
+      targets.map((p) =>
+        fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inStock: makeInStock }),
+        })
+      )
+    );
+    addStaffLog(
+      makeInStock
+        ? `Открыл весь раздел «${sectionName}»`
+        : `Скрыл весь раздел «${sectionName}» в стоп-лист`
+    );
+    await loadStoreAndOrders(selectedSlug);
+  };
+
+  const applyProductDiscount = async (product: Product, discountPct: number) => {
+    const basePrice = product.oldPrice && product.oldPrice > product.price ? product.oldPrice : product.price;
+    const nextPrice = discountPct > 0 ? Math.round((basePrice * (100 - discountPct)) / 100) : basePrice;
+    const nextOldPrice = discountPct > 0 ? basePrice : null;
+    await fetch(`/api/v1/partner/products/${encodeURIComponent(product.id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ price: nextPrice, oldPrice: nextOldPrice }),
+    });
+    addStaffLog(
+      discountPct > 0
+        ? `Включил скидку −${discountPct}% на «${product.nameRu}» (${formatTenge(nextPrice)})`
+        : `Убрал скидку с «${product.nameRu}»`
+    );
+    await loadStoreAndOrders(selectedSlug);
+  };
+
+  const toggleModifierOptionStock = async (product: Product, groupIdx: number, optIdx: number) => {
+    const nextModifiers = product.modifiers.map((g, gi) => {
+      if (gi !== groupIdx) return g;
+      return {
+        ...g,
+        options: g.options.map((opt, oi) => {
+          if (oi !== optIdx) return opt;
+          const isOut = opt.nameRu.startsWith('⛔ ');
+          const cleanRu = opt.nameRu.replace(/^⛔\s*/, '');
+          return {
+            ...opt,
+            nameRu: isOut ? cleanRu : `⛔ ${cleanRu}`,
+          };
+        }),
+      };
+    });
+    await fetch(`/api/v1/partner/products/${encodeURIComponent(product.id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modifiers: nextModifiers }),
+    });
+    const optName = product.modifiers[groupIdx]?.options[optIdx]?.nameRu.replace(/^⛔\s*/, '') || '';
+    addStaffLog(`Изменил стоп-лист варианта «${optName}» в «${product.nameRu}»`);
     await loadStoreAndOrders(selectedSlug);
   };
 
@@ -151,6 +384,8 @@ function PartnerCabinetPageInner() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ price: num }),
     });
+    const prod = storeDetail?.products?.find((p) => p.id === productId);
+    addStaffLog(`Изменил цену «${prod?.nameRu || productId}» → ${formatTenge(num)}`);
     await loadStoreAndOrders(selectedSlug);
   };
 
@@ -169,6 +404,7 @@ function PartnerCabinetPageInner() {
         image: storeDetail?.image || '/images/food-pizza.jpg',
       }),
     });
+    addStaffLog(`Добавил новую позицию: «${newName.trim()}» (${formatTenge(Number(newPrice) || 1990)})`);
     setNewName('');
     await loadStoreAndOrders(selectedSlug);
   };
@@ -183,7 +419,8 @@ function PartnerCabinetPageInner() {
   const cancelledCount = orders.filter((o) => o.status === 'cancelled').length;
   const grossSales = completedOrders.reduce((s, o) => s + o.subtotal, 0);
   const avgCheck = completedOrders.length > 0 ? Math.round(grossSales / completedOrders.length) : 0;
-  const commission = Math.round(grossSales * 0.15);
+  // Launch tariff: 0% platform commission
+  const commission = 0;
   const netPayout = grossSales - commission;
 
   // Period-filtered CRM orders
@@ -355,7 +592,32 @@ function PartnerCabinetPageInner() {
             </select>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
+            {/* Role Switcher: Owner vs Kitchen/Cashier */}
+            <button
+              type="button"
+              onClick={() => {
+                if (staffRole === 'owner') {
+                  setStaffRole('kitchen');
+                  if (tab === 'crm' || tab === 'payouts') setTab('orders');
+                  addStaffLog('Переключил планшет в режим «Кухня»', 'owner');
+                } else {
+                  setOwnerPinInput('');
+                  setOwnerPinErr('');
+                  setOwnerPinModalOpen(true);
+                }
+              }}
+              className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[12px] font-semibold inline-flex items-center gap-1 border cursor-pointer transition-colors whitespace-nowrap ${
+                staffRole === 'owner'
+                  ? 'bg-[#F3EFEA] text-[#141414] border-[#E5DFD7]'
+                  : 'bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/40'
+              }`}
+              title="Режим доступа: Владелец или Кухня"
+            >
+              {staffRole === 'owner' ? <UserCheck size={14} strokeWidth={1.6} /> : <Lock size={14} strokeWidth={1.6} />}
+              <span>{staffRole === 'owner' ? 'Владелец' : 'Кухня'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -371,20 +633,24 @@ function PartnerCabinetPageInner() {
               title="Звуковой сигнал новых заказов"
             >
               {soundEnabled ? <Volume2 size={14} strokeWidth={1.6} /> : <VolumeX size={14} strokeWidth={1.6} />}
-              <span>{soundEnabled ? 'Звук' : 'Без звука'}</span>
+              <span className="hidden sm:inline">{soundEnabled ? 'Звук' : 'Без звука'}</span>
             </button>
 
             {storeDetail && (
               <button
                 type="button"
-                onClick={toggleStoreOpen}
+                onClick={() => setPauseModalOpen(true)}
                 className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[12.5px] font-bold cursor-pointer whitespace-nowrap ${
                   storeDetail.isOpen
                     ? 'bg-[#16A34A]/15 text-[#16A34A]'
                     : 'bg-[#DC2626]/15 text-[#DC2626]'
                 }`}
               >
-                {storeDetail.isOpen ? '● Открыто' : '● На паузе'}
+                {storeDetail.isOpen
+                  ? '● Открыто'
+                  : pauseUntil && pauseUntil > liveNow
+                  ? `● Пауза (${Math.max(1, Math.ceil((pauseUntil - liveNow) / 60000))} м)`
+                  : '● На паузе'}
               </button>
             )}
 
@@ -414,32 +680,34 @@ function PartnerCabinetPageInner() {
             </button>
           </div>
         )}
-        {/* Top Sales KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 print:hidden">
-          <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-4">
-            <span className="text-[12px] text-[#FFFFFF]/70">Выручка (продажи)</span>
-            <p className="text-[22px] font-extrabold mt-1">{formatTenge(grossSales)}</p>
+        {/* Top Sales KPI Strip (Owner Only) */}
+        {staffRole === 'owner' && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 print:hidden">
+            <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-4">
+              <span className="text-[12px] text-[#FFFFFF]/70">Выручка (продажи)</span>
+              <p className="text-[22px] font-extrabold mt-1">{formatTenge(grossSales)}</p>
+            </div>
+            <div className="qala-card p-4">
+              <span className="text-[12px] text-[#6F6A63]">Заказов выполнено / в работе</span>
+              <p className="text-[22px] font-extrabold text-[#141414] mt-1">
+                {completedOrders.length}{' '}
+                {cancelledCount > 0 && (
+                  <span className="text-[12px] font-semibold text-[#DC2626]">
+                    ({cancelledCount} отмен)
+                  </span>
+                )}
+              </p>
+            </div>
+            <div className="qala-card p-4">
+              <span className="text-[12px] text-[#6F6A63]">Средний чек</span>
+              <p className="text-[22px] font-extrabold text-[#141414] mt-1">{formatTenge(avgCheck)}</p>
+            </div>
+            <div className="qala-card p-4">
+              <span className="text-[12px] text-[#6F6A63]">Позиций в меню</span>
+              <p className="text-[22px] font-extrabold text-[#141414] mt-1">{storeDetail?.products?.length || 0}</p>
+            </div>
           </div>
-          <div className="qala-card p-4">
-            <span className="text-[12px] text-[#6F6A63]">Заказов выполнено / в работе</span>
-            <p className="text-[22px] font-extrabold text-[#141414] mt-1">
-              {completedOrders.length}{' '}
-              {cancelledCount > 0 && (
-                <span className="text-[12px] font-semibold text-[#DC2626]">
-                  ({cancelledCount} отмен)
-                </span>
-              )}
-            </p>
-          </div>
-          <div className="qala-card p-4">
-            <span className="text-[12px] text-[#6F6A63]">Средний чек</span>
-            <p className="text-[22px] font-extrabold text-[#141414] mt-1">{formatTenge(avgCheck)}</p>
-          </div>
-          <div className="qala-card p-4">
-            <span className="text-[12px] text-[#6F6A63]">Позиций в меню</span>
-            <p className="text-[22px] font-extrabold text-[#141414] mt-1">{storeDetail?.products?.length || 0}</p>
-          </div>
-        </div>
+        )}
 
         {/* Section Switcher */}
         <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -451,14 +719,16 @@ function PartnerCabinetPageInner() {
             <BellRing size={15} strokeWidth={1.5} />
             <span>Входящие заказы ({incomingCount} новых / {orders.length} всего)</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setTab('crm')}
-            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'crm' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
-          >
-            <BarChart3 size={15} strokeWidth={1.5} />
-            <span>CRM и продажи</span>
-          </button>
+          {staffRole === 'owner' && (
+            <button
+              type="button"
+              onClick={() => setTab('crm')}
+              className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'crm' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+            >
+              <BarChart3 size={15} strokeWidth={1.5} />
+              <span>CRM и продажи</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setTab('menu')}
@@ -467,14 +737,16 @@ function PartnerCabinetPageInner() {
             <UtensilsCrossed size={15} strokeWidth={1.5} />
             <span>Стоп-лист и меню ({storeDetail?.products?.length || 0})</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setTab('payouts')}
-            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'payouts' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
-          >
-            <Wallet size={15} strokeWidth={1.5} />
-            <span>История выплат</span>
-          </button>
+          {staffRole === 'owner' && (
+            <button
+              type="button"
+              onClick={() => setTab('payouts')}
+              className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'payouts' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+            >
+              <Wallet size={15} strokeWidth={1.5} />
+              <span>Выплаты (0%)</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setTab('qr')}
@@ -482,6 +754,14 @@ function PartnerCabinetPageInner() {
           >
             <QrCode size={15} strokeWidth={1.5} />
             <span>QR-плакат</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('settings')}
+            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'settings' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+          >
+            <CalendarClock size={15} strokeWidth={1.5} />
+            <span>График, Сторис и Журнал</span>
           </button>
         </div>
 
@@ -757,192 +1037,431 @@ function PartnerCabinetPageInner() {
                 Пока нет заказов для выбранного заведения. Оформите заказ на витрине, и он мгновенно появится здесь со звуковым сигналом!
               </div>
             ) : (
-              orders.map((ord) => (
-                <div key={ord.id} className="qala-card p-5 flex flex-col justify-between gap-4">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[17px] font-extrabold text-[#141414]">
-                        {ord.orderNumber}
-                      </span>
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold ${
-                          ord.status === 'created'
-                            ? 'bg-[#141414] text-[#FFFFFF]'
-                            : ord.status === 'cooking'
-                            ? 'bg-[#F59E0B]/15 text-[#B45309]'
-                            : ord.status === 'delivered'
-                            ? 'bg-[#16A34A]/15 text-[#16A34A]'
-                            : 'bg-[#F3EFEA] text-[#6F6A63]'
-                        }`}
-                      >
-                        {ord.status.toUpperCase()}
-                      </span>
-                    </div>
-
-                    <div className="text-[13px] text-[#6F6A63]">
-                      Приборов: {ord.cutleryCount} шт.{' '}
-                      {ord.courierComment && `• «${ord.courierComment}»`}
-                    </div>
-
-                    <div className="border-t border-b border-[#F3EFEA] py-2.5 space-y-1.5 text-[13.5px]">
-                      {ord.items.map((it, idx) => (
-                        <div key={idx} className="flex justify-between">
-                          <span className="font-medium text-[#141414]">
-                            {it.quantity} × {it.nameRu}
+              orders.map((ord) => {
+                const chosenPrep = orderPrepMins[ord.id] || 15;
+                const photoUrl = orderPhotos[ord.id];
+                return (
+                  <div key={ord.id} className="qala-card p-5 flex flex-col justify-between gap-4">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[17px] font-extrabold text-[#141414]">
+                          {ord.orderNumber}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSupportOrder(ord);
+                              setSupportReason('Курьер задерживается');
+                              setSupportComment('');
+                              setSupportSent(false);
+                            }}
+                            title="Проблема с заказом — написать в поддержку QALA"
+                            className="w-7 h-7 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-center text-[#6F6A63] hover:text-[#141414] cursor-pointer"
+                          >
+                            <AlertTriangle size={13} strokeWidth={1.75} />
+                          </button>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold ${
+                              ord.status === 'created'
+                                ? 'bg-[#141414] text-[#FFFFFF]'
+                                : ord.status === 'cooking'
+                                ? 'bg-[#F59E0B]/15 text-[#B45309]'
+                                : ord.status === 'delivered'
+                                ? 'bg-[#16A34A]/15 text-[#16A34A]'
+                                : 'bg-[#F3EFEA] text-[#6F6A63]'
+                            }`}
+                          >
+                            {ord.status.toUpperCase()}
                           </span>
-                          <span className="text-[#6F6A63]">{formatTenge(it.price * it.quantity)}</span>
                         </div>
-                      ))}
+                      </div>
+
+                      <div className="text-[13px] text-[#6F6A63]">
+                        Приборов: {ord.cutleryCount} шт.{' '}
+                        {ord.courierComment && `• «${ord.courierComment}»`}
+                      </div>
+
+                      <div className="border-t border-b border-[#F3EFEA] py-2.5 space-y-1.5 text-[13.5px]">
+                        {ord.items.map((it, idx) => (
+                          <div key={idx} className="flex justify-between">
+                            <span className="font-medium text-[#141414]">
+                              {it.quantity} × {it.nameRu}
+                            </span>
+                            <span className="text-[#6F6A63]">{formatTenge(it.price * it.quantity)}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex justify-between text-[15px] font-bold text-[#141414]">
+                        <span>Сумма кухни</span>
+                        <span>{formatTenge(ord.subtotal)}</span>
+                      </div>
+
+                      {/* Finished Bouquet / Order Photo Preview */}
+                      {photoUrl && (
+                        <div className="rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] p-2 flex items-center gap-2.5">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={photoUrl} alt="Фото заказа" className="w-12 h-12 rounded-[8px] object-cover" />
+                          <div className="min-w-0">
+                            <p className="text-[12px] font-bold text-[#16A34A]">Фото готового заказа прикреплено ✓</p>
+                            <p className="text-[11px] text-[#6F6A63]">Доступно клиенту перед выездом курьера</p>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="flex justify-between text-[15px] font-bold text-[#141414]">
-                      <span>Сумма кухни</span>
-                      <span>{formatTenge(ord.subtotal)}</span>
-                    </div>
+                    {ord.status === 'created' && (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-[11.5px] font-semibold text-[#6F6A63]">Готовность:</span>
+                          <div className="flex items-center gap-1">
+                            {[10, 15, 25, 40].map((m) => (
+                              <button
+                                key={m}
+                                type="button"
+                                onClick={() => setOrderPrepMins((prev) => ({ ...prev, [ord.id]: m }))}
+                                className={`px-2 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
+                                  chosenPrep === m
+                                    ? 'bg-[#141414] text-[#FFFFFF]'
+                                    : 'bg-[#FAF8F5] text-[#6F6A63] border border-[#E5DFD7]'
+                                }`}
+                              >
+                                {m} м
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => updateOrderStatus(ord.id, 'cooking', ord.orderNumber)}
+                            className="qala-btn-primary flex-1 py-2.5 text-[13.5px]"
+                          >
+                            <Check size={16} strokeWidth={2} />
+                            <span>Принять ({chosenPrep} мин)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateOrderStatus(ord.id, 'cancelled', ord.orderNumber)}
+                            className="px-3.5 py-2.5 rounded-[12px] border border-[#DC2626]/40 text-[#DC2626] hover:bg-[#DC2626] hover:text-[#FFFFFF] text-[13px] font-semibold cursor-pointer"
+                          >
+                            <X size={16} strokeWidth={1.75} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {ord.status === 'cooking' && (
+                      <div className="space-y-2">
+                        <label className="qala-btn-secondary w-full py-2 text-[12.5px] cursor-pointer">
+                          <Camera size={15} strokeWidth={1.75} />
+                          <span>{photoUrl ? 'Обновить фото букета / заказа' : 'Фото готового букета / заказа'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const reader = new FileReader();
+                              reader.onload = () => {
+                                if (typeof reader.result === 'string') {
+                                  setOrderPhotos((prev) => ({ ...prev, [ord.id]: reader.result as string }));
+                                  addStaffLog(`Прикрепил фото готового заказа ${ord.orderNumber}`);
+                                }
+                              };
+                              reader.readAsDataURL(file);
+                            }}
+                          />
+                        </label>
+                        <Link
+                          href="/courier"
+                          className="qala-btn-secondary w-full py-2.5 text-[13px] text-center"
+                        >
+                          Готово к выдаче → Модуль курьера
+                        </Link>
+                      </div>
+                    )}
                   </div>
-
-                  {ord.status === 'created' && (
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => updateOrderStatus(ord.id, 'cooking')}
-                        className="qala-btn-primary flex-1 py-2.5 text-[13.5px]"
-                      >
-                        <Check size={16} strokeWidth={2} />
-                        <span>Принять («Готовим»)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => updateOrderStatus(ord.id, 'cancelled')}
-                        className="px-3.5 py-2.5 rounded-[12px] border border-[#DC2626]/40 text-[#DC2626] hover:bg-[#DC2626] hover:text-[#FFFFFF] text-[13px] font-semibold cursor-pointer"
-                      >
-                        <X size={16} strokeWidth={1.75} />
-                      </button>
-                    </div>
-                  )}
-
-                  {ord.status === 'cooking' && (
-                    <Link
-                      href="/courier"
-                      className="qala-btn-secondary w-full py-2.5 text-[13px] text-center"
-                    >
-                      Готово к выдаче → Открыть Модуль курьера
-                    </Link>
-                  )}
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         )}
 
-        {/* TAB 2: STOP-LIST & MENU PRICE EDITOR */}
-        {tab === 'menu' && storeDetail && (
-          <div className="space-y-6">
-            {/* Add New Dish Form */}
-            <form onSubmit={handleAddDish} className="qala-card p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
-              <div className="sm:col-span-2">
-                <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Название позиции</label>
-                <input
-                  type="text"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Например: Пицца Маргарита Гурмэ"
-                  className="qala-input"
-                />
-              </div>
-              <div>
-                <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Раздел</label>
-                <input
-                  type="text"
-                  value={newSection}
-                  onChange={(e) => setNewSection(e.target.value)}
-                  className="qala-input"
-                />
-              </div>
-              <div>
-                <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Цена (₸)</label>
-                <input
-                  type="number"
-                  value={newPrice}
-                  onChange={(e) => setNewPrice(e.target.value)}
-                  className="qala-input"
-                />
-              </div>
-              <button type="submit" className="qala-btn-primary h-[42px] px-4 text-[13.5px]">
-                <Plus size={16} strokeWidth={1.75} />
-                <span>Добавить в меню</span>
-              </button>
-            </form>
+        {/* TAB 2: STOP-LIST, DISCOUNTS & MENU EDITOR */}
+        {tab === 'menu' && storeDetail && (() => {
+          const allProducts = storeDetail.products || [];
+          const sections = ['Все', ...Array.from(new Set(allProducts.map((p) => p.sectionRu).filter(Boolean)))];
+          const q = menuSearch.trim().toLowerCase();
+          const filteredProducts = allProducts.filter((p) => {
+            if (menuSectionFilter !== 'Все' && p.sectionRu !== menuSectionFilter) return false;
+            if (q && !p.nameRu.toLowerCase().includes(q) && !p.sectionRu.toLowerCase().includes(q)) return false;
+            return true;
+          });
 
-            {/* Product List with Stop-List Switch & Inline Price Update */}
-            <div className="qala-card divide-y divide-[#E5DFD7]">
-              {storeDetail.products?.map((p) => (
-                <div key={p.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <img
-                      src={p.image}
-                      alt={p.nameRu}
-                      className={`w-13 h-13 rounded-[11px] object-cover ${!p.inStock ? 'grayscale opacity-50' : ''}`}
+          return (
+            <div className="space-y-5">
+              {/* Search & Category Quick Stop-List */}
+              <div className="qala-card p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="relative flex-1">
+                    <Search size={15} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6A63]" />
+                    <input
+                      type="text"
+                      value={menuSearch}
+                      onChange={(e) => setMenuSearch(e.target.value)}
+                      placeholder="Поиск блюда или товара в меню..."
+                      className="qala-input pl-9 py-2 text-[13.5px]"
                     />
-                    <div>
-                      <p className="text-[15px] font-bold text-[#141414]">{p.nameRu}</p>
-                      <p className="text-[12.5px] text-[#6F6A63]">
-                        {p.sectionRu} • {p.weightRu}
-                      </p>
-                    </div>
                   </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        value={editingPrices[p.id] ?? p.price}
-                        onChange={(e) =>
-                          setEditingPrices((prev) => ({ ...prev, [p.id]: e.target.value }))
-                        }
-                        className="w-24 h-9 px-2.5 rounded-[10px] bg-[#F3EFEA] text-[13.5px] font-semibold text-[#141414]"
-                      />
+                  {menuSectionFilter !== 'Все' && (
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => saveProductPrice(p.id)}
-                        className="qala-btn-secondary h-9 px-3 text-[12.5px]"
+                        onClick={() => toggleSectionStopList(menuSectionFilter, false)}
+                        className="px-3 py-2 rounded-[11px] bg-[#DC2626]/12 text-[#DC2626] text-[12.5px] font-bold cursor-pointer whitespace-nowrap"
                       >
-                        Сохранить ₸
+                        Скрыть весь «{menuSectionFilter}»
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleSectionStopList(menuSectionFilter, true)}
+                        className="px-3 py-2 rounded-[11px] bg-[#16A34A]/12 text-[#16A34A] text-[12.5px] font-bold cursor-pointer whitespace-nowrap"
+                      >
+                        Открыть весь
                       </button>
                     </div>
+                  )}
+                </div>
 
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {sections.map((sec) => (
                     <button
+                      key={sec}
                       type="button"
-                      onClick={() => toggleProductStopList(p)}
-                      className={`px-3.5 h-9 rounded-full text-[12.5px] font-bold cursor-pointer transition-colors ${
-                        p.inStock
-                          ? 'bg-[#16A34A]/15 text-[#16A34A]'
-                          : 'bg-[#DC2626]/15 text-[#DC2626]'
+                      onClick={() => setMenuSectionFilter(sec)}
+                      className={`qala-chip px-3 py-1.5 text-[12.5px] ${
+                        menuSectionFilter === sec ? 'qala-chip-active' : '!bg-[#FAF8F5]'
                       }`}
                     >
-                      {p.inStock ? 'В наличии' : 'В стоп-листе'}
+                      {sec}
                     </button>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+              </div>
 
-        {/* TAB 3: PAYOUT HISTORY */}
-        {tab === 'payouts' && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="qala-card p-5">
-              <span className="text-[12.5px] text-[#6F6A63]">Валовая выручка заказов</span>
-              <p className="text-[26px] font-extrabold text-[#141414] mt-1">{formatTenge(grossSales)}</p>
+              {/* Add New Dish Form */}
+              <form onSubmit={handleAddDish} className="qala-card p-5 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                <div className="sm:col-span-2">
+                  <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Название позиции</label>
+                  <input
+                    type="text"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="Например: Пицца Маргарита Гурмэ"
+                    className="qala-input"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Раздел</label>
+                  <input
+                    type="text"
+                    value={newSection}
+                    onChange={(e) => setNewSection(e.target.value)}
+                    className="qala-input"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Цена (₸)</label>
+                  <input
+                    type="number"
+                    value={newPrice}
+                    onChange={(e) => setNewPrice(e.target.value)}
+                    className="qala-input"
+                  />
+                </div>
+                <button type="submit" className="qala-btn-primary h-[42px] px-4 text-[13.5px]">
+                  <Plus size={16} strokeWidth={1.75} />
+                  <span>Добавить в меню</span>
+                </button>
+              </form>
+
+              {/* Product List with Stop-List Switch, Discounts, Happy Hours & Variant Stop-List */}
+              <div className="qala-card divide-y divide-[#E5DFD7]">
+                {filteredProducts.map((p) => {
+                  const hasDiscount = Boolean(p.oldPrice && p.oldPrice > p.price);
+                  const discPct = hasDiscount && p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+                  const hhWindow = happyHours[p.id] || '';
+                  return (
+                    <div key={p.id} className="p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <img
+                            src={p.image}
+                            alt={p.nameRu}
+                            className={`w-13 h-13 rounded-[11px] object-cover ${!p.inStock ? 'grayscale opacity-50' : ''}`}
+                          />
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="text-[15px] font-bold text-[#141414]">{p.nameRu}</p>
+                              {hasDiscount && (
+                                <span className="px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11px] font-bold text-[#141414]">
+                                  −{discPct}% {hhWindow ? `• Счастливые часы ${hhWindow}` : ''}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[12.5px] text-[#6F6A63]">
+                              {p.sectionRu} • {p.weightRu}
+                              {p.oldPrice && p.oldPrice > p.price ? ` • Было ${formatTenge(p.oldPrice)}` : ''}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="number"
+                              value={editingPrices[p.id] ?? p.price}
+                              onChange={(e) =>
+                                setEditingPrices((prev) => ({ ...prev, [p.id]: e.target.value }))
+                              }
+                              className="w-24 h-9 px-2.5 rounded-[10px] bg-[#F3EFEA] text-[13.5px] font-semibold text-[#141414]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => saveProductPrice(p.id)}
+                              className="qala-btn-secondary h-9 px-3 text-[12.5px]"
+                            >
+                              Сохранить ₸
+                            </button>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleProductStopList(p)}
+                            className={`px-3.5 h-9 rounded-full text-[12.5px] font-bold cursor-pointer transition-colors ${
+                              p.inStock
+                                ? 'bg-[#16A34A]/15 text-[#16A34A]'
+                                : 'bg-[#DC2626]/15 text-[#DC2626]'
+                            }`}
+                          >
+                            {p.inStock ? 'В наличии' : 'В стоп-листе'}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Quick Discounts & Happy Hours */}
+                      <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                        <span className="inline-flex items-center gap-1 text-[#6F6A63] font-semibold">
+                          <Percent size={13} />
+                          Скидка / Счастливые часы:
+                        </span>
+                        {[10, 15, 20].map((pct) => (
+                          <button
+                            key={pct}
+                            type="button"
+                            onClick={() => applyProductDiscount(p, pct)}
+                            className={`px-2.5 py-1 rounded-full font-bold cursor-pointer border ${
+                              discPct === pct
+                                ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                                : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                            }`}
+                          >
+                            −{pct}%
+                          </button>
+                        ))}
+                        {hasDiscount && (
+                          <button
+                            type="button"
+                            onClick={() => applyProductDiscount(p, 0)}
+                            className="px-2.5 py-1 rounded-full font-semibold bg-[#FAF8F5] text-[#DC2626] border border-[#E5DFD7] cursor-pointer"
+                          >
+                            Сбросить
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextVal = hhWindow ? '' : '14:00–17:00';
+                            setHappyHours((prev) => ({ ...prev, [p.id]: nextVal }));
+                            addStaffLog(
+                              nextVal
+                                ? `Включил «Счастливые часы» (14:00–17:00) для «${p.nameRu}»`
+                                : `Отключил «Счастливые часы» для «${p.nameRu}»`
+                            );
+                          }}
+                          className={`px-2.5 py-1 rounded-full font-semibold cursor-pointer border ${
+                            hhWindow
+                              ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                              : 'bg-[#FAF8F5] text-[#6F6A63] border-[#E5DFD7]'
+                          }`}
+                        >
+                          {hhWindow ? `⏰ ${hhWindow}` : '⏰ Счастливые часы'}
+                        </button>
+                      </div>
+
+                      {/* Variant / Modifier Stop-List */}
+                      {p.modifiers && p.modifiers.length > 0 && (
+                        <div className="pt-1 flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                          <span className="text-[#6F6A63] font-semibold mr-1">Варианты / добавки:</span>
+                          {p.modifiers.map((grp, gi) =>
+                            grp.options.map((opt, oi) => {
+                              const isStopped = opt.nameRu.startsWith('⛔ ');
+                              const cleanName = opt.nameRu.replace(/^⛔\s*/, '');
+                              return (
+                                <button
+                                  key={`${grp.id}-${opt.id}`}
+                                  type="button"
+                                  onClick={() => toggleModifierOptionStock(p, gi, oi)}
+                                  className={`px-2.5 py-1 rounded-full border font-medium cursor-pointer ${
+                                    isStopped
+                                      ? 'bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/30 line-through'
+                                      : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                                  }`}
+                                  title={isStopped ? 'Нажмите, чтобы вернуть вариант' : 'Нажмите, чтобы убрать вариант в стоп-лист'}
+                                >
+                                  {cleanName}
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div className="qala-card p-5">
-              <span className="text-[12.5px] text-[#6F6A63]">Комиссия платформы QALA (15%)</span>
-              <p className="text-[26px] font-extrabold text-[#6F6A63] mt-1">−{formatTenge(commission)}</p>
+          );
+        })()}
+
+        {/* TAB 3: PAYOUT HISTORY (0% LAUNCH TARIFF) */}
+        {tab === 'payouts' && staffRole === 'owner' && (
+          <div className="space-y-4">
+            <div className="rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] px-4 py-3 flex items-center justify-between gap-3">
+              <span className="text-[13.5px] font-bold text-[#141414]">
+                🎉 Тариф запуска в г. Абай: 0% комиссии платформы QALA
+              </span>
+              <span className="px-3 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-bold">
+                0% КОМИССИЯ
+              </span>
             </div>
-            <div className="rounded-[16px] border border-[#141414] p-5 bg-[#141414] text-[#FFFFFF]">
-              <span className="text-[12.5px] text-[#FFFFFF]/70">К выплате на расчётный счёт ИП/ТОО</span>
-              <p className="text-[26px] font-extrabold mt-1">{formatTenge(netPayout)}</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="qala-card p-5">
+                <span className="text-[12.5px] text-[#6F6A63]">Валовая выручка заказов</span>
+                <p className="text-[26px] font-extrabold text-[#141414] mt-1">{formatTenge(grossSales)}</p>
+              </div>
+              <div className="qala-card p-5">
+                <span className="text-[12.5px] text-[#6F6A63]">Комиссия платформы QALA (0% — запуск)</span>
+                <p className="text-[26px] font-extrabold text-[#16A34A] mt-1">{formatTenge(commission)}</p>
+              </div>
+              <div className="rounded-[16px] border border-[#141414] p-5 bg-[#141414] text-[#FFFFFF]">
+                <span className="text-[12.5px] text-[#FFFFFF]/70">К выплате на расчётный счёт ИП/ТОО</span>
+                <p className="text-[26px] font-extrabold mt-1">{formatTenge(netPayout)}</p>
+              </div>
             </div>
           </div>
         )}
@@ -1143,7 +1662,383 @@ function PartnerCabinetPageInner() {
             </div>
           );
         })()}
+
+        {/* TAB 5: SCHEDULE, STORIES PROMO & STAFF ACTIVITY LOG */}
+        {tab === 'settings' && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {/* Working Schedule (Mon-Sun) */}
+              <div className="qala-card p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CalendarClock size={18} strokeWidth={1.75} className="text-[#141414]" />
+                    <h3 className="text-[16px] font-bold text-[#141414]">График работы точки</h3>
+                  </div>
+                  <label className="flex items-center gap-2 text-[12px] font-semibold text-[#141414] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={autoSchedule}
+                      onChange={(e) => setAutoSchedule(e.target.checked)}
+                      className="w-4 h-4 accent-[#141414] rounded cursor-pointer"
+                    />
+                    <span>Автооткрытие</span>
+                  </label>
+                </div>
+
+                <div className="space-y-2">
+                  {schedule.map((row, idx) => (
+                    <div key={row.day} className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]">
+                      <label className="flex items-center gap-2.5 cursor-pointer min-w-[68px]">
+                        <input
+                          type="checkbox"
+                          checked={row.open}
+                          onChange={(e) => {
+                            const next = schedule.map((r, i) =>
+                              i === idx ? { ...r, open: e.target.checked } : r
+                            );
+                            setSchedule(next);
+                          }}
+                          className="w-4 h-4 accent-[#141414] rounded cursor-pointer"
+                        />
+                        <span className="text-[13.5px] font-bold text-[#141414]">{row.day}</span>
+                      </label>
+
+                      {row.open ? (
+                        <div className="flex items-center gap-1.5 text-[13px]">
+                          <input
+                            type="time"
+                            value={row.from}
+                            onChange={(e) => {
+                              const next = schedule.map((r, i) =>
+                                i === idx ? { ...r, from: e.target.value } : r
+                              );
+                              setSchedule(next);
+                            }}
+                            className="px-2 py-1 rounded-[8px] bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] font-semibold"
+                          />
+                          <span className="text-[#6F6A63]">—</span>
+                          <input
+                            type="time"
+                            value={row.to}
+                            onChange={(e) => {
+                              const next = schedule.map((r, i) =>
+                                i === idx ? { ...r, to: e.target.value } : r
+                              );
+                              setSchedule(next);
+                            }}
+                            className="px-2 py-1 rounded-[8px] bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] font-semibold"
+                          />
+                        </div>
+                      ) : (
+                        <span className="text-[12.5px] font-semibold text-[#DC2626]">Выходной</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      localStorage.setItem(`qala_partner_sched_${selectedSlug}`, JSON.stringify(schedule));
+                    } catch {
+                      // ignore
+                    }
+                    addStaffLog('Обновил график работы заведения');
+                  }}
+                  className="qala-btn-primary w-full py-3 text-[14px]"
+                >
+                  Сохранить график работы
+                </button>
+              </div>
+
+              {/* Propose Story Promo to QALA Home */}
+              <div className="qala-card p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <Sparkles size={18} strokeWidth={1.75} className="text-[#141414]" />
+                  <h3 className="text-[16px] font-bold text-[#141414]">Предложить акцию в верхние Сторис</h3>
+                </div>
+                <p className="text-[13px] text-[#6F6A63]">
+                  Отправьте баннер или идею акции — после модерации она появится в кружках Сторис на главном экране QALA.
+                </p>
+
+                {storySent ? (
+                  <div className="p-5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-center space-y-2">
+                    <Check size={28} className="text-[#16A34A] mx-auto" />
+                    <p className="text-[14.5px] font-bold text-[#141414]">Заявка на Сторис отправлена в Супер-админку!</p>
+                    <button
+                      type="button"
+                      onClick={() => setStorySent(false)}
+                      className="text-[12.5px] font-semibold text-[#6F6A63] underline cursor-pointer"
+                    >
+                      Отправить ещё одну акцию
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!storyTitle.trim()) return;
+                      await fetch('/api/v1/leads', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          leadType: 'story_promo',
+                          name: `${storeDetail?.nameRu || selectedSlug}: ${storyTitle.trim()}`,
+                          phone: 'partner-cabinet',
+                          city: 'Абай',
+                          extra: storyOffer.trim() || 'Акция в Сторис',
+                          comment: storyImage.trim() || storeDetail?.image || '',
+                        }),
+                      });
+                      addStaffLog(`Предложил акцию в Сторис: «${storyTitle.trim()}»`);
+                      setStoryTitle('');
+                      setStoryOffer('');
+                      setStoryImage('');
+                      setStorySent(true);
+                    }}
+                    className="space-y-3"
+                  >
+                    <input
+                      required
+                      type="text"
+                      value={storyTitle}
+                      onChange={(e) => setStoryTitle(e.target.value)}
+                      placeholder="Заголовок (например: Сет дня −20%)"
+                      className="qala-input"
+                    />
+                    <input
+                      type="text"
+                      value={storyOffer}
+                      onChange={(e) => setStoryOffer(e.target.value)}
+                      placeholder="Условия (например: При заказе от 4000 ₸)"
+                      className="qala-input"
+                    />
+                    <input
+                      type="text"
+                      value={storyImage}
+                      onChange={(e) => setStoryImage(e.target.value)}
+                      placeholder="Ссылка на фото или оставьте пустым (возьмём обложку)"
+                      className="qala-input"
+                    />
+                    <button type="submit" className="qala-btn-primary w-full py-3 text-[14px]">
+                      Отправить в Сторис на публикацию
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+
+            {/* Staff Activity Log */}
+            <div className="qala-card p-5 space-y-3.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <History size={18} strokeWidth={1.75} className="text-[#141414]" />
+                  <h3 className="text-[16px] font-bold text-[#141414]">Журнал действий сотрудников</h3>
+                </div>
+                <span className="text-[12px] text-[#6F6A63]">Последние 50 событий</span>
+              </div>
+              {staffLog.length === 0 ? (
+                <p className="text-[13px] text-[#6F6A63]">
+                  Пока нет записей. Все изменения цен, стоп-листа, пауз и статусов заказов будут фиксироваться здесь.
+                </p>
+              ) : (
+                <div className="divide-y divide-[#E5DFD7]">
+                  {staffLog.map((entry) => (
+                    <div key={entry.id} className="py-2.5 flex items-center justify-between gap-3 text-[13px]">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                            entry.actor === 'Владелец'
+                              ? 'bg-[#141414] text-[#FFFFFF]'
+                              : 'bg-[#F3EFEA] text-[#141414]'
+                          }`}
+                        >
+                          {entry.actor}
+                        </span>
+                        <span className="text-[#141414] truncate">{entry.action}</span>
+                      </div>
+                      <span className="text-[12px] text-[#6F6A63] shrink-0">{entry.time}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* MODAL 1: Temporary Pause Picker (30 / 60 min / Manual) */}
+      {pauseModalOpen && storeDetail && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[17px] font-extrabold text-[#141414]">Статус приёма заказов</h3>
+              <button
+                type="button"
+                onClick={() => setPauseModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#FAF8F5] flex items-center justify-center cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <p className="text-[13px] text-[#6F6A63]">
+              Если на кухне большая загрузка, поставьте временную паузу — точка откроется сама по таймеру.
+            </p>
+            <div className="space-y-2">
+              {!storeDetail.isOpen && (
+                <button
+                  type="button"
+                  onClick={() => applyStorePause(null, true)}
+                  className="w-full py-3 rounded-[13px] bg-[#16A34A] text-[#FFFFFF] text-[14px] font-bold cursor-pointer"
+                >
+                  ● Открыть заведение сейчас
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => applyStorePause(30, false)}
+                className="qala-btn-secondary w-full py-3 text-[13.5px]"
+              >
+                ⏸ Пауза на 30 минут (автооткрытие)
+              </button>
+              <button
+                type="button"
+                onClick={() => applyStorePause(60, false)}
+                className="qala-btn-secondary w-full py-3 text-[13.5px]"
+              >
+                ⏸ Пауза на 60 минут (автооткрытие)
+              </button>
+              <button
+                type="button"
+                onClick={() => applyStorePause(null, false)}
+                className="w-full py-3 rounded-[13px] bg-[#DC2626]/12 text-[#DC2626] text-[13.5px] font-bold cursor-pointer"
+              >
+                Закрыть до ручного включения
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: Unlock Owner Mode PIN */}
+      {ownerPinModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-xs rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[16px] font-extrabold text-[#141414]">Вход для владельца</h3>
+              <button
+                type="button"
+                onClick={() => setOwnerPinModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#FAF8F5] flex items-center justify-center cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <p className="text-[12.5px] text-[#6F6A63]">
+              Введите PIN-код партнёра, чтобы открыть выручку, CRM и выплаты.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const expected = process.env.NEXT_PUBLIC_PARTNER_PIN || 'partner2026';
+                if (ownerPinInput.trim() === expected) {
+                  setStaffRole('owner');
+                  setOwnerPinModalOpen(false);
+                  addStaffLog('Разблокировал режим «Владелец»', 'owner');
+                } else {
+                  setOwnerPinErr('Неверный PIN-код');
+                }
+              }}
+              className="space-y-3"
+            >
+              <input
+                type="password"
+                value={ownerPinInput}
+                onChange={(e) => {
+                  setOwnerPinInput(e.target.value);
+                  setOwnerPinErr('');
+                }}
+                placeholder="PIN-код (partner2026)"
+                className="qala-input"
+              />
+              {ownerPinErr && <p className="text-[12px] text-[#DC2626] font-semibold">{ownerPinErr}</p>}
+              <button type="submit" className="qala-btn-primary w-full py-2.5 text-[14px]">
+                Открыть доступ
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: Quick Support Request for Order */}
+      {supportOrder && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[16px] font-extrabold text-[#141414]">
+                Поддержка по заказу {supportOrder.orderNumber}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSupportOrder(null)}
+                className="w-8 h-8 rounded-full bg-[#FAF8F5] flex items-center justify-center cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            {supportSent ? (
+              <div className="py-4 text-center space-y-2">
+                <Check size={30} className="text-[#16A34A] mx-auto" />
+                <p className="text-[14px] font-bold text-[#141414]">Обращение отправлено в поддержку QALA!</p>
+                <p className="text-[12.5px] text-[#6F6A63]">Диспетчер уже видит его в Супер-админке.</p>
+              </div>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  await fetch('/api/v1/leads', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      leadType: 'partner_support',
+                      name: `${storeDetail?.nameRu || selectedSlug} (${supportOrder.orderNumber})`,
+                      phone: 'partner-cabinet',
+                      city: 'Абай',
+                      extra: supportReason,
+                      comment: supportComment,
+                    }),
+                  });
+                  addStaffLog(`Отправил обращение в поддержку по ${supportOrder.orderNumber}: ${supportReason}`);
+                  setSupportSent(true);
+                }}
+                className="space-y-3"
+              >
+                <select
+                  value={supportReason}
+                  onChange={(e) => setSupportReason(e.target.value)}
+                  className="qala-input"
+                >
+                  <option>Курьер задерживается</option>
+                  <option>Нужна отмена заказа</option>
+                  <option>Закончилась позиция — нужна замена</option>
+                  <option>Другой вопрос</option>
+                </select>
+                <textarea
+                  rows={2}
+                  value={supportComment}
+                  onChange={(e) => setSupportComment(e.target.value)}
+                  placeholder="Кратко опишите проблему..."
+                  className="qala-input resize-none"
+                />
+                <button type="submit" className="qala-btn-primary w-full py-2.5 text-[14px]">
+                  Отправить в поддержку QALA
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
