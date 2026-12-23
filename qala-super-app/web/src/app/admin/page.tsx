@@ -1145,6 +1145,7 @@ function SuperAdminPageInner() {
                       { id: 'courier', label: 'Курьеры' },
                       { id: 'story_promo', label: 'Сторис-акции' },
                       { id: 'partner_support', label: 'Поддержка' },
+                      { id: 'courier_sos', label: 'SOS Курьеров' },
                     ] as const
                   ).map((lf) => (
                     <button
@@ -1174,6 +1175,8 @@ function SuperAdminPageInner() {
                           ? 'Сторис-акция'
                           : l.lead_type === 'partner_support'
                           ? 'Поддержка'
+                          : l.lead_type === 'courier_sos'
+                          ? '🚨 SOS Курьер'
                           : l.lead_type;
                       return (
                         <div key={l.id} className="p-3.5 rounded-[13px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1.5">

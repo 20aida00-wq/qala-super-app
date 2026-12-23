@@ -160,12 +160,23 @@ function mapProduct(row: Record<string, unknown>) {
   };
 }
 
+function hashClientPhone(phone: string): string {
+  const clean = String(phone || '').trim();
+  if (!clean) return '';
+  return 'guest_' + crypto.createHash('sha256').update(`qala-kz-salt:${clean}`).digest('hex').slice(0, 10);
+}
+
+function stripPhonesFromComment(comment: string): string {
+  return String(comment || '').replace(/(\+?\d[\d\s\-()]{6,}\d)/g, '(телефон скрыт)');
+}
+
 function mapOrder(row: Record<string, unknown>) {
   return {
     id: row.id as string,
     orderNumber: row.order_number as string,
     userPhone: row.user_phone as string,
     userName: row.user_name as string,
+    clientHash: hashClientPhone(String(row.user_phone || '')),
     storeSlug: row.store_slug as string,
     storeNameRu: row.store_name_ru as string,
     storeNameKz: row.store_name_kz as string,
@@ -201,8 +212,55 @@ function mapOrder(row: Record<string, unknown>) {
     ratingCourier: row.rating_courier !== null ? Number(row.rating_courier) : null,
     ratingReasons: JSON.parse((row.rating_reasons_json as string) || '[]'),
     ratingComment: (row.rating_comment as string) || '',
+    proofPhoto: (row.proof_photo as string) || '',
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
+  };
+}
+
+type MappedOrder = ReturnType<typeof mapOrder>;
+
+function maskOrderForPartner(ord: MappedOrder): MappedOrder {
+  return {
+    ...ord,
+    userPhone: '',
+    userName: '',
+    address: {
+      id: '',
+      label: '',
+      street: 'Доставка курьером QALA',
+      apartment: '',
+      entrance: '',
+      floor: '',
+      intercom: '',
+      lat: 0,
+      lng: 0,
+      inZone: true,
+    },
+    courierComment: stripPhonesFromComment(ord.courierComment),
+  };
+}
+
+function maskOrderForCourier(ord: MappedOrder): MappedOrder {
+  const unlocked = ord.status === 'on_the_way' || ord.status === 'at_door';
+  if (unlocked) {
+    return ord;
+  }
+  const isDone = ord.status === 'delivered' || ord.status === 'cancelled';
+  const rawAddr = (ord.address || {}) as Record<string, unknown>;
+  return {
+    ...ord,
+    userPhone: '',
+    userName: '',
+    address: {
+      ...rawAddr,
+      street: isDone ? 'Доставлено (адрес скрыт)' : String(rawAddr.street || ''),
+      apartment: '',
+      entrance: '',
+      floor: '',
+      intercom: '',
+    },
+    courierComment: isDone ? '' : stripPhonesFromComment(ord.courierComment),
   };
 }
 
@@ -1343,9 +1401,18 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
 
 app.get('/api/v1/courier/summary', (_req: Request, res: Response) => {
   const allOrders = (db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[]).map(mapOrder);
-  const available = allOrders.filter((o) => o.status === 'cooking' || o.status === 'created');
-  const active = allOrders.filter((o) => o.status === 'on_the_way' || o.status === 'at_door');
-  const completed = allOrders.filter((o) => o.status === 'delivered');
+  const available = allOrders
+    .filter((o) => (o.status === 'cooking' || o.status === 'created') && !o.courierId)
+    .map(maskOrderForCourier);
+  const active = allOrders
+    .filter(
+      (o) =>
+        o.status === 'on_the_way' ||
+        o.status === 'at_door' ||
+        ((o.status === 'cooking' || o.status === 'created') && Boolean(o.courierId))
+    )
+    .map(maskOrderForCourier);
+  const completed = allOrders.filter((o) => o.status === 'delivered').map(maskOrderForCourier);
   const earningsTotal = completed.reduce((acc, o) => acc + Math.max(650, o.deliveryFee + 450), 0);
 
   res.json({
@@ -1363,6 +1430,71 @@ app.get('/api/v1/courier/summary', (_req: Request, res: Response) => {
     earningsTotal,
     completedCount: completed.length,
   });
+});
+
+app.post('/api/v1/courier/orders/:id/accept', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+  const now = new Date().toISOString();
+  const courierId = String(req.body?.courierId || 'cour-1');
+  const courierName = String(req.body?.courierName || 'Дамир Ахметов');
+  const courierPhone = String(req.body?.courierPhone || '+7 707 812 34 56');
+  const courierTransport = String(req.body?.courierTransport || 'Электровелосипед QALA #07');
+
+  db.prepare(`
+    UPDATE orders
+    SET courier_id = ?, courier_name = ?, courier_phone = ?, courier_transport = ?, updated_at = ?
+    WHERE id = ?
+  `).run(courierId, courierName, courierPhone, courierTransport, now, id);
+
+  const updated = maskOrderForCourier(
+    mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>)
+  );
+  broadcastEvent('order.updated', updated);
+  res.json(updated);
+});
+
+app.post('/api/v1/orders/:id/proof-photo', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const photo = String(req.body?.proofPhoto || '').trim();
+  if (!photo) {
+    res.status(400).json({ error: 'Прикрепите фото' });
+    return;
+  }
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+  const now = new Date().toISOString();
+  db.prepare('UPDATE orders SET proof_photo = ?, updated_at = ? WHERE id = ?').run(photo, now, id);
+  const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>);
+  broadcastEvent('order.updated', updated);
+  res.json(updated);
+});
+
+app.post('/api/v1/courier/sos', (req: Request, res: Response) => {
+  const { orderNumber = '', reason = 'Требуется помощь', courierName = 'Курьер QALA', courierPhone = '' } = req.body || {};
+  const id = 'sos-' + crypto.randomUUID().slice(0, 8);
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO leads (id, lead_type, name, phone, city, extra, comment, status, created_at)
+    VALUES (?, 'courier_sos', ?, ?, 'Абай', ?, ?, 'new', ?)
+  `).run(
+    id,
+    String(courierName),
+    String(courierPhone || '+7 707 812 34 56'),
+    String(orderNumber || 'Смена'),
+    `[SOS курьера] ${String(reason)}`,
+    now
+  );
+  const created = db.prepare('SELECT * FROM leads WHERE id = ?').get(id);
+  broadcastEvent('lead.created', created);
+  res.status(201).json(created);
 });
 
 // ==================== LEADS & SUPER ADMIN ====================

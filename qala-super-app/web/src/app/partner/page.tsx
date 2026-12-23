@@ -656,7 +656,7 @@ function PartnerCabinetPageInner() {
   const crmRetentionPct = useMemo(() => {
     const counts = new Map<string, number>();
     for (const ord of crmCompletedOrders) {
-      const key = ord.userPhone || ord.id;
+      const key = ord.clientHash || ord.id;
       counts.set(key, (counts.get(key) || 0) + 1);
     }
     if (counts.size === 0) return 0;

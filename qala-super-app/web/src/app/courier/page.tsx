@@ -3,11 +3,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   Bell,
   BellRing,
   Bike,
+  Camera,
   CheckCircle2,
+  Clock,
   ExternalLink,
+  Lock,
   MapPin,
   Navigation,
   Package,
@@ -65,6 +69,10 @@ function CourierModulePageInner() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [onShift, setOnShift] = useState(true);
   const [tab, setTab] = useState<'orders' | 'income' | 'profile'>('orders');
+  const [sosOrderId, setSosOrderId] = useState<string | null>(null);
+  const [sosSentId, setSosSentId] = useState<string | null>(null);
+  const [proofUploadingId, setProofUploadingId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const prevAvailableIdsRef = useRef<Set<string> | null>(null);
 
   const loadSummary = useCallback(async () => {
@@ -90,8 +98,28 @@ function CourierModulePageInner() {
     const interval = setInterval(() => {
       void loadSummary();
     }, 3000);
-    return () => clearInterval(interval);
+    const clock = setInterval(() => {
+      setNowMs(Date.now());
+    }, 30000);
+    return () => {
+      clearInterval(interval);
+      clearInterval(clock);
+    };
   }, [loadSummary]);
+
+  const acceptOrder = async (orderId: string) => {
+    await fetch(`/api/v1/courier/orders/${encodeURIComponent(orderId)}/accept`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        courierId: summary?.courierProfile.id || 'cour-1',
+        courierName: summary?.courierProfile.name,
+        courierPhone: summary?.courierProfile.phone,
+        courierTransport: summary?.courierProfile.transport,
+      }),
+    });
+    await loadSummary();
+  };
 
   const changeStatus = async (orderId: string, status: string) => {
     await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
@@ -105,6 +133,41 @@ function CourierModulePageInner() {
       }),
     });
     await loadSummary();
+  };
+
+  const uploadProofPhoto = (orderId: string, file: File) => {
+    setProofUploadingId(orderId);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        if (typeof reader.result !== 'string') return;
+        await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/proof-photo`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ proofPhoto: reader.result }),
+        });
+        await loadSummary();
+      } finally {
+        setProofUploadingId(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const sendSos = async (ord: Order, reason: string) => {
+    await fetch('/api/v1/courier/sos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderNumber: ord.orderNumber,
+        reason,
+        courierName: summary?.courierProfile.name,
+        courierPhone: summary?.courierProfile.phone,
+      }),
+    });
+    setSosOrderId(null);
+    setSosSentId(ord.id);
+    setTimeout(() => setSosSentId(null), 3500);
   };
 
   const pushGpsStep = async (ord: Order) => {
@@ -308,53 +371,110 @@ function CourierModulePageInner() {
                 Активные доставки ({activeCount})
               </h2>
               {summary?.active.map((ord) => {
-                const twoGisUrl = `https://2gis.kz/karaganda/search/${encodeURIComponent(
+                const isPickedUp = ord.status === 'on_the_way' || ord.status === 'at_door';
+                const twoGisStoreUrl = `https://2gis.kz/karaganda/search/${encodeURIComponent(
+                  `Абай, ${ord.storeNameRu}`
+                )}`;
+                const twoGisClientUrl = `https://2gis.kz/karaganda/search/${encodeURIComponent(
                   `Абай, ${ord.address.street}`
                 )}`;
+                const elapsedMin = Math.max(0, Math.floor((nowMs - new Date(ord.createdAt).getTime()) / 60000));
+                const minsLeft = Math.max(1, (ord.etaMinutes || 25) - elapsedMin);
+
                 return (
                   <div key={ord.id} className="rounded-[20px] bg-[#FFFFFF] border-2 border-[#141414] p-4 space-y-3.5 shadow-sm">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className="text-[16px] font-extrabold text-[#141414]">
                           {ord.orderNumber} • {ord.storeNameRu}
                         </span>
-                        <p className="text-[12px] text-[#6F6A63]">Сумма заказа: {formatTenge(ord.total)}</p>
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E5DFD7] text-[11.5px] font-bold text-[#141414]">
+                            <Clock size={12} />
+                            ~{minsLeft} мин
+                          </span>
+                          <span className="text-[12px] text-[#6F6A63]">
+                            {ord.items.length} поз. • {formatTenge(ord.total)}
+                          </span>
+                        </div>
                       </div>
-                      <span className="px-3 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-bold shrink-0">
-                        {ord.status === 'at_door' ? 'У двери' : 'В пути'}
+                      <span
+                        className={`px-3 py-1 rounded-full text-[11.5px] font-bold shrink-0 ${
+                          isPickedUp
+                            ? 'bg-[#141414] text-[#FFFFFF]'
+                            : 'bg-[#F59E0B]/15 text-[#B45309] border border-[#FDE68A]'
+                        }`}
+                      >
+                        {ord.status === 'at_door'
+                          ? 'У двери'
+                          : isPickedUp
+                          ? 'Везу клиенту • 2/2'
+                          : 'Еду в заведение • 1/2'}
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1.5 text-[13px]">
-                      <p className="font-bold text-[#141414] flex items-center gap-1.5">
-                        <MapPin size={15} strokeWidth={1.8} />
-                        <span>
-                          г. Абай, {ord.address.street}, кв. {ord.address.apartment || '—'}
-                        </span>
-                      </p>
-                      <p className="text-[#6F6A63] text-[12px]">
-                        Подъезд {ord.address.entrance || '—'} • Этаж {ord.address.floor || '—'} • Домофон{' '}
-                        {ord.address.intercom || '—'}
-                      </p>
-                      {ord.leaveAtDoor && (
-                        <p className="text-[12px] font-bold text-[#15803D]">
-                          ● Оставить заказ у двери
-                        </p>
-                      )}
-                      {ord.courierComment && (
-                        <p className="text-[12px] text-[#141414]">💬 «{ord.courierComment}»</p>
-                      )}
-                    </div>
+                    {/* Clear Payment Badge */}
+                    {ord.paymentMethod === 'cash' ? (
+                      <div className="px-3.5 py-2.5 rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[13px] font-extrabold flex items-center justify-between">
+                        <span>💵 Взять наличными у клиента:</span>
+                        <span>{formatTenge(ord.total)}</span>
+                      </div>
+                    ) : (
+                      <div className="px-3.5 py-2 rounded-[12px] bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D] text-[12.5px] font-bold">
+                        ✓ Оплачено онлайн — деньги у двери не брать
+                      </div>
+                    )}
 
+                    {/* 2-Step Privacy-Safe Route & Address Card */}
+                    {!isPickedUp ? (
+                      <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2 text-[13px]">
+                        <p className="font-bold text-[#141414]">
+                          Шаг 1: Заберите пакет в «{ord.storeNameRu}»
+                        </p>
+                        <p className="text-[12px] text-[#6F6A63]">
+                          Состав: {ord.items.map((it) => `${it.quantity}× ${it.nameRu}`).join(', ')}
+                        </p>
+                        <p className="text-[12px] text-[#6F6A63]">
+                          Направление: {ord.address.street || 'г. Абай'}
+                        </p>
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[11.5px] font-semibold text-[#6F6A63]">
+                          <Lock size={13} className="shrink-0 text-[#141414]" />
+                          <span>Телефон и точная квартира клиента откроются после получения пакета</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1.5 text-[13px]">
+                        <p className="font-bold text-[#141414] flex items-center gap-1.5">
+                          <MapPin size={15} strokeWidth={1.8} />
+                          <span>
+                            г. Абай, {ord.address.street}, кв. {ord.address.apartment || '—'}
+                          </span>
+                        </p>
+                        <p className="text-[#6F6A63] text-[12px]">
+                          Подъезд {ord.address.entrance || '—'} • Этаж {ord.address.floor || '—'} • Домофон{' '}
+                          {ord.address.intercom || '—'}
+                        </p>
+                        {ord.leaveAtDoor && (
+                          <p className="text-[12px] font-bold text-[#15803D]">
+                            ● Оставить заказ у двери (сделайте фотоотчёт)
+                          </p>
+                        )}
+                        {ord.courierComment && (
+                          <p className="text-[12px] text-[#141414]">💬 «{ord.courierComment}»</p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Navigation + GPS */}
                     <div className="grid grid-cols-2 gap-2">
                       <a
-                        href={twoGisUrl}
+                        href={isPickedUp ? twoGisClientUrl : twoGisStoreUrl}
                         target="_blank"
                         rel="noreferrer"
                         className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
                       >
                         <ExternalLink size={14} strokeWidth={1.8} />
-                        <span>Открыть в 2GIS</span>
+                        <span>{isPickedUp ? '2GIS к клиенту' : '2GIS до заведения'}</span>
                       </a>
                       <button
                         type="button"
@@ -366,32 +486,118 @@ function CourierModulePageInner() {
                       </button>
                     </div>
 
-                    {/* Large 1-Hand Status Buttons */}
-                    <div className="flex gap-2">
-                      <a
-                        href={`tel:${ord.userPhone}`}
-                        className="qala-btn-secondary px-4 py-3.5 text-[13px]"
-                        aria-label="Позвонить клиенту"
-                      >
-                        <Phone size={16} strokeWidth={1.8} />
-                      </a>
-                      {ord.status !== 'at_door' && (
-                        <button
-                          type="button"
-                          onClick={() => changeStatus(ord.id, 'at_door')}
-                          className="qala-btn-secondary flex-1 py-3.5 text-[13.5px] font-bold"
-                        >
-                          Я у двери
-                        </button>
-                      )}
+                    {/* Proof Photo at Door (unlocked after pickup) */}
+                    {isPickedUp && (
+                      <div className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]">
+                        {ord.proofPhoto ? (
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={ord.proofPhoto}
+                              alt="Фото у двери"
+                              className="w-10 h-10 rounded-lg object-cover border border-[#E5DFD7]"
+                            />
+                            <span className="text-[12px] font-bold text-[#15803D] truncate">
+                              Фото у двери прикреплено ✓
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-[12px] text-[#6F6A63]">Фотоотчёт у двери (по желанию)</span>
+                        )}
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] cursor-pointer shrink-0">
+                          <Camera size={14} />
+                          <span>{proofUploadingId === ord.id ? 'Загрузка...' : 'Фото у двери'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) uploadProofPhoto(ord.id, file);
+                            }}
+                          />
+                        </label>
+                      </div>
+                    )}
+
+                    {/* Action Buttons */}
+                    {!isPickedUp ? (
                       <button
                         type="button"
-                        onClick={() => changeStatus(ord.id, 'delivered')}
-                        className="qala-btn-primary flex-1 py-3.5 text-[14px]"
+                        onClick={() => changeStatus(ord.id, 'on_the_way')}
+                        className="qala-btn-primary w-full py-3.5 text-[14px]"
                       >
-                        <CheckCircle2 size={16} strokeWidth={1.8} />
-                        <span>Доставил</span>
+                        <PackageCheck size={16} strokeWidth={1.8} />
+                        <span>📦 Забрал пакет — открыть адрес и телефон</span>
                       </button>
+                    ) : (
+                      <div className="flex gap-2">
+                        {ord.userPhone && (
+                          <a
+                            href={`tel:${ord.userPhone}`}
+                            className="qala-btn-secondary px-4 py-3.5 text-[13px]"
+                            aria-label="Позвонить клиенту"
+                          >
+                            <Phone size={16} strokeWidth={1.8} />
+                          </a>
+                        )}
+                        {ord.status !== 'at_door' && (
+                          <button
+                            type="button"
+                            onClick={() => changeStatus(ord.id, 'at_door')}
+                            className="qala-btn-secondary flex-1 py-3.5 text-[13.5px] font-bold"
+                          >
+                            Я у двери
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => changeStatus(ord.id, 'delivered')}
+                          className="qala-btn-primary flex-1 py-3.5 text-[14px]"
+                        >
+                          <CheckCircle2 size={16} strokeWidth={1.8} />
+                          <span>Доставил</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* 1-Tap SOS / Issue */}
+                    <div className="pt-1 border-t border-[#E5DFD7]/70">
+                      {sosSentId === ord.id ? (
+                        <p className="text-[12px] font-bold text-[#DC2626] text-center py-1">
+                          🚨 Сигнал отправлен диспетчеру QALA! Ожидайте звонка
+                        </p>
+                      ) : sosOrderId === ord.id ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {['Клиент не отвечает', 'Неверный адрес', 'ЧП в пути'].map((reason) => (
+                            <button
+                              key={reason}
+                              type="button"
+                              onClick={() => sendSos(ord, reason)}
+                              className="px-3 py-1.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-[11.5px] font-bold cursor-pointer"
+                            >
+                              {reason}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => setSosOrderId(null)}
+                            className="px-2.5 py-1.5 text-[11.5px] text-[#6F6A63] cursor-pointer"
+                          >
+                            Отмена
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setSosOrderId(ord.id)}
+                          className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6F6A63] hover:text-[#DC2626] cursor-pointer"
+                        >
+                          <AlertTriangle size={13} />
+                          <span>Проблема / SOS диспетчеру</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -416,7 +622,8 @@ function CourierModulePageInner() {
                         {ord.storeNameRu} • {ord.orderNumber}
                       </p>
                       <p className="text-[12.5px] text-[#6F6A63] truncate">
-                        Куда: {ord.address.street} ({ord.items.length} поз.)
+                        Район: {ord.address.street || 'г. Абай'} ({ord.items.length} поз.) •{' '}
+                        {ord.paymentMethod === 'cash' ? `Наличные ${formatTenge(ord.total)}` : 'Оплачено'}
                       </p>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-[#16A34A]/12 text-[#15803D] text-[13px] font-extrabold shrink-0">
@@ -427,11 +634,11 @@ function CourierModulePageInner() {
                   <button
                     type="button"
                     disabled={!onShift}
-                    onClick={() => changeStatus(ord.id, 'on_the_way')}
+                    onClick={() => acceptOrder(ord.id)}
                     className="qala-btn-primary w-full py-3.5 text-[14px] disabled:opacity-50"
                   >
                     <PackageCheck size={16} strokeWidth={1.8} />
-                    <span>{onShift ? 'Забрал и выехал' : 'Включите смену, чтобы взять заказ'}</span>
+                    <span>{onShift ? 'Принять заказ (ехать в заведение)' : 'Включите смену, чтобы взять заказ'}</span>
                   </button>
                 </div>
               ))}

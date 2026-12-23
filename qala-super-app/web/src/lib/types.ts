@@ -228,6 +228,8 @@ export interface Order {
   ratingCourier: number | null;
   ratingReasons: string[];
   ratingComment: string;
+  clientHash?: string;
+  proofPhoto?: string;
   createdAt: string;
   updatedAt: string;
 }
