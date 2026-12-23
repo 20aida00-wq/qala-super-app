@@ -371,7 +371,7 @@ function PartnerCabinetPageInner() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ modifiers: nextModifiers }),
     });
-    const optName = product.modifiers[groupIdx]?.options[optIdx]?.nameRu.replace(/^⛔\s*/, '') || '';
+    const optName = product.modifiers[groupIdx]?.options[optIdx]?.labelRu.replace(/^⛔\s*/, '') || '';
     addStaffLog(`Изменил стоп-лист варианта «${optName}» в «${product.nameRu}»`);
     await loadStoreAndOrders(selectedSlug);
   };
