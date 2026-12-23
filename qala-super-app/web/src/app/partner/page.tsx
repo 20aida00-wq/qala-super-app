@@ -7,8 +7,11 @@ import {
   BarChart3,
   BellRing,
   Check,
+  Copy,
   Download,
   Plus,
+  Printer,
+  QrCode,
   Search,
   Users,
   UtensilsCrossed,
@@ -47,7 +50,8 @@ function PartnerCabinetPageInner() {
   const [selectedSlug, setSelectedSlug] = useState('dodo-pizza');
   const [storeDetail, setStoreDetail] = useState<(Store & { products: Product[] }) | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [tab, setTab] = useState<'orders' | 'crm' | 'menu' | 'payouts'>('orders');
+  const [tab, setTab] = useState<'orders' | 'crm' | 'menu' | 'payouts' | 'qr'>('orders');
+  const [qrCopied, setQrCopied] = useState(false);
   const [crmQuery, setCrmQuery] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const prevCreatedIdsRef = useRef<Set<string> | null>(null);
@@ -405,6 +409,14 @@ function PartnerCabinetPageInner() {
             <Wallet size={15} strokeWidth={1.5} />
             <span>История выплат</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setTab('qr')}
+            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'qr' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+          >
+            <QrCode size={15} strokeWidth={1.5} />
+            <span>QR-плакат</span>
+          </button>
         </div>
 
         {/* TAB: CRM & SALES ANALYTICS */}
@@ -722,6 +734,100 @@ function PartnerCabinetPageInner() {
             </div>
           </div>
         )}
+
+        {/* TAB 4: PRINTABLE QR POSTER GENERATOR */}
+        {tab === 'qr' && (() => {
+          const origin =
+            typeof window !== 'undefined' ? window.location.origin : 'https://qala-super-app.vercel.app';
+          const storeUrl = `${origin}/ru/store/${selectedSlug}`;
+          const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(storeUrl)}`;
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
+              {/* Printable A5/Table-tent Poster Preview */}
+              <div className="rounded-[24px] border-2 border-[#141414] bg-[#FAF8F5] p-8 sm:p-10 text-center space-y-5 shadow-[0_12px_36px_rgba(20,20,20,0.06)] print:shadow-none print:border print:mx-auto">
+                <div className="flex justify-center">
+                  <QalaLogo size="lg" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold tracking-wide uppercase">
+                    Бесплатная доставка 0 ₸ в QALA
+                  </span>
+                  <h2 className="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[#141414] pt-2">
+                    {storeDetail?.nameRu || selectedSlug}
+                  </h2>
+                  <p className="text-[14px] text-[#6F6A63] max-w-md mx-auto">
+                    Наведите камеру телефона на QR-код, чтобы открыть меню и заказать доставку без комиссии
+                  </p>
+                </div>
+
+                <div className="inline-flex flex-col items-center p-5 rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrImgUrl}
+                    alt={`QR меню ${storeDetail?.nameRu || selectedSlug}`}
+                    width={240}
+                    height={240}
+                    className="w-[220px] h-[220px] sm:w-[240px] sm:h-[240px] object-contain rounded-[12px]"
+                  />
+                  <span className="mt-3 text-[12px] font-semibold text-[#6F6A63] break-all max-w-[260px]">
+                    {storeUrl}
+                  </span>
+                </div>
+
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-[12.5px] font-semibold text-[#141414]">
+                  <span className="px-3 py-1.5 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+                    Kaspi QR • Карта
+                  </span>
+                  <span className="px-3 py-1.5 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+                    Доставка по г. Абай — 0 ₸
+                  </span>
+                </div>
+              </div>
+
+              {/* Actions Sidebar */}
+              <div className="qala-card p-5 space-y-4 print:hidden">
+                <div>
+                  <h3 className="text-[16px] font-bold text-[#141414]">Тейбл-тент и наклейка на витрину</h3>
+                  <p className="text-[13px] text-[#6F6A63] mt-1 leading-relaxed">
+                    Распечатайте этот плакат и поставьте на кассу или входную дверь, чтобы гости заказывали напрямую через QALA с бесплатной доставкой 0 ₸.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="qala-btn-primary w-full py-3.5 text-[14.5px]"
+                >
+                  <Printer size={17} strokeWidth={1.75} />
+                  <span>Распечатать плакат</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(storeUrl);
+                    setQrCopied(true);
+                    setTimeout(() => setQrCopied(false), 2000);
+                  }}
+                  className="qala-btn-secondary w-full py-3 text-[14px]"
+                >
+                  {qrCopied ? (
+                    <>
+                      <Check size={16} strokeWidth={1.8} />
+                      <span>Ссылка скопирована!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={16} strokeWidth={1.75} />
+                      <span>Скопировать ссылку</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
