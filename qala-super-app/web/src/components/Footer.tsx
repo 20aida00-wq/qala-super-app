@@ -12,7 +12,11 @@ export function Footer({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const pathname = usePathname();
 
-  if (pathname?.includes('/orders')) {
+  if (
+    pathname?.includes('/orders') ||
+    pathname?.includes('/become-partner') ||
+    pathname?.includes('/become-courier')
+  ) {
     return null;
   }
 
