@@ -269,6 +269,57 @@ export default function OrdersPage() {
                   )}
                 </div>
 
+                {/* Live 4-Step Tracking Timeline for Active Orders */}
+                {isActive && (() => {
+                  const stepIdx =
+                    ord.status === 'at_door'
+                      ? 3
+                      : ord.status === 'on_the_way'
+                      ? 2
+                      : ord.status === 'cooking'
+                      ? 1
+                      : 0;
+                  const steps =
+                    lang === 'kz'
+                      ? ['Қабылданды', 'Дайындалуда', 'Жолда', 'Есікте']
+                      : ['Принят', 'Готовится', 'В пути', 'У двери'];
+                  return (
+                    <div className="rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] p-3 space-y-2.5">
+                      <div className="flex items-center justify-between text-[12px]">
+                        <span className="font-bold text-[#141414]">
+                          {steps[stepIdx]}
+                          {ord.courierName ? ` • ${ord.courierName}` : ''}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#141414] text-white text-[11px] font-bold">
+                          ~{ord.etaMinutes || 20} {lang === 'kz' ? 'мин' : 'мин'}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {steps.map((label, idx) => {
+                          const done = idx <= stepIdx;
+                          const current = idx === stepIdx;
+                          return (
+                            <div key={label} className="space-y-1">
+                              <div
+                                className={`h-1.5 rounded-full transition-all ${
+                                  done ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
+                                } ${current ? 'animate-pulse' : ''}`}
+                              />
+                              <p
+                                className={`text-[10px] truncate ${
+                                  done ? 'font-bold text-[#141414]' : 'font-medium text-[#9A948C]'
+                                }`}
+                              >
+                                {label}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Items: either thumbnail rows (1-2 items) or compact line (3+ items) */}
                 {showItemRows ? (
                   <div className="space-y-2">

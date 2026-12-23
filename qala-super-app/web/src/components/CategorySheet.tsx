@@ -239,7 +239,13 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         onChange={(e) => setCategoryQuery(e.target.value)}
                         placeholder={
                           activeCategory
-                            ? `${pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}...`
+                            ? activeCategory.slug === 'restaurants'
+                              ? lang === 'kz'
+                                ? 'Мейрамхана мен тағам іздеу...'
+                                : 'Поиск ресторанов и блюд...'
+                              : lang === 'kz'
+                              ? `${pickText(lang, activeCategory.nameRu, activeCategory.nameKz)} және тауар іздеу...`
+                              : `Поиск в «${pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}»...`
                             : t.searchPlaceholder
                         }
                         className="w-full h-10 pl-9 pr-8 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#E5DFD7]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
@@ -276,8 +282,21 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     </button>
                   </div>
 
-                  {/* Row 2: "Порядок" button on left (TZ Section 4) */}
-                  <div className="flex items-center justify-between gap-2">
+                  {/* Row 2: Category title + count on left, clean sort pill on right */}
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <div className="min-w-0">
+                      {activeCategory && (
+                        <h2 className="text-[16px] font-extrabold text-[#141414] leading-tight truncate">
+                          {pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}
+                        </h2>
+                      )}
+                      <p className="text-[11.5px] text-[#6F6A63]">
+                        {lang === 'kz'
+                          ? `${filteredStores.length} мекеме`
+                          : `${filteredStores.length} заведений`}
+                      </p>
+                    </div>
+
                     <button
                       type="button"
                       id="category-sort-btn"
@@ -285,18 +304,12 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         setPendingSort(sort);
                         setIsSortOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#F3EFEA] border border-[#E5DFD7] text-[12.5px] font-semibold text-[#141414] hover:border-[#141414] cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[11px] bg-[#FFFFFF] border border-[#E5DFD7] text-[12.5px] font-semibold text-[#141414] hover:border-[#141414] cursor-pointer transition-colors shrink-0"
                     >
                       <ArrowUpDown size={13} strokeWidth={1.75} />
-                      <span>{lang === 'kz' ? 'Тәртіп' : 'Порядок'}:</span>
-                      <span className="text-[#6F6A63] font-medium">{sortLabel(sort)}</span>
+                      <span>{sortLabel(sort)}</span>
+                      <span className="text-[10px] text-[#6F6A63]">▾</span>
                     </button>
-
-                    {activeCategory && (
-                      <span className="text-[12.5px] font-bold text-[#141414] truncate">
-                        {pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}
-                      </span>
-                    )}
                   </div>
                 </>
               ) : (
