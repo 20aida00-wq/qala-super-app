@@ -597,15 +597,33 @@ function CashierScreenInner() {
                                   : ord.status === 'on_the_way'
                                   ? 'В пути'
                                   : ord.status === 'at_door'
-                                  ? 'У двери'
+                                  ? ord.fulfillmentType === 'pickup'
+                                    ? 'Готов к выдаче'
+                                    : 'У двери'
                                   : ord.status === 'delivered'
-                                  ? 'Доставлен'
+                                  ? ord.fulfillmentType === 'pickup'
+                                    ? 'Выдан'
+                                    : 'Доставлен'
                                   : ord.status === 'cancelled'
                                   ? 'Отменён'
                                   : ord.status}
                               </span>
                             </div>
                           </div>
+
+                          {ord.fulfillmentType === 'pickup' && (
+                            <div className="px-3 py-1.5 rounded-[10px] bg-[#141414] text-[#FFFFFF] text-[12px] font-bold inline-flex items-center gap-1.5">
+                              <span>🏃 Самовывоз — клиент заберёт сам</span>
+                            </div>
+                          )}
+
+                          {ord.status === 'created' &&
+                            Math.floor((liveNow - new Date(ord.createdAt).getTime()) / 60000) >= 3 && (
+                              <div className="px-3 py-2 rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-[12px] font-extrabold animate-pulse">
+                                ⚠ Заказ ждёт уже{' '}
+                                {Math.floor((liveNow - new Date(ord.createdAt).getTime()) / 60000)} мин! Примите на кухне
+                              </div>
+                            )}
 
                           {ord.paymentStatus === 'awaiting_verification' && (
                             <div className="p-3 rounded-[12px] bg-[#FFFBEB] border border-[#FDE68A] flex flex-wrap items-center justify-between gap-2">
@@ -737,14 +755,34 @@ function CashierScreenInner() {
                                 }}
                               />
                             </label>
-                            <button
-                              type="button"
-                              onClick={() => changeOrderStatus(ord, 'on_the_way')}
-                              className="qala-btn-primary w-full py-2.5 text-[13px]"
-                            >
-                              Передать курьеру →
-                            </button>
+                            {ord.fulfillmentType === 'pickup' ? (
+                              <button
+                                type="button"
+                                onClick={() => changeOrderStatus(ord, 'at_door')}
+                                className="qala-btn-primary w-full py-2.5 text-[13px]"
+                              >
+                                ✓ Готов к выдаче (самовывоз)
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => changeOrderStatus(ord, 'on_the_way')}
+                                className="qala-btn-primary w-full py-2.5 text-[13px]"
+                              >
+                                Передать курьеру заведения →
+                              </button>
+                            )}
                           </div>
+                        )}
+
+                        {ord.fulfillmentType === 'pickup' && ord.status === 'at_door' && (
+                          <button
+                            type="button"
+                            onClick={() => changeOrderStatus(ord, 'delivered')}
+                            className="qala-btn-primary w-full py-2.5 text-[13px]"
+                          >
+                            ✓ Клиент забрал (выдан)
+                          </button>
                         )}
                       </div>
                     );

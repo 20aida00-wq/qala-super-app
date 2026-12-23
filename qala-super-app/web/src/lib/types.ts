@@ -91,6 +91,7 @@ export interface Product {
   inStock: boolean;
   isPopular: boolean;
   moderationStatus?: 'approved' | 'pending' | 'rejected';
+  dailyLimit?: number | null;
   modifiers: ModifierGroup[];
   // Optional enriched fields in live search
   storeNameRu?: string;
@@ -231,6 +232,7 @@ export interface Order {
   ratingComment: string;
   clientHash?: string;
   proofPhoto?: string;
+  fulfillmentType?: 'delivery' | 'pickup';
   createdAt: string;
   updatedAt: string;
 }

@@ -226,6 +226,18 @@ try {
   // column already exists
 }
 
+try {
+  db.exec("ALTER TABLE orders ADD COLUMN fulfillment_type TEXT DEFAULT 'delivery'");
+} catch {
+  // column already exists
+}
+
+try {
+  db.exec('ALTER TABLE products ADD COLUMN daily_limit INTEGER DEFAULT NULL');
+} catch {
+  // column already exists
+}
+
 function seedIfNeeded() {
   const countRow = db.prepare('SELECT COUNT(*) as cnt FROM categories').get() as { cnt: number };
   if (countRow.cnt > 0) return;

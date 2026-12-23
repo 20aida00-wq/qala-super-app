@@ -68,7 +68,7 @@ function CheckoutInner() {
   const [cutleryCount, setCutleryCount] = useState(1);
 
   // Payment & Bonuses
-  const [paymentMethod, setPaymentMethod] = useState<'kaspi' | 'card' | 'apple_pay'>('kaspi');
+  const [paymentMethod, setPaymentMethod] = useState<'kaspi' | 'card' | 'apple_pay' | 'cash'>('kaspi');
   const [useBonuses, setUseBonuses] = useState(false);
   const [kaspiTimer, setKaspiTimer] = useState(179); // 02:59 QR countdown
 
@@ -89,6 +89,31 @@ function CheckoutInner() {
   const [submitErr, setSubmitErr] = useState('');
   const [offerAccepted, setOfferAccepted] = useState(false);
   const [storeKaspiPayUrl, setStoreKaspiPayUrl] = useState('');
+  const [fulfillmentType, setFulfillmentType] = useState<'delivery' | 'pickup'>('delivery');
+  const [storeAddress, setStoreAddress] = useState('');
+  const [cashAllowed, setCashAllowed] = useState(true);
+  const [cashReason, setCashReason] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const phone = user?.phone;
+    if (!phone) return;
+    fetch(`/api/v1/users/cash-eligibility?phone=${encodeURIComponent(phone)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const ok = data.cashAllowed !== false;
+        setCashAllowed(ok);
+        setCashReason(String(data.reasonRu || ''));
+        if (!ok) {
+          setPaymentMethod((prev) => (prev === 'cash' ? 'kaspi' : prev));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.phone]);
 
   const currentStoreSlug = bucket?.storeSlug || '';
   useEffect(() => {
@@ -98,6 +123,7 @@ function CheckoutInner() {
         if (active) {
           setIsFlowerStore(false);
           setStoreKaspiPayUrl('');
+          setStoreAddress('');
         }
       });
       return () => {
@@ -111,11 +137,13 @@ function CheckoutInner() {
         const cat = String(data?.categorySlug || '').toLowerCase();
         setIsFlowerStore(cat === 'flowers');
         setStoreKaspiPayUrl(String(data?.legalInfo?.kaspiPayUrl || '').trim());
+        setStoreAddress(String(data?.addressRu || '').trim());
       })
       .catch(() => {
         if (active) {
           setIsFlowerStore(false);
           setStoreKaspiPayUrl('');
+          setStoreAddress('');
         }
       });
     return () => {
@@ -155,7 +183,7 @@ function CheckoutInner() {
   const subtotal = bucket.items.reduce((s, i) => s + i.price * i.quantity, 0);
   const qalaPlusActive = Boolean(user?.qalaPlusActive);
   const effectiveDeliveryFee =
-    qalaPlusActive || bucket.promoFreeDelivery || subtotal >= (bucket.freeDeliveryFrom || 4000)
+    fulfillmentType === 'pickup' || qalaPlusActive || bucket.promoFreeDelivery || subtotal >= (bucket.freeDeliveryFrom || 4000)
       ? 0
       : bucket.deliveryFee;
   const discount = bucket.promoDiscount || 0;
@@ -197,7 +225,7 @@ function CheckoutInner() {
       openAuthModal();
       return;
     }
-    if (!address.inZone) {
+    if (fulfillmentType === 'delivery' && !address.inZone) {
       setSubmitErr(t.outOfZoneWarning);
       return;
     }
@@ -249,6 +277,7 @@ function CheckoutInner() {
           userPhone: user.phone,
           userName: user.fullName,
           storeSlug: bucket.storeSlug,
+          fulfillmentType,
           items: bucket.items.map((it) => ({
             productId: it.productId,
             nameRu: it.nameRu,
@@ -263,7 +292,7 @@ function CheckoutInner() {
           paymentMethod,
           paymentStatus: paymentMethod === 'kaspi' && storeKaspiPayUrl ? 'awaiting_verification' : 'paid',
           address: updatedAddr,
-          leaveAtDoor,
+          leaveAtDoor: fulfillmentType === 'delivery' ? leaveAtDoor : false,
           deliveryTimeSlot: timeSlot,
           courierComment: finalComment,
           cutleryCount,
@@ -334,91 +363,133 @@ function CheckoutInner() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN (7 cols): Delivery Params & Payment Methods */}
         <div className="lg:col-span-7 space-y-5">
-          {/* 1. Delivery Address & Parameters */}
+          {/* 1. Delivery / Pickup & Address Parameters */}
           <section className="qala-card p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[18px] font-bold text-[#141414]">{t.deliveryDetails}</h2>
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-[14px] bg-[#F3EFEA]">
               <button
                 type="button"
-                onClick={() => setAddressModalOpen(true)}
-                className="text-[13px] font-semibold text-[#141414] underline cursor-pointer"
-              >
-                {t.changeAddress}
-              </button>
-            </div>
-
-            {!address.inZone && (
-              <div className="p-3 rounded-[12px] bg-[#DC2626]/10 border border-[#DC2626]/30 flex items-center gap-2.5 text-[13px] text-[#DC2626]">
-                <AlertTriangle size={16} strokeWidth={1.75} className="shrink-0" />
-                <span>{t.outOfZoneWarning}</span>
-              </div>
-            )}
-
-            <div className="flex items-center gap-3 p-3.5 rounded-[13px] bg-[#F3EFEA]">
-              <MapPin size={18} strokeWidth={1.75} className="text-[#141414] shrink-0" />
-              <div>
-                <p className="text-[14.5px] font-semibold text-[#141414]">
-                  {t.cityAbay}, {address.street}
-                </p>
-                <p className="text-[12px] text-[#6F6A63]">
-                  Расчётное время доставки: {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <input
-                type="text"
-                value={apartment}
-                onChange={(e) => setApartment(e.target.value)}
-                placeholder={t.apartment}
-                className="qala-input text-[13.5px]"
-              />
-              <input
-                type="text"
-                value={entrance}
-                onChange={(e) => setEntrance(e.target.value)}
-                placeholder={t.entrance}
-                className="qala-input text-[13.5px]"
-              />
-              <input
-                type="text"
-                value={floor}
-                onChange={(e) => setFloor(e.target.value)}
-                placeholder={t.floor}
-                className="qala-input text-[13.5px]"
-              />
-              <input
-                type="text"
-                value={intercom}
-                onChange={(e) => setIntercom(e.target.value)}
-                placeholder={t.intercom}
-                className="qala-input text-[13.5px]"
-              />
-            </div>
-
-            {/* Leave at door toggle */}
-            <div className="flex items-center justify-between p-3.5 rounded-[13px] border border-[#E5DFD7]">
-              <div>
-                <p className="text-[14px] font-semibold text-[#141414]">{t.leaveAtDoor}</p>
-                <p className="text-[12px] text-[#6F6A63]">{t.leaveAtDoorSub}</p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={leaveAtDoor}
-                onClick={() => setLeaveAtDoor((v) => !v)}
-                className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer ${
-                  leaveAtDoor ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
+                onClick={() => setFulfillmentType('delivery')}
+                className={`py-2.5 rounded-[11px] text-[13px] font-bold transition-colors cursor-pointer ${
+                  fulfillmentType === 'delivery'
+                    ? 'bg-[#141414] text-[#FFFFFF]'
+                    : 'text-[#6F6A63] hover:text-[#141414]'
                 }`}
               >
-                <span
-                  className={`block w-5 h-5 rounded-full bg-[#FFFFFF] transition-transform ${
-                    leaveAtDoor ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
+                🛵 Доставка курьером
+              </button>
+              <button
+                type="button"
+                onClick={() => setFulfillmentType('pickup')}
+                className={`py-2.5 rounded-[11px] text-[13px] font-bold transition-colors cursor-pointer ${
+                  fulfillmentType === 'pickup'
+                    ? 'bg-[#141414] text-[#FFFFFF]'
+                    : 'text-[#6F6A63] hover:text-[#141414]'
+                }`}
+              >
+                🏃 Самовывоз (0 ₸)
               </button>
             </div>
+
+            {fulfillmentType === 'pickup' ? (
+              <div className="p-4 rounded-[14px] bg-[#F0FDF4] border border-[#BBF7D0] space-y-1.5">
+                <p className="text-[14px] font-extrabold text-[#15803D]">
+                  Заберёте сами из «{pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}»
+                </p>
+                <p className="text-[13px] text-[#141414] flex items-center gap-1.5">
+                  <MapPin size={15} strokeWidth={1.8} />
+                  <span>Адрес заведения: {storeAddress || 'г. Абай, центр'}</span>
+                </p>
+                <p className="text-[12px] text-[#6F6A63]">
+                  Мы пришлём уведомление, как только заказ будет готов к выдаче.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[18px] font-bold text-[#141414]">{t.deliveryDetails}</h2>
+                  <button
+                    type="button"
+                    onClick={() => setAddressModalOpen(true)}
+                    className="text-[13px] font-semibold text-[#141414] underline cursor-pointer"
+                  >
+                    {t.changeAddress}
+                  </button>
+                </div>
+
+                {!address.inZone && (
+                  <div className="p-3 rounded-[12px] bg-[#DC2626]/10 border border-[#DC2626]/30 flex items-center gap-2.5 text-[13px] text-[#DC2626]">
+                    <AlertTriangle size={16} strokeWidth={1.75} className="shrink-0" />
+                    <span>{t.outOfZoneWarning}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-3 p-3.5 rounded-[13px] bg-[#F3EFEA]">
+                  <MapPin size={18} strokeWidth={1.75} className="text-[#141414] shrink-0" />
+                  <div>
+                    <p className="text-[14.5px] font-semibold text-[#141414]">
+                      {t.cityAbay}, {address.street}
+                    </p>
+                    <p className="text-[12px] text-[#6F6A63]">
+                      Расчётное время доставки: {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <input
+                    type="text"
+                    value={apartment}
+                    onChange={(e) => setApartment(e.target.value)}
+                    placeholder={t.apartment}
+                    className="qala-input text-[13.5px]"
+                  />
+                  <input
+                    type="text"
+                    value={entrance}
+                    onChange={(e) => setEntrance(e.target.value)}
+                    placeholder={t.entrance}
+                    className="qala-input text-[13.5px]"
+                  />
+                  <input
+                    type="text"
+                    value={floor}
+                    onChange={(e) => setFloor(e.target.value)}
+                    placeholder={t.floor}
+                    className="qala-input text-[13.5px]"
+                  />
+                  <input
+                    type="text"
+                    value={intercom}
+                    onChange={(e) => setIntercom(e.target.value)}
+                    placeholder={t.intercom}
+                    className="qala-input text-[13.5px]"
+                  />
+                </div>
+
+                {/* Leave at door toggle */}
+                <div className="flex items-center justify-between p-3.5 rounded-[13px] border border-[#E5DFD7]">
+                  <div>
+                    <p className="text-[14px] font-semibold text-[#141414]">{t.leaveAtDoor}</p>
+                    <p className="text-[12px] text-[#6F6A63]">{t.leaveAtDoorSub}</p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={leaveAtDoor}
+                    onClick={() => setLeaveAtDoor((v) => !v)}
+                    className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer ${
+                      leaveAtDoor ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
+                    }`}
+                  >
+                    <span
+                      className={`block w-5 h-5 rounded-full bg-[#FFFFFF] transition-transform ${
+                        leaveAtDoor ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </>
+            )}
 
             {/* Delivery Time Choice */}
             <div className="space-y-2">
@@ -579,7 +650,7 @@ function CheckoutInner() {
           <section className="qala-card p-5 space-y-4">
             <h2 className="text-[18px] font-bold text-[#141414]">{t.paymentMethod}</h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <button
                 type="button"
                 onClick={() => setPaymentMethod('kaspi')}
@@ -592,7 +663,7 @@ function CheckoutInner() {
                 <QrCode size={20} strokeWidth={1.5} className="mb-2" />
                 <p className="text-[14px] font-bold">{t.kaspiPay}</p>
                 <p className={`text-[11.5px] ${paymentMethod === 'kaspi' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
-                  Kaspi QR / Kaspi Gold
+                  Kaspi QR / Gold
                 </p>
               </button>
 
@@ -606,9 +677,9 @@ function CheckoutInner() {
                 }`}
               >
                 <CreditCard size={20} strokeWidth={1.5} className="mb-2" />
-                <p className="text-[14px] font-bold">Visa / Mastercard</p>
+                <p className="text-[14px] font-bold">Карта</p>
                 <p className={`text-[11.5px] ${paymentMethod === 'card' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
-                  •••• 4400
+                  Visa / MC •••• 4400
                 </p>
               </button>
 
@@ -622,12 +693,37 @@ function CheckoutInner() {
                 }`}
               >
                 <Smartphone size={20} strokeWidth={1.5} className="mb-2" />
-                <p className="text-[14px] font-bold">Apple / Google Pay</p>
+                <p className="text-[14px] font-bold">Apple / GPay</p>
                 <p className={`text-[11.5px] ${paymentMethod === 'apple_pay' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
-                  В одно касание
+                  В 1 касание
+                </p>
+              </button>
+
+              <button
+                type="button"
+                disabled={!cashAllowed}
+                onClick={() => setPaymentMethod('cash')}
+                className={`p-3.5 rounded-[13px] border text-left transition-all ${
+                  !cashAllowed
+                    ? 'border-[#FECACA] bg-[#FEF2F2]/60 opacity-60 cursor-not-allowed'
+                    : paymentMethod === 'cash'
+                    ? 'border-[#141414] bg-[#141414] text-[#FFFFFF] cursor-pointer'
+                    : 'border-[#E5DFD7] hover:border-[#141414] cursor-pointer'
+                }`}
+              >
+                <span className="text-[18px] block mb-1.5">💵</span>
+                <p className="text-[14px] font-bold">Наличные</p>
+                <p className={`text-[11.5px] ${paymentMethod === 'cash' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
+                  {cashAllowed ? 'При получении' : 'Недоступно'}
                 </p>
               </button>
             </div>
+
+            {!cashAllowed && cashReason && (
+              <div className="p-3 rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] text-[12px] font-semibold text-[#DC2626]">
+                ⚠ {cashReason}
+              </div>
+            )}
 
             {/* Kaspi Pay Specific View (Section 5.6: Desktop QR with timer / Mobile direct Kaspi button) */}
             {paymentMethod === 'kaspi' && (
@@ -880,7 +976,7 @@ function CheckoutInner() {
             <button
               type="button"
               id="checkout-pay-submit-btn"
-              disabled={submitting || !address.inZone || !offerAccepted}
+              disabled={submitting || (fulfillmentType === 'delivery' && !address.inZone) || !offerAccepted}
               onClick={handlePlaceOrder}
               className="qala-btn-primary w-full py-4 text-[16px] disabled:opacity-50"
             >

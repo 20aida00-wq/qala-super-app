@@ -249,18 +249,31 @@ export default function OrdersPage() {
                       <p className="text-[12px] text-[#6F6A63] mt-0.5 qala-nums truncate">
                         {lang === 'kz' ? 'Тапсырыс' : 'Заказ'} {ord.orderNumber}
                         {dateStr ? ` • ${dateStr}` : ''}
+                        {ord.fulfillmentType === 'pickup' ? (lang === 'kz' ? ' • 🏃 Өзі алып кету' : ' • 🏃 Самовывоз') : ''}
                       </p>
                     </div>
                   </div>
 
                   {isActive ? (
                     <span className="px-2.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-semibold shrink-0">
-                      {t.activeOrderInWay}
+                      {ord.fulfillmentType === 'pickup'
+                        ? ord.status === 'at_door'
+                          ? lang === 'kz'
+                            ? 'Алуға дайын'
+                            : 'Готов к выдаче'
+                          : lang === 'kz'
+                          ? 'Дайындалуда'
+                          : 'Готовится'
+                        : t.activeOrderInWay}
                     </span>
                   ) : ord.status === 'delivered' ? (
                     <span className="px-2.5 py-1 rounded-full bg-[#E8F7EE] text-[#16A34A] text-[11.5px] font-semibold inline-flex items-center gap-1 shrink-0">
                       <Check size={12} strokeWidth={2.5} />
-                      {t.orderStatusDelivered}
+                      {ord.fulfillmentType === 'pickup'
+                        ? lang === 'kz'
+                          ? 'Берілді'
+                          : 'Выдан'
+                        : t.orderStatusDelivered}
                     </span>
                   ) : (
                     <span className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[#6F6A63] text-[11.5px] font-semibold shrink-0">
@@ -271,6 +284,7 @@ export default function OrdersPage() {
 
                 {/* Live 4-Step Tracking Timeline for Active Orders */}
                 {isActive && (() => {
+                  const isPickup = ord.fulfillmentType === 'pickup';
                   const stepIdx =
                     ord.status === 'at_door'
                       ? 3
@@ -279,10 +293,13 @@ export default function OrdersPage() {
                       : ord.status === 'cooking'
                       ? 1
                       : 0;
-                  const steps =
-                    lang === 'kz'
-                      ? ['Қабылданды', 'Дайындалуда', 'Жолда', 'Есікте']
-                      : ['Принят', 'Готовится', 'В пути', 'У двери'];
+                  const steps = isPickup
+                    ? lang === 'kz'
+                      ? ['Қабылданды', 'Дайындалуда', 'Жиналды', 'Алуға дайын']
+                      : ['Принят', 'Готовится', 'Собран', 'Готов к выдаче']
+                    : lang === 'kz'
+                    ? ['Қабылданды', 'Дайындалуда', 'Жолда', 'Есікте']
+                    : ['Принят', 'Готовится', 'В пути', 'У двери'];
                   return (
                     <div className="rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] p-3 space-y-2.5">
                       <div className="flex items-center justify-between text-[12px]">
