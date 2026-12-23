@@ -220,6 +220,12 @@ db.exec(`
   );
 `);
 
+try {
+  db.exec("ALTER TABLE orders ADD COLUMN proof_photo TEXT DEFAULT ''");
+} catch {
+  // column already exists
+}
+
 function seedIfNeeded() {
   const countRow = db.prepare('SELECT COUNT(*) as cnt FROM categories').get() as { cnt: number };
   if (countRow.cnt > 0) return;

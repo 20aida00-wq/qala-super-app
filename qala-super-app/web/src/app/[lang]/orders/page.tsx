@@ -350,6 +350,26 @@ export default function OrdersPage() {
                   </p>
                 )}
 
+                {/* Proof of Delivery Photo from Courier */}
+                {ord.proofPhoto && (
+                  <div className="p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={ord.proofPhoto}
+                      alt="Фото заказа у двери"
+                      className="w-14 h-14 rounded-[10px] object-cover border border-[#E5DFD7] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[12.5px] font-bold text-[#141414]">
+                        {lang === 'kz' ? 'Курьер тапсырысты фотоға түсірді' : 'Фотоотчёт курьера у двери'}
+                      </p>
+                      <p className="text-[11px] text-[#6F6A63]">
+                        {lang === 'kz' ? 'Тапсырыс жеткізілді' : 'Заказ оставлен по адресу'}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 {/* 1-Tap 5-Star Rating for Delivered Orders */}
                 {ord.status === 'delivered' && (
                   <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]/80">
