@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
   Clock,
   Coffee,
   Flame,
@@ -84,14 +85,12 @@ export function applyHomeFilters(stores: Store[], filters: HomeFilterState): Sto
 export function HomeFilterSheet({
   open,
   lang,
-  stores,
   appliedFilters,
   onClose,
   onApply,
 }: {
   open: boolean;
   lang: Lang;
-  stores: Store[];
   appliedFilters: HomeFilterState;
   onClose: () => void;
   onApply: (next: HomeFilterState) => void;
@@ -111,8 +110,6 @@ export function HomeFilterSheet({
       setDragging(false);
     });
   }, [open, appliedFilters]);
-
-  const previewCount = useMemo(() => applyHomeFilters(stores, draft).length, [stores, draft]);
 
   const toggleCuisine = (id: string) => {
     setDraft((prev) => ({
@@ -313,7 +310,7 @@ export function HomeFilterSheet({
                       : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
                   }`}
                 >
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A] shrink-0" />
+                  <CheckCircle2 size={15} strokeWidth={2} className="shrink-0" />
                   <span className="text-[13px] font-semibold">
                     {lang === 'kz' ? 'Қазір ашық' : 'Работают сейчас'}
                   </span>
@@ -411,7 +408,7 @@ export function HomeFilterSheet({
               }}
               className="flex-[1.5] h-12 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[14.5px] font-semibold cursor-pointer transition-colors qala-press"
             >
-              {lang === 'kz' ? `Қолдану (${previewCount})` : `Применить (${previewCount})`}
+              {lang === 'kz' ? 'Қолдану' : 'Применить'}
             </button>
           </div>
         </div>
