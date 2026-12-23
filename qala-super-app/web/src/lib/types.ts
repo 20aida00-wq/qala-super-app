@@ -205,7 +205,7 @@ export interface Order {
   deliveryFee: number;
   serviceFee: number;
   total: number;
-  paymentMethod: 'kaspi' | 'card' | 'apple_pay';
+  paymentMethod: 'kaspi' | 'card' | 'apple_pay' | 'cash';
   paymentStatus: 'paid' | 'refunded';
   address: DeliveryAddress;
   leaveAtDoor: boolean;

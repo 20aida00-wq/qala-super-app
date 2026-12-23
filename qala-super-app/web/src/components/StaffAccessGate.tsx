@@ -72,7 +72,19 @@ export function StaffAccessGate({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin.trim() === cfg.defaultPin) {
+    let expectedPin = cfg.defaultPin;
+    if (role === 'cashier') {
+      try {
+        const sp = new URLSearchParams(window.location.search).get('store') || 'dodo-pizza';
+        const customCashier = localStorage.getItem(`qala_cashier_pin_${sp}`);
+        if (customCashier && customCashier.trim().length >= 4) {
+          expectedPin = customCashier.trim();
+        }
+      } catch {
+        // ignore
+      }
+    }
+    if (pin.trim() === expectedPin) {
       try {
         sessionStorage.setItem(storageKey, '1');
       } catch {
