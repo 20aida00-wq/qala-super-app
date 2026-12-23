@@ -57,6 +57,7 @@ function PartnerCabinetPageInner() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [tab, setTab] = useState<'orders' | 'crm' | 'menu' | 'payouts' | 'qr'>('orders');
   const [qrCopied, setQrCopied] = useState(false);
+  const [qrFormat, setQrFormat] = useState<'a4' | 'a5' | 'sticker' | 'qr-only'>('a5');
   const [crmQuery, setCrmQuery] = useState('');
   const [crmPeriod, setCrmPeriod] = useState<'today' | '7d' | '30d' | 'all'>('all');
   const [crmSegment, setCrmSegment] = useState<'all' | 'vip' | 'regular' | 'new' | 'sleeping'>('all');
@@ -446,7 +447,7 @@ function PartnerCabinetPageInner() {
   return (
     <div className="min-h-dvh bg-[#FAF8F5]">
       {/* Partner Tablet Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
+      <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7] print:hidden">
         <div className="qala-container h-[68px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <QalaLogo size="sm" subtitle="Кабинет партнёра" />
@@ -504,9 +505,9 @@ function PartnerCabinetPageInner() {
         </div>
       </header>
 
-      <div className="qala-container py-6 space-y-6">
+      <div className="qala-container py-6 space-y-6 print:p-0 print:max-w-none print:space-y-0">
         {incomingCount > 0 && (
-          <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse">
+          <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse print:hidden">
             <div className="flex items-center gap-2.5">
               <BellRing size={18} className="text-[#F59E0B] shrink-0" />
               <span className="text-[14px] font-bold">
@@ -523,7 +524,7 @@ function PartnerCabinetPageInner() {
           </div>
         )}
         {/* Top Sales KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 print:hidden">
           <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-4">
             <span className="text-[12px] text-[#FFFFFF]/70">Выручка (продажи)</span>
             <p className="text-[22px] font-extrabold mt-1">{formatTenge(grossSales)}</p>
@@ -550,7 +551,7 @@ function PartnerCabinetPageInner() {
         </div>
 
         {/* Section Switcher */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
           <button
             type="button"
             onClick={() => setTab('orders')}
@@ -1247,58 +1248,152 @@ function PartnerCabinetPageInner() {
           const origin =
             typeof window !== 'undefined' ? window.location.origin : 'https://qala-super-app.vercel.app';
           const storeUrl = `${origin}/ru/store/${selectedSlug}`;
-          const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(storeUrl)}`;
+          const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=480x480&data=${encodeURIComponent(storeUrl)}`;
+
+          const formatConfig = {
+            a4: {
+              label: 'A4 Плакат',
+              sub: '210×297 мм · дверь / стена',
+              pageCss: 'A4 portrait',
+              cardClass: 'max-w-[640px] w-full p-10 sm:p-12 space-y-6',
+              qrSizeClass: 'w-[250px] h-[250px] sm:w-[270px] sm:h-[270px]',
+              titleClass: 'text-[30px] sm:text-[34px]',
+            },
+            a5: {
+              label: 'A5 Тейбл-тент',
+              sub: '148×210 мм · стол / касса',
+              pageCss: 'A5 portrait',
+              cardClass: 'max-w-[460px] w-full p-7 sm:p-9 space-y-5',
+              qrSizeClass: 'w-[210px] h-[210px] sm:w-[230px] sm:h-[230px]',
+              titleClass: 'text-[24px] sm:text-[28px]',
+            },
+            sticker: {
+              label: 'Наклейка 10×10',
+              sub: '100×100 мм · витрина / пакет',
+              pageCss: '110mm 110mm',
+              cardClass: 'max-w-[340px] w-full p-5 sm:p-6 space-y-3.5',
+              qrSizeClass: 'w-[170px] h-[170px]',
+              titleClass: 'text-[20px]',
+            },
+            'qr-only': {
+              label: 'Только QR-код',
+              sub: 'Минимализм · без лишнего текста',
+              pageCss: '110mm 110mm',
+              cardClass: 'max-w-[320px] w-full p-6 space-y-4',
+              qrSizeClass: 'w-[210px] h-[210px]',
+              titleClass: 'text-[20px]',
+            },
+          }[qrFormat];
+
+          const handleDownloadQrPng = async () => {
+            try {
+              const res = await fetch(qrImgUrl);
+              const blob = await res.blob();
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `qala-qr-${selectedSlug}.png`;
+              a.click();
+              URL.revokeObjectURL(url);
+            } catch {
+              window.open(qrImgUrl, '_blank', 'noopener,noreferrer');
+            }
+          };
+
           return (
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
-              {/* Printable A5/Table-tent Poster Preview */}
-              <div className="rounded-[24px] border-2 border-[#141414] bg-[#FAF8F5] p-8 sm:p-10 text-center space-y-5 shadow-[0_12px_36px_rgba(20,20,20,0.06)] print:shadow-none print:border print:mx-auto">
-                <div className="flex justify-center">
-                  <QalaLogo size="lg" />
-                </div>
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-5 items-start print:block">
+              <style>{`@media print { @page { size: ${formatConfig.pageCss}; margin: 8mm; } body { background: #FAF8F5 !important; } }`}</style>
 
-                <div className="space-y-1.5">
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold tracking-wide uppercase">
-                    Бесплатная доставка 0 ₸ в QALA
-                  </span>
-                  <h2 className="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[#141414] pt-2">
-                    {storeDetail?.nameRu || selectedSlug}
-                  </h2>
-                  <p className="text-[14px] text-[#6F6A63] max-w-md mx-auto">
-                    Наведите камеру телефона на QR-код, чтобы открыть меню и заказать доставку без комиссии
-                  </p>
-                </div>
+              {/* Printable Poster Preview — ONLY this block prints */}
+              <div className="flex justify-center print:w-full">
+                <div
+                  className={`rounded-[24px] border-2 border-[#141414] bg-[#FAF8F5] text-center shadow-[0_12px_36px_rgba(20,20,20,0.06)] print:shadow-none print:mx-auto ${formatConfig.cardClass}`}
+                >
+                  <div className="flex justify-center">
+                    <QalaLogo size={qrFormat === 'sticker' || qrFormat === 'qr-only' ? 'md' : 'lg'} />
+                  </div>
 
-                <div className="inline-flex flex-col items-center p-5 rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={qrImgUrl}
-                    alt={`QR меню ${storeDetail?.nameRu || selectedSlug}`}
-                    width={240}
-                    height={240}
-                    className="w-[220px] h-[220px] sm:w-[240px] sm:h-[240px] object-contain rounded-[12px]"
-                  />
-                  <span className="mt-3 text-[12px] font-semibold text-[#6F6A63] break-all max-w-[260px]">
-                    {storeUrl}
-                  </span>
-                </div>
+                  {qrFormat !== 'qr-only' ? (
+                    <div className="space-y-1.5">
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-bold tracking-wide uppercase">
+                        Бесплатная доставка 0 ₸ в QALA
+                      </span>
+                      <h2 className={`font-extrabold tracking-tight text-[#141414] pt-1.5 ${formatConfig.titleClass}`}>
+                        {storeDetail?.nameRu || selectedSlug}
+                      </h2>
+                      {qrFormat !== 'sticker' && (
+                        <p className="text-[13.5px] text-[#6F6A63] max-w-md mx-auto">
+                          Наведите камеру телефона на QR-код, чтобы открыть меню и заказать доставку без комиссии
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <h2 className={`font-extrabold tracking-tight text-[#141414] ${formatConfig.titleClass}`}>
+                      {storeDetail?.nameRu || selectedSlug}
+                    </h2>
+                  )}
 
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-[12.5px] font-semibold text-[#141414]">
-                  <span className="px-3 py-1.5 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
-                    Kaspi QR • Карта
-                  </span>
-                  <span className="px-3 py-1.5 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
-                    Доставка по г. Абай — 0 ₸
-                  </span>
+                  <div className="inline-flex flex-col items-center p-4 sm:p-5 rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={qrImgUrl}
+                      alt={`QR меню ${storeDetail?.nameRu || selectedSlug}`}
+                      width={260}
+                      height={260}
+                      className={`object-contain rounded-[10px] ${formatConfig.qrSizeClass}`}
+                    />
+                  </div>
+
+                  {qrFormat !== 'qr-only' && (
+                    <div className="pt-1 flex flex-wrap items-center justify-center gap-2 text-[12px] font-semibold text-[#141414]">
+                      <span className="px-3 py-1 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+                        Kaspi QR • Карта
+                      </span>
+                      {qrFormat !== 'sticker' && (
+                        <span className="px-3 py-1 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+                          Доставка по г. Абай — 0 ₸
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Actions Sidebar */}
               <div className="qala-card p-5 space-y-4 print:hidden">
                 <div>
-                  <h3 className="text-[16px] font-bold text-[#141414]">Тейбл-тент и наклейка на витрину</h3>
+                  <h3 className="text-[16px] font-bold text-[#141414]">Формат и печать QR</h3>
                   <p className="text-[13px] text-[#6F6A63] mt-1 leading-relaxed">
-                    Распечатайте этот плакат и поставьте на кассу или входную дверь, чтобы гости заказывали напрямую через QALA с бесплатной доставкой 0 ₸.
+                    Выберите удобный формат. При печати или сохранении в PDF выводится только сам макет без лишних кнопок.
                   </p>
+                </div>
+
+                {/* Format Picker */}
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: 'a4', title: 'A4 Плакат', desc: '210×297 мм' },
+                      { id: 'a5', title: 'A5 Тейбл-тент', desc: '148×210 мм' },
+                      { id: 'sticker', title: 'Наклейка', desc: '10×10 см' },
+                      { id: 'qr-only', title: 'Только QR', desc: 'Компактный' },
+                    ] as const
+                  ).map((fmt) => (
+                    <button
+                      key={fmt.id}
+                      type="button"
+                      onClick={() => setQrFormat(fmt.id)}
+                      className={`p-3 rounded-[13px] border text-left transition-all cursor-pointer ${
+                        qrFormat === fmt.id
+                          ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                          : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                      }`}
+                    >
+                      <p className="text-[13px] font-bold">{fmt.title}</p>
+                      <p className={`text-[11px] ${qrFormat === fmt.id ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
+                        {fmt.desc}
+                      </p>
+                    </button>
+                  ))}
                 </div>
 
                 <button
@@ -1307,7 +1402,16 @@ function PartnerCabinetPageInner() {
                   className="qala-btn-primary w-full py-3.5 text-[14.5px]"
                 >
                   <Printer size={17} strokeWidth={1.75} />
-                  <span>Распечатать плакат</span>
+                  <span>Распечатать ({formatConfig.label})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadQrPng}
+                  className="qala-btn-secondary w-full py-3 text-[14px]"
+                >
+                  <Download size={16} strokeWidth={1.75} />
+                  <span>Скачать QR (PNG)</span>
                 </button>
 
                 <button
