@@ -2875,6 +2875,27 @@ function PartnerCabinetPageInner() {
                       {ownerPinSaved ? 'Пароль сохранён ✓' : 'Сохранить пароль'}
                     </button>
                   </div>
+
+                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD7] flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-bold text-[#141414]">Отдельная ссылка для кассира</p>
+                      <p className="text-[11.5px] text-[#6F6A63] truncate">
+                        /cashier?store={selectedSlug} (без доступа к владельцу)
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = `${window.location.origin}/cashier?store=${encodeURIComponent(selectedSlug)}`;
+                        navigator.clipboard?.writeText(url);
+                        addStaffLog('Скопировал ссылку для кассира', 'owner');
+                      }}
+                      className="qala-btn-secondary px-3 py-1.5 text-[12px] font-bold shrink-0"
+                    >
+                      <Copy size={13} />
+                      <span>Скопировать ссылку</span>
+                    </button>
+                  </div>
                 </form>
               )}
             </div>

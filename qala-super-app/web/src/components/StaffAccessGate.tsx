@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { QalaLogo } from './QalaLogo';
 
-type StaffRole = 'admin' | 'partner' | 'courier';
+type StaffRole = 'admin' | 'partner' | 'cashier' | 'courier';
 
 const ROLE_CONFIG: Record<
   StaffRole,
@@ -20,6 +20,11 @@ const ROLE_CONFIG: Record<
     title: 'Кабинет партнёра QALA',
     subtitle: 'Заказы, CRM-продажи, стоп-лист и выплаты',
     defaultPin: process.env.NEXT_PUBLIC_PARTNER_PIN || 'partner2026',
+  },
+  cashier: {
+    title: 'Экран кассира QALA',
+    subtitle: 'Только приём заказов и быстрый стоп-лист заведения',
+    defaultPin: process.env.NEXT_PUBLIC_CASHIER_PIN || 'cashier2026',
   },
   courier: {
     title: 'Модуль курьера QALA',
