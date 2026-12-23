@@ -54,7 +54,11 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
     }
   };
 
-  if (productModal) {
+  if (
+    productModal ||
+    pathname?.includes('/become-partner') ||
+    pathname?.includes('/become-courier')
+  ) {
     return null;
   }
 
