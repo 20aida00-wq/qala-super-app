@@ -15,18 +15,20 @@ import {
   MessageSquare,
   Package,
   Plus,
+  ShieldCheck,
   Sparkles,
   Store as StoreIcon,
   Tag,
   Users,
   Volume2,
   VolumeX,
+  X,
   Zap,
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { formatTenge } from '@/lib/format';
-import type { Order, Store } from '@/lib/types';
+import type { Order, Product, Store } from '@/lib/types';
 
 interface CityItem {
   slug: string;
@@ -54,6 +56,7 @@ interface AdminDashboardData {
   cities: CityItem[];
   stores: Store[];
   orders: Order[];
+  pendingProducts?: Product[];
   promocodes: Array<{
     code: string;
     type: string;
@@ -142,11 +145,17 @@ function SuperAdminPageInner() {
   // Leads filter
   const [leadFilter, setLeadFilter] = useState<'all' | 'partner' | 'courier' | 'story_promo' | 'partner_support'>('all');
 
-  // Add Store collapsible form
+  // Add Store collapsible form & Store Legal/Owner Detail Modal
   const [addStoreOpen, setAddStoreOpen] = useState(false);
   const [newStoreName, setNewStoreName] = useState('');
   const [newStoreCat, setNewStoreCat] = useState('restaurants');
   const [newStoreAddress, setNewStoreAddress] = useState('г. Абай, центр');
+  const [selectedStore, setSelectedStore] = useState<Store | null>(null);
+
+  // Daily 22:00 Telegram Report & Free Delivery Budget
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportCopied, setReportCopied] = useState(false);
+  const [freeDeliveryBudgetLimit, setFreeDeliveryBudgetLimit] = useState(150000);
 
   // New promo state
   const [newCode, setNewCode] = useState('');
@@ -236,11 +245,11 @@ function SuperAdminPageInner() {
     await loadDashboard();
   };
 
-  const toggleStoreOpen = async (store: Store) => {
-    await fetch(`/api/v1/partner/stores/${encodeURIComponent(store.slug)}`, {
+  const moderateProduct = async (productId: string, action: 'approve' | 'reject') => {
+    await fetch(`/api/v1/admin/products/${encodeURIComponent(productId)}/moderate`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ isOpen: !store.isOpen }),
+      body: JSON.stringify({ action }),
     });
     await loadDashboard();
   };
@@ -347,6 +356,61 @@ function SuperAdminPageInner() {
     return list.filter((l) => l.lead_type === leadFilter);
   }, [data?.leads, leadFilter]);
 
+  const exportPartnersRegistryCsv = () => {
+    if (!data) return;
+    const revByStore = new Map<string, number>();
+    for (const o of data.orders) {
+      if (o.status === 'cancelled') continue;
+      revByStore.set(o.storeSlug, (revByStore.get(o.storeSlug) || 0) + o.subtotal);
+    }
+    const rows = [
+      ['Заведение', 'Категория', 'Статус', 'ИП / ТОО', 'ИИН / БИН', 'Владелец', 'Телефон владельца', 'Юр. адрес', 'Оборот (₸)'],
+      ...data.stores.map((st) => [
+        st.nameRu,
+        st.categorySlug,
+        st.isOpen ? 'Открыто' : 'Закрыто / Пауза',
+        st.legalInfo?.entityName || 'Не заполнено',
+        st.legalInfo?.iinBin || '—',
+        st.legalInfo?.ownerName || '—',
+        st.legalInfo?.ownerPhone || '—',
+        st.legalInfo?.legalAddress || st.addressRu,
+        String(revByStore.get(st.slug) || 0),
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `qala-partners-registry.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const freeDeliveryStats = useMemo(() => {
+    const list = (data?.orders || []).filter((o) => o.status !== 'cancelled');
+    const freeOrders = list.filter((o) => o.deliveryFee === 0);
+    const spent = freeOrders.length * 450;
+    const pct = freeDeliveryBudgetLimit > 0 ? Math.min(100, Math.round((spent / freeDeliveryBudgetLimit) * 100)) : 0;
+    return { count: freeOrders.length, spent, pct };
+  }, [data?.orders, freeDeliveryBudgetLimit]);
+
+  const dailyTelegramReport = useMemo(() => {
+    if (!data) return '';
+    const cancelled = data.orders.filter((o) => o.status === 'cancelled').length;
+    const closedStores = data.stores.filter((s) => !s.isOpen).map((s) => s.nameRu);
+    const pendingCount = data.pendingProducts?.length || 0;
+    return [
+      `📊 QALA г. Абай — Сводка 22:00`,
+      `💰 Оборот (GMV): ${formatTenge(data.metrics.gmv)}`,
+      `📦 Заказов: ${data.metrics.totalOrders} (Отмен: ${cancelled})`,
+      `🚚 Бесплатных доставок (0 ₸): ${freeDeliveryStats.count} (~${formatTenge(freeDeliveryStats.spent)})`,
+      `🏪 Точек в сети: ${data.metrics.storesCount} (На паузе/закрыты: ${closedStores.length > 0 ? closedStores.join(', ') : 'нет'})`,
+      `⏳ Блюд на модерации: ${pendingCount}`,
+      `📩 Новых заявок/Сторис: ${data.leads.length}`,
+    ].join('\n');
+  }, [data, freeDeliveryStats]);
+
   const courierStats = useMemo(() => {
     const list = data?.orders || [];
     const delivered = list.filter((o) => o.status === 'delivered').length;
@@ -366,6 +430,16 @@ function SuperAdminPageInner() {
         <div className="qala-container py-2.5 sm:py-0 sm:h-[68px] flex flex-wrap items-center justify-between gap-2.5">
           <QalaLogo size="sm" subtitle="Супер-админка HQ" />
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setReportCopied(false);
+                setReportModalOpen(true);
+              }}
+              className="qala-btn-secondary px-2.5 sm:px-3 py-1.5 sm:py-2 text-[12px] font-semibold"
+            >
+              Сводка 22:00
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -391,35 +465,64 @@ function SuperAdminPageInner() {
       </header>
 
       <div className="qala-container py-5 space-y-5">
-        {/* Global Launch Tariff Switch */}
+        {/* Global Launch Tariff Switch + Free Delivery Budget Tracker */}
         {abayCity && (
-          <div className="rounded-[18px] bg-[#141414] text-[#FFFFFF] p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-[12px] bg-[#FFFFFF]/15 flex items-center justify-center shrink-0">
-                <Zap size={18} className="text-[#F59E0B]" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+            <div className="lg:col-span-2 rounded-[18px] bg-[#141414] text-[#FFFFFF] p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-[12px] bg-[#FFFFFF]/15 flex items-center justify-center shrink-0">
+                  <Zap size={18} className="text-[#F59E0B]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[14.5px] font-extrabold">
+                    Тариф запуска г. Абай: {isLaunchZeroActive ? '0 ₸ доставка и 0% комиссии' : 'Стандартный тариф'}
+                  </p>
+                  <p className="text-[12px] text-[#FFFFFF]/70">
+                    {isLaunchZeroActive
+                      ? 'Все клиенты заказывают бесплатно, партнёры платят 0% комиссии'
+                      : `Доставка ${formatTenge(abayCity.baseDeliveryFee)} • Комиссия ${abayCity.commissionPct}%`}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="text-[14.5px] font-extrabold">
-                  Тариф запуска г. Абай: {isLaunchZeroActive ? '0 ₸ доставка и 0% комиссии' : 'Стандартный тариф'}
-                </p>
-                <p className="text-[12px] text-[#FFFFFF]/70">
-                  {isLaunchZeroActive
-                    ? 'Все клиенты заказывают бесплатно, партнёры платят 0% комиссии'
-                    : `Доставка ${formatTenge(abayCity.baseDeliveryFee)} • Комиссия ${abayCity.commissionPct}%`}
-                </p>
+              <button
+                type="button"
+                onClick={toggleLaunchZeroTariff}
+                className={`px-4 py-2 rounded-full text-[12.5px] font-bold cursor-pointer transition-colors ${
+                  isLaunchZeroActive
+                    ? 'bg-[#16A34A] text-[#FFFFFF]'
+                    : 'bg-[#FFFFFF] text-[#141414]'
+                }`}
+              >
+                {isLaunchZeroActive ? '● Режим 0 ₸ активен' : 'Включить 0 ₸ / 0%'}
+              </button>
+            </div>
+
+            <div className="qala-card p-4 space-y-2">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-bold text-[#141414]">Бюджет доставки 0 ₸</span>
+                <span className="font-semibold text-[#6F6A63]">{freeDeliveryStats.count} зак.</span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-[17px] font-extrabold text-[#141414]">
+                  {formatTenge(freeDeliveryStats.spent)}
+                </span>
+                <div className="flex items-center gap-1 text-[11.5px] text-[#6F6A63]">
+                  <span>Лимит:</span>
+                  <input
+                    type="number"
+                    value={freeDeliveryBudgetLimit}
+                    onChange={(e) => setFreeDeliveryBudgetLimit(Number(e.target.value) || 0)}
+                    className="w-20 px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#E5DFD7] text-[#141414] font-bold text-right"
+                  />
+                </div>
+              </div>
+              <div className="h-2 w-full rounded-full bg-[#F3EFEA] overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${freeDeliveryStats.pct >= 80 ? 'bg-[#DC2626]' : 'bg-[#141414]'}`}
+                  style={{ width: `${freeDeliveryStats.pct}%` }}
+                />
               </div>
             </div>
-            <button
-              type="button"
-              onClick={toggleLaunchZeroTariff}
-              className={`px-4 py-2 rounded-full text-[12.5px] font-bold cursor-pointer transition-colors ${
-                isLaunchZeroActive
-                  ? 'bg-[#16A34A] text-[#FFFFFF]'
-                  : 'bg-[#FFFFFF] text-[#141414]'
-              }`}
-            >
-              {isLaunchZeroActive ? '● Режим 0 ₸ активен' : 'Включить 0 ₸ / 0%'}
-            </button>
           </div>
         )}
 
@@ -587,9 +690,72 @@ function SuperAdminPageInner() {
           </div>
         )}
 
-        {/* TAB 2: STORES MANAGEMENT */}
+        {/* TAB 2: STORES MANAGEMENT, MODERATION & LEGAL REGISTRY */}
         {tab === 'stores' && data && (
           <div className="space-y-4">
+            {/* Pending Product Moderation Queue (Anti-cheat) */}
+            {(data.pendingProducts?.length || 0) > 0 && (
+              <div className="qala-card p-5 space-y-3 border-2 border-[#F59E0B]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck size={18} className="text-[#B45309]" />
+                    <h3 className="text-[16px] font-bold text-[#141414]">
+                      Модерация новых блюд от партнёров ({data.pendingProducts?.length})
+                    </h3>
+                  </div>
+                  <span className="text-[12px] text-[#6F6A63]">
+                    Не появятся на витрине до вашего одобрения
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {data.pendingProducts?.map((prod) => (
+                    <div key={prod.id} className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={prod.image} alt={prod.nameRu} className="w-12 h-12 rounded-[10px] object-cover shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[14px] font-bold text-[#141414] truncate">{prod.nameRu}</p>
+                          <p className="text-[12px] text-[#6F6A63] truncate">
+                            {prod.storeSlug} • {prod.sectionRu} • {formatTenge(prod.price)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => moderateProduct(prod.id, 'approve')}
+                          className="px-3 py-1.5 rounded-full bg-[#16A34A] text-[#FFFFFF] text-[12px] font-bold cursor-pointer"
+                        >
+                          Одобрить
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moderateProduct(prod.id, 'reject')}
+                          className="px-2.5 py-1.5 rounded-full bg-[#DC2626]/12 text-[#DC2626] text-[12px] font-bold cursor-pointer"
+                        >
+                          Отклонить
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[13px] text-[#6F6A63]">
+                Нажмите на любое заведение, чтобы увидеть ИИН/БИН, ИП/ТОО и контакты владельца. Открывают/закрывают точки сами партнёры.
+              </p>
+              <button
+                type="button"
+                onClick={exportPartnersRegistryCsv}
+                className="qala-btn-secondary px-3.5 py-2 text-[12.5px]"
+              >
+                <Download size={14} />
+                <span>Реестр ИП/ТОО (CSV)</span>
+              </button>
+            </div>
+
             {/* Collapsible Add New Store */}
             <div className="qala-card overflow-hidden">
               <button
@@ -641,31 +807,55 @@ function SuperAdminPageInner() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {data.stores.map((st) => (
-                <div key={st.slug} className="qala-card p-4 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={st.image} alt={st.nameRu} className="w-12 h-12 rounded-[11px] object-cover shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-[14.5px] font-bold text-[#141414] truncate">{st.nameRu}</p>
-                      <p className="text-[12px] text-[#6F6A63] truncate">
-                        {st.categorySlug} • ★ {st.rating} • {st.etaMin}–{st.etaMax} мин
-                      </p>
-                    </div>
-                  </div>
+              {data.stores.map((st) => {
+                const hasLegal = Boolean(st.legalInfo?.iinBin && st.legalInfo?.ownerPhone);
+                const isTrusted = st.rating >= 4.7;
+                return (
                   <button
+                    key={st.slug}
                     type="button"
-                    onClick={() => toggleStoreOpen(st)}
-                    className={`px-3 py-1.5 rounded-full text-[12px] font-bold shrink-0 cursor-pointer ${
-                      st.isOpen
-                        ? 'bg-[#16A34A]/15 text-[#16A34A]'
-                        : 'bg-[#DC2626]/15 text-[#DC2626]'
-                    }`}
+                    onClick={() => setSelectedStore(st)}
+                    className="qala-card p-4 flex flex-col gap-2.5 text-left hover:border-[#141414] transition-colors cursor-pointer"
                   >
-                    {st.isOpen ? 'Открыто' : 'Закрыто'}
+                    <div className="flex items-center justify-between gap-3 w-full">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={st.image} alt={st.nameRu} className="w-12 h-12 rounded-[11px] object-cover shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[14.5px] font-bold text-[#141414] truncate">{st.nameRu}</p>
+                          <p className="text-[12px] text-[#6F6A63] truncate">
+                            {st.categorySlug} • ★ {st.rating} • {st.etaMin}–{st.etaMax} мин
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-3 py-1 rounded-full text-[11.5px] font-bold shrink-0 ${
+                          st.isOpen
+                            ? 'bg-[#16A34A]/15 text-[#16A34A]'
+                            : 'bg-[#DC2626]/15 text-[#DC2626]'
+                        }`}
+                      >
+                        {st.isOpen ? '● Открыто' : '● Закрыто'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span
+                        className={`px-2 py-0.5 rounded-full font-bold ${
+                          hasLegal ? 'bg-[#16A34A]/12 text-[#16A34A]' : 'bg-[#F59E0B]/15 text-[#B45309]'
+                        }`}
+                      >
+                        {hasLegal ? '✓ БИН/ИИН заполнен' : '⚠ Нет реквизитов'}
+                      </span>
+                      {isTrusted && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] font-bold">
+                          ★ Надёжный партнёр (авто-Сторис)
+                        </span>
+                      )}
+                    </div>
                   </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -1044,6 +1234,112 @@ function SuperAdminPageInner() {
           </div>
         )}
       </div>
+
+      {/* MODAL 1: Store Legal & Owner Details (NO IBAN, Read-Only Status) */}
+      {selectedStore && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] shadow-2xl overflow-hidden">
+            <div className="p-5 bg-[#FAF8F5] border-b border-[#E5DFD7] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={selectedStore.image} alt={selectedStore.nameRu} className="w-11 h-11 rounded-[10px] object-cover" />
+                <div className="min-w-0">
+                  <h3 className="text-[17px] font-extrabold text-[#141414] truncate">{selectedStore.nameRu}</h3>
+                  <p className="text-[12px] text-[#6F6A63]">
+                    {selectedStore.isOpen ? '● Сейчас открыто' : '● Сейчас закрыто / на паузе'} • ★ {selectedStore.rating}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedStore(null)}
+                className="w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 text-[13.5px]">
+              <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2">
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#6F6A63]">ИП / ТОО:</span>
+                  <span className="font-bold text-[#141414] text-right">
+                    {selectedStore.legalInfo?.entityName || 'Не заполнено'}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#6F6A63]">ИИН / БИН:</span>
+                  <span className="font-mono font-bold text-[#141414]">
+                    {selectedStore.legalInfo?.iinBin || 'Не заполнено'}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#6F6A63]">Владелец:</span>
+                  <span className="font-bold text-[#141414] text-right">
+                    {selectedStore.legalInfo?.ownerName || 'Не заполнено'}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#6F6A63]">Телефон:</span>
+                  <span className="font-bold text-[#141414]">
+                    {selectedStore.legalInfo?.ownerPhone || 'Не заполнено'}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#6F6A63]">Юр. адрес:</span>
+                  <span className="font-medium text-[#141414] text-right">
+                    {selectedStore.legalInfo?.legalAddress || selectedStore.addressRu}
+                  </span>
+                </div>
+              </div>
+
+              {selectedStore.legalInfo?.ownerPhone && (
+                <a
+                  href={`https://wa.me/${selectedStore.legalInfo.ownerPhone.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="qala-btn-primary w-full py-3 text-[13.5px]"
+                >
+                  <MessageCircle size={15} />
+                  <span>Написать владельцу в WhatsApp</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: Daily 22:00 Owner Telegram Summary */}
+      {reportModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[17px] font-extrabold text-[#141414]">Ежедневная сводка 22:00</h3>
+              <button
+                type="button"
+                onClick={() => setReportModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#FAF8F5] flex items-center justify-center cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <pre className="p-4 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] text-[#141414] whitespace-pre-wrap font-sans leading-relaxed">
+              {dailyTelegramReport}
+            </pre>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText(dailyTelegramReport);
+                setReportCopied(true);
+                setTimeout(() => setReportCopied(false), 2000);
+              }}
+              className="qala-btn-primary w-full py-3 text-[14px]"
+            >
+              {reportCopied ? 'Скопировано для Telegram ✓' : 'Скопировать сводку'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

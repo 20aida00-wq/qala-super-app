@@ -93,6 +93,17 @@ function mapCategory(row: Record<string, unknown>) {
   };
 }
 
+try {
+  db.exec("ALTER TABLE stores ADD COLUMN legal_json TEXT DEFAULT '{}'");
+} catch {
+  // column already exists
+}
+try {
+  db.exec("ALTER TABLE products ADD COLUMN moderation_status TEXT DEFAULT 'approved'");
+} catch {
+  // column already exists
+}
+
 function mapStore(row: Record<string, unknown>) {
   return {
     slug: row.slug as string,
@@ -123,6 +134,7 @@ function mapStore(row: Record<string, unknown>) {
     hasDiscount: Boolean(row.has_discount),
     discountLabelRu: (row.discount_label_ru as string) || '',
     discountLabelKz: (row.discount_label_kz as string) || '',
+    legalInfo: JSON.parse((row.legal_json as string) || '{}'),
   };
 }
 
@@ -143,6 +155,7 @@ function mapProduct(row: Record<string, unknown>) {
     image: row.image as string,
     inStock: Boolean(row.in_stock),
     isPopular: Boolean(row.is_popular),
+    moderationStatus: (row.moderation_status as string) || 'approved',
     modifiers: JSON.parse((row.modifiers_json as string) || '[]'),
   };
 }
@@ -1243,8 +1256,18 @@ app.patch('/api/v1/partner/stores/:slug', (req: Request, res: Response) => {
   const isOpen = req.body?.isOpen !== undefined ? (req.body.isOpen ? 1 : 0) : Number(row.is_open);
   const etaMin = req.body?.etaMin !== undefined ? Number(req.body.etaMin) : Number(row.eta_min);
   const etaMax = req.body?.etaMax !== undefined ? Number(req.body.etaMax) : Number(row.eta_max);
+  const legalJson =
+    req.body?.legalInfo !== undefined
+      ? JSON.stringify(req.body.legalInfo)
+      : ((row.legal_json as string) || '{}');
 
-  db.prepare('UPDATE stores SET is_open = ?, eta_min = ?, eta_max = ? WHERE slug = ?').run(isOpen, etaMin, etaMax, slug);
+  db.prepare('UPDATE stores SET is_open = ?, eta_min = ?, eta_max = ?, legal_json = ? WHERE slug = ?').run(
+    isOpen,
+    etaMin,
+    etaMax,
+    legalJson,
+    slug
+  );
   const updated = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
   broadcastEvent('store.updated', updated);
   res.json(updated);
@@ -1258,7 +1281,11 @@ app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
     return;
   }
 
-  const inStock = req.body?.inStock !== undefined ? (req.body.inStock ? 1 : 0) : Number(row.in_stock);
+  const modStatus = (row.moderation_status as string) || 'approved';
+  const requestedInStock =
+    req.body?.inStock !== undefined ? (req.body.inStock ? 1 : 0) : Number(row.in_stock);
+  // Anti-cheat: partner cannot enable a product that has not been approved by Super Admin
+  const inStock = modStatus === 'approved' ? requestedInStock : 0;
   const price = req.body?.price !== undefined ? Number(req.body.price) : Number(row.price);
   const oldPrice =
     req.body?.oldPrice !== undefined
@@ -1286,12 +1313,13 @@ app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
 app.post('/api/v1/partner/products', (req: Request, res: Response) => {
   const b = req.body || {};
   const id = 'p-' + crypto.randomUUID().slice(0, 8);
+  // New partner dishes start as pending moderation (hidden from storefront until Super Admin approves)
   db.prepare(`
     INSERT INTO products (
       id, store_slug, section_ru, section_kz, name_ru, name_kz,
       weight_ru, weight_kz, composition_ru, composition_kz,
-      price, old_price, image, in_stock, is_popular, modifiers_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, '[]')
+      price, old_price, image, in_stock, is_popular, modifiers_json, moderation_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, '[]', 'pending')
   `).run(
     id,
     b.storeSlug || 'dodo-pizza',
@@ -1420,6 +1448,10 @@ app.get('/api/v1/admin/dashboard', (_req: Request, res: Response) => {
     // ignore analytics read errors
   }
 
+  const pendingProducts = (
+    db.prepare("SELECT * FROM products WHERE moderation_status = 'pending'").all() as Record<string, unknown>[]
+  ).map(mapProduct);
+
   res.json({
     metrics: {
       gmv,
@@ -1433,6 +1465,7 @@ app.get('/api/v1/admin/dashboard', (_req: Request, res: Response) => {
     cities,
     stores,
     orders,
+    pendingProducts,
     promocodes,
     banners,
     users,
@@ -1440,6 +1473,24 @@ app.get('/api/v1/admin/dashboard', (_req: Request, res: Response) => {
     whatsappLogs,
     analytics,
   });
+});
+
+app.patch('/api/v1/admin/products/:id/moderate', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const action = req.body?.action === 'reject' ? 'reject' : 'approve';
+  const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Товар не найден' });
+    return;
+  }
+  if (action === 'approve') {
+    db.prepare("UPDATE products SET moderation_status = 'approved', in_stock = 1 WHERE id = ?").run(id);
+  } else {
+    db.prepare("UPDATE products SET moderation_status = 'rejected', in_stock = 0 WHERE id = ?").run(id);
+  }
+  const updated = mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>);
+  broadcastEvent('product.updated', updated);
+  res.json(updated);
 });
 
 app.patch('/api/v1/admin/cities/:slug', (req: Request, res: Response) => {
