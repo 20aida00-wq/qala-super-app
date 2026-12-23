@@ -7,9 +7,12 @@ import {
   BellRing,
   Camera,
   Check,
+  Clock,
+  Printer,
   Search,
   UtensilsCrossed,
   VolumeX,
+  Wallet,
   X,
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
@@ -37,6 +40,30 @@ function playCashierChime() {
   }
 }
 
+function logCashierActionForOwner(slug: string, action: string, isAlert = false) {
+  try {
+    const rawLog = localStorage.getItem(`qala_partner_log_${slug}`);
+    const prev = rawLog ? JSON.parse(rawLog) : [];
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      actor: 'Кассир',
+      action,
+      time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+    };
+    localStorage.setItem(`qala_partner_log_${slug}`, JSON.stringify([entry, ...prev].slice(0, 50)));
+    if (isAlert) {
+      const rawAlerts = localStorage.getItem(`qala_cashier_alerts_${slug}`);
+      const prevAlerts = rawAlerts ? JSON.parse(rawAlerts) : [];
+      localStorage.setItem(
+        `qala_cashier_alerts_${slug}`,
+        JSON.stringify([{ id: entry.id, text: action, time: entry.time }, ...prevAlerts].slice(0, 20))
+      );
+    }
+  } catch {
+    // ignore
+  }
+}
+
 function CashierScreenInner() {
   const [stores, setStores] = useState<Store[]>([]);
   const [selectedSlug, setSelectedSlug] = useState('dodo-pizza');
@@ -52,7 +79,11 @@ function CashierScreenInner() {
   const [liveNow, setLiveNow] = useState(() => Date.now());
 
   const [orderPrepMins, setOrderPrepMins] = useState<Record<string, number>>({});
+  const [orderAcceptedAt, setOrderAcceptedAt] = useState<Record<string, number>>({});
   const [orderPhotos, setOrderPhotos] = useState<Record<string, string>>({});
+  const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
+  const [shiftModalOpen, setShiftModalOpen] = useState(false);
+
   const [supportOrder, setSupportOrder] = useState<Order | null>(null);
   const [supportReason, setSupportReason] = useState('Курьер задерживается');
   const [supportComment, setSupportComment] = useState('');
@@ -60,6 +91,7 @@ function CashierScreenInner() {
 
   const [menuSearch, setMenuSearch] = useState('');
   const [menuSectionFilter, setMenuSectionFilter] = useState('Все');
+  const stopListStreakRef = useRef(0);
 
   useEffect(() => {
     try {
@@ -105,7 +137,7 @@ function CashierScreenInner() {
   }, []);
 
   useEffect(() => {
-    const timer = setInterval(() => setLiveNow(Date.now()), 30000);
+    const timer = setInterval(() => setLiveNow(Date.now()), 15000);
     return () => clearInterval(timer);
   }, []);
 
@@ -128,11 +160,28 @@ function CashierScreenInner() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isOpen: open }),
     });
+    if (!open) {
+      logCashierActionForOwner(
+        selectedSlug,
+        pauseMinutes ? `Поставил витрину на паузу (${pauseMinutes} мин)` : 'Закрыл смену / витрину раньше времени',
+        !pauseMinutes
+      );
+    } else {
+      logCashierActionForOwner(selectedSlug, 'Открыл витрину для приёма заказов');
+    }
     await loadStoreAndOrders(selectedSlug);
   };
 
-  const changeOrderStatus = async (orderId: string, status: string, prepMins?: number) => {
-    await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
+  const changeOrderStatus = async (ord: Order, status: string, prepMins?: number) => {
+    if (status === 'cooking') {
+      setOrderAcceptedAt((prev) => ({ ...prev, [ord.id]: Date.now() }));
+      logCashierActionForOwner(selectedSlug, `Принял заказ ${ord.orderNumber} (${prepMins || 15} мин)`);
+    } else if (status === 'cancelled') {
+      logCashierActionForOwner(selectedSlug, `Отменил заказ ${ord.orderNumber}`, true);
+    } else if (status === 'on_the_way') {
+      logCashierActionForOwner(selectedSlug, `Передал заказ ${ord.orderNumber} курьеру`);
+    }
+    await fetch(`/api/v1/orders/${encodeURIComponent(ord.id)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -145,10 +194,25 @@ function CashierScreenInner() {
 
   const toggleProductStopList = async (p: Product) => {
     if (p.moderationStatus === 'pending' || p.moderationStatus === 'rejected') return;
+    const nextInStock = !p.inStock;
+    if (!nextInStock) {
+      stopListStreakRef.current += 1;
+      const alert = stopListStreakRef.current >= 3;
+      logCashierActionForOwner(
+        selectedSlug,
+        alert
+          ? `Убрал в стоп-лист подряд ${stopListStreakRef.current} блюд (последнее: ${p.nameRu})`
+          : `Убрал в стоп-лист: ${p.nameRu}`,
+        alert
+      );
+    } else {
+      stopListStreakRef.current = 0;
+      logCashierActionForOwner(selectedSlug, `Вернул в наличие: ${p.nameRu}`);
+    }
     await fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ inStock: !p.inStock }),
+      body: JSON.stringify({ inStock: nextInStock }),
     });
     await loadStoreAndOrders(selectedSlug);
   };
@@ -182,10 +246,16 @@ function CashierScreenInner() {
   const inProgressCount = orders.filter((o) => ['created', 'confirmed', 'preparing', 'on_the_way'].includes(o.status)).length;
   const deliveredCount = orders.filter((o) => o.status === 'delivered').length;
 
+  const shiftOrders = orders.filter((o) => o.status !== 'cancelled');
+  const shiftCashTotal = shiftOrders
+    .filter((o) => o.paymentMethod === 'cash')
+    .reduce((s, o) => s + o.subtotal, 0);
+  const shiftCardCount = shiftOrders.filter((o) => o.paymentMethod !== 'cash').length;
+
   return (
     <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden pb-24 lg:pb-0 lg:flex">
       {/* Desktop Sidebar — Cashier ONLY (Zero Owner links/buttons) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:shrink-0 lg:sticky lg:top-0 lg:h-[100dvh] bg-[#FFFFFF] border-r border-[#E5DFD7]">
+      <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:shrink-0 lg:sticky lg:top-0 lg:h-[100dvh] bg-[#FFFFFF] border-r border-[#E5DFD7] print:hidden">
         <div className="p-4 border-b border-[#E5DFD7] space-y-3">
           <QalaLogo size="sm" subtitle="Экран кассира" />
           <select
@@ -235,6 +305,15 @@ function CashierScreenInner() {
               {storeDetail?.products?.length || 0}
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setShiftModalOpen(true)}
+            className="w-full px-3 py-2.5 rounded-xl text-[13.5px] font-semibold flex items-center gap-2.5 text-[#141414] hover:bg-[#FAF8F5] cursor-pointer transition-colors"
+          >
+            <Wallet size={16} />
+            <span>Сдать смену (касса)</span>
+          </button>
         </nav>
 
         <div className="p-3 border-t border-[#E5DFD7] bg-[#FAF8F5]/70">
@@ -246,7 +325,7 @@ function CashierScreenInner() {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col print:hidden">
         {/* Desktop Top Bar */}
         <header className="hidden lg:flex items-center justify-between px-6 h-[64px] bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7] sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
@@ -319,9 +398,14 @@ function CashierScreenInner() {
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="px-3 py-1 rounded-full bg-[#F59E0B]/15 text-[#B45309] border border-[#F59E0B]/40 text-[12px] font-bold">
-                Кассир
-              </span>
+              <button
+                type="button"
+                onClick={() => setShiftModalOpen(true)}
+                className="px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Wallet size={12} />
+                <span>Сдать смену</span>
+              </button>
               <div className="flex items-center gap-1.5">
                 {storeDetail && (
                   <button
@@ -435,14 +519,51 @@ function CashierScreenInner() {
                   return visibleOrders.map((ord) => {
                     const chosenPrep = orderPrepMins[ord.id] || 15;
                     const photoUrl = orderPhotos[ord.id];
+
+                    // Countdown timer for cooking orders
+                    let timerLabel = '';
+                    let timerState: 'ok' | 'warn' | 'late' = 'ok';
+                    if (ord.status === 'cooking') {
+                      const baseTs = orderAcceptedAt[ord.id] || new Date(ord.updatedAt || ord.createdAt).getTime() || liveNow;
+                      const deadline = baseTs + chosenPrep * 60000;
+                      const diffMins = Math.ceil((deadline - liveNow) / 60000);
+                      if (diffMins < 0) {
+                        timerState = 'late';
+                        timerLabel = `Опоздание +${Math.abs(diffMins)} мин`;
+                      } else if (diffMins <= 3) {
+                        timerState = 'warn';
+                        timerLabel = `Осталось ${diffMins} мин`;
+                      } else {
+                        timerLabel = `Осталось ${diffMins} мин`;
+                      }
+                    }
+
                     return (
-                      <div key={ord.id} className="qala-card p-5 flex flex-col justify-between gap-4">
+                      <div
+                        key={ord.id}
+                        className={`qala-card p-5 flex flex-col justify-between gap-4 ${
+                          timerState === 'late'
+                            ? '!border-2 !border-[#DC2626]'
+                            : timerState === 'warn'
+                            ? '!border-2 !border-[#F59E0B]'
+                            : ''
+                        }`}
+                      >
                         <div className="space-y-3">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[17px] font-extrabold text-[#141414]">
                               {ord.orderNumber}
                             </span>
                             <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setReceiptOrder(ord)}
+                                title="Печать чека сборки (58/80 мм)"
+                                className="px-2 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11px] font-bold text-[#141414] inline-flex items-center gap-1 hover:border-[#141414] cursor-pointer"
+                              >
+                                <Printer size={12} />
+                                <span>Чек</span>
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -472,6 +593,21 @@ function CashierScreenInner() {
                             </div>
                           </div>
 
+                          {ord.status === 'cooking' && timerLabel && (
+                            <div
+                              className={`px-3 py-1.5 rounded-xl text-[12px] font-bold inline-flex items-center gap-1.5 ${
+                                timerState === 'late'
+                                  ? 'bg-[#DC2626]/12 text-[#DC2626]'
+                                  : timerState === 'warn'
+                                  ? 'bg-[#F59E0B]/15 text-[#B45309]'
+                                  : 'bg-[#16A34A]/12 text-[#15803D]'
+                              }`}
+                            >
+                              <Clock size={13} />
+                              <span>{timerLabel}</span>
+                            </div>
+                          )}
+
                           <div className="text-[13px] text-[#6F6A63]">
                             Приборов: {ord.cutleryCount} шт.{' '}
                             {ord.courierComment && `• «${ord.courierComment}»`}
@@ -489,7 +625,7 @@ function CashierScreenInner() {
                           </div>
 
                           <div className="flex justify-between text-[15px] font-bold text-[#141414]">
-                            <span>Сумма заказа</span>
+                            <span>Сумма заказа ({ord.paymentMethod === 'cash' ? 'Наличные' : 'Безнал'})</span>
                             <span>{formatTenge(ord.subtotal)}</span>
                           </div>
 
@@ -528,14 +664,14 @@ function CashierScreenInner() {
                             <div className="flex gap-2">
                               <button
                                 type="button"
-                                onClick={() => changeOrderStatus(ord.id, 'cancelled')}
+                                onClick={() => changeOrderStatus(ord, 'cancelled')}
                                 className="qala-btn-secondary flex-1 py-2.5 text-[13px] text-[#DC2626]"
                               >
                                 Отменить
                               </button>
                               <button
                                 type="button"
-                                onClick={() => changeOrderStatus(ord.id, 'cooking', chosenPrep)}
+                                onClick={() => changeOrderStatus(ord, 'cooking', chosenPrep)}
                                 className="qala-btn-primary flex-1 py-2.5 text-[13px]"
                               >
                                 Принять ({chosenPrep} м)
@@ -568,7 +704,7 @@ function CashierScreenInner() {
                             </label>
                             <button
                               type="button"
-                              onClick={() => changeOrderStatus(ord.id, 'on_the_way')}
+                              onClick={() => changeOrderStatus(ord, 'on_the_way')}
                               className="qala-btn-primary w-full py-2.5 text-[13px]"
                             >
                               Передать курьеру →
@@ -691,9 +827,108 @@ function CashierScreenInner() {
         </div>
       </div>
 
+      {/* Narrow 58/80mm Thermal Receipt Preview & Print Modal */}
+      {receiptOrder && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/60 backdrop-blur-xs flex items-center justify-center p-4 print:static print:bg-white print:p-0">
+          <div className="w-full max-w-[300px] bg-[#FFFFFF] rounded-[18px] border border-[#E5DFD7] p-4 shadow-2xl space-y-3 print:shadow-none print:border-0 print:rounded-none print:max-w-[72mm] print:p-2">
+            <div className="flex items-center justify-between print:hidden">
+              <span className="text-[13px] font-bold text-[#141414]">Чек сборки (58/80 мм)</span>
+              <button
+                type="button"
+                onClick={() => setReceiptOrder(null)}
+                className="w-7 h-7 rounded-full bg-[#FAF8F5] flex items-center justify-center cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            <div className="font-mono text-[#000000] text-[12px] leading-snug border-t border-b border-dashed border-[#000000]/40 py-3 space-y-2">
+              <div className="text-center space-y-0.5">
+                <p className="font-bold text-[14px]">QALA</p>
+                <p className="text-[11px]">{storeDetail?.nameRu || receiptOrder.storeNameRu}</p>
+                <p className="text-[18px] font-extrabold pt-1">{receiptOrder.orderNumber}</p>
+                <p className="text-[10px]">
+                  {new Date(receiptOrder.createdAt).toLocaleString('ru-RU')}
+                </p>
+              </div>
+
+              <div className="border-t border-dashed border-[#000000]/40 pt-2 space-y-1">
+                {receiptOrder.items.map((it, i) => (
+                  <div key={i} className="flex justify-between gap-2">
+                    <span>
+                      {it.quantity} x {it.nameRu}
+                    </span>
+                    <span className="shrink-0">{formatTenge(it.price * it.quantity)}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="border-t border-dashed border-[#000000]/40 pt-2 space-y-1 text-[11px]">
+                <p>Приборы: {receiptOrder.cutleryCount} шт.</p>
+                {receiptOrder.courierComment && <p>Комментарий: {receiptOrder.courierComment}</p>}
+                <p>Оплата: {receiptOrder.paymentMethod === 'cash' ? 'НАЛИЧНЫЕ' : 'БЕЗНАЛ / KASPI'}</p>
+              </div>
+
+              <div className="border-t border-dashed border-[#000000]/40 pt-2 flex justify-between font-bold text-[14px]">
+                <span>ИТОГО:</span>
+                <span>{formatTenge(receiptOrder.subtotal)}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="qala-btn-primary w-full py-2.5 text-[13.5px] print:hidden"
+            >
+              <Printer size={15} />
+              <span>Печать чека</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Cashier Shift Close / X-Report Modal */}
+      {shiftModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
+          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[17px] font-extrabold text-[#141414]">Сверка смены кассира</h3>
+              <button
+                type="button"
+                onClick={() => setShiftModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#FAF8F5] flex items-center justify-center cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5 text-[13.5px]">
+              <div className="flex justify-between">
+                <span className="text-[#6F6A63]">Заказов в смену:</span>
+                <span className="font-extrabold text-[#141414]">{shiftOrders.length}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#6F6A63]">Безнал / Kaspi:</span>
+                <span className="font-bold text-[#141414]">{shiftCardCount} зак.</span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-[#E5DFD7]">
+                <span className="font-bold text-[#141414]">Наличных в кассе:</span>
+                <span className="font-extrabold text-[#15803D]">{formatTenge(shiftCashTotal)}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShiftModalOpen(false)}
+              className="qala-btn-primary w-full py-2.5 text-[13.5px]"
+            >
+              Понятно
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Temporary Pause Modal */}
       {pauseModalOpen && storeDetail && (
-        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
           <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-extrabold text-[#141414]">Статус витрины</h3>
@@ -743,7 +978,7 @@ function CashierScreenInner() {
 
       {/* Support Modal */}
       {supportOrder && (
-        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
           <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#141414]">
@@ -809,7 +1044,7 @@ function CashierScreenInner() {
       )}
 
       {/* Mobile Bottom Tab Bar — ONLY Заказы & Стоп-лист */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-2 pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-2 pb-[env(safe-area-inset-bottom)] print:hidden">
         <div className="grid grid-cols-2 h-15">
           <button
             type="button"
