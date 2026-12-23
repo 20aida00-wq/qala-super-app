@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   CreditCard,
+  Gift,
   MapPin,
   Minus,
   Plus,
@@ -71,6 +72,14 @@ function CheckoutInner() {
   const [useBonuses, setUseBonuses] = useState(false);
   const [kaspiTimer, setKaspiTimer] = useState(179); // 02:59 QR countdown
 
+  // Gift / Order for another person (flowers only)
+  const [isFlowerStore, setIsFlowerStore] = useState(false);
+  const [forAnotherPerson, setForAnotherPerson] = useState(false);
+  const [recipientName, setRecipientName] = useState('');
+  const [recipientPhone, setRecipientPhone] = useState('');
+  const [hidePrice, setHidePrice] = useState(true);
+  const [giftCardText, setGiftCardText] = useState('');
+
   // Promocode
   const bucket = carts[selectedStoreSlug] || cartBuckets[0];
   const [promoInput, setPromoInput] = useState(bucket?.promoCode || '');
@@ -78,6 +87,32 @@ function CheckoutInner() {
   const [promoErr, setPromoErr] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
+
+  const currentStoreSlug = bucket?.storeSlug || '';
+  useEffect(() => {
+    let active = true;
+    if (!currentStoreSlug) {
+      Promise.resolve().then(() => {
+        if (active) setIsFlowerStore(false);
+      });
+      return () => {
+        active = false;
+      };
+    }
+    fetch(`/api/v1/stores/${encodeURIComponent(currentStoreSlug)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active) return;
+        const cat = String(data?.categorySlug || '').toLowerCase();
+        setIsFlowerStore(cat === 'flowers');
+      })
+      .catch(() => {
+        if (active) setIsFlowerStore(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentStoreSlug]);
 
   useEffect(() => {
     if (paymentMethod !== 'kaspi') return;
@@ -158,6 +193,15 @@ function CheckoutInner() {
       return;
     }
 
+    if (isFlowerStore && forAnotherPerson && (!recipientName.trim() || !recipientPhone.trim())) {
+      setSubmitErr(
+        lang === 'kz'
+          ? 'Алушының аты мен телефонын енгізіңіз'
+          : 'Укажите имя и телефон получателя подарка'
+      );
+      return;
+    }
+
     setSubmitErr('');
     setSubmitting(true);
     const updatedAddr = {
@@ -168,6 +212,16 @@ function CheckoutInner() {
       intercom,
     };
     setAddress(updatedAddr);
+
+    let finalComment = courierComment.trim();
+    if (isFlowerStore && forAnotherPerson) {
+      const parts: string[] = [
+        `🎁 ПОДАРОК / ПОЛУЧАТЕЛЬ: ${recipientName.trim()} (${recipientPhone.trim()})`,
+      ];
+      if (hidePrice) parts.push('Скрыть цену и чек от получателя');
+      if (giftCardText.trim()) parts.push(`Открытка: «${giftCardText.trim()}»`);
+      finalComment = [parts.join(' · '), finalComment].filter(Boolean).join('\n');
+    }
 
     try {
       const res = await fetch('/api/v1/orders', {
@@ -192,7 +246,7 @@ function CheckoutInner() {
           address: updatedAddr,
           leaveAtDoor,
           deliveryTimeSlot: timeSlot,
-          courierComment,
+          courierComment: finalComment,
           cutleryCount,
         }),
       });
@@ -401,6 +455,105 @@ function CheckoutInner() {
               placeholder={t.courierComment}
               className="qala-input resize-none"
             />
+
+            {/* Gift / Order for another person — Flowers only */}
+            {isFlowerStore && (
+              <div className="rounded-[14px] border border-[#E5DFD7] bg-[#FAF8F5] p-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-[11px] bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                      <Gift size={17} strokeWidth={1.7} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-bold text-[#141414]">
+                        {lang === 'kz' ? 'Басқа адамға тапсырыс беремін' : 'Заказываю другому человеку'}
+                      </p>
+                      <p className="text-[12px] text-[#6F6A63]">
+                        {lang === 'kz'
+                          ? 'Курьер сізге емес, алушыға қоңырау шалады'
+                          : 'Курьер позвонит получателю, а не вам'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={forAnotherPerson}
+                    onClick={() => setForAnotherPerson((v) => !v)}
+                    className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                      forAnotherPerson ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
+                    }`}
+                  >
+                    <span
+                      className={`block w-5 h-5 rounded-full bg-[#FFFFFF] transition-transform ${
+                        forAnotherPerson ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {forAnotherPerson && (
+                  <div className="space-y-2.5 pt-1 border-t border-[#E5DFD7]/80">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">
+                          {lang === 'kz' ? 'Алушының аты' : 'Имя получателя'}
+                        </label>
+                        <input
+                          value={recipientName}
+                          onChange={(e) => setRecipientName(e.target.value)}
+                          placeholder={lang === 'kz' ? 'Мысалы: Аружан' : 'Например: Аружан'}
+                          className="qala-input !bg-[#FFFFFF]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">
+                          {lang === 'kz' ? 'Алушының телефоны' : 'Телефон получателя'}
+                        </label>
+                        <input
+                          type="tel"
+                          value={recipientPhone}
+                          onChange={(e) => setRecipientPhone(e.target.value)}
+                          placeholder="+7 700 000 00 00"
+                          className="qala-input !bg-[#FFFFFF]"
+                        />
+                      </div>
+                    </div>
+
+                    <label className="flex items-center gap-2.5 cursor-pointer py-1">
+                      <input
+                        type="checkbox"
+                        checked={hidePrice}
+                        onChange={(e) => setHidePrice(e.target.checked)}
+                        className="w-4 h-4 accent-[#141414] rounded cursor-pointer"
+                      />
+                      <span className="text-[13px] font-medium text-[#141414]">
+                        {lang === 'kz'
+                          ? 'Алушыдан бағасын жасыру'
+                          : 'Скрыть цену от получателя'}
+                      </span>
+                    </label>
+
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">
+                        {lang === 'kz' ? 'Ашықхат мәтіні' : 'Текст открытки'}
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={giftCardText}
+                        onChange={(e) => setGiftCardText(e.target.value)}
+                        placeholder={
+                          lang === 'kz'
+                            ? 'Туған күніңмен! Бақыт пен қуаныш тілеймін...'
+                            : 'С днём рождения! Пусть каждый день приносит улыбку...'
+                        }
+                        className="qala-input !bg-[#FFFFFF] resize-none"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
           {/* 2. Payment Methods (Kaspi Pay QR on Desktop / Deep-link on Mobile, Visa/MC, Apple/Google Pay, QALA Plus Bonuses) */}
