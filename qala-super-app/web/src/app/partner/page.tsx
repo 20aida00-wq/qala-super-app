@@ -357,11 +357,11 @@ function PartnerCabinetPageInner() {
         ...g,
         options: g.options.map((opt, oi) => {
           if (oi !== optIdx) return opt;
-          const isOut = opt.nameRu.startsWith('⛔ ');
-          const cleanRu = opt.nameRu.replace(/^⛔\s*/, '');
+          const isOut = opt.labelRu.startsWith('⛔ ');
+          const cleanRu = opt.labelRu.replace(/^⛔\s*/, '');
           return {
             ...opt,
-            nameRu: isOut ? cleanRu : `⛔ ${cleanRu}`,
+            labelRu: isOut ? cleanRu : `⛔ ${cleanRu}`,
           };
         }),
       };
@@ -1409,8 +1409,8 @@ function PartnerCabinetPageInner() {
                           <span className="text-[#6F6A63] font-semibold mr-1">Варианты / добавки:</span>
                           {p.modifiers.map((grp, gi) =>
                             grp.options.map((opt, oi) => {
-                              const isStopped = opt.nameRu.startsWith('⛔ ');
-                              const cleanName = opt.nameRu.replace(/^⛔\s*/, '');
+                              const isStopped = opt.labelRu.startsWith('⛔ ');
+                              const cleanName = opt.labelRu.replace(/^⛔\s*/, '');
                               return (
                                 <button
                                   key={`${grp.id}-${opt.id}`}
