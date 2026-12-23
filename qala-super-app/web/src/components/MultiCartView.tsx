@@ -319,6 +319,13 @@ function StoreBucketCard({
             <span>{formatTenge(Math.max(0, subtotal - discount + effectiveDeliveryFee))}</span>
           </button>
         )}
+        <p className="text-[11px] text-[#6F6A63] text-center mt-2 leading-snug">
+          {lang === 'kz' ? 'Тапсырыс бере отырып, ' : 'Оформляя заказ, вы принимаете условия '}
+          <Link href="/offer" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-[#141414]">
+            {lang === 'kz' ? 'жария офертамен' : 'публичной оферты QALA'}
+          </Link>
+          {lang === 'kz' ? ' келісесіз' : ''}
+        </p>
       </div>
     </div>
   );

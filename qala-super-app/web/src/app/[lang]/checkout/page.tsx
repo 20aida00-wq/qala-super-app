@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -87,6 +87,7 @@ function CheckoutInner() {
   const [promoErr, setPromoErr] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
+  const submitErrRef = useRef<HTMLDivElement | null>(null);
   const [offerAccepted, setOfferAccepted] = useState(false);
   const [storeKaspiPayUrl, setStoreKaspiPayUrl] = useState('');
   const [fulfillmentType, setFulfillmentType] = useState<'delivery' | 'pickup'>('delivery');
@@ -225,13 +226,18 @@ function CheckoutInner() {
       openAuthModal();
       return;
     }
+    const showValidationErr = (msg: string) => {
+      setSubmitErr(msg);
+      setTimeout(() => submitErrRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    };
+
     if (fulfillmentType === 'delivery' && !address.inZone) {
-      setSubmitErr(t.outOfZoneWarning);
+      showValidationErr(t.outOfZoneWarning);
       return;
     }
 
     if (!offerAccepted) {
-      setSubmitErr(
+      showValidationErr(
         lang === 'kz'
           ? 'Тапсырыс беру алдында жария офертамен келісіңіз'
           : 'Для оформления заказа подтвердите согласие с публичной офертой'
@@ -240,7 +246,7 @@ function CheckoutInner() {
     }
 
     if (isFlowerStore && forAnotherPerson && (!recipientName.trim() || !recipientPhone.trim())) {
-      setSubmitErr(
+      showValidationErr(
         lang === 'kz'
           ? 'Алушының аты мен телефонын енгізіңіз'
           : 'Укажите имя и телефон получателя подарка'
@@ -945,15 +951,25 @@ function CheckoutInner() {
               </div>
             </div>
 
-            {submitErr && (
-              <p className="text-[13px] text-[#DC2626] font-medium">{submitErr}</p>
-            )}
+            <div ref={submitErrRef} className="space-y-2.5">
+              {submitErr && (
+                <p className="text-[13px] text-[#DC2626] font-semibold">{submitErr}</p>
+              )}
 
-            <label className="flex items-start gap-2.5 p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] cursor-pointer text-[12.5px] leading-snug text-[#141414]">
+              <label
+                className={`flex items-start gap-2.5 p-3 rounded-[14px] border cursor-pointer text-[12.5px] leading-snug text-[#141414] transition-colors ${
+                  submitErr && !offerAccepted
+                    ? 'bg-[#FEF2F2] border-[#DC2626]'
+                    : 'bg-[#FAF8F5] border-[#E5DFD7]'
+                }`}
+              >
               <input
                 type="checkbox"
                 checked={offerAccepted}
-                onChange={(e) => setOfferAccepted(e.target.checked)}
+                onChange={(e) => {
+                  setOfferAccepted(e.target.checked);
+                  if (e.target.checked) setSubmitErr('');
+                }}
                 className="w-4 h-4 mt-0.5 accent-[#141414] rounded shrink-0 cursor-pointer"
               />
               <span>
@@ -971,12 +987,13 @@ function CheckoutInner() {
                   ? ' және ҚР аумағында дербес деректерді өңдеуге келісемін'
                   : ' и обработки персональных данных на территории РК'}
               </span>
-            </label>
+              </label>
+            </div>
 
             <button
               type="button"
               id="checkout-pay-submit-btn"
-              disabled={submitting || (fulfillmentType === 'delivery' && !address.inZone) || !offerAccepted}
+              disabled={submitting}
               onClick={handlePlaceOrder}
               className="qala-btn-primary w-full py-4 text-[16px] disabled:opacity-50"
             >
