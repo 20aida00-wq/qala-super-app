@@ -21,7 +21,7 @@ function StoreBucketCard({
   onCheckoutClick: (storeSlug: string) => void;
 }) {
   const t = getDict(lang);
-  const { user, addToCart, updateItemQuantity, clearStoreCart, setStorePromo, fetchStoreDetailCached } = useQala();
+  const { user, cartBuckets, addToCart, updateItemQuantity, clearStoreCart, setStorePromo, fetchStoreDetailCached } = useQala();
 
   const [promoInput, setPromoInput] = useState(bucket.promoCode || '');
   const [promoExpanded, setPromoExpanded] = useState(Boolean(bucket.promoCode));
@@ -119,14 +119,16 @@ function StoreBucketCard({
             </p>
           </div>
         </Link>
-        <button
-          type="button"
-          onClick={() => clearStoreCart(bucket.storeSlug)}
-          className="w-8 h-8 rounded-[10px] hover:bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414] flex items-center justify-center cursor-pointer"
-          aria-label={t.clearCart}
-        >
-          <Trash2 size={16} strokeWidth={1.5} />
-        </button>
+        {cartBuckets.length > 1 && (
+          <button
+            type="button"
+            onClick={() => clearStoreCart(bucket.storeSlug)}
+            className="w-8 h-8 rounded-[10px] hover:bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414] flex items-center justify-center cursor-pointer"
+            aria-label={t.clearCart}
+          >
+            <Trash2 size={16} strokeWidth={1.5} />
+          </button>
+        )}
       </div>
 
       {/* Free Delivery Motivator Bar */}
@@ -166,7 +168,9 @@ function StoreBucketCard({
                     {pickText(lang, item.nameRu, item.nameKz)}
                   </p>
                   {mods && mods.length > 0 && (
-                    <p className="text-[11.5px] text-[#6F6A63] truncate">{mods.join(', ')}</p>
+                    <p className="text-[11.5px] text-[#6F6A63] leading-snug line-clamp-2">
+                      {mods.join(' • ')}
+                    </p>
                   )}
                   {item.comment && (
                     <p className="text-[11.5px] italic text-[#6F6A63] truncate">
