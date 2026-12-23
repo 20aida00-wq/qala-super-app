@@ -15,10 +15,12 @@ function StoreBucketCard({
   bucket,
   lang,
   onCheckoutClick,
+  hideCheckoutCta = false,
 }: {
   bucket: StoreCartBucket;
   lang: Lang;
   onCheckoutClick: (storeSlug: string) => void;
+  hideCheckoutCta?: boolean;
 }) {
   const t = getDict(lang);
   const { user, cartBuckets, addToCart, updateItemQuantity, clearStoreCart, setStorePromo, fetchStoreDetailCached } = useQala();
@@ -303,30 +305,32 @@ function StoreBucketCard({
       </div>
 
       {/* Individual Checkout CTA per Store Card */}
-      <div className="pt-1">
-        {remainingForMinOrder > 0 ? (
-          <button type="button" disabled className="qala-btn-primary w-full py-3 text-[13.5px]">
-            {t.minOrderNotice.replace('{amount}', formatTenge(remainingForMinOrder))}
-          </button>
-        ) : (
-          <button
-            type="button"
-            id={`checkout-store-${bucket.storeSlug}-btn`}
-            onClick={() => onCheckoutClick(bucket.storeSlug)}
-            className="qala-btn-primary w-full py-3.5 text-[14px] flex items-center justify-between px-4"
-          >
-            <span>{t.proceedToCheckout}</span>
-            <span>{formatTenge(Math.max(0, subtotal - discount + effectiveDeliveryFee))}</span>
-          </button>
-        )}
-        <p className="text-[11px] text-[#6F6A63] text-center mt-2 leading-snug">
-          {lang === 'kz' ? 'Тапсырыс бере отырып, ' : 'Оформляя заказ, вы принимаете условия '}
-          <Link href="/offer" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-[#141414]">
-            {lang === 'kz' ? 'жария офертамен' : 'публичной оферты QALA'}
-          </Link>
-          {lang === 'kz' ? ' келісесіз' : ''}
-        </p>
-      </div>
+      {!hideCheckoutCta && (
+        <div className="pt-1">
+          {remainingForMinOrder > 0 ? (
+            <button type="button" disabled className="qala-btn-primary w-full py-3 text-[13.5px]">
+              {t.minOrderNotice.replace('{amount}', formatTenge(remainingForMinOrder))}
+            </button>
+          ) : (
+            <button
+              type="button"
+              id={`checkout-store-${bucket.storeSlug}-btn`}
+              onClick={() => onCheckoutClick(bucket.storeSlug)}
+              className="qala-btn-primary w-full py-3.5 text-[14px] flex items-center justify-between px-4"
+            >
+              <span>{t.proceedToCheckout}</span>
+              <span>{formatTenge(Math.max(0, subtotal - discount + effectiveDeliveryFee))}</span>
+            </button>
+          )}
+          <p className="text-[11px] text-[#6F6A63] text-center mt-2 leading-snug">
+            {lang === 'kz' ? 'Тапсырыс бере отырып, ' : 'Оформляя заказ, вы принимаете условия '}
+            <Link href="/offer" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-[#141414]">
+              {lang === 'kz' ? 'жария офертамен' : 'публичной оферты QALA'}
+            </Link>
+            {lang === 'kz' ? ' келісесіз' : ''}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -334,9 +338,11 @@ function StoreBucketCard({
 export function MultiCartView({
   lang,
   onAfterNavigate,
+  hideSingleCheckoutCta = false,
 }: {
   lang: Lang;
   onAfterNavigate?: () => void;
+  hideSingleCheckoutCta?: boolean;
 }) {
   const t = getDict(lang);
   const router = useRouter();
@@ -378,6 +384,7 @@ export function MultiCartView({
           bucket={bucket}
           lang={lang}
           onCheckoutClick={handleCheckout}
+          hideCheckoutCta={Boolean(hideSingleCheckoutCta && cartBuckets.length === 1)}
         />
       ))}
     </div>

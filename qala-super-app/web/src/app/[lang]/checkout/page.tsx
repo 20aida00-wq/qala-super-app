@@ -305,9 +305,14 @@ function CheckoutInner() {
         }),
       });
 
-      const data = await res.json();
+      let data: { id?: string; error?: string } = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
       if (!res.ok) {
-        setSubmitErr(data.error || 'Не удалось оформить заказ');
+        showValidationErr(data.error || `Не удалось оформить заказ (${res.status})`);
       } else {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           try {
@@ -317,12 +322,12 @@ function CheckoutInner() {
           }
         }
         clearStoreCart(bucket.storeSlug);
-        await refreshUser(user.phone);
-        await refreshActiveOrders();
-        router.push(`/${lang}/orders/${data.id}`);
+        void refreshUser(user.phone).catch(() => {});
+        void refreshActiveOrders().catch(() => {});
+        router.push(`/${lang}/orders/${data.id || ''}`);
       }
     } catch {
-      setSubmitErr('Ошибка соединения при оформлении заказа');
+      showValidationErr('Ошибка соединения при оформлении заказа');
     } finally {
       setSubmitting(false);
     }
@@ -990,17 +995,19 @@ function CheckoutInner() {
               </label>
             </div>
 
-            <button
-              type="button"
-              id="checkout-pay-submit-btn"
-              disabled={submitting}
-              onClick={handlePlaceOrder}
-              className="qala-btn-primary w-full py-4 text-[16px] disabled:opacity-50"
-            >
-              {submitting
-                ? 'Обработка платежа...'
-                : `${t.payButton} ${formatTenge(total)}`}
-            </button>
+            <div className="sticky bottom-0 z-20 -mx-4 px-4 py-3 bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E5DFD7] lg:static lg:mx-0 lg:p-0 lg:border-0 lg:bg-transparent">
+              <button
+                type="button"
+                id="checkout-pay-submit-btn"
+                disabled={submitting}
+                onClick={handlePlaceOrder}
+                className="qala-btn-primary w-full py-4 text-[16px] disabled:opacity-50"
+              >
+                {submitting
+                  ? 'Обработка платежа...'
+                  : `${t.payButton} ${formatTenge(total)}`}
+              </button>
+            </div>
           </div>
         </aside>
       </div>
