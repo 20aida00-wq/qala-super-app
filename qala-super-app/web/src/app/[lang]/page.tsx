@@ -3,8 +3,29 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronRight, Percent, Search, Check, Star } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  Clock,
+  Coffee,
+  Flower2,
+  Percent,
+  Pizza,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+  Store as StoreIcon,
+  Utensils,
+  Zap,
+} from 'lucide-react';
 import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
+import {
+  HomeFilterSheet,
+  DEFAULT_HOME_FILTERS,
+  applyHomeFilters,
+  type HomeFilterState,
+} from '@/components/HomeFilterSheet';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -22,6 +43,8 @@ export default function HomePage() {
   const [stores, setStores] = useState<Store[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTag, setActiveTag] = useState<string>('');
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [filters, setFilters] = useState<HomeFilterState>(DEFAULT_HOME_FILTERS);
   const [copiedPromo, setCopiedPromo] = useState(false);
   const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
   const [viewedStories, setViewedStories] = useState<Record<string, boolean>>({});
@@ -52,12 +75,16 @@ export default function HomePage() {
 
   const quickTags = [
     { id: 'open_now', label: lang === 'kz' ? 'Қазір ашық' : 'Работают сейчас', isLive: true },
-    { id: 'pizza', label: t.tags.pizza },
-    { id: 'breakfast', label: t.tags.breakfast },
-    { id: 'coffee', label: t.tags.coffee },
-    { id: 'flowers', label: t.tags.flowers },
-    { id: 'express', label: t.tags.express },
-    { id: 'asian', label: t.tags.asian },
+    { id: 'under_30', label: lang === 'kz' ? '30 мин дейін' : 'До 30 мин', Icon: Clock },
+    { id: 'discounts', label: lang === 'kz' ? 'Акциялар' : 'Акции', Icon: Percent },
+    { id: 'pickup', label: lang === 'kz' ? 'Өзі алып кету' : 'Самовывоз', Icon: StoreIcon },
+    { id: 'rating45', label: lang === 'kz' ? 'Рейтинг 4.5+' : 'Рейтинг 4.5+', Icon: Star, iconClass: 'fill-[#F59E0B] text-[#F59E0B]' },
+    { id: 'pizza', label: t.tags.pizza, Icon: Pizza },
+    { id: 'breakfast', label: t.tags.breakfast, Icon: Sparkles },
+    { id: 'coffee', label: t.tags.coffee, Icon: Coffee },
+    { id: 'flowers', label: t.tags.flowers, Icon: Flower2 },
+    { id: 'express', label: t.tags.express, Icon: Zap },
+    { id: 'asian', label: t.tags.asian, Icon: Utensils },
   ];
 
   // Instagram-style Circular Stories (each category has 3 slides; 3D cube rotates between categories)
@@ -213,12 +240,23 @@ export default function HomePage() {
   const pharmacyCat = catBySlug('pharmacy');
   const petsCat = catBySlug('pets');
 
-  const filteredStores =
-    activeTag === 'open_now'
-      ? stores.filter((s) => s.isOpen)
-      : activeTag
-      ? stores.filter((s) => s.tags.includes(activeTag))
-      : stores;
+  const activeFilterCount =
+    (filters.maxEta !== 'any' ? 1 : 0) +
+    filters.cuisines.length +
+    (filters.openNow ? 1 : 0) +
+    (filters.discount ? 1 : 0) +
+    (filters.pickup ? 1 : 0) +
+    (filters.rating45 ? 1 : 0);
+
+  const filteredStores = applyHomeFilters(stores, filters).filter((s) => {
+    if (!activeTag) return true;
+    if (activeTag === 'open_now') return s.isOpen;
+    if (activeTag === 'under_30') return s.etaMax <= 30;
+    if (activeTag === 'discounts') return s.hasDiscount;
+    if (activeTag === 'pickup') return true;
+    if (activeTag === 'rating45') return s.rating >= 4.5;
+    return s.tags.includes(activeTag);
+  });
 
   const mainBanner = banners[0];
 
@@ -242,8 +280,29 @@ export default function HomePage() {
       {/* QUICK TAG CHIPS + CIRCULAR STORIES CAROUSEL */}
       <section aria-label="Quick tags and collections" className="space-y-2.5 md:space-y-4">
         <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-1.5 md:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          {/* 1st item: Circular Categories & Filters button */}
+          <button
+            type="button"
+            id="home-circular-filter-btn"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label={lang === 'kz' ? 'Санаттар мен сүзгілер' : 'Категории и фильтры'}
+            className={`relative w-9 h-9 rounded-full shrink-0 flex items-center justify-center border transition-all cursor-pointer qala-press ${
+              activeFilterCount > 0
+                ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                : 'bg-[#F3EFEA] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+            }`}
+          >
+            <SlidersHorizontal size={15} strokeWidth={1.9} />
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#16A34A] text-[#FFFFFF] text-[9.5px] font-bold flex items-center justify-center ring-2 ring-[#FAF8F5]">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
           {quickTags.map((tag) => {
             const active = activeTag === tag.id;
+            const TagIcon = 'Icon' in tag ? tag.Icon : undefined;
             return (
               <button
                 key={tag.id}
@@ -255,6 +314,13 @@ export default function HomePage() {
               >
                 {'isLive' in tag && tag.isLive && (
                   <span className="w-2 h-2 rounded-full bg-[#16A34A] shrink-0" />
+                )}
+                {TagIcon && (
+                  <TagIcon
+                    size={13}
+                    strokeWidth={1.85}
+                    className={`shrink-0 ${'iconClass' in tag && tag.iconClass ? tag.iconClass : ''}`}
+                  />
                 )}
                 <span>{tag.label}</span>
               </button>
@@ -681,6 +747,14 @@ export default function HomePage() {
           }}
         />
       )}
+      <HomeFilterSheet
+        open={filterSheetOpen}
+        lang={lang}
+        stores={stores}
+        appliedFilters={filters}
+        onClose={() => setFilterSheetOpen(false)}
+        onApply={(next) => setFilters(next)}
+      />
     </div>
   );
 }

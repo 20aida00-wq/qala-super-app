@@ -340,7 +340,7 @@ export function MultiCartView({
   return (
     <div className="space-y-4">
       {cartBuckets.length > 1 && (
-        <div className="p-3 rounded-[12px] bg-[#F3F4F6] text-[12.5px] text-[#6B7280] leading-snug">
+        <div className="p-3 rounded-[12px] bg-[#F3EFEA] text-[12.5px] text-[#6F6A63] leading-snug">
           {t.multiCartNote}
         </div>
       )}

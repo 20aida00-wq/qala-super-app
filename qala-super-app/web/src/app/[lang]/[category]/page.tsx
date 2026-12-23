@@ -84,7 +84,7 @@ export default function CategoryStoresPage() {
         <div>
           <Link
             href={`/${lang}/categories`}
-            className="inline-flex items-center gap-1.5 text-[13px] text-[#6B7280] hover:text-[#111111] mb-2"
+            className="inline-flex items-center gap-1.5 text-[13px] text-[#6F6A63] hover:text-[#111111] mb-2"
           >
             <ArrowLeft size={15} strokeWidth={1.5} />
             <span>{t.allCategories}</span>
@@ -95,7 +95,7 @@ export default function CategoryStoresPage() {
               : categorySlug}
           </h1>
           {categoryInfo && (
-            <p className="text-[14px] text-[#6B7280] mt-1">
+            <p className="text-[14px] text-[#6F6A63] mt-1">
               {pickText(lang, categoryInfo.subtitleRu, categoryInfo.subtitleKz)}
             </p>
           )}
@@ -113,7 +113,7 @@ export default function CategoryStoresPage() {
       </div>
 
       {/* Desktop Compact Filter & Sort Panel (Section 5.3) */}
-      <div className="hidden md:flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[16px] bg-[#F3F4F6]">
+      <div className="hidden md:flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-[16px] bg-[#F3EFEA]">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -154,7 +154,7 @@ export default function CategoryStoresPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[12.5px] text-[#6B7280]">{t.sortBy}:</span>
+          <span className="text-[12.5px] text-[#6F6A63]">{t.sortBy}:</span>
           {(['rating', 'faster', 'cheaper'] as const).map((s) => (
             <button
               key={s}
@@ -218,7 +218,7 @@ export default function CategoryStoresPage() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-[13px] font-semibold text-[#6B7280]">{t.sortBy}</p>
+              <p className="text-[13px] font-semibold text-[#6F6A63]">{t.sortBy}</p>
               <div className="flex flex-wrap gap-2">
                 {(['rating', 'faster', 'cheaper'] as const).map((s) => (
                   <button

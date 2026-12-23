@@ -29,7 +29,7 @@ export default function CategoriesHubPage() {
         <h1 className="text-[24px] md:text-[32px] font-bold text-[#111111]">
           {t.allCategories}
         </h1>
-        <p className="text-[14px] text-[#6B7280] mt-1">
+        <p className="text-[14px] text-[#6F6A63] mt-1">
           {lang === 'kz'
             ? 'Абай қаласы бойынша QALA жедел жеткізудің барлық 8 бағыты'
             : 'Все 8 направлений городской экспресс-доставки QALA в г. Абай'}
@@ -48,7 +48,7 @@ export default function CategoriesHubPage() {
             <Link
               key={cat.slug}
               href={`/${lang}/${cat.slug}`}
-              className="group relative h-[205px] rounded-[16px] overflow-hidden border border-[#E5E7EB] hover:border-[#111111] transition-all bg-[#F3F4F6] flex flex-col justify-between"
+              className="group relative h-[205px] rounded-[16px] overflow-hidden border border-[#E5DFD7] hover:border-[#111111] transition-all bg-[#F3EFEA] flex flex-col justify-between"
             >
               <img
                 src={cat.image}

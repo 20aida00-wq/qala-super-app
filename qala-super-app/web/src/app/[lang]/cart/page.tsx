@@ -22,7 +22,7 @@ export default function MobileCartPage() {
           <button
             type="button"
             onClick={clearAllCarts}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#F3F4F6] hover:border hover:border-[#111111] text-[13px] font-medium text-[#6B7280] hover:text-[#111111] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#F3EFEA] hover:border hover:border-[#111111] text-[13px] font-medium text-[#6F6A63] hover:text-[#111111] cursor-pointer"
           >
             <Trash2 size={15} strokeWidth={1.5} />
             <span>{t.clearCart}</span>

@@ -253,7 +253,7 @@ export function QalaRealMap({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative w-full ${heightClass} rounded-[16px] bg-[#ECEEF1] border border-[#E5E7EB] overflow-hidden select-none touch-none ${
+      className={`relative w-full ${heightClass} rounded-[16px] bg-[#ECEEF1] border border-[#E5DFD7] overflow-hidden select-none touch-none ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
@@ -293,7 +293,7 @@ export function QalaRealMap({
                 <text
                   x={lbl.x + 6}
                   y={lbl.y - 6}
-                  fill="#6B7280"
+                  fill="#6F6A63"
                   fontSize="10.5"
                   fontWeight="600"
                 >
@@ -432,7 +432,7 @@ export function QalaRealMap({
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-md mb-1 whitespace-nowrap ${
                     isCourier
                       ? 'bg-[#111111] text-[#FFFFFF]'
-                      : 'bg-[#FFFFFF] border border-[#E5E7EB] text-[#111111]'
+                      : 'bg-[#FFFFFF] border border-[#E5DFD7] text-[#111111]'
                   }`}
                 >
                   {m.label}
@@ -470,7 +470,7 @@ export function QalaRealMap({
         <button
           type="button"
           onClick={() => setZoom((z) => Math.min(17, z + 1))}
-          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
+          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5DFD7] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
           aria-label="Zoom in"
         >
           <Plus size={15} strokeWidth={2} />
@@ -478,7 +478,7 @@ export function QalaRealMap({
         <button
           type="button"
           onClick={() => setZoom((z) => Math.max(12, z - 1))}
-          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
+          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5DFD7] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
           aria-label="Zoom out"
         >
           <Minus size={15} strokeWidth={2} />
@@ -486,7 +486,7 @@ export function QalaRealMap({
         <button
           type="button"
           onClick={handleRecenter}
-          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5E7EB] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
+          className="w-8 h-8 rounded-[10px] bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5DFD7] shadow-sm flex items-center justify-center text-[#111111] cursor-pointer active:scale-90 transition-transform"
           aria-label="Center map"
         >
           <LocateFixed size={15} strokeWidth={1.85} />
@@ -494,7 +494,7 @@ export function QalaRealMap({
       </div>
 
       {/* Subtle OSM Attribution */}
-      <div className="absolute left-3 bottom-2.5 z-20 px-2 py-0.5 rounded-full bg-[#FFFFFF]/85 backdrop-blur-xs border border-[#E5E7EB] text-[10px] font-medium text-[#6B7280] pointer-events-none">
+      <div className="absolute left-3 bottom-2.5 z-20 px-2 py-0.5 rounded-full bg-[#FFFFFF]/85 backdrop-blur-xs border border-[#E5DFD7] text-[10px] font-medium text-[#6F6A63] pointer-events-none">
         {usingCarto ? 'г. Абай • © OpenStreetMap / CARTO' : 'г. Абай • © OpenStreetMap'}
       </div>
     </div>
