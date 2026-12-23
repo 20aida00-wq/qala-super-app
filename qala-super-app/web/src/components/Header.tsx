@@ -9,7 +9,6 @@ import {
   LayoutGrid,
   MapPin,
   Search,
-  ShoppingBag,
   SlidersHorizontal,
   Star,
   User,
@@ -17,6 +16,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { QalaLogo } from './QalaLogo';
+import { CourierBoxIcon } from './CourierBoxIcon';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -571,7 +571,7 @@ export function Header({ lang }: { lang: Lang }) {
               onClick={() => setCartDrawerOpen(true)}
               className="hidden md:inline-flex items-center gap-2.5 px-4 h-10 rounded-[12px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold transition-all qala-press cursor-pointer"
             >
-              <ShoppingBag size={17} strokeWidth={1.5} />
+              <CourierBoxIcon size={18} strokeWidth={1.65} />
               {totalCartCount > 0 ? (
                 <>
                   <span>{formatTenge(totalCartAmount)}</span>
