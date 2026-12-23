@@ -4,8 +4,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import {
   AlertTriangle,
-  ArrowLeft,
   BarChart3,
+  Bell,
   BellRing,
   Building2,
   CalendarClock,
@@ -15,19 +15,23 @@ import {
   Clock,
   Copy,
   Download,
+  FileText,
   History,
+  Home,
   Lock,
+  Megaphone,
   Percent,
   Plus,
   Printer,
   QrCode,
   Search,
+  ShieldCheck,
   Sparkles,
   Star,
   TrendingUp,
+  User,
   UserCheck,
   UtensilsCrossed,
-  Volume2,
   VolumeX,
   Wallet,
   X,
@@ -35,6 +39,7 @@ import {
 import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { formatTenge } from '@/lib/format';
+import { buildPartnerOfferSections, PARTNER_OFFER_VERSION } from '@/lib/partnerOffer';
 import type { Order, Product, Store } from '@/lib/types';
 
 interface StaffLogEntry {
@@ -136,7 +141,13 @@ function PartnerCabinetPageInner() {
   const [legalOwnerName, setLegalOwnerName] = useState('');
   const [legalOwnerPhone, setLegalOwnerPhone] = useState('');
   const [legalAddress, setLegalAddress] = useState('');
+  const [legalOfferAcceptedAt, setLegalOfferAcceptedAt] = useState('');
+  const [legalOfferVersion, setLegalOfferVersion] = useState('');
   const [legalSaved, setLegalSaved] = useState(false);
+  const [legalAlertDismissed, setLegalAlertDismissed] = useState(false);
+  const [offerModalOpen, setOfferModalOpen] = useState(false);
+  const [offerAccepting, setOfferAccepting] = useState(false);
+  const [ordersFilterTab, setOrdersFilterTab] = useState<'all' | 'active' | 'done'>('all');
   const [autoHhEnabled, setAutoHhEnabled] = useState(false);
   const [autoHhFrom, setAutoHhFrom] = useState('14:00');
   const [autoHhTo, setAutoHhTo] = useState('17:00');
@@ -204,6 +215,11 @@ function PartnerCabinetPageInner() {
         setLegalOwnerName((prev) => prev || detail.legalInfo?.ownerName || '');
         setLegalOwnerPhone((prev) => prev || detail.legalInfo?.ownerPhone || '');
         setLegalAddress((prev) => prev || detail.legalInfo?.legalAddress || '');
+        setLegalOfferAcceptedAt(detail.legalInfo?.offerAcceptedAt || '');
+        setLegalOfferVersion(detail.legalInfo?.offerVersion || '');
+      } else {
+        setLegalOfferAcceptedAt('');
+        setLegalOfferVersion('');
       }
       const priceMap: Record<string, string> = {};
       for (const p of detail.products || []) {
@@ -627,17 +643,52 @@ function PartnerCabinetPageInner() {
     URL.revokeObjectURL(url);
   };
 
+  const inProgressCount = orders.filter((o) => ['created', 'confirmed', 'preparing', 'on_the_way'].includes(o.status)).length;
+  const deliveredCount = orders.filter((o) => o.status === 'delivered').length;
+  const stopListCount = (storeDetail?.products || []).filter((p) => !p.inStock).length;
+
+  const acceptPartnerOffer = async () => {
+    if (!storeDetail || offerAccepting) return;
+    setOfferAccepting(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const legalInfo = {
+        entityName: legalEntityName.trim() || storeDetail.legalInfo?.entityName || storeDetail.nameRu,
+        iinBin: legalIinBin.trim() || storeDetail.legalInfo?.iinBin || '',
+        ownerName: legalOwnerName.trim() || storeDetail.legalInfo?.ownerName || '',
+        ownerPhone: legalOwnerPhone.trim() || storeDetail.legalInfo?.ownerPhone || '',
+        legalAddress: legalAddress.trim() || storeDetail.legalInfo?.legalAddress || storeDetail.addressRu || '',
+        offerAcceptedAt: nowIso,
+        offerVersion: PARTNER_OFFER_VERSION,
+      };
+      const res = await fetch(`/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ legalInfo }),
+      });
+      if (res.ok) {
+        setLegalOfferAcceptedAt(nowIso);
+        setLegalOfferVersion(PARTNER_OFFER_VERSION);
+        addStaffLog(`Подписал договор-оферту ${PARTNER_OFFER_VERSION}`, 'owner');
+        await loadStoreAndOrders(selectedSlug);
+      }
+    } finally {
+      setOfferAccepting(false);
+    }
+  };
+
   return (
-    <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden">
-      {/* Partner Tablet & Mobile Top Bar */}
+    <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden pb-24 md:pb-8">
+      {/* Partner Tablet & Mobile Top Bar (matches QALA Partner HQ mockup) */}
       <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7] print:hidden">
-        <div className="qala-container py-2.5 sm:py-0 sm:h-[68px] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
-          <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-4 min-w-0">
+        <div className="qala-container py-2.5 flex flex-col gap-2">
+          {/* Row 1: Logo + Store Selector */}
+          <div className="flex items-center justify-between gap-2.5 min-w-0">
             <QalaLogo size="sm" subtitle="Кабинет партнёра" />
             <select
               value={selectedSlug}
               onChange={(e) => setSelectedSlug(e.target.value)}
-              className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-[11px] bg-[#F3EFEA] text-[13px] sm:text-[13.5px] font-semibold text-[#141414] border border-[#E5DFD7] focus:border-[#141414] min-w-0 max-w-[175px] sm:max-w-[240px] truncate"
+              className="h-9 px-3 rounded-2xl bg-[#F3EFEA] text-[13px] font-bold text-[#141414] border border-[#E5DFD7] focus:border-[#141414] min-w-0 max-w-[185px] sm:max-w-[240px] truncate cursor-pointer"
             >
               {stores.map((st) => (
                 <option key={st.slug} value={st.slug}>
@@ -647,8 +698,8 @@ function PartnerCabinetPageInner() {
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
-            {/* Role Switcher: Owner vs Kitchen/Cashier */}
+          {/* Row 2: Role + Status + Bell + Storefront Link */}
+          <div className="flex items-center justify-between gap-1.5">
             <button
               type="button"
               onClick={() => {
@@ -662,67 +713,76 @@ function PartnerCabinetPageInner() {
                   setOwnerPinModalOpen(true);
                 }
               }}
-              className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[12px] font-semibold inline-flex items-center gap-1 border cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer transition-colors whitespace-nowrap ${
                 staffRole === 'owner'
-                  ? 'bg-[#F3EFEA] text-[#141414] border-[#E5DFD7]'
+                  ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
                   : 'bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/40'
               }`}
               title="Режим доступа: Владелец или Кухня"
             >
-              {staffRole === 'owner' ? <UserCheck size={14} strokeWidth={1.6} /> : <Lock size={14} strokeWidth={1.6} />}
+              {staffRole === 'owner' ? <UserCheck size={13} strokeWidth={1.7} /> : <Lock size={13} strokeWidth={1.7} />}
               <span>{staffRole === 'owner' ? 'Владелец' : 'Кухня'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                const next = !soundEnabled;
-                setSoundEnabled(next);
-                if (next) playPartnerChime();
-              }}
-              className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer transition-colors whitespace-nowrap ${
-                soundEnabled
-                  ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
-              }`}
-              title="Звуковой сигнал новых заказов"
-            >
-              {soundEnabled ? <Volume2 size={14} strokeWidth={1.6} /> : <VolumeX size={14} strokeWidth={1.6} />}
-              <span className="hidden sm:inline">{soundEnabled ? 'Звук' : 'Без звука'}</span>
-            </button>
+            <div className="flex items-center gap-1.5">
+              {storeDetail && (
+                <button
+                  type="button"
+                  onClick={() => setPauseModalOpen(true)}
+                  className={`px-3 py-1.5 rounded-full text-[12px] font-bold cursor-pointer whitespace-nowrap ${
+                    storeDetail.isOpen
+                      ? 'bg-[#16A34A]/15 text-[#15803D]'
+                      : 'bg-[#DC2626]/15 text-[#DC2626]'
+                  }`}
+                >
+                  {storeDetail.isOpen
+                    ? '● Открыто'
+                    : pauseUntil && pauseUntil > liveNow
+                    ? `● Пауза (${Math.max(1, Math.ceil((pauseUntil - liveNow) / 60000))} м)`
+                    : '● Закрыто'}
+                </button>
+              )}
 
-            {storeDetail && (
               <button
                 type="button"
-                onClick={() => setPauseModalOpen(true)}
-                className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[12.5px] font-bold cursor-pointer whitespace-nowrap ${
-                  storeDetail.isOpen
-                    ? 'bg-[#16A34A]/15 text-[#16A34A]'
-                    : 'bg-[#DC2626]/15 text-[#DC2626]'
+                onClick={() => {
+                  const next = !soundEnabled;
+                  setSoundEnabled(next);
+                  if (next) playPartnerChime();
+                }}
+                className={`relative w-8 h-8 rounded-full inline-flex items-center justify-center border cursor-pointer transition-colors ${
+                  soundEnabled
+                    ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                    : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
                 }`}
+                title={soundEnabled ? 'Звук уведомлений включён' : 'Звук уведомлений выключен'}
               >
-                {storeDetail.isOpen
-                  ? '● Открыто'
-                  : pauseUntil && pauseUntil > liveNow
-                  ? `● Пауза (${Math.max(1, Math.ceil((pauseUntil - liveNow) / 60000))} м)`
-                  : '● На паузе'}
+                {soundEnabled ? <Bell size={14} strokeWidth={1.8} /> : <VolumeX size={14} strokeWidth={1.8} />}
+                {incomingCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-extrabold flex items-center justify-center">
+                    {incomingCount}
+                  </span>
+                )}
               </button>
-            )}
 
-            <Link href="/ru" className="qala-btn-secondary px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[12px] sm:text-[12.5px] whitespace-nowrap">
-              <ArrowLeft size={14} strokeWidth={1.5} />
-              <span>На витрину</span>
-            </Link>
+              <Link
+                href="/ru"
+                className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 hover:bg-[#F3EFEA] whitespace-nowrap"
+              >
+                <span>На витрину</span>
+                <span aria-hidden>→</span>
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
-      <div className="qala-container py-6 space-y-6 print:p-0 print:max-w-none print:space-y-0">
+      <div className="qala-container py-4 sm:py-6 space-y-4 sm:space-y-5 print:p-0 print:max-w-none print:space-y-0">
         {incomingCount > 0 && (
           <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse print:hidden">
             <div className="flex items-center gap-2.5">
               <BellRing size={18} className="text-[#F59E0B] shrink-0" />
-              <span className="text-[14px] font-bold">
+              <span className="text-[13.5px] font-bold">
                 Новый заказ на кухню ({incomingCount})! Примите в работу
               </span>
             </div>
@@ -735,138 +795,334 @@ function PartnerCabinetPageInner() {
             </button>
           </div>
         )}
-        {/* Missing Legal / Owner Info Reminder (Owner Only) */}
-        {staffRole === 'owner' && (!legalIinBin.trim() || !legalOwnerName.trim() || !legalOwnerPhone.trim()) && (
-          <div className="rounded-[16px] bg-[#FAF8F5] border-2 border-[#141414] px-4 py-3 flex flex-wrap items-center justify-between gap-3 print:hidden">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Building2 size={18} className="text-[#141414] shrink-0" />
-              <span className="text-[13px] font-semibold text-[#141414]">
-                Заполните ИИН/БИН и контакты владельца — эти данные нужны для работы на платформе QALA.
-              </span>
+
+        {/* Dark-Amber Missing Legal / Offer Alert Banner (Owner Only) */}
+        {staffRole === 'owner' &&
+          !legalAlertDismissed &&
+          (!legalIinBin.trim() || !legalOwnerName.trim() || !legalOwnerPhone.trim() || !legalOfferAcceptedAt) && (
+            <div className="rounded-[16px] bg-[#2B2010] border border-[#F59E0B]/40 px-4 py-3 flex items-start justify-between gap-3 text-[#FEF3C7] print:hidden">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <AlertTriangle size={18} className="text-[#F59E0B] shrink-0 mt-0.5" />
+                <div className="text-[13px] leading-snug">
+                  {!legalIinBin.trim() || !legalOwnerName.trim() || !legalOwnerPhone.trim() ? (
+                    <>
+                      <span className="font-semibold">Требуются реквизиты:</span> заполните ИИН/БИН и контакты владельца{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTab('settings');
+                          setOpenSettingsSection('legal');
+                        }}
+                        className="font-extrabold text-[#FBBF24] underline cursor-pointer ml-1"
+                      >
+                        Заполнить →
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-semibold">Договор-оферта:</span> ознакомьтесь и подпишите оферту QALA{' '}
+                      <button
+                        type="button"
+                        onClick={() => setOfferModalOpen(true)}
+                        className="font-extrabold text-[#FBBF24] underline cursor-pointer ml-1"
+                      >
+                        Подписать →
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLegalAlertDismissed(true)}
+                className="text-[#FDE68A]/70 hover:text-white cursor-pointer shrink-0"
+                aria-label="Скрыть уведомление"
+              >
+                <X size={15} />
+              </button>
             </div>
+          )}
+
+        {/* Shift Stop-List Check Reminder */}
+        {!stopListReminderDismissed && (
+          <div className="flex items-center justify-between gap-2 px-1 text-[12px] text-[#6F6A63] print:hidden">
             <button
               type="button"
               onClick={() => {
-                setTab('settings');
-                setOpenSettingsSection('legal');
+                setTab('menu');
+                setStopListReminderDismissed(true);
               }}
-              className="qala-btn-primary px-3.5 py-1.5 text-[12.5px] shrink-0"
+              className="text-left hover:text-[#141414] cursor-pointer truncate"
             >
-              Заполнить реквизиты
+              💡 Напоминание перед сменой: проверьте стоп-лист ({stopListCount} позиций)
+            </button>
+            <button
+              type="button"
+              onClick={() => setStopListReminderDismissed(true)}
+              className="text-[11px] text-[#9A948C] hover:text-[#141414] shrink-0 cursor-pointer"
+            >
+              Скрыть
             </button>
           </div>
         )}
 
-        {/* Shift Stop-List Check Reminder */}
-        {!stopListReminderDismissed && (
-          <div className="rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 print:hidden">
-            <span className="text-[12.5px] font-medium text-[#6F6A63]">
-              ⏰ Напоминание перед сменой: проверьте стоп-лист и наличие блюд, чтобы избежать отмен.
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setTab('menu');
-                  setStopListReminderDismissed(true);
-                }}
-                className="text-[12px] font-bold text-[#141414] underline cursor-pointer"
-              >
-                Проверить меню
-              </button>
-              <button
-                type="button"
-                onClick={() => setStopListReminderDismissed(true)}
-                className="text-[12px] text-[#6F6A63] cursor-pointer"
-              >
-                Скрыть
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Top Sales KPI Strip (Owner Only) */}
+        {/* 2x2 KPI Grid matching mockup (Owner Only) */}
         {staffRole === 'owner' && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 print:hidden">
-            <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-4">
-              <span className="text-[12px] text-[#FFFFFF]/70">Выручка (продажи)</span>
-              <p className="text-[22px] font-extrabold mt-1">{formatTenge(grossSales)}</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
+            {/* Dark Featured Revenue Card with Green Sparkline */}
+            <div className="rounded-[18px] bg-[#141414] text-[#FFFFFF] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] relative overflow-hidden">
+              <span className="text-[11.5px] text-[#FFFFFF]/70 font-medium">Выручка (продажи)</span>
+              <div className="flex items-end justify-between gap-2 mt-1.5">
+                <div>
+                  <p className="text-[20px] sm:text-[22px] font-extrabold leading-tight">{formatTenge(grossSales)}</p>
+                  <p className="text-[11px] font-semibold text-[#22C55E] mt-1">+12% за сегодня</p>
+                </div>
+                <svg viewBox="0 0 64 28" className="w-14 h-7 shrink-0 text-[#22C55E]" fill="none">
+                  <path
+                    d="M2 24 C12 24, 16 14, 24 16 C32 18, 36 8, 44 10 C50 12, 56 4, 62 3"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
             </div>
-            <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6F6A63]">Заказов выполнено / в работе</span>
-              <p className="text-[22px] font-extrabold text-[#141414] mt-1">
-                {completedOrders.length}{' '}
-                {cancelledCount > 0 && (
-                  <span className="text-[12px] font-semibold text-[#DC2626]">
-                    ({cancelledCount} отмен)
-                  </span>
-                )}
-              </p>
+
+            {/* Active Orders Card */}
+            <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+              <div className="flex items-center justify-between">
+                <span className="text-[11.5px] text-[#6F6A63] font-medium">Заказы</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E]" />
+              </div>
+              <div className="mt-1.5">
+                <p className="text-[19px] sm:text-[21px] font-extrabold text-[#141414] leading-tight">
+                  {inProgressCount} в работе
+                </p>
+                <p className="text-[11px] text-[#6F6A63] mt-1">
+                  {deliveredCount} выполнено • {incomingCount} новых
+                </p>
+              </div>
             </div>
-            <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6F6A63]">Средний чек</span>
-              <p className="text-[22px] font-extrabold text-[#141414] mt-1">{formatTenge(avgCheck)}</p>
+
+            {/* Average Check Card */}
+            <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+              <span className="text-[11.5px] text-[#6F6A63] font-medium">Средний чек</span>
+              <div className="mt-1.5">
+                <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] leading-tight">
+                  {formatTenge(avgCheck)}
+                </p>
+                <p className="text-[11px] text-[#6F6A63] mt-1">
+                  {cancelledCount > 0 ? `${cancelledCount} отмен` : 'на уровне вчера'}
+                </p>
+              </div>
             </div>
-            <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6F6A63]">Позиций в меню</span>
-              <p className="text-[22px] font-extrabold text-[#141414] mt-1">{storeDetail?.products?.length || 0}</p>
-            </div>
+
+            {/* Stop-List Card */}
+            <button
+              type="button"
+              onClick={() => setTab('menu')}
+              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414] transition-colors"
+            >
+              <span className="text-[11.5px] text-[#6F6A63] font-medium">В стоп-листе</span>
+              <div className="mt-1.5">
+                <p className="text-[19px] sm:text-[21px] font-extrabold text-[#141414] leading-tight">
+                  {stopListCount} позиций
+                </p>
+                <p className="text-[11px] font-semibold text-[#D97706] mt-1 inline-flex items-center gap-1">
+                  <AlertTriangle size={11} />
+                  <span>Проверить меню</span>
+                </p>
+              </div>
+            </button>
           </div>
         )}
 
-        {/* Section Switcher */}
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
+        {/* БЫСТРЫЕ ДЕЙСТВИЯ (2x2 Grid + Pill Strip) */}
+        <div className="space-y-2.5 print:hidden">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#6F6A63] px-0.5">
+            БЫСТРЫЕ ДЕЙСТВИЯ
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setTab('menu')}
+              className={`rounded-[16px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
+                tab === 'menu' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+              }`}
+            >
+              <UtensilsCrossed size={18} strokeWidth={1.7} className="shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-bold leading-tight truncate">Меню и стоп-лист</p>
+                <p className={`text-[11px] truncate ${tab === 'menu' ? 'text-white/70' : 'text-[#6F6A63]'}`}>
+                  {storeDetail?.products?.length || 0} позиций
+                </p>
+              </div>
+            </button>
+
+            {staffRole === 'owner' && (
+              <button
+                type="button"
+                onClick={() => setTab('crm')}
+                className={`rounded-[16px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
+                  tab === 'crm' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                }`}
+              >
+                <BarChart3 size={18} strokeWidth={1.7} className="shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-bold leading-tight truncate">Аналитика и CRM</p>
+                  <p className={`text-[11px] truncate ${tab === 'crm' ? 'text-white/70' : 'text-[#6F6A63]'}`}>Отчёты</p>
+                </div>
+              </button>
+            )}
+
+            {staffRole === 'owner' && (
+              <button
+                type="button"
+                onClick={() => setTab('payouts')}
+                className={`rounded-[16px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
+                  tab === 'payouts' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                }`}
+              >
+                <Wallet size={18} strokeWidth={1.7} className="shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-bold leading-tight truncate">Выплаты и баланс</p>
+                  <p className={`text-[11px] truncate ${tab === 'payouts' ? 'text-white/70' : 'text-[#6F6A63]'}`}>0% комиссия</p>
+                </div>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setTab('settings');
+                setOpenSettingsSection('happy_hours');
+              }}
+              className={`rounded-[16px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
+                tab === 'settings' && openSettingsSection === 'happy_hours'
+                  ? 'bg-[#141414] text-white border-[#141414]'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+              }`}
+            >
+              <Megaphone size={18} strokeWidth={1.7} className="shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-bold leading-tight truncate">Акции и маркетинг</p>
+                <p className="text-[11px] text-[#6F6A63] truncate">Привлечь гостей</p>
+              </div>
+            </button>
+          </div>
+
+          {/* Secondary Quick Pills */}
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => setTab('qr')}
+              className={`px-3 py-1.5 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                tab === 'qr' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+              }`}
+            >
+              <QrCode size={13} />
+              <span>QR-плакат</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('settings');
+                setOpenSettingsSection('schedule');
+              }}
+              className={`px-3 py-1.5 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                tab === 'settings' && openSettingsSection === 'schedule'
+                  ? 'bg-[#141414] text-white border-[#141414]'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+              }`}
+            >
+              <CalendarClock size={13} />
+              <span>График работы</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('settings');
+                setOpenSettingsSection('log');
+              }}
+              className={`px-3 py-1.5 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                tab === 'settings' && openSettingsSection === 'log'
+                  ? 'bg-[#141414] text-white border-[#141414]'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+              }`}
+            >
+              <History size={13} />
+              <span>Журнал событий</span>
+            </button>
+            {staffRole === 'owner' && (
+              <button
+                type="button"
+                onClick={() => setOfferModalOpen(true)}
+                className={`px-3 py-1.5 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                  legalOfferAcceptedAt
+                    ? 'bg-[#16A34A]/10 text-[#15803D] border-[#16A34A]/30'
+                    : 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/40'
+                }`}
+              >
+                <FileText size={13} />
+                <span>{legalOfferAcceptedAt ? 'Оферта подписана ✓' : 'Договор-оферта'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Desktop Section Switcher (visible on md+ alongside Quick Actions) */}
+        <div className="hidden md:flex flex-wrap items-center gap-2 print:hidden">
           <button
             type="button"
             onClick={() => setTab('orders')}
-            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'orders' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+            className={`qala-chip px-4 py-2 text-[13px] ${tab === 'orders' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
           >
-            <BellRing size={15} strokeWidth={1.5} />
+            <BellRing size={14} strokeWidth={1.5} />
             <span>Входящие заказы ({incomingCount} новых / {orders.length} всего)</span>
           </button>
           {staffRole === 'owner' && (
             <button
               type="button"
               onClick={() => setTab('crm')}
-              className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'crm' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+              className={`qala-chip px-4 py-2 text-[13px] ${tab === 'crm' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
             >
-              <BarChart3 size={15} strokeWidth={1.5} />
+              <BarChart3 size={14} strokeWidth={1.5} />
               <span>CRM и продажи</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setTab('menu')}
-            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'menu' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+            className={`qala-chip px-4 py-2 text-[13px] ${tab === 'menu' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
           >
-            <UtensilsCrossed size={15} strokeWidth={1.5} />
+            <UtensilsCrossed size={14} strokeWidth={1.5} />
             <span>Стоп-лист и меню ({storeDetail?.products?.length || 0})</span>
           </button>
           {staffRole === 'owner' && (
             <button
               type="button"
               onClick={() => setTab('payouts')}
-              className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'payouts' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+              className={`qala-chip px-4 py-2 text-[13px] ${tab === 'payouts' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
             >
-              <Wallet size={15} strokeWidth={1.5} />
+              <Wallet size={14} strokeWidth={1.5} />
               <span>Выплаты (0%)</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setTab('qr')}
-            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'qr' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+            className={`qala-chip px-4 py-2 text-[13px] ${tab === 'qr' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
           >
-            <QrCode size={15} strokeWidth={1.5} />
+            <QrCode size={14} strokeWidth={1.5} />
             <span>QR-плакат</span>
           </button>
           <button
             type="button"
             onClick={() => setTab('settings')}
-            className={`qala-chip px-4 py-2.5 text-[13.5px] ${tab === 'settings' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
+            className={`qala-chip px-4 py-2 text-[13px] ${tab === 'settings' ? 'qala-chip-active' : '!bg-[#FFFFFF]'}`}
           >
-            <CalendarClock size={15} strokeWidth={1.5} />
-            <span>График, Сторис и Журнал</span>
+            <CalendarClock size={14} strokeWidth={1.5} />
+            <span>Настройки и реквизиты</span>
           </button>
         </div>
 
@@ -1136,13 +1392,66 @@ function PartnerCabinetPageInner() {
 
         {/* TAB 1: INCOMING ORDERS */}
         {tab === 'orders' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {orders.length === 0 ? (
-              <div className="col-span-full qala-card p-10 text-center text-[#6F6A63]">
-                Пока нет заказов для выбранного заведения. Оформите заказ на витрине, и он мгновенно появится здесь со звуковым сигналом!
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6F6A63]">
+                  АКТИВНЫЕ ЗАКАЗЫ ({inProgressCount})
+                </p>
+                <h2 className="text-[17px] font-extrabold text-[#141414]">Заказы сегодня</h2>
               </div>
-            ) : (
-              orders.map((ord) => {
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+                <button
+                  type="button"
+                  onClick={() => setOrdersFilterTab('all')}
+                  className={`px-3 py-1 rounded-full text-[12px] font-bold cursor-pointer transition-colors ${
+                    ordersFilterTab === 'all' ? 'bg-[#141414] text-white' : 'text-[#6F6A63]'
+                  }`}
+                >
+                  Все ({orders.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrdersFilterTab('active')}
+                  className={`px-3 py-1 rounded-full text-[12px] font-bold cursor-pointer transition-colors ${
+                    ordersFilterTab === 'active' ? 'bg-[#141414] text-white' : 'text-[#6F6A63]'
+                  }`}
+                >
+                  В работе ({inProgressCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrdersFilterTab('done')}
+                  className={`px-3 py-1 rounded-full text-[12px] font-bold cursor-pointer transition-colors ${
+                    ordersFilterTab === 'done' ? 'bg-[#141414] text-white' : 'text-[#6F6A63]'
+                  }`}
+                >
+                  Доставлено ({deliveredCount})
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {(() => {
+                const visibleOrders = orders.filter((o) => {
+                  if (ordersFilterTab === 'active') {
+                    return ['created', 'confirmed', 'preparing', 'on_the_way'].includes(o.status);
+                  }
+                  if (ordersFilterTab === 'done') {
+                    return o.status === 'delivered';
+                  }
+                  return true;
+                });
+                if (visibleOrders.length === 0) {
+                  return (
+                    <div className="col-span-full qala-card p-10 text-center text-[#6F6A63]">
+                      {orders.length === 0
+                        ? 'Пока нет заказов для выбранного заведения. Оформите заказ на витрине, и он мгновенно появится здесь со звуковым сигналом!'
+                        : 'В выбранном фильтре пока нет заказов.'}
+                    </div>
+                  );
+                }
+                return visibleOrders.map((ord) => {
                 const chosenPrep = orderPrepMins[ord.id] || 15;
                 const photoUrl = orderPhotos[ord.id];
                 return (
@@ -1291,8 +1600,9 @@ function PartnerCabinetPageInner() {
                     )}
                   </div>
                 );
-              })
-            )}
+              });
+              })()}
+            </div>
           </div>
         )}
 
@@ -2677,6 +2987,181 @@ function PartnerCabinetPageInner() {
           </div>
         </div>
       )}
+
+      {/* Partner Offer Agreement Modal (1-Click Electronic Acceptance under KZ Law) */}
+      {offerModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 print:hidden">
+          <div className="bg-[#FFFFFF] w-full sm:max-w-2xl rounded-t-[24px] sm:rounded-[24px] border border-[#E5DFD7] shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E5DFD7] flex items-center justify-between gap-3 bg-[#FAF8F5]">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck size={16} className="text-[#16A34A] shrink-0" />
+                  <h3 className="text-[15.5px] font-extrabold text-[#141414] truncate">
+                    Договор-оферта партнёра QALA
+                  </h3>
+                </div>
+                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                  Редакция {PARTNER_OFFER_VERSION} • Республика Казахстан
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  href="/partner-offer"
+                  target="_blank"
+                  className="px-2.5 py-1.5 rounded-xl bg-white border border-[#E5DFD7] text-[11.5px] font-bold text-[#141414] inline-flex items-center gap-1"
+                >
+                  <Printer size={12} />
+                  <span>PDF / Печать</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setOfferModalOpen(false)}
+                  className="w-8 h-8 rounded-full bg-white border border-[#E5DFD7] flex items-center justify-center cursor-pointer"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-5 overflow-y-auto space-y-4 text-[12.5px] leading-relaxed text-[#4A453F]">
+              {legalOfferAcceptedAt ? (
+                <div className="rounded-2xl bg-[#16A34A]/10 border border-[#16A34A]/30 px-4 py-3 flex items-center justify-between gap-2 text-[#15803D]">
+                  <span className="font-bold">
+                    ✓ Оферта подписана ({legalOfferVersion || PARTNER_OFFER_VERSION})
+                  </span>
+                  <span className="text-[11.5px]">
+                    {new Date(legalOfferAcceptedAt).toLocaleString('ru-RU')}
+                  </span>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-[#FEF3C7] border border-[#F59E0B]/40 px-4 py-3 text-[#92400E] text-[12px] font-medium">
+                  После нажатия «Принимаю условия оферты» договор фиксируется электронно с вашим ИИН/БИН (ст. 389, 396 ГК РК и Закон РК об ЭЦП).
+                </div>
+              )}
+
+              {buildPartnerOfferSections({
+                entityName: legalEntityName,
+                iinBin: legalIinBin,
+                ownerName: legalOwnerName,
+                ownerPhone: legalOwnerPhone,
+                legalAddress: legalAddress,
+              }).map((sec) => (
+                <div key={sec.title} className="border-t border-[#F0EAE2] pt-3 first:border-t-0 first:pt-0">
+                  <h4 className="text-[13px] font-extrabold text-[#141414] mb-1.5">{sec.title}</h4>
+                  <div className="space-y-1.5">
+                    {sec.paragraphs.map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-[#E5DFD7] bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-2">
+              {(!legalIinBin.trim() || !legalOwnerName.trim()) && !legalOfferAcceptedAt ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOfferModalOpen(false);
+                    setTab('settings');
+                    setOpenSettingsSection('legal');
+                  }}
+                  className="qala-btn-secondary w-full py-2.5 text-[13px] font-bold"
+                >
+                  Сначала заполните ИИН/БИН и ФИО владельца →
+                </button>
+              ) : legalOfferAcceptedAt ? (
+                <button
+                  type="button"
+                  onClick={() => setOfferModalOpen(false)}
+                  className="qala-btn-primary w-full py-2.5 text-[13.5px]"
+                >
+                  Закрыть
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={offerAccepting}
+                  onClick={acceptPartnerOffer}
+                  className="qala-btn-primary w-full py-3 text-[13.5px] disabled:opacity-60"
+                >
+                  {offerAccepting ? 'Подписание...' : 'Принимаю условия оферты (подписать в 1 клик)'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Bottom Tab Bar (matches QALA Partner mockup) */}
+      <nav className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-2 pb-[env(safe-area-inset-bottom)] print:hidden">
+        <div className="grid grid-cols-5 h-15">
+          <button
+            type="button"
+            onClick={() => {
+              setTab('orders');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <Home size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
+            <span>Главная</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('orders')}
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <div className="relative">
+              <BellRing size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
+              {incomingCount > 0 && (
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[9.5px] font-extrabold flex items-center justify-center">
+                  {incomingCount}
+                </span>
+              )}
+            </div>
+            <span>Заказы</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('menu')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'menu' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <UtensilsCrossed size={19} strokeWidth={tab === 'menu' ? 2.2 : 1.7} />
+            <span>Меню</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab(staffRole === 'owner' ? 'payouts' : 'qr')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'payouts' || tab === 'qr' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <Wallet size={19} strokeWidth={tab === 'payouts' || tab === 'qr' ? 2.2 : 1.7} />
+            <span>{staffRole === 'owner' ? 'Финансы' : 'QR'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('settings')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'settings' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <User size={19} strokeWidth={tab === 'settings' ? 2.2 : 1.7} />
+            <span>Профиль</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

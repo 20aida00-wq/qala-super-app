@@ -3,24 +3,33 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   ArrowLeft,
+  Bell,
   BellRing,
   Bike,
   Check,
   ChevronDown,
   Download,
+  FileText,
   Globe2,
+  Home,
+  LayoutGrid,
+  MapPin,
   Megaphone,
   MessageCircle,
   MessageSquare,
+  MoreVertical,
   Package,
   Plus,
+  Search,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
+  Star,
   Store as StoreIcon,
   Tag,
   Users,
-  Volume2,
   VolumeX,
   X,
   Zap,
@@ -135,12 +144,15 @@ function playAdminAlert() {
 
 function SuperAdminPageInner() {
   const [data, setData] = useState<AdminDashboardData | null>(null);
-  const [tab, setTab] = useState<'orders' | 'stores' | 'leads' | 'cities' | 'marketing' | 'whatsapp'>('orders');
+  const [tab, setTab] = useState<'orders' | 'stores' | 'leads' | 'cities' | 'marketing' | 'whatsapp'>('stores');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const prevLeadCountRef = useRef<number | null>(null);
 
-  // Orders filter
+  // Orders & Stores filters
   const [orderFilter, setOrderFilter] = useState<string>('all');
+  const [storeSearch, setStoreSearch] = useState('');
+  const [storeSort, setStoreSort] = useState<'rating' | 'orders' | 'open'>('rating');
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
   // Leads filter
   const [leadFilter, setLeadFilter] = useState<'all' | 'partner' | 'courier' | 'story_promo' | 'partner_support'>('all');
@@ -424,22 +436,21 @@ function SuperAdminPageInner() {
   }, [data?.orders]);
 
   return (
-    <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden">
-      {/* Mobile-friendly QALA Header */}
+    <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden pb-24 md:pb-8">
+      {/* Super Admin HQ Header (matches QALA Супер-Админ HQ mockup) */}
       <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
-        <div className="qala-container py-2.5 sm:py-0 sm:h-[68px] flex flex-wrap items-center justify-between gap-2.5">
-          <QalaLogo size="sm" subtitle="Супер-админка HQ" />
-          <div className="flex items-center gap-2">
+        <div className="qala-container h-[60px] flex items-center justify-between gap-2">
+          <QalaLogo size="sm" subtitle="СУПЕР-АДМИН HQ" />
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => {
-                setReportCopied(false);
-                setReportModalOpen(true);
-              }}
-              className="qala-btn-secondary px-2.5 sm:px-3 py-1.5 sm:py-2 text-[12px] font-semibold"
+              onClick={() => setTab('cities')}
+              className="px-2.5 sm:px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 cursor-pointer hover:bg-[#F3EFEA]"
             >
-              Сводка 22:00
+              <span>г. Абай</span>
+              <ChevronDown size={13} className="text-[#6F6A63]" />
             </button>
+
             <button
               type="button"
               onClick={() => {
@@ -447,47 +458,55 @@ function SuperAdminPageInner() {
                 setSoundEnabled(next);
                 if (next) playAdminAlert();
               }}
-              className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer ${
+              className={`relative w-9 h-9 rounded-full inline-flex items-center justify-center border cursor-pointer ${
                 soundEnabled
-                  ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                  ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
                   : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
               }`}
+              title={soundEnabled ? 'Звук уведомлений включён' : 'Звук уведомлений выключен'}
             >
-              {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-              <span className="hidden sm:inline">{soundEnabled ? 'Звук вкл' : 'Без звука'}</span>
+              {soundEnabled ? <Bell size={15} strokeWidth={1.8} /> : <VolumeX size={15} strokeWidth={1.8} />}
+              {((data?.leads.length || 0) + (data?.pendingProducts?.length || 0)) > 0 && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#DC2626]" />
+              )}
             </button>
-            <Link href="/ru" className="qala-btn-primary px-3 py-1.5 sm:py-2 text-[12px] sm:text-[12.5px]">
-              <ArrowLeft size={14} strokeWidth={1.5} />
+
+            <Link
+              href="/ru"
+              className="px-3 py-1.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold inline-flex items-center gap-1 whitespace-nowrap"
+            >
+              <ArrowLeft size={13} strokeWidth={1.8} />
               <span>На витрину</span>
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="qala-container py-5 space-y-5">
-        {/* Global Launch Tariff Switch + Free Delivery Budget Tracker */}
+      <div className="qala-container py-4 sm:py-5 space-y-4">
+        {/* Global Launch Tariff Dark Banner (matches mockup) */}
         {abayCity && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
-            <div className="lg:col-span-2 rounded-[18px] bg-[#141414] text-[#FFFFFF] p-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-[12px] bg-[#FFFFFF]/15 flex items-center justify-center shrink-0">
-                  <Zap size={18} className="text-[#F59E0B]" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[14.5px] font-extrabold">
-                    Тариф запуска г. Абай: {isLaunchZeroActive ? '0 ₸ доставка и 0% комиссии' : 'Стандартный тариф'}
-                  </p>
-                  <p className="text-[12px] text-[#FFFFFF]/70">
-                    {isLaunchZeroActive
-                      ? 'Все клиенты заказывают бесплатно, партнёры платят 0% комиссии'
-                      : `Доставка ${formatTenge(abayCity.baseDeliveryFee)} • Комиссия ${abayCity.commissionPct}%`}
-                  </p>
-                </div>
+          <div className="rounded-[20px] bg-[#141414] text-[#FFFFFF] p-4 space-y-3">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-[12px] bg-[#F59E0B]/15 border border-[#F59E0B]/30 flex items-center justify-center shrink-0">
+                <Zap size={18} className="text-[#F59E0B]" />
               </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[14.5px] sm:text-[15px] font-extrabold leading-snug">
+                  Тариф запуска г. Абай: {isLaunchZeroActive ? '0 ₸ доставка • 0% комиссии' : 'Стандартный тариф'}
+                </p>
+                <p className="text-[12px] text-[#FFFFFF]/70 mt-0.5">
+                  {isLaunchZeroActive
+                    ? 'Все клиенты заказывают бесплатно, партнёры платят 0%'
+                    : `Доставка ${formatTenge(abayCity.baseDeliveryFee)} • Комиссия ${abayCity.commissionPct}%`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={toggleLaunchZeroTariff}
-                className={`px-4 py-2 rounded-full text-[12.5px] font-bold cursor-pointer transition-colors ${
+                className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold cursor-pointer transition-colors ${
                   isLaunchZeroActive
                     ? 'bg-[#16A34A] text-[#FFFFFF]'
                     : 'bg-[#FFFFFF] text-[#141414]'
@@ -495,75 +514,154 @@ function SuperAdminPageInner() {
               >
                 {isLaunchZeroActive ? '● Режим 0 ₸ активен' : 'Включить 0 ₸ / 0%'}
               </button>
-            </div>
 
-            <div className="qala-card p-4 space-y-2">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-bold text-[#141414]">Бюджет доставки 0 ₸</span>
-                <span className="font-semibold text-[#6F6A63]">{freeDeliveryStats.count} зак.</span>
-              </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-[17px] font-extrabold text-[#141414]">
-                  {formatTenge(freeDeliveryStats.spent)}
-                </span>
-                <div className="flex items-center gap-1 text-[11.5px] text-[#6F6A63]">
-                  <span>Лимит:</span>
-                  <input
-                    type="number"
-                    value={freeDeliveryBudgetLimit}
-                    onChange={(e) => setFreeDeliveryBudgetLimit(Number(e.target.value) || 0)}
-                    className="w-20 px-1.5 py-0.5 rounded bg-[#FAF8F5] border border-[#E5DFD7] text-[#141414] font-bold text-right"
-                  />
-                </div>
-              </div>
-              <div className="h-2 w-full rounded-full bg-[#F3EFEA] overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${freeDeliveryStats.pct >= 80 ? 'bg-[#DC2626]' : 'bg-[#141414]'}`}
-                  style={{ width: `${freeDeliveryStats.pct}%` }}
-                />
+              <div className="flex items-center gap-2 text-[11.5px] text-[#FFFFFF]/75">
+                <span>Бюджет 0 ₸:</span>
+                <strong className="text-white">{formatTenge(freeDeliveryStats.spent)}</strong>
+                <span>/ {formatTenge(freeDeliveryBudgetLimit)}</span>
               </div>
             </div>
           </div>
         )}
 
-        {/* Top Executive KPI Cards */}
+        {/* 2x2 KPI Grid matching Super Admin HQ mockup */}
         {data && (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <div className="rounded-[16px] border border-[#141414] p-4 bg-[#141414] text-[#FFFFFF]">
-              <span className="text-[12px] text-[#FFFFFF]/70">Оборот (GMV)</span>
-              <p className="text-[20px] sm:text-[22px] font-extrabold mt-1">{formatTenge(data.metrics.gmv)}</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {/* Оборот (GMV) with green sparkline */}
+            <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+              <span className="text-[11.5px] text-[#6F6A63] font-medium">Оборот (GMV)</span>
+              <div className="flex items-end justify-between gap-2 mt-1.5">
+                <div>
+                  <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] leading-tight">
+                    {formatTenge(data.metrics.gmv)}
+                  </p>
+                  <p className="text-[11px] font-semibold text-[#16A34A] mt-1">+14% сегодня</p>
+                </div>
+                <svg viewBox="0 0 64 28" className="w-14 h-7 shrink-0 text-[#16A34A]" fill="none">
+                  <path
+                    d="M2 24 C12 24, 16 15, 24 17 C32 19, 36 8, 44 11 C50 13, 56 4, 62 3"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
             </div>
-            <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6F6A63]">Заказы (Live)</span>
-              <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] mt-1">
-                {data.metrics.totalOrders}{' '}
-                <span className="text-[12.5px] font-semibold text-[#16A34A]">
-                  ({data.metrics.activeOrders} акт.)
+
+            {/* Заказы (Live) */}
+            <button
+              type="button"
+              onClick={() => setTab('orders')}
+              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414] transition-colors"
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[11.5px] text-[#6F6A63] font-medium">Заказы (Live)</span>
+                <span className="text-[11px] font-bold text-[#16A34A]">● Live</span>
+              </div>
+              <div className="mt-1.5">
+                <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] leading-tight">
+                  {data.metrics.totalOrders}
+                </p>
+                <p className="text-[11px] text-[#6F6A63] mt-1">{data.metrics.activeOrders} активных</p>
+              </div>
+            </button>
+
+            {/* Заведения в сети */}
+            <button
+              type="button"
+              onClick={() => setTab('stores')}
+              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414] transition-colors"
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[11.5px] text-[#6F6A63] font-medium truncate">Заведения в сети</span>
+                <span className="text-[11px] font-bold text-[#16A34A] shrink-0">● Активно</span>
+              </div>
+              <div className="mt-1.5">
+                <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] leading-tight">
+                  {data.stores.filter((s) => s.isOpen).length} / {data.metrics.storesCount}
+                </p>
+                <p className="text-[11px] text-[#6F6A63] mt-1">
+                  На модерации: {data.pendingProducts?.length || 0} блюд
+                </p>
+              </div>
+            </button>
+
+            {/* Заявки и тикеты (soft red-tinted card) */}
+            <button
+              type="button"
+              onClick={() => setTab('leads')}
+              className="rounded-[18px] bg-[#FEF2F2] border border-[#FECACA] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#DC2626] transition-colors"
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[11.5px] text-[#6F6A63] font-medium truncate">Заявки и тикеты</span>
+                <span className="text-[11px] font-bold text-[#DC2626] inline-flex items-center gap-0.5 shrink-0">
+                  <AlertTriangle size={11} />
+                  <span>Срочно</span>
                 </span>
-              </p>
-            </div>
-            <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6F6A63]">Заведения в сети</span>
-              <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] mt-1">{data.metrics.storesCount}</p>
-            </div>
-            <div className="qala-card p-4">
-              <span className="text-[12px] text-[#6F6A63]">QALA Plus</span>
-              <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] mt-1">
-                {data.metrics.qalaPlusSubscribers} / {data.metrics.usersCount}
-              </p>
-            </div>
-            <div className="qala-card p-4 col-span-2 lg:col-span-1">
-              <span className="text-[12px] text-[#6F6A63]">Заявки / Тикеты</span>
-              <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] mt-1">{data.leads.length}</p>
-            </div>
+              </div>
+              <div className="mt-1.5">
+                <p className="text-[20px] sm:text-[22px] font-extrabold text-[#DC2626] leading-tight">
+                  {data.leads.length}
+                </p>
+                <p className="text-[11px] text-[#991B1B]/75 mt-1">Нажмите для разбора</p>
+              </div>
+            </button>
           </div>
         )}
 
-        {/* Section Tabs */}
-        <div className="flex flex-wrap gap-2">
+        {/* Quick Pills Row (matches mockup) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTab('leads')}
+            className={`px-3 py-2 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+              tab === 'leads' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+            }`}
+          >
+            <Users size={13} />
+            <span>Заявки и клиенты ({data?.leads.length || 0})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('cities')}
+            className={`px-3 py-2 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+              tab === 'cities' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+            }`}
+          >
+            <MapPin size={13} />
+            <span>Тарифы и города</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('whatsapp')}
+            className={`px-3 py-2 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+              tab === 'whatsapp' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+            }`}
+          >
+            <MessageSquare size={13} />
+            <span>WhatsApp / SMS</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setReportCopied(false);
+              setReportModalOpen(true);
+            }}
+            className="hidden sm:inline-flex px-3 py-2 rounded-xl border bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] text-[12px] font-semibold items-center gap-1.5 cursor-pointer"
+          >
+            <FileText size={13} />
+            <span>Сводка 22:00</span>
+          </button>
+        </div>
+
+        {/* Desktop Section Tabs */}
+        <div className="hidden md:flex flex-wrap gap-2">
           {[
-            { id: 'orders', label: `Заказы онлайн (${data?.orders.length || 0})`, icon: Package },
             { id: 'stores', label: `Заведения (${data?.stores.length || 0})`, icon: StoreIcon },
+            { id: 'orders', label: `Заказы онлайн (${data?.orders.length || 0})`, icon: Package },
             { id: 'leads', label: `Заявки, Сторис и Клиенты (${data?.leads.length || 0})`, icon: Users },
             { id: 'cities', label: 'Города и тарифы', icon: Globe2 },
             { id: 'marketing', label: 'Баннеры и промокоды', icon: Tag },
@@ -742,37 +840,40 @@ function SuperAdminPageInner() {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[13px] text-[#6F6A63]">
-                Нажмите на любое заведение, чтобы увидеть ИИН/БИН, ИП/ТОО и контакты владельца. Открывают/закрывают точки сами партнёры.
-              </p>
+            {/* Search + Filter + Add Store (+) Bar (matches mockup) */}
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6F6A63]" />
+                <input
+                  type="text"
+                  value={storeSearch}
+                  onChange={(e) => setStoreSearch(e.target.value)}
+                  placeholder="Поиск заведения или заказа..."
+                  className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[13px] text-[#141414] placeholder:text-[#9A948C] focus:outline-none focus:border-[#141414]"
+                />
+              </div>
               <button
                 type="button"
                 onClick={exportPartnersRegistryCsv}
-                className="qala-btn-secondary px-3.5 py-2 text-[12.5px]"
+                title="Экспорт реестра ИП/ТОО (CSV)"
+                className="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:bg-[#F3EFEA] cursor-pointer shrink-0"
               >
-                <Download size={14} />
-                <span>Реестр ИП/ТОО (CSV)</span>
+                <SlidersHorizontal size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setAddStoreOpen((v) => !v)}
+                title="Добавить новое заведение"
+                className="w-10 h-10 rounded-xl bg-[#141414] text-[#FFFFFF] flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <Plus size={18} />
               </button>
             </div>
 
             {/* Collapsible Add New Store */}
-            <div className="qala-card overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setAddStoreOpen((v) => !v)}
-                className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
-              >
-                <span className="text-[15px] font-bold text-[#141414] inline-flex items-center gap-2">
-                  <Plus size={17} /> Добавить новое заведение в г. Абай
-                </span>
-                <ChevronDown
-                  size={18}
-                  className={`text-[#6F6A63] transition-transform ${addStoreOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {addStoreOpen && (
-                <form onSubmit={handleAddStore} className="px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-4 gap-3 border-t border-[#E5DFD7]">
+            {addStoreOpen && (
+              <div className="qala-card overflow-hidden">
+                <form onSubmit={handleAddStore} className="p-4 grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <input
                     required
                     type="text"
@@ -803,60 +904,119 @@ function SuperAdminPageInner() {
                     Создать точку
                   </button>
                 </form>
-              )}
-            </div>
+              </div>
+            )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {data.stores.map((st) => {
-                const hasLegal = Boolean(st.legalInfo?.iinBin && st.legalInfo?.ownerPhone);
-                const isTrusted = st.rating >= 4.7;
-                return (
-                  <button
-                    key={st.slug}
-                    type="button"
-                    onClick={() => setSelectedStore(st)}
-                    className="qala-card p-4 flex flex-col gap-2.5 text-left hover:border-[#141414] transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between gap-3 w-full">
-                      <div className="flex items-center gap-3 min-w-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={st.image} alt={st.nameRu} className="w-12 h-12 rounded-[11px] object-cover shrink-0" />
-                        <div className="min-w-0">
-                          <p className="text-[14.5px] font-bold text-[#141414] truncate">{st.nameRu}</p>
-                          <p className="text-[12px] text-[#6F6A63] truncate">
-                            {st.categorySlug} • ★ {st.rating} • {st.etaMin}–{st.etaMax} мин
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={`px-3 py-1 rounded-full text-[11.5px] font-bold shrink-0 ${
-                          st.isOpen
-                            ? 'bg-[#16A34A]/15 text-[#16A34A]'
-                            : 'bg-[#DC2626]/15 text-[#DC2626]'
-                        }`}
-                      >
-                        {st.isOpen ? '● Открыто' : '● Закрыто'}
-                      </span>
-                    </div>
+            {/* Section Header: Заведения в сети (N) + Sort */}
+            {(() => {
+              const q = storeSearch.trim().toLowerCase();
+              const orderCountByStore = new Map<string, number>();
+              for (const o of data.orders) {
+                orderCountByStore.set(o.storeSlug, (orderCountByStore.get(o.storeSlug) || 0) + 1);
+              }
+              const list = data.stores
+                .filter((st) => !q || st.nameRu.toLowerCase().includes(q) || st.cuisineRu.toLowerCase().includes(q))
+                .sort((a, b) => {
+                  if (storeSort === 'open') return Number(b.isOpen) - Number(a.isOpen);
+                  if (storeSort === 'orders') {
+                    return (orderCountByStore.get(b.slug) || 0) - (orderCountByStore.get(a.slug) || 0);
+                  }
+                  return b.rating - a.rating;
+                });
 
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span
-                        className={`px-2 py-0.5 rounded-full font-bold ${
-                          hasLegal ? 'bg-[#16A34A]/12 text-[#16A34A]' : 'bg-[#F59E0B]/15 text-[#B45309]'
-                        }`}
-                      >
-                        {hasLegal ? '✓ БИН/ИИН заполнен' : '⚠ Нет реквизитов'}
-                      </span>
-                      {isTrusted && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] font-bold">
-                          ★ Надёжный партнёр (авто-Сторис)
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-[15.5px] font-extrabold text-[#141414]">
+                      Заведения в сети ({list.length})
+                    </h2>
+                    <select
+                      value={storeSort}
+                      onChange={(e) => setStoreSort(e.target.value as typeof storeSort)}
+                      className="text-[12px] font-semibold text-[#6F6A63] bg-transparent cursor-pointer focus:outline-none"
+                    >
+                      <option value="rating">По рейтингу</option>
+                      <option value="orders">По заказам</option>
+                      <option value="open">Сначала открытые</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {list.map((st) => {
+                      const hasLegal = Boolean(st.legalInfo?.iinBin && st.legalInfo?.ownerPhone);
+                      const hasOffer = Boolean(st.legalInfo?.offerAcceptedAt);
+                      const stOrders = orderCountByStore.get(st.slug) || 0;
+                      const catLabel =
+                        st.cuisineRu?.split('•')[0]?.trim() ||
+                        (st.categorySlug === 'restaurants'
+                          ? 'Ресторан'
+                          : st.categorySlug === 'flowers'
+                          ? 'Цветы'
+                          : st.categorySlug === 'groceries'
+                          ? 'Продукты'
+                          : st.categorySlug === 'pharmacy'
+                          ? 'Аптека'
+                          : 'Кофе');
+                      return (
+                        <button
+                          key={st.slug}
+                          type="button"
+                          onClick={() => setSelectedStore(st)}
+                          className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3 flex items-center justify-between gap-3 text-left hover:border-[#141414] transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={st.image}
+                              alt={st.nameRu}
+                              className="w-12 h-12 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
+                            />
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <p className="text-[14.5px] font-bold text-[#141414] truncate">{st.nameRu}</p>
+                                {hasOffer && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#16A34A]/12 text-[#15803D] text-[10px] font-bold shrink-0">
+                                    Оферта ✓
+                                  </span>
+                                )}
+                                {!hasLegal && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#F59E0B]/15 text-[#B45309] text-[10px] font-bold shrink-0">
+                                    Нет БИН
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#6F6A63]">
+                                <span className="px-2 py-0.5 rounded-md bg-[#F3EFEA] text-[#141414] font-semibold">
+                                  {catLabel}
+                                </span>
+                                <span className="inline-flex items-center gap-0.5 font-bold text-[#141414]">
+                                  {st.rating}
+                                  <Star size={11} className="fill-[#F59E0B] text-[#F59E0B]" />
+                                </span>
+                                <span
+                                  className={`px-2 py-0.5 rounded-full font-bold ${
+                                    st.isOpen
+                                      ? 'bg-[#16A34A]/15 text-[#15803D]'
+                                      : 'bg-[#DC2626]/12 text-[#DC2626]'
+                                  }`}
+                                >
+                                  {st.isOpen ? '● Открыто' : '● Закрыто'}
+                                </span>
+                                <span className="truncate">
+                                  {stOrders > 0 ? `${stOrders} зак. • ` : ''}
+                                  {st.etaMin}–{st.etaMax} мин
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          <MoreVertical size={16} className="text-[#9A948C] shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1291,6 +1451,16 @@ function SuperAdminPageInner() {
                     {selectedStore.legalInfo?.legalAddress || selectedStore.addressRu}
                   </span>
                 </div>
+                <div className="flex justify-between gap-2 pt-1 border-t border-[#E5DFD7]">
+                  <span className="text-[#6F6A63]">Оферта QALA:</span>
+                  {selectedStore.legalInfo?.offerAcceptedAt ? (
+                    <span className="font-bold text-[#15803D] text-right">
+                      ✓ Подписана ({new Date(selectedStore.legalInfo.offerAcceptedAt).toLocaleDateString('ru-RU')})
+                    </span>
+                  ) : (
+                    <span className="font-bold text-[#B45309]">⚠ Не подписана</span>
+                  )}
+                </div>
               </div>
 
               {selectedStore.legalInfo?.ownerPhone && (
@@ -1340,6 +1510,164 @@ function SuperAdminPageInner() {
           </div>
         </div>
       )}
+
+      {/* MODAL 3: Mobile "Ещё" Sheet (Budget 0₸, Summary 22:00, CSV Export, Cities, WhatsApp) */}
+      {moreMenuOpen && (
+        <div className="fixed inset-0 z-50 bg-[#141414]/50 backdrop-blur-xs flex items-end justify-center md:hidden">
+          <div className="w-full rounded-t-[24px] bg-[#FFFFFF] border-t border-[#E5DFD7] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[16px] font-extrabold text-[#141414]">Управление HQ</h3>
+              <button
+                type="button"
+                onClick={() => setMoreMenuOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#FAF8F5] flex items-center justify-center cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-bold text-[#141414]">Бюджет доставки 0 ₸</span>
+                <span className="text-[#6F6A63]">{freeDeliveryStats.count} зак.</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[16px] font-extrabold text-[#141414]">
+                  {formatTenge(freeDeliveryStats.spent)}
+                </span>
+                <input
+                  type="number"
+                  value={freeDeliveryBudgetLimit}
+                  onChange={(e) => setFreeDeliveryBudgetLimit(Number(e.target.value) || 0)}
+                  className="w-24 px-2 py-1 rounded-lg bg-white border border-[#E5DFD7] text-[12px] font-bold text-right"
+                />
+              </div>
+              <div className="h-2 rounded-full bg-[#E5DFD7] overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${freeDeliveryStats.pct >= 80 ? 'bg-[#DC2626]' : 'bg-[#141414]'}`}
+                  style={{ width: `${freeDeliveryStats.pct}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setReportCopied(false);
+                  setReportModalOpen(true);
+                }}
+                className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
+              >
+                Сводка 22:00
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  exportPartnersRegistryCsv();
+                }}
+                className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
+              >
+                Реестр ИП/ТОО (CSV)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setTab('cities');
+                }}
+                className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
+              >
+                Тарифы и города
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMoreMenuOpen(false);
+                  setTab('whatsapp');
+                }}
+                className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
+              >
+                WhatsApp / SMS
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Bottom Tab Bar (matches QALA Супер-Админ HQ mockup) */}
+      <nav className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-2 pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-5 h-15">
+          <button
+            type="button"
+            onClick={() => {
+              setTab('stores');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'stores' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <Home size={19} strokeWidth={tab === 'stores' ? 2.2 : 1.7} />
+            <span>Главная</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('orders')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <Package size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
+            <span>Заказы</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('stores')}
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'stores' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <div className="relative">
+              <StoreIcon size={19} strokeWidth={tab === 'stores' ? 2.2 : 1.7} />
+              {(data?.pendingProducts?.length || 0) > 0 && (
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#F59E0B] text-[#141414] text-[9.5px] font-extrabold flex items-center justify-center">
+                  {data?.pendingProducts?.length}
+                </span>
+              )}
+            </div>
+            <span>Заведения</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('marketing')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              tab === 'marketing' ? 'text-[#141414]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <Tag size={19} strokeWidth={tab === 'marketing' ? 2.2 : 1.7} />
+            <span>Маркетинг</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMoreMenuOpen(true)}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+              moreMenuOpen || tab === 'cities' || tab === 'whatsapp' || tab === 'leads'
+                ? 'text-[#141414]'
+                : 'text-[#6F6A63]'
+            }`}
+          >
+            <LayoutGrid size={19} strokeWidth={1.7} />
+            <span>Ещё</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }
