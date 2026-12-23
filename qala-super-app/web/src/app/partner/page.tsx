@@ -1740,7 +1740,7 @@ function PartnerCabinetPageInner() {
                 className={`qala-card p-4 border ${
                   crmRatedOrders.length === 0
                     ? '!bg-[#FFFFFF] !border-[#E5DFD7]'
-                    : crmAvgRating >= 4.5
+                    : Number(crmAvgRating || 0) >= 4.5
                     ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
                     : '!bg-[#FEF2F2] !border-[#FECACA]'
                 }`}
@@ -1750,7 +1750,7 @@ function PartnerCabinetPageInner() {
                   className={`text-[20px] font-extrabold mt-1 flex items-center gap-1 ${
                     crmRatedOrders.length === 0
                       ? 'text-[#141414]'
-                      : crmAvgRating >= 4.5
+                      : Number(crmAvgRating || 0) >= 4.5
                       ? 'text-[#15803D]'
                       : 'text-[#DC2626]'
                   }`}
@@ -1760,7 +1760,7 @@ function PartnerCabinetPageInner() {
                     className={
                       crmRatedOrders.length === 0
                         ? 'fill-[#141414] text-[#141414]'
-                        : crmAvgRating >= 4.5
+                        : Number(crmAvgRating || 0) >= 4.5
                         ? 'fill-[#16A34A] text-[#16A34A]'
                         : 'fill-[#DC2626] text-[#DC2626]'
                     }
