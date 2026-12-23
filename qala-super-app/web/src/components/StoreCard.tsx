@@ -80,9 +80,9 @@ export function StoreCard({
           }`}
         />
 
-        {/* Discount badge (#141414) */}
+        {/* Discount badge (warm QALA beige style) */}
         {store.isOpen && store.hasDiscount && discountLabel && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-semibold">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FAF8F5]/95 backdrop-blur-xs text-[#141414] border border-[#E5DFD7] shadow-sm text-[11.5px] font-semibold">
             {discountLabel}
           </span>
         )}

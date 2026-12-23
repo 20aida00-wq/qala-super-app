@@ -24,6 +24,7 @@ function StoreBucketCard({
   const { user, addToCart, updateItemQuantity, clearStoreCart, setStorePromo, fetchStoreDetailCached } = useQala();
 
   const [promoInput, setPromoInput] = useState(bucket.promoCode || '');
+  const [promoExpanded, setPromoExpanded] = useState(Boolean(bucket.promoCode));
   const [promoError, setPromoError] = useState('');
   const [promoSuccess, setPromoSuccess] = useState(bucket.promoCode ? `${bucket.promoCode}` : '');
   const [validating, setValidating] = useState(false);
@@ -241,32 +242,48 @@ function StoreBucketCard({
         </div>
       )}
 
-      {/* Individual Promocode Input per Store Card */}
-      <div className="space-y-1.5 pt-2 border-t border-[#E5DFD7]">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Tag
-              size={14}
-              strokeWidth={1.5}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6A63]"
-            />
-            <input
-              type="text"
-              value={promoInput}
-              onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-              placeholder={t.promoPlaceholder}
-              className="qala-input pl-8 py-2 text-[13px]"
-            />
-          </div>
+      {/* Expandable Promocode Section: "У вас есть промокод?" -> Input ("Промокод") */}
+      <div className="space-y-2 pt-2 border-t border-[#E5DFD7]">
+        {!promoExpanded ? (
           <button
             type="button"
-            disabled={validating || !promoInput.trim()}
-            onClick={applyPromo}
-            className="qala-btn-secondary px-3.5 py-2 text-[13px] font-semibold"
+            onClick={() => setPromoExpanded(true)}
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FAF8F5] hover:bg-[#F3EFEA] border border-[#E5DFD7] flex items-center justify-between gap-2 text-[13.5px] font-medium text-[#141414] cursor-pointer transition-colors"
           >
-            {t.apply}
+            <span className="flex items-center gap-2">
+              <Tag size={15} strokeWidth={1.7} className="text-[#6F6A63]" />
+              <span>{lang === 'kz' ? 'Промокодыңыз бар ма?' : 'У вас есть промокод?'}</span>
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#F3EFEA] text-[12px] font-semibold text-[#141414]">
+              {lang === 'kz' ? 'Енгізу' : 'Ввести'}
+            </span>
           </button>
-        </div>
+        ) : (
+          <div className="flex gap-2 qala-animate-in">
+            <div className="relative flex-1">
+              <Tag
+                size={15}
+                strokeWidth={1.6}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6A63]"
+              />
+              <input
+                type="text"
+                value={promoInput}
+                onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                placeholder={lang === 'kz' ? 'Промокод' : 'Промокод'}
+                className="qala-input pl-9 py-2 text-[13.5px]"
+              />
+            </div>
+            <button
+              type="button"
+              disabled={validating || !promoInput.trim()}
+              onClick={applyPromo}
+              className="qala-btn-secondary px-3.5 py-2 text-[13px] font-semibold"
+            >
+              {t.apply}
+            </button>
+          </div>
+        )}
         {promoError && (
           <p className="text-[12px] text-[#DC2626] flex items-center gap-1">
             <AlertCircle size={13} strokeWidth={1.75} />
