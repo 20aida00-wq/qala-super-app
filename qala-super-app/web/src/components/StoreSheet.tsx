@@ -13,7 +13,6 @@ import {
   Plus,
   Search,
   Star,
-  X,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
@@ -51,6 +50,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
   const [menuQuery, setMenuQuery] = useState('');
   const [selectedSection, setSelectedSection] = useState('');
   const [remindedSlugs, setRemindedSlugs] = useState<Record<string, boolean>>({});
+  const [showHeaderTitle, setShowHeaderTitle] = useState(false);
 
   // Left-edge swipe right-to-dismiss state
   const [dragX, setDragX] = useState(0);
@@ -65,6 +65,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
   const handleClose = () => {
     setDragX(0);
     setSwiping(false);
+    setShowHeaderTitle(false);
     touchStartX.current = null;
     touchStartY.current = null;
     setMenuQuery('');
@@ -240,12 +241,16 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             </button>
 
             {store && (
-              <span className="text-[15.5px] font-bold text-[#141414] truncate max-w-[58%] text-center">
+              <span
+                className={`text-[15.5px] font-bold text-[#141414] truncate max-w-[62%] text-center transition-all duration-200 ${
+                  showHeaderTitle ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none'
+                }`}
+              >
                 {pickText(lang, store.nameRu, store.nameKz)}
               </span>
             )}
 
-            <div className="absolute right-3 flex items-center gap-1.5 shrink-0">
+            <div className="absolute right-3 flex items-center shrink-0">
               {store && (
                 <button
                   type="button"
@@ -260,20 +265,14 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                   />
                 </button>
               )}
-              <button
-                type="button"
-                onClick={closeAllSheets}
-                className="p-1.5 text-[#141414] hover:opacity-70 cursor-pointer"
-                aria-label="Close all"
-              >
-                <X size={21} strokeWidth={1.85} />
-              </button>
             </div>
           </div>
 
           {/* Scrollable Store Content with Scroll-Spy */}
           <div
             onScroll={(e) => {
+              const scrollTop = e.currentTarget.scrollTop;
+              setShowHeaderTitle(scrollTop > 135);
               if (sections.length === 0) return;
               const containerTop = e.currentTarget.getBoundingClientRect().top;
               let current = sections[0].title;
@@ -289,8 +288,8 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             }}
             className={`flex-1 overflow-y-auto p-4 md:p-6 ${
               storeBucketCount > 0
-                ? 'pb-[calc(154px+env(safe-area-inset-bottom))] md:pb-24'
-                : 'pb-[calc(92px+env(safe-area-inset-bottom))] md:pb-6'
+                ? 'pb-[calc(172px+env(safe-area-inset-bottom))] md:pb-24'
+                : 'pb-[calc(112px+env(safe-area-inset-bottom))] md:pb-8'
             } space-y-5 bg-[#FAF8F5]`}
           >
             {loading ? (
@@ -410,7 +409,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 </div>
 
                 {/* Sticky Section Tabs ONLY — solid #FAF8F5 at -top-px so nothing peeks through above or behind */}
-                <div className="!mt-2 sticky -top-px z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1.5 pb-1.5 bg-[#FAF8F5] border-b border-[#E5DFD7]">
+                <div className="!mt-1 sticky -top-px z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1 pb-1.5 bg-[#FAF8F5] border-b border-[#E5DFD7]">
                   <div className="flex gap-2 overflow-x-auto no-scrollbar">
                     {sections.map((sec) => (
                       <button
