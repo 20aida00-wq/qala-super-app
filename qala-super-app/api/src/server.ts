@@ -1291,7 +1291,7 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
       id, store_slug, section_ru, section_kz, name_ru, name_kz,
       weight_ru, weight_kz, composition_ru, composition_kz,
       price, old_price, image, in_stock, is_popular, modifiers_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 1, 0, '[]')
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, '[]')
   `).run(
     id,
     b.storeSlug || 'dodo-pizza',
@@ -1304,6 +1304,7 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
     b.compositionRu || 'Фирменный рецепт заведения',
     b.compositionKz || b.compositionRu || 'Мекеменің фирмалық рецепті',
     Number(b.price || 1990),
+    b.oldPrice ? Number(b.oldPrice) : null,
     b.image || '/images/food-pizza.jpg'
   );
   const created = mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>);
@@ -1522,6 +1523,65 @@ app.patch('/api/v1/admin/banners/:id', (req: Request, res: Response) => {
     id
   );
   res.json(db.prepare('SELECT * FROM banners WHERE id = ?').get(id));
+});
+
+app.patch('/api/v1/admin/users/:id', (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const row = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Пользователь не найден' });
+    return;
+  }
+  const b = req.body || {};
+  const bonusBalance =
+    b.bonusBalance !== undefined ? Math.max(0, Number(b.bonusBalance)) : Number(row.bonus_balance);
+  const qalaPlusActive =
+    b.qalaPlusActive !== undefined ? (b.qalaPlusActive ? 1 : 0) : Number(row.qala_plus_active);
+  db.prepare('UPDATE users SET bonus_balance = ?, qala_plus_active = ? WHERE id = ?').run(
+    bonusBalance,
+    qalaPlusActive,
+    id
+  );
+  res.json({ id, bonusBalance, qalaPlusActive: Boolean(qalaPlusActive) });
+});
+
+app.post('/api/v1/admin/stores', (req: Request, res: Response) => {
+  const b = req.body || {};
+  const nameRu = String(b.nameRu || '').trim();
+  if (!nameRu) {
+    res.status(400).json({ error: 'Укажите название заведения' });
+    return;
+  }
+  const slug =
+    String(b.slug || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-') || `store-${crypto.randomUUID().slice(0, 6)}`;
+  const categorySlug = String(b.categorySlug || 'restaurants');
+  db.prepare(`
+    INSERT INTO stores (
+      slug, city_slug, category_slug, name_ru, name_kz,
+      description_ru, description_kz, cuisine_ru, cuisine_kz,
+      image, rating, reviews_count, eta_min, eta_max,
+      delivery_fee, free_delivery_from, min_order, working_hours,
+      is_open, opens_at, lat, lng, address_ru, address_kz,
+      tags_json, has_discount, discount_label_ru, discount_label_kz
+    ) VALUES (?, 'abay', ?, ?, ?, ?, ?, ?, ?, ?, 4.9, 1, 20, 35, 0, 0, 1500, '09:00–23:00', 1, '09:00', 49.635, 72.858, ?, ?, '[]', 0, '', '')
+  `).run(
+    slug,
+    categorySlug,
+    nameRu,
+    nameRu,
+    String(b.descriptionRu || 'Быстрая доставка по г. Абай'),
+    String(b.descriptionRu || 'Абай қ. бойынша жылдам жеткізу'),
+    String(b.cuisineRu || 'Доставка'),
+    String(b.cuisineRu || 'Жеткізу'),
+    String(b.image || '/images/food-pizza.jpg'),
+    String(b.addressRu || 'г. Абай, центр'),
+    String(b.addressRu || 'Абай қ., орталық')
+  );
+  const created = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
+  res.status(201).json(created);
 });
 
 // ==================== REAL-TIME COURIER GPS TELEMETRY LOOP (every 5 sec per Section 8) ====================
