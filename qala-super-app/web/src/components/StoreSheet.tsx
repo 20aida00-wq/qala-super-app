@@ -12,13 +12,13 @@ import {
   Minus,
   Plus,
   Search,
-  ShoppingBag,
   Star,
   X,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { AnimatedNumber } from './AnimatedNumber';
+import { CourierBoxIcon } from './CourierBoxIcon';
 import { EmptyState } from './EmptyState';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -598,7 +598,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 className="pointer-events-auto w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-2xl flex items-center justify-between text-[14.5px] font-semibold cursor-pointer qala-press"
               >
                 <span className="flex items-center gap-2">
-                  <ShoppingBag size={18} strokeWidth={1.6} />
+                  <CourierBoxIcon size={19} strokeWidth={1.7} />
                   <span>
                     {t.cart} (<AnimatedNumber value={storeBucketCount} />)
                   </span>
