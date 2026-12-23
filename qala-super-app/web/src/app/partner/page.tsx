@@ -10,15 +10,11 @@ import {
   Clock,
   Copy,
   Download,
-  MessageCircle,
-  Phone,
   Plus,
   Printer,
   QrCode,
-  Search,
   Star,
   TrendingUp,
-  Users,
   UtensilsCrossed,
   Volume2,
   VolumeX,
@@ -58,10 +54,7 @@ function PartnerCabinetPageInner() {
   const [tab, setTab] = useState<'orders' | 'crm' | 'menu' | 'payouts' | 'qr'>('orders');
   const [qrCopied, setQrCopied] = useState(false);
   const [qrFormat, setQrFormat] = useState<'a4' | 'a5' | 'sticker' | 'qr-only'>('a5');
-  const [crmQuery, setCrmQuery] = useState('');
   const [crmPeriod, setCrmPeriod] = useState<'today' | '7d' | '30d' | 'all'>('all');
-  const [crmSegment, setCrmSegment] = useState<'all' | 'vip' | 'regular' | 'new' | 'sleeping'>('all');
-  const [selectedCustomerPhone, setSelectedCustomerPhone] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const prevCreatedIdsRef = useRef<Set<string> | null>(null);
 
@@ -216,9 +209,15 @@ function PartnerCabinetPageInner() {
   const crmAvgCheck =
     crmCompletedOrders.length > 0 ? Math.round(crmGrossSales / crmCompletedOrders.length) : 0;
 
+  const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
   const crmRatedOrders = useMemo(
-    () => crmOrders.filter((o) => typeof o.ratingStore === 'number' && o.ratingStore > 0),
-    [crmOrders]
+    () =>
+      crmOrders.filter((o) => {
+        if (typeof o.ratingStore !== 'number' || o.ratingStore <= 0) return false;
+        const ts = new Date(o.updatedAt || o.createdAt).getTime();
+        return Number.isFinite(ts) && nowTs - ts >= TWO_DAYS_MS;
+      }),
+    [crmOrders, nowTs, TWO_DAYS_MS]
   );
   const crmAvgRating = useMemo(() => {
     if (crmRatedOrders.length === 0) return null;
@@ -299,110 +298,26 @@ function PartnerCabinetPageInner() {
     return buckets;
   }, [crmCompletedOrders]);
 
-  type CrmSegment = 'vip' | 'regular' | 'new' | 'sleeping';
-  const allCustomersCrm = useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        phone: string;
-        name: string;
-        ordersCount: number;
-        ltv: number;
-        avgCheck: number;
-        lastOrderAt: string;
-        lastOrderNum: string;
-        favoriteDish: string;
-        segment: CrmSegment;
-        orders: Order[];
-        dishCounts: Record<string, number>;
-      }
-    >();
-    for (const ord of crmCompletedOrders) {
-      const phone = ord.userPhone || 'Гость';
-      const prev = map.get(phone) || {
-        phone,
-        name: ord.userName || 'Клиент',
-        ordersCount: 0,
-        ltv: 0,
-        avgCheck: 0,
-        lastOrderAt: ord.createdAt,
-        lastOrderNum: ord.orderNumber,
-        favoriteDish: '—',
-        segment: 'new' as CrmSegment,
-        orders: [],
-        dishCounts: {},
-      };
-      prev.ordersCount += 1;
-      prev.ltv += ord.subtotal;
-      if (ord.userName && prev.name === 'Клиент') prev.name = ord.userName;
-      prev.orders.push(ord);
-      for (const it of ord.items || []) {
-        const dName = it.nameRu || it.productId;
-        prev.dishCounts[dName] = (prev.dishCounts[dName] || 0) + it.quantity;
-      }
-      if (ord.createdAt > prev.lastOrderAt) {
-        prev.lastOrderAt = ord.createdAt;
-        prev.lastOrderNum = ord.orderNumber;
-      }
-      map.set(phone, prev);
-    }
-
-    return Array.from(map.values())
-      .map((c) => {
-        const avg = c.ordersCount > 0 ? Math.round(c.ltv / c.ordersCount) : 0;
-        const daysSinceLast = Math.floor(
-          (nowTs - new Date(c.lastOrderAt).getTime()) / 86400000
-        );
-        let segment: CrmSegment = 'new';
-        if (Number.isFinite(daysSinceLast) && daysSinceLast > 14) {
-          segment = 'sleeping';
-        } else if (c.ordersCount >= 3 || c.ltv >= 15000) {
-          segment = 'vip';
-        } else if (c.ordersCount >= 2) {
-          segment = 'regular';
-        }
-        const topDishEntry = Object.entries(c.dishCounts).sort((a, b) => b[1] - a[1])[0];
-        return {
-          ...c,
-          avgCheck: avg,
-          segment,
-          favoriteDish: topDishEntry ? topDishEntry[0] : '—',
-        };
-      })
-      .sort((a, b) => b.ltv - a.ltv);
-  }, [crmCompletedOrders, nowTs]);
-
+  // Anonymous retention calculation (only aggregate %, no customer list/PII)
   const crmRetentionPct = useMemo(() => {
-    if (allCustomersCrm.length === 0) return 0;
-    const repeat = allCustomersCrm.filter((c) => c.ordersCount >= 2).length;
-    return Math.round((repeat / allCustomersCrm.length) * 100);
-  }, [allCustomersCrm]);
-
-  const customersCrm = useMemo(() => {
-    const q = crmQuery.trim().toLowerCase();
-    return allCustomersCrm.filter((c) => {
-      if (crmSegment !== 'all' && c.segment !== crmSegment) return false;
-      if (!q) return true;
-      return (
-        c.phone.toLowerCase().includes(q) ||
-        c.name.toLowerCase().includes(q) ||
-        c.lastOrderNum.toLowerCase().includes(q)
-      );
-    });
-  }, [allCustomersCrm, crmSegment, crmQuery]);
-
-  const selectedCustomer = useMemo(
-    () => allCustomersCrm.find((c) => c.phone === selectedCustomerPhone) || null,
-    [allCustomersCrm, selectedCustomerPhone]
-  );
+    const counts = new Map<string, number>();
+    for (const ord of crmCompletedOrders) {
+      const key = ord.userPhone || ord.id;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    if (counts.size === 0) return 0;
+    let repeat = 0;
+    for (const v of counts.values()) {
+      if (v >= 2) repeat += 1;
+    }
+    return Math.round((repeat / counts.size) * 100);
+  }, [crmCompletedOrders]);
 
   const exportSalesCsv = () => {
     const rows = [
-      ['Номер заказа', 'Клиент', 'Телефон', 'Статус', 'Оплата', 'Подытог (₸)', 'Итого (₸)', 'Дата'],
+      ['Номер заказа', 'Статус', 'Оплата', 'Подытог (₸)', 'Итого (₸)', 'Дата'],
       ...crmOrders.map((o) => [
         o.orderNumber,
-        o.userName || 'Клиент',
-        o.userPhone,
         o.status,
         o.paymentMethod,
         String(o.subtotal),
@@ -420,41 +335,17 @@ function PartnerCabinetPageInner() {
     URL.revokeObjectURL(url);
   };
 
-  const exportCustomersCsv = () => {
-    const rows = [
-      ['Имя', 'Телефон', 'Сегмент', 'Заказов', 'Средний чек (₸)', 'LTV (₸)', 'Любимое блюдо', 'Последний заказ'],
-      ...allCustomersCrm.map((c) => [
-        c.name,
-        c.phone,
-        c.segment.toUpperCase(),
-        String(c.ordersCount),
-        String(c.avgCheck),
-        String(c.ltv),
-        c.favoriteDish,
-        c.lastOrderNum,
-      ]),
-    ];
-    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `qala-customers-${selectedSlug}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
-    <div className="min-h-dvh bg-[#FAF8F5]">
-      {/* Partner Tablet Top Bar */}
+    <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden">
+      {/* Partner Tablet & Mobile Top Bar */}
       <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7] print:hidden">
-        <div className="qala-container h-[68px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="qala-container py-2.5 sm:py-0 sm:h-[68px] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+          <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-4 min-w-0">
             <QalaLogo size="sm" subtitle="Кабинет партнёра" />
             <select
               value={selectedSlug}
               onChange={(e) => setSelectedSlug(e.target.value)}
-              className="h-10 px-3 rounded-[11px] bg-[#F3EFEA] text-[13.5px] font-semibold text-[#141414] border border-[#E5DFD7] focus:border-[#141414]"
+              className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-[11px] bg-[#F3EFEA] text-[13px] sm:text-[13.5px] font-semibold text-[#141414] border border-[#E5DFD7] focus:border-[#141414] min-w-0 max-w-[175px] sm:max-w-[240px] truncate"
             >
               {stores.map((st) => (
                 <option key={st.slug} value={st.slug}>
@@ -464,7 +355,7 @@ function PartnerCabinetPageInner() {
             </select>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => {
@@ -472,32 +363,32 @@ function PartnerCabinetPageInner() {
                 setSoundEnabled(next);
                 if (next) playPartnerChime();
               }}
-              className={`px-3 py-2 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer transition-colors ${
+              className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[12.5px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer transition-colors whitespace-nowrap ${
                 soundEnabled
                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                   : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
               }`}
               title="Звуковой сигнал новых заказов"
             >
-              {soundEnabled ? <Volume2 size={15} strokeWidth={1.6} /> : <VolumeX size={15} strokeWidth={1.6} />}
-              <span className="hidden sm:inline">{soundEnabled ? 'Звук вкл' : 'Без звука'}</span>
+              {soundEnabled ? <Volume2 size={14} strokeWidth={1.6} /> : <VolumeX size={14} strokeWidth={1.6} />}
+              <span>{soundEnabled ? 'Звук' : 'Без звука'}</span>
             </button>
 
             {storeDetail && (
               <button
                 type="button"
                 onClick={toggleStoreOpen}
-                className={`px-3.5 py-2 rounded-full text-[12.5px] font-bold cursor-pointer ${
+                className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-[12.5px] font-bold cursor-pointer whitespace-nowrap ${
                   storeDetail.isOpen
                     ? 'bg-[#16A34A]/15 text-[#16A34A]'
                     : 'bg-[#DC2626]/15 text-[#DC2626]'
                 }`}
               >
-                {storeDetail.isOpen ? '● Открыто' : '● На паузе (Закрыто)'}
+                {storeDetail.isOpen ? '● Открыто' : '● На паузе'}
               </button>
             )}
 
-            <Link href="/ru" className="qala-btn-secondary px-3.5 py-2 text-[12.5px]">
+            <Link href="/ru" className="qala-btn-secondary px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[12px] sm:text-[12.5px] whitespace-nowrap">
               <ArrowLeft size={14} strokeWidth={1.5} />
               <span>На витрину</span>
             </Link>
@@ -545,8 +436,8 @@ function PartnerCabinetPageInner() {
             <p className="text-[22px] font-extrabold text-[#141414] mt-1">{formatTenge(avgCheck)}</p>
           </div>
           <div className="qala-card p-4">
-            <span className="text-[12px] text-[#6F6A63]">Уникальных клиентов</span>
-            <p className="text-[22px] font-extrabold text-[#141414] mt-1">{customersCrm.length}</p>
+            <span className="text-[12px] text-[#6F6A63]">Позиций в меню</span>
+            <p className="text-[22px] font-extrabold text-[#141414] mt-1">{storeDetail?.products?.length || 0}</p>
           </div>
         </div>
 
@@ -629,14 +520,6 @@ function PartnerCabinetPageInner() {
                   <Download size={14} strokeWidth={1.6} />
                   <span>Продажи CSV</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={exportCustomersCsv}
-                  className="qala-btn-secondary px-3 py-2 text-[12.5px]"
-                >
-                  <Download size={14} strokeWidth={1.6} />
-                  <span>База клиентов CSV</span>
-                </button>
               </div>
             </div>
 
@@ -653,9 +536,9 @@ function PartnerCabinetPageInner() {
                 <p className="text-[11.5px] text-[#6F6A63] mt-0.5">Без отмен</p>
               </div>
               <div className="qala-card p-4">
-                <span className="text-[12px] text-[#6F6A63]">Повторные клиенты</span>
+                <span className="text-[12px] text-[#6F6A63]">Повторные заказы</span>
                 <p className="text-[20px] font-extrabold text-[#141414] mt-1">{crmRetentionPct}%</p>
-                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">{allCustomersCrm.length} клиентов</p>
+                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">Анонимный индекс</p>
               </div>
               <div className="qala-card p-4">
                 <span className="text-[12px] text-[#6F6A63]">Средняя оценка</span>
@@ -811,13 +694,13 @@ function PartnerCabinetPageInner() {
               </div>
             </div>
 
-            {/* Customer Reviews */}
+            {/* Anonymous Delayed Customer Reviews (48h+) */}
             <div className="qala-card p-5 space-y-3.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Star size={17} strokeWidth={1.75} className="text-[#141414]" />
                   <h3 className="text-[16px] font-bold text-[#141414]">
-                    Отзывы и оценки покупателей ({crmRatedOrders.length})
+                    Анонимные отзывы покупателей ({crmRatedOrders.length})
                   </h3>
                 </div>
                 {crmAvgRating && (
@@ -826,9 +709,12 @@ function PartnerCabinetPageInner() {
                   </span>
                 )}
               </div>
+              <p className="text-[12px] text-[#6F6A63]">
+                Для защиты покупателей отзывы публикуются полностью анонимно (без имени, телефона и номера заказа) спустя 48 часов после доставки.
+              </p>
               {crmRatedOrders.length === 0 ? (
                 <p className="text-[13px] text-[#6F6A63]">
-                  Пока нет оценок от покупателей. После доставки клиент сможет оценить заказ в 1 тап.
+                  Пока нет опубликованных отзывов (новые оценки появятся здесь через 2 дня после заказа).
                 </p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -836,7 +722,7 @@ function PartnerCabinetPageInner() {
                     <div key={ord.id} className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-[13px] font-bold text-[#141414]">
-                          {ord.userName || ord.userPhone} · {ord.orderNumber}
+                          Анонимный отзыв
                         </span>
                         <span className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-[#141414]">
                           <Star size={13} className="fill-[#141414] text-[#141414]" />
@@ -860,186 +746,6 @@ function PartnerCabinetPageInner() {
                 </div>
               )}
             </div>
-
-            {/* Customers CRM Table with RFM Segments */}
-            <div className="qala-card p-5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Users size={18} strokeWidth={1.75} className="text-[#141414]" />
-                  <h3 className="text-[16px] font-bold text-[#141414]">
-                    База клиентов и RFM-сегменты ({customersCrm.length})
-                  </h3>
-                </div>
-                <div className="relative w-full sm:w-64">
-                  <Search size={15} strokeWidth={1.6} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6A63]" />
-                  <input
-                    type="text"
-                    value={crmQuery}
-                    onChange={(e) => setCrmQuery(e.target.value)}
-                    placeholder="Имя, телефон или №..."
-                    className="qala-input pl-9 py-2 text-[13px]"
-                  />
-                </div>
-              </div>
-
-              {/* RFM Segment Pills */}
-              <div className="flex flex-wrap items-center gap-2">
-                {(
-                  [
-                    { id: 'all', label: `Все (${allCustomersCrm.length})` },
-                    { id: 'vip', label: `VIP (${allCustomersCrm.filter((c) => c.segment === 'vip').length})` },
-                    { id: 'regular', label: `Постоянные (${allCustomersCrm.filter((c) => c.segment === 'regular').length})` },
-                    { id: 'new', label: `Новые (${allCustomersCrm.filter((c) => c.segment === 'new').length})` },
-                    { id: 'sleeping', label: `Спят >14 дн. (${allCustomersCrm.filter((c) => c.segment === 'sleeping').length})` },
-                  ] as const
-                ).map((seg) => (
-                  <button
-                    key={seg.id}
-                    type="button"
-                    onClick={() => setCrmSegment(seg.id)}
-                    className={`qala-chip px-3 py-1.5 text-[12.5px] ${
-                      crmSegment === seg.id ? 'qala-chip-active' : '!bg-[#FAF8F5]'
-                    }`}
-                  >
-                    {seg.label}
-                  </button>
-                ))}
-              </div>
-
-              {customersCrm.length === 0 ? (
-                <p className="text-[13px] text-[#6F6A63] py-4 text-center">Клиенты не найдены.</p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[13px]">
-                    <thead>
-                      <tr className="border-b border-[#E5DFD7] text-[#6F6A63]">
-                        <th className="py-2.5 pr-4 font-semibold">Клиент</th>
-                        <th className="py-2.5 pr-4 font-semibold">Сегмент</th>
-                        <th className="py-2.5 pr-4 font-semibold">Заказов</th>
-                        <th className="py-2.5 pr-4 font-semibold">Ср. чек</th>
-                        <th className="py-2.5 pr-4 font-semibold">LTV</th>
-                        <th className="py-2.5 pr-4 font-semibold">Любимое блюдо</th>
-                        <th className="py-2.5 text-right font-semibold">Карточка</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E5DFD7]">
-                      {customersCrm.map((c) => {
-                        const segMeta =
-                          c.segment === 'vip'
-                            ? { label: 'VIP', cls: 'bg-[#141414] text-[#FFFFFF]' }
-                            : c.segment === 'regular'
-                            ? { label: 'Постоянный', cls: 'bg-[#16A34A]/15 text-[#16A34A]' }
-                            : c.segment === 'sleeping'
-                            ? { label: 'Спит', cls: 'bg-[#DC2626]/12 text-[#DC2626]' }
-                            : { label: 'Новый', cls: 'bg-[#F3EFEA] text-[#141414]' };
-                        return (
-                          <tr key={c.phone} className="hover:bg-[#FAF8F5]/70">
-                            <td className="py-2.5 pr-4">
-                              <p className="font-semibold text-[#141414]">{c.name}</p>
-                              <p className="text-[12px] text-[#6F6A63]">{c.phone}</p>
-                            </td>
-                            <td className="py-2.5 pr-4">
-                              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${segMeta.cls}`}>
-                                {segMeta.label}
-                              </span>
-                            </td>
-                            <td className="py-2.5 pr-4 text-[#141414] font-medium">{c.ordersCount}</td>
-                            <td className="py-2.5 pr-4 text-[#6F6A63]">{formatTenge(c.avgCheck)}</td>
-                            <td className="py-2.5 pr-4 font-bold text-[#141414]">{formatTenge(c.ltv)}</td>
-                            <td className="py-2.5 pr-4 text-[#6F6A63] max-w-[180px] truncate">{c.favoriteDish}</td>
-                            <td className="py-2.5 text-right">
-                              <button
-                                type="button"
-                                onClick={() => setSelectedCustomerPhone(c.phone)}
-                                className="qala-btn-secondary px-3 py-1.5 text-[12px]"
-                              >
-                                Открыть
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            {/* Customer Detail Modal */}
-            {selectedCustomer && (
-              <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
-                <div className="w-full max-w-lg rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] shadow-2xl overflow-hidden">
-                  <div className="p-5 bg-[#FAF8F5] border-b border-[#E5DFD7] flex items-center justify-between gap-3">
-                    <div>
-                      <h3 className="text-[18px] font-extrabold text-[#141414]">{selectedCustomer.name}</h3>
-                      <p className="text-[13px] text-[#6F6A63]">{selectedCustomer.phone}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCustomerPhone(null)}
-                      className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] cursor-pointer"
-                    >
-                      <X size={16} strokeWidth={1.75} />
-                    </button>
-                  </div>
-
-                  <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-                    <div className="grid grid-cols-3 gap-2.5">
-                      <div className="p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7]">
-                        <p className="text-[11px] text-[#6F6A63]">Заказов</p>
-                        <p className="text-[17px] font-extrabold text-[#141414]">{selectedCustomer.ordersCount}</p>
-                      </div>
-                      <div className="p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7]">
-                        <p className="text-[11px] text-[#6F6A63]">Средний чек</p>
-                        <p className="text-[17px] font-extrabold text-[#141414]">{formatTenge(selectedCustomer.avgCheck)}</p>
-                      </div>
-                      <div className="p-3 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7]">
-                        <p className="text-[11px] text-[#6F6A63]">Всего (LTV)</p>
-                        <p className="text-[17px] font-extrabold text-[#141414]">{formatTenge(selectedCustomer.ltv)}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <a
-                        href={`tel:${selectedCustomer.phone.replace(/[^\d+]/g, '')}`}
-                        className="qala-btn-primary flex-1 py-2.5 text-[13px]"
-                      >
-                        <Phone size={15} strokeWidth={1.75} />
-                        <span>Позвонить</span>
-                      </a>
-                      <a
-                        href={`https://wa.me/${selectedCustomer.phone.replace(/\D/g, '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="qala-btn-secondary flex-1 py-2.5 text-[13px]"
-                      >
-                        <MessageCircle size={15} strokeWidth={1.75} />
-                        <span>Написать в WhatsApp</span>
-                      </a>
-                    </div>
-
-                    <div className="space-y-2">
-                      <p className="text-[13px] font-bold text-[#141414]">
-                        История заказов ({selectedCustomer.orders.length})
-                      </p>
-                      <div className="space-y-2">
-                        {selectedCustomer.orders.map((ord) => (
-                          <div key={ord.id} className="p-3 rounded-[13px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] space-y-1">
-                            <div className="flex items-center justify-between font-bold text-[#141414]">
-                              <span>{ord.orderNumber}</span>
-                              <span>{formatTenge(ord.subtotal)}</span>
-                            </div>
-                            <p className="text-[#6F6A63]">
-                              {ord.items.map((it) => `${it.nameRu} ×${it.quantity}`).join(', ')}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         )}
 
@@ -1074,8 +780,6 @@ function PartnerCabinetPageInner() {
                     </div>
 
                     <div className="text-[13px] text-[#6F6A63]">
-                      Клиент: <strong className="text-[#141414]">{ord.userName}</strong> ({ord.userPhone})
-                      <br />
                       Приборов: {ord.cutleryCount} шт.{' '}
                       {ord.courierComment && `• «${ord.courierComment}»`}
                     </div>
