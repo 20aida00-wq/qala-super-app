@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Heart, Star } from 'lucide-react';
+import { Bike, Heart, Star, Tag, Timer } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -69,8 +69,8 @@ export function StoreCard({
   }
 
   return (
-    <div className="group relative bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] rounded-[16px] overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col qala-press">
-      <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="block relative aspect-[16/10] bg-[#F3EFEA] overflow-hidden">
+    <div className="group relative bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] rounded-[18px] overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col qala-press">
+      <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="block relative aspect-[16/9] bg-[#F3EFEA] overflow-hidden">
         <img
           src={store.image}
           alt={name}
@@ -80,14 +80,15 @@ export function StoreCard({
           }`}
         />
 
-        {/* Discount badge (warm QALA beige style) */}
+        {/* Discount badge (warm QALA beige style with tag icon) */}
         {store.isOpen && store.hasDiscount && discountLabel && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FAF8F5]/95 backdrop-blur-xs text-[#141414] border border-[#E5DFD7] shadow-sm text-[11.5px] font-semibold">
-            {discountLabel}
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FAF8F5]/95 backdrop-blur-xs text-[#141414] border border-[#E5DFD7] shadow-sm text-[11.5px] font-semibold inline-flex items-center gap-1">
+            <Tag size={11.5} strokeWidth={1.8} />
+            <span>{discountLabel}</span>
           </span>
         )}
 
-        {/* Closed Store Edge Case (Section 6: darkened badge "Откроется в 09:00") */}
+        {/* Closed Store Edge Case */}
         {!store.isOpen && (
           <div className="absolute inset-0 bg-[#141414]/35 flex items-center justify-center p-3">
             <span className="px-3.5 py-1.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-semibold shadow">
@@ -96,10 +97,11 @@ export function StoreCard({
           </div>
         )}
 
-        {/* Delivery time pill */}
+        {/* Dark translucent delivery time pill */}
         {store.isOpen && (
-          <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-[#FFFFFF]/95 text-[#141414] text-[12px] font-semibold shadow-sm">
-            {store.etaMin}–{store.etaMax} {t.deliveryMin}
+          <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-[#141414]/75 backdrop-blur-xs text-[#FFFFFF] text-[11.5px] font-semibold shadow-sm inline-flex items-center gap-1">
+            <Timer size={12} strokeWidth={1.8} />
+            <span>{store.etaMin}–{store.etaMax} {t.deliveryMin}</span>
           </span>
         )}
       </Link>
@@ -125,24 +127,34 @@ export function StoreCard({
       <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="p-3.5 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-[15px] md:text-[16px] font-semibold text-[#141414] line-clamp-2 leading-snug">
+            <h3 className="text-[15.5px] md:text-[16px] font-bold text-[#141414] line-clamp-1 leading-snug">
               {name}
             </h3>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F3EFEA] text-[12.5px] font-semibold text-[#141414] shrink-0">
-              <Star size={12.5} className="fill-[#F59E0B] text-[#F59E0B]" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5DFD7]/80 text-[12px] font-bold text-[#141414] shrink-0">
+              <Star size={12} className="fill-[#F59E0B] text-[#F59E0B]" />
               <span>{store.rating.toFixed(1)}</span>
+              {store.reviewsCount > 0 && (
+                <span className="text-[11px] font-medium text-[#6F6A63]">({store.reviewsCount})</span>
+              )}
             </span>
           </div>
-          <p className="text-[12.5px] text-[#6F6A63] mt-1 truncate">
+          <p className="text-[12.5px] text-[#6F6A63] mt-0.5 truncate">
             {cuisine} • {t.minOrderFrom} {formatTenge(store.minOrder)}
           </p>
         </div>
 
-        <div className="mt-2.5 pt-2.5 border-t border-[#F3EFEA] flex items-center justify-between text-[12.5px]">
-          <span className={store.deliveryFee === 0 ? 'font-semibold text-[#141414]' : 'text-[#6F6A63]'}>
-            {store.deliveryFee === 0
-              ? t.freeDelivery
-              : `${t.deliveryFrom} ${formatTenge(store.deliveryFee)}`}
+        <div className="mt-2.5 pt-2.5 border-t border-[#F3EFEA] flex items-center justify-between text-[12px]">
+          <span
+            className={`inline-flex items-center gap-1.5 font-semibold ${
+              store.deliveryFee === 0 ? 'text-[#15803D]' : 'text-[#6F6A63]'
+            }`}
+          >
+            <Bike size={14} strokeWidth={1.8} />
+            <span>
+              {store.deliveryFee === 0
+                ? t.freeDelivery
+                : `${t.deliveryFrom} ${formatTenge(store.deliveryFee)}`}
+            </span>
           </span>
           <span className="text-[#6F6A63]">{store.workingHours}</span>
         </div>
