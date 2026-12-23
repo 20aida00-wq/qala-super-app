@@ -590,10 +590,43 @@ function CashierScreenInner() {
                                     : 'bg-[#F3EFEA] text-[#6F6A63]'
                                 }`}
                               >
-                                {ord.status.toUpperCase()}
+                                {ord.status === 'created'
+                                  ? 'Новый'
+                                  : ord.status === 'cooking'
+                                  ? 'Готовится'
+                                  : ord.status === 'on_the_way'
+                                  ? 'В пути'
+                                  : ord.status === 'at_door'
+                                  ? 'У двери'
+                                  : ord.status === 'delivered'
+                                  ? 'Доставлен'
+                                  : ord.status === 'cancelled'
+                                  ? 'Отменён'
+                                  : ord.status}
                               </span>
                             </div>
                           </div>
+
+                          {ord.paymentStatus === 'awaiting_verification' && (
+                            <div className="p-3 rounded-[12px] bg-[#FFFBEB] border border-[#FDE68A] flex flex-wrap items-center justify-between gap-2">
+                              <div className="text-[12px] text-[#92400E]">
+                                <p className="font-extrabold">⏳ Проверьте поступление {formatTenge(ord.total)} в Kaspi Pay</p>
+                                <p className="text-[11px]">Заказ {ord.orderNumber} оплачен по вашей ссылке Kaspi</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await fetch(`/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
+                                    method: 'POST',
+                                  });
+                                  await loadStoreAndOrders(selectedSlug);
+                                }}
+                                className="px-3 py-1.5 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-[12px] font-bold cursor-pointer shrink-0"
+                              >
+                                ✓ Оплата пришла — готовим
+                              </button>
+                            </div>
+                          )}
 
                           {ord.status === 'cooking' && timerLabel && (
                             <div
