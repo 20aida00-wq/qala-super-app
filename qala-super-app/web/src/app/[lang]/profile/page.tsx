@@ -470,7 +470,7 @@ function ProfilePageInner() {
         open={Boolean(activeScreen)}
         onClose={closeSubScreen}
         variant="drawer-right"
-        zIndexClass="z-[55]"
+        zIndexClass="z-[80]"
         ariaLabel={activeScreen ? subScreenTitles[activeScreen] : 'Profile detail'}
       >
         {(visible) => (
