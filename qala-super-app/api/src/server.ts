@@ -1158,9 +1158,16 @@ app.patch('/api/v1/users/:phone', (req: Request, res: Response) => {
     return;
   }
 
+  if (!isAdmin && req.body?.qalaPlusActive === true) {
+    res.status(403).json({
+      error: 'Подписка QALA+ активируется после оплаты. Обратитесь в поддержку QALA для подключения.',
+    });
+    return;
+  }
+
   const fullName = req.body?.fullName !== undefined ? String(req.body.fullName).slice(0, 120) : userRow.full_name;
   const qalaPlusActive =
-    isAdmin && req.body?.qalaPlusActive !== undefined
+    req.body?.qalaPlusActive !== undefined && (isAdmin || req.body.qalaPlusActive === false)
       ? req.body.qalaPlusActive
         ? 1
         : 0
