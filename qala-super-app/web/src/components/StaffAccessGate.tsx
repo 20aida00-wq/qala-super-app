@@ -136,10 +136,6 @@ export function StaffAccessGate({
             Войти в панель
           </button>
         </form>
-
-        <p className="text-[11.5px] text-[#9C968E] text-center">
-          Демо-код по умолчанию: <code className="text-[#141414] font-semibold">{cfg.defaultPin}</code>
-        </p>
       </div>
     </div>
   );
