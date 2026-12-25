@@ -254,7 +254,7 @@ function PartnerCabinetPageInner() {
 
   const loadStoreAndOrders = useCallback(async (slug: string) => {
     const [stRes, ordRes] = await Promise.all([
-      fetch(`/api/v1/stores/${encodeURIComponent(slug)}`),
+      staffFetch('partner', `/api/v1/stores/${encodeURIComponent(slug)}`),
       staffFetch('partner', `/api/v1/orders?storeSlug=${encodeURIComponent(slug)}`),
     ]);
     if (stRes.ok) {
@@ -3336,7 +3336,7 @@ function PartnerCabinetPageInner() {
                         type="password"
                         value={newCashierPinInput}
                         onChange={(e) => setNewCashierPinInput(e.target.value)}
-                        placeholder={customCashierPin ? 'Сменить пароль кассира (мин. 4 симв.)' : 'Задать пароль кассира (по умолч. cashier2026)'}
+                        placeholder={customCashierPin ? 'Сменить пароль кассира (мин. 4 симв.)' : 'Задать пароль кассира (мин. 4 симв.)'}
                         className="qala-input flex-1"
                       />
                       <button
@@ -4084,15 +4084,36 @@ function PartnerCabinetPageInner() {
               Введите PIN-код партнёра, чтобы открыть выручку, CRM и выплаты.
             </p>
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                const expected = customOwnerPin || process.env.NEXT_PUBLIC_PARTNER_PIN || 'partner2026';
-                if (ownerPinInput.trim() === expected) {
-                  setStaffRole('owner');
-                  setOwnerPinModalOpen(false);
-                  addStaffLog('Разблокировал режим «Владелец»', 'owner');
-                } else {
-                  setOwnerPinErr('Неверный пароль');
+                const entered = ownerPinInput.trim();
+                if (customOwnerPin) {
+                  if (entered === customOwnerPin) {
+                    setStaffRole('owner');
+                    setOwnerPinModalOpen(false);
+                    addStaffLog('Разблокировал режим «Владелец»', 'owner');
+                  } else {
+                    setOwnerPinErr('Неверный пароль');
+                  }
+                  return;
+                }
+                try {
+                  const res = await fetch('/api/v1/staff/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: 'partner', pin: entered }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (res.ok && data.token) {
+                    sessionStorage.setItem('qala_staff_token_partner', String(data.token));
+                    setStaffRole('owner');
+                    setOwnerPinModalOpen(false);
+                    addStaffLog('Разблокировал режим «Владелец»', 'owner');
+                  } else {
+                    setOwnerPinErr(data.error || 'Неверный пароль');
+                  }
+                } catch {
+                  setOwnerPinErr('Ошибка проверки пароля');
                 }
               }}
               className="space-y-3"
