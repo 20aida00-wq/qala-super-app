@@ -79,6 +79,9 @@ export function AuthModal({ lang }: { lang: Lang }) {
       if (!res.ok) {
         setError(data.error || 'Неверный код');
       } else {
+        if (data.token) {
+          localStorage.setItem('qala_user_token', String(data.token));
+        }
         localStorage.setItem('qala_user_phone', data.user.phone);
         setUser(data.user);
         await refreshUser(data.user.phone);

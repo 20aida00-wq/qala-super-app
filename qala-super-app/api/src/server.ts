@@ -53,12 +53,7 @@ app.use(express.json({ limit: '2mb' }));
 function createRateLimiter(opts: { windowMs: number; max: number; message: string }) {
   const hits = new Map<string, { count: number; resetAt: number }>();
   return (req: Request, res: Response, next: () => void) => {
-    const ip =
-      String(req.headers['x-forwarded-for'] || '')
-        .split(',')[0]
-        .trim() ||
-      req.ip ||
-      'unknown';
+    const ip = req.ip || 'unknown';
     const now = Date.now();
     const cur = hits.get(ip);
     if (!cur || cur.resetAt <= now) {
@@ -102,16 +97,24 @@ const staffAuthLimiter = createRateLimiter({
 });
 
 app.use('/api/v1', globalLimiter);
-app.use('/api/v1/auth/otp', otpLimiter);
+app.use('/api/v1/auth/send-otp', otpLimiter);
+app.use('/api/v1/auth/verify-otp', otpLimiter);
 app.post('/api/v1/orders', orderLeadLimiter);
 app.post('/api/v1/leads', orderLeadLimiter);
 
-// Server-side HMAC Staff Auth
+// Server-side HMAC Staff & User Auth
 const STAFF_TOKEN_SECRET =
   process.env.STAFF_TOKEN_SECRET ||
   crypto
     .createHash('sha256')
     .update(`qala-kz:${process.env.ADMIN_PIN || 'admin2026'}`)
+    .digest('hex');
+
+const USER_TOKEN_SECRET =
+  process.env.USER_TOKEN_SECRET ||
+  crypto
+    .createHash('sha256')
+    .update(`qala-kz-user:${STAFF_TOKEN_SECRET}`)
     .digest('hex');
 
 const STAFF_PINS: Record<string, string> = {
@@ -128,7 +131,7 @@ function signStaffToken(role: string): { token: string; expiresAt: number } {
   return { token: `${payload}.${sig}`, expiresAt };
 }
 
-function verifyStaffToken(token: string, requiredRole?: string): { role: string } | null {
+function verifyStaffToken(token: string, requiredRoles?: string | string[]): { role: string } | null {
   if (!token || !token.includes('.')) return null;
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return null;
@@ -139,18 +142,65 @@ function verifyStaffToken(token: string, requiredRole?: string): { role: string 
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
     const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { role?: string; exp?: number };
     if (!parsed.role || !parsed.exp || parsed.exp < Date.now()) return null;
-    if (requiredRole && parsed.role !== requiredRole) return null;
+    if (requiredRoles) {
+      const allowed = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles];
+      if (!allowed.includes(parsed.role)) return null;
+    }
     return { role: parsed.role };
   } catch {
     return null;
   }
 }
 
-function extractValidStaffToken(req: Request, requiredRole?: string): { role: string } | null {
+function extractValidStaffToken(req: Request, requiredRoles?: string | string[]): { role: string } | null {
   const headerToken = String(req.headers['x-qala-staff-token'] || '').trim();
   const authHeader = String(req.headers.authorization || '').trim();
   const bearerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
-  return verifyStaffToken(headerToken || bearerToken, requiredRole);
+  return verifyStaffToken(headerToken || bearerToken, requiredRoles);
+}
+
+function signUserToken(phone: string): { token: string; expiresAt: number } {
+  const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+  const payload = Buffer.from(JSON.stringify({ phone, role: 'user', exp: expiresAt })).toString('base64url');
+  const sig = crypto.createHmac('sha256', USER_TOKEN_SECRET).update(payload).digest('base64url');
+  return { token: `${payload}.${sig}`, expiresAt };
+}
+
+function extractValidUserToken(req: Request): { phone: string } | null {
+  const headerToken = String(req.headers['x-qala-user-token'] || '').trim();
+  const authHeader = String(req.headers.authorization || '').trim();
+  const bearerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+  const token = headerToken || bearerToken;
+  if (!token || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return null;
+  const expectedSig = crypto.createHmac('sha256', USER_TOKEN_SECRET).update(payload).digest('base64url');
+  try {
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expectedSig);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      phone?: string;
+      role?: string;
+      exp?: number;
+    };
+    if (parsed.role !== 'user' || !parsed.phone || !parsed.exp || parsed.exp < Date.now()) return null;
+    return { phone: parsed.phone };
+  } catch {
+    return null;
+  }
+}
+
+function isSafeImageValue(val: string): boolean {
+  const s = String(val || '').trim();
+  if (!s) return false;
+  if (s.startsWith('/images/')) return s.length <= 500;
+  if (/^https:\/\/[^\s<>"']+$/i.test(s)) return s.length <= 2000;
+  if (/^http:\/\/localhost(:\d+)?\/[^\s<>"']+$/i.test(s)) return s.length <= 500;
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
+    return s.length <= 1_800_000;
+  }
+  return false;
 }
 
 app.post('/api/v1/staff/auth', staffAuthLimiter, (req: Request, res: Response) => {
@@ -196,8 +246,40 @@ const wss = new WebSocketServer({ server, path: '/ws' });
 // SSE clients fallback so browser proxy environments without WS port forwarding also get instant updates
 const sseClients = new Set<Response>();
 
+function sanitizeBroadcastPayload(type: string, payload: unknown): unknown {
+  if (!payload || typeof payload !== 'object') return payload;
+  const obj = payload as Record<string, unknown>;
+  if (type === 'order.created' || type === 'order.updated') {
+    return {
+      id: obj.id,
+      orderNumber: obj.orderNumber,
+      storeSlug: obj.storeSlug,
+      status: obj.status,
+      paymentStatus: obj.paymentStatus,
+      updatedAt: obj.updatedAt,
+    };
+  }
+  if (type === 'notification.created') {
+    return {
+      orderId: obj.orderId,
+      channel: obj.channel,
+      createdAt: obj.createdAt,
+    };
+  }
+  if (type === 'lead.created') {
+    return {
+      id: obj.id,
+      lead_type: obj.lead_type,
+      status: obj.status,
+      created_at: obj.created_at,
+    };
+  }
+  return payload;
+}
+
 function broadcastEvent(type: string, payload: unknown) {
-  const msg = JSON.stringify({ type, payload, timestamp: new Date().toISOString() });
+  const safePayload = sanitizeBroadcastPayload(type, payload);
+  const msg = JSON.stringify({ type, payload: safePayload, timestamp: new Date().toISOString() });
   for (const client of wss.clients) {
     if (client.readyState === WebSocket.OPEN) {
       client.send(msg);
@@ -860,6 +942,8 @@ async function sendRealOtpViaProvider(params: {
   return { sent: false, provider: 'sandbox' };
 }
 
+const otpFailedAttempts = new Map<string, number>();
+
 app.post('/api/v1/auth/send-otp', async (req: Request, res: Response) => {
   const phone = normalizePhone(req.body?.phone || '');
   const channel = req.body?.channel === 'sms' ? 'sms' : 'whatsapp';
@@ -868,8 +952,9 @@ app.post('/api/v1/auth/send-otp', async (req: Request, res: Response) => {
     return;
   }
 
-  const code = String(Math.floor(1000 + Math.random() * 9000));
+  const code = String(crypto.randomInt(1000, 10000));
   const expiresAt = Date.now() + 5 * 60 * 1000;
+  otpFailedAttempts.delete(phone);
 
   db.prepare(`
     INSERT INTO otp_codes (phone, code, channel, expires_at)
@@ -879,6 +964,7 @@ app.post('/api/v1/auth/send-otp', async (req: Request, res: Response) => {
 
   const delivery = await sendRealOtpViaProvider({ phone, code, channel });
   const isSandbox = !delivery.sent;
+  const exposeSandboxCode = isSandbox && process.env.ALLOW_SANDBOX_OTP !== 'false';
 
   res.json({
     ok: true,
@@ -887,7 +973,7 @@ app.post('/api/v1/auth/send-otp', async (req: Request, res: Response) => {
     provider: delivery.provider,
     sandboxMode: isSandbox,
     resendAfterSec: 45,
-    ...(isSandbox ? { sandboxCode: code } : {}),
+    ...(exposeSandboxCode ? { sandboxCode: code } : {}),
     message:
       channel === 'whatsapp'
         ? `Код отправлен в WhatsApp на ${phone}`
@@ -910,11 +996,22 @@ app.post('/api/v1/auth/verify-otp', (req: Request, res: Response) => {
 
   if (!(allowUniversalTestCode && code === '1111')) {
     if (!row || isExpired || String(row.code) !== code) {
+      if (row && !isExpired) {
+        const fails = (otpFailedAttempts.get(phone) || 0) + 1;
+        if (fails >= 5) {
+          db.prepare('DELETE FROM otp_codes WHERE phone = ?').run(phone);
+          otpFailedAttempts.delete(phone);
+          res.status(429).json({ error: 'Превышено число попыток. Запросите новый код.' });
+          return;
+        }
+        otpFailedAttempts.set(phone, fails);
+      }
       res.status(400).json({
         error: isExpired && row ? 'Срок действия кода истёк, запросите новый' : 'Неверный код подтверждения',
       });
       return;
     }
+    otpFailedAttempts.delete(phone);
     db.prepare('DELETE FROM otp_codes WHERE phone = ?').run(phone);
   }
 
@@ -950,8 +1047,9 @@ app.post('/api/v1/auth/verify-otp', (req: Request, res: Response) => {
     userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown>;
   }
 
+  const signedUser = signUserToken(String(userRow.phone));
   res.json({
-    token: 'qala-jwt-' + Buffer.from(phone).toString('base64url'),
+    token: signedUser.token,
     user: {
       id: userRow.id,
       phone: userRow.phone,
@@ -969,6 +1067,13 @@ app.post('/api/v1/auth/verify-otp', (req: Request, res: Response) => {
 
 app.get('/api/v1/users/:phone', (req: Request, res: Response) => {
   const phone = normalizePhone(String(req.params.phone));
+  const userAuth = extractValidUserToken(req);
+  const isAdmin = Boolean(extractValidStaffToken(req, 'admin'));
+  if (!isAdmin && (!userAuth || userAuth.phone !== phone)) {
+    res.status(401).json({ error: 'Требуется авторизация пользователя' });
+    return;
+  }
+
   const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown> | undefined;
   if (!userRow) {
     res.status(404).json({ error: 'Пользователь не найден' });
@@ -1010,16 +1115,27 @@ app.get('/api/v1/users/:phone', (req: Request, res: Response) => {
 
 app.patch('/api/v1/users/:phone', (req: Request, res: Response) => {
   const phone = normalizePhone(String(req.params.phone));
+  const userAuth = extractValidUserToken(req);
+  const isAdmin = Boolean(extractValidStaffToken(req, 'admin'));
+  if (!isAdmin && (!userAuth || userAuth.phone !== phone)) {
+    res.status(401).json({ error: 'Требуется авторизация пользователя' });
+    return;
+  }
+
   const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone) as Record<string, unknown> | undefined;
   if (!userRow) {
     res.status(404).json({ error: 'Пользователь не найден' });
     return;
   }
 
-  const fullName = req.body?.fullName ?? userRow.full_name;
+  const fullName = req.body?.fullName !== undefined ? String(req.body.fullName).slice(0, 120) : userRow.full_name;
   const qalaPlusActive =
-    req.body?.qalaPlusActive !== undefined ? (req.body.qalaPlusActive ? 1 : 0) : Number(userRow.qala_plus_active);
-  const qalaPlusPlan = req.body?.qalaPlusPlan ?? userRow.qala_plus_plan;
+    isAdmin && req.body?.qalaPlusActive !== undefined
+      ? req.body.qalaPlusActive
+        ? 1
+        : 0
+      : Number(userRow.qala_plus_active);
+  const qalaPlusPlan = isAdmin && req.body?.qalaPlusPlan !== undefined ? req.body.qalaPlusPlan : userRow.qala_plus_plan;
   const favoritesJson =
     req.body?.favorites !== undefined ? JSON.stringify(req.body.favorites) : (userRow.favorites_json as string);
   const addressesJson =
@@ -1109,10 +1225,25 @@ app.post('/api/v1/promocodes/validate', (req: Request, res: Response) => {
 app.get('/api/v1/orders', (req: Request, res: Response) => {
   const { userPhone, storeSlug, status } = req.query;
   const isAdmin = Boolean(extractValidStaffToken(req, 'admin'));
+  const staffPartnerOrCashier = Boolean(extractValidStaffToken(req, ['partner', 'cashier', 'admin']));
+  const userAuth = extractValidUserToken(req);
 
-  if (!userPhone && !storeSlug && !isAdmin) {
-    res.status(401).json({ error: 'Требуется авторизация администратора QALA' });
-    return;
+  if (!isAdmin) {
+    if (storeSlug && !userPhone) {
+      if (!staffPartnerOrCashier) {
+        res.status(401).json({ error: 'Требуется авторизация партнёра или кассира' });
+        return;
+      }
+    } else if (userPhone) {
+      const targetPhone = normalizePhone(String(userPhone));
+      if (!userAuth || userAuth.phone !== targetPhone) {
+        res.status(401).json({ error: 'Требуется авторизация пользователя' });
+        return;
+      }
+    } else {
+      res.status(401).json({ error: 'Требуется авторизация администратора QALA' });
+      return;
+    }
   }
 
   let rows = db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[];
@@ -1143,7 +1274,25 @@ app.get('/api/v1/orders/:id', (req: Request, res: Response) => {
     res.status(404).json({ error: 'Заказ не найден' });
     return;
   }
-  res.json(mapOrder(row));
+  const staff = extractValidStaffToken(req, ['admin', 'partner', 'cashier', 'courier']);
+  const userAuth = extractValidUserToken(req);
+  const isOwner = Boolean(userAuth && userAuth.phone === String(row.user_phone));
+  if (!staff && !isOwner) {
+    res.status(401).json({ error: 'Требуется авторизация для просмотра заказа' });
+    return;
+  }
+  const ord = mapOrder(row);
+  if (staff && !isOwner) {
+    if (staff.role === 'partner' || staff.role === 'cashier') {
+      res.json(maskOrderForPartner(ord));
+      return;
+    }
+    if (staff.role === 'courier') {
+      res.json(maskOrderForCourier(ord));
+      return;
+    }
+  }
+  res.json(ord);
 });
 
 function getCashCancelledCount14d(phone: string): number {
@@ -1157,7 +1306,8 @@ function getCashCancelledCount14d(phone: string): number {
 }
 
 app.get('/api/v1/users/cash-eligibility', (req: Request, res: Response) => {
-  const phone = normalizePhone(String(req.query.phone || ''));
+  const userAuth = extractValidUserToken(req);
+  const phone = userAuth ? userAuth.phone : normalizePhone(String(req.query.phone || ''));
   if (!phone) {
     res.json({ cashAllowed: true, cancelledCashCount: 0 });
     return;
@@ -1174,8 +1324,14 @@ app.get('/api/v1/users/cash-eligibility', (req: Request, res: Response) => {
 });
 
 app.post('/api/v1/orders', (req: Request, res: Response) => {
+  const userAuth = extractValidUserToken(req);
+  if (!userAuth) {
+    res.status(401).json({ error: 'Для оформления заказа подтвердите номер телефона' });
+    return;
+  }
+
   const body = req.body || {};
-  const userPhone = normalizePhone(body.userPhone || '+77015550142');
+  const userPhone = userAuth.phone;
   const fulfillmentType: 'delivery' | 'pickup' = body.fulfillmentType === 'pickup' ? 'pickup' : 'delivery';
 
   if (body.paymentMethod === 'cash' && getCashCancelledCount14d(userPhone) >= 2) {
@@ -1198,20 +1354,86 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     return;
   }
 
-  const items = Array.isArray(body.items) ? body.items : [];
-  if (items.length === 0) {
+  const rawItems = Array.isArray(body.items) ? body.items : [];
+  if (rawItems.length === 0) {
     res.status(400).json({ error: 'Корзина пуста' });
     return;
   }
 
-  const subtotal = items.reduce(
-    (acc: number, it: { price: number; quantity: number }) => acc + Number(it.price) * Number(it.quantity),
-    0
-  );
+  // Server-side authoritative pricing & inventory validation
+  const verifiedItems: Array<{
+    productId: string;
+    nameRu: string;
+    nameKz: string;
+    price: number;
+    quantity: number;
+    image: string;
+    selectedModifiers: string[];
+  }> = [];
+  let subtotal = 0;
+
+  for (const rawIt of rawItems as Array<{
+    productId?: string;
+    quantity?: number;
+    selectedModifiers?: string[];
+  }>) {
+    const productId = String(rawIt.productId || '').trim();
+    const quantity = Math.floor(Number(rawIt.quantity || 0));
+    if (!productId || !Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
+      res.status(400).json({ error: 'Некорректное количество товара в корзине' });
+      return;
+    }
+    const pRow = db.prepare('SELECT * FROM products WHERE id = ? AND store_slug = ?').get(
+      productId,
+      storeRow.slug as string
+    ) as Record<string, unknown> | undefined;
+    if (!pRow) {
+      res.status(400).json({ error: 'Один из товаров не найден в этом заведении' });
+      return;
+    }
+    if (!pRow.in_stock || (pRow.moderation_status && pRow.moderation_status !== 'approved')) {
+      res.status(400).json({ error: `Товар «${String(pRow.name_ru)}» сейчас недоступен` });
+      return;
+    }
+
+    let modifierPrice = 0;
+    const selectedMods = Array.isArray(rawIt.selectedModifiers)
+      ? rawIt.selectedModifiers.map((m) => String(m))
+      : [];
+    let modGroups: Array<{ options?: Array<{ labelRu?: string; labelKz?: string; price?: number }> }> = [];
+    try {
+      modGroups = JSON.parse((pRow.modifiers_json as string) || '[]');
+    } catch {
+      modGroups = [];
+    }
+    if (selectedMods.length > 0 && Array.isArray(modGroups)) {
+      for (const sel of selectedMods) {
+        for (const grp of modGroups) {
+          const opt = (grp.options || []).find((o) => o.labelRu === sel || o.labelKz === sel);
+          if (opt) {
+            modifierPrice += Math.max(0, Number(opt.price || 0));
+            break;
+          }
+        }
+      }
+    }
+
+    const unitPrice = Math.max(0, Number(pRow.price)) + modifierPrice;
+    subtotal += unitPrice * quantity;
+    verifiedItems.push({
+      productId,
+      nameRu: String(pRow.name_ru),
+      nameKz: String(pRow.name_kz),
+      price: unitPrice,
+      quantity,
+      image: String(pRow.image || ''),
+      selectedModifiers: selectedMods,
+    });
+  }
 
   const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(userPhone) as Record<string, unknown> | undefined;
   const qalaPlusActive = userRow ? Boolean(userRow.qala_plus_active) : false;
-  const userName = body.userName || (userRow?.full_name as string) || 'Клиент QALA';
+  const userName = String(body.userName || (userRow?.full_name as string) || 'Клиент QALA').slice(0, 120);
 
   const baseStoreFee = Number(storeRow.delivery_fee);
   const freeThreshold = Number(storeRow.free_delivery_from);
@@ -1253,7 +1475,7 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
   }
 
   const id = 'ord-' + crypto.randomUUID().slice(0, 8);
-  const orderNumber = 'QL-' + Math.floor(2000 + Math.random() * 7999);
+  const orderNumber = 'QL-' + crypto.randomInt(2000, 10000);
   const now = new Date().toISOString();
   const address = body.address || {
     city: 'abay',
@@ -1271,7 +1493,15 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
   const storeLat = Number(storeRow.lat);
   const storeLng = Number(storeRow.lng);
 
-  const paymentStatus = body.paymentStatus === 'awaiting_verification' ? 'awaiting_verification' : 'paid';
+  let storeLegal: Record<string, unknown> = {};
+  try {
+    storeLegal = JSON.parse((storeRow.legal_json as string) || '{}');
+  } catch {
+    storeLegal = {};
+  }
+  const paymentMethod = String(body.paymentMethod || 'kaspi');
+  const hasKaspiPayLink = typeof storeLegal.kaspiPayUrl === 'string' && storeLegal.kaspiPayUrl.trim().length > 0;
+  const paymentStatus = paymentMethod === 'kaspi' && hasKaspiPayLink ? 'awaiting_verification' : 'paid';
 
   db.prepare(`
     INSERT INTO orders (
@@ -1291,7 +1521,7 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     storeRow.slug as string,
     storeRow.name_ru as string,
     storeRow.name_kz as string,
-    JSON.stringify(items),
+    JSON.stringify(verifiedItems),
     subtotal,
     discount,
     promoCode,
@@ -1300,13 +1530,13 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     deliveryFee,
     serviceFee,
     total,
-    body.paymentMethod || 'kaspi',
+    paymentMethod,
     paymentStatus,
     JSON.stringify(address),
     body.leaveAtDoor ? 1 : 0,
     body.deliveryTimeSlot || 'asap',
-    body.courierComment || '',
-    Number(body.cutleryCount ?? 1),
+    String(body.courierComment || '').slice(0, 500),
+    Math.min(20, Math.max(0, Number(body.cutleryCount ?? 1))),
     storeLat,
     storeLng,
     storeLat,
@@ -1320,21 +1550,20 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
   );
 
   // Decrement daily portion limit & auto-stop if 0
-  for (const it of items as Array<{ productId?: string; quantity?: number }>) {
-    if (!it.productId) continue;
-    const pRow = db.prepare('SELECT * FROM products WHERE id = ?').get(String(it.productId)) as
+  for (const it of verifiedItems) {
+    const pRow = db.prepare('SELECT * FROM products WHERE id = ?').get(it.productId) as
       | Record<string, unknown>
       | undefined;
     if (pRow && pRow.daily_limit !== null && pRow.daily_limit !== undefined) {
-      const nextLimit = Math.max(0, Number(pRow.daily_limit) - Number(it.quantity || 1));
+      const nextLimit = Math.max(0, Number(pRow.daily_limit) - it.quantity);
       const nextInStock = nextLimit === 0 ? 0 : Number(pRow.in_stock);
       db.prepare('UPDATE products SET daily_limit = ?, in_stock = ? WHERE id = ?').run(
         nextLimit,
         nextInStock,
-        String(it.productId)
+        it.productId
       );
       const updatedProd = mapProduct(
-        db.prepare('SELECT * FROM products WHERE id = ?').get(String(it.productId)) as Record<string, unknown>
+        db.prepare('SELECT * FROM products WHERE id = ?').get(it.productId) as Record<string, unknown>
       );
       broadcastEvent('product.updated', updatedProd);
     }
@@ -1362,6 +1591,12 @@ app.post('/api/v1/orders/:id/cancel', (req: Request, res: Response) => {
   const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
   if (!row) {
     res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+  const isAdmin = Boolean(extractValidStaffToken(req, 'admin'));
+  const userAuth = extractValidUserToken(req);
+  if (!isAdmin && (!userAuth || userAuth.phone !== String(row.user_phone))) {
+    res.status(401).json({ error: 'Требуется авторизация владельца заказа' });
     return;
   }
   if (row.status !== 'created') {
@@ -1403,6 +1638,12 @@ app.post('/api/v1/orders/:id/cancel', (req: Request, res: Response) => {
 });
 
 app.patch('/api/v1/orders/:id/status', (req: Request, res: Response) => {
+  const staff = extractValidStaffToken(req, ['admin', 'partner', 'cashier', 'courier']);
+  if (!staff) {
+    res.status(401).json({ error: 'Требуется авторизация персонала QALA' });
+    return;
+  }
+
   const id = String(req.params.id);
   const { status, courierName, courierPhone, courierTransport } = req.body || {};
   const allowed = ['created', 'cooking', 'on_the_way', 'at_door', 'delivered', 'cancelled'];
@@ -1433,7 +1674,6 @@ app.patch('/api/v1/orders/:id/status', (req: Request, res: Response) => {
     nextCourierName = courierName || nextCourierName || 'Дамир Ахметов';
     nextCourierPhone = courierPhone || nextCourierPhone || '+7 707 812 34 56';
     nextCourierTransport = courierTransport || nextCourierTransport || 'Электробайк QALA #07';
-    // Place courier slightly outside the store heading toward customer
     courierLat = Number(row.store_lat) + (Number(row.client_lat) - Number(row.store_lat)) * 0.2;
     courierLng = Number(row.store_lng) + (Number(row.client_lng) - Number(row.store_lng)) * 0.2;
     eta = 12;
@@ -1482,10 +1722,24 @@ app.patch('/api/v1/orders/:id/status', (req: Request, res: Response) => {
   );
   broadcastEvent('order.updated', updated);
 
+  if (staff.role === 'partner' || staff.role === 'cashier') {
+    res.json(maskOrderForPartner(updated));
+    return;
+  }
+  if (staff.role === 'courier') {
+    res.json(maskOrderForCourier(updated));
+    return;
+  }
   res.json(updated);
 });
 
 app.post('/api/v1/orders/:id/location', (req: Request, res: Response) => {
+  const staff = extractValidStaffToken(req, ['admin', 'courier']);
+  if (!staff) {
+    res.status(401).json({ error: 'Требуется авторизация курьера QALA' });
+    return;
+  }
+
   const id = String(req.params.id);
   const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
   if (!row) {
@@ -1514,7 +1768,7 @@ app.post('/api/v1/orders/:id/location', (req: Request, res: Response) => {
     etaMinutes: updated.etaMinutes,
   });
 
-  res.json(updated);
+  res.json(staff.role === 'courier' ? maskOrderForCourier(updated) : updated);
 });
 
 app.post('/api/v1/orders/:id/rate', (req: Request, res: Response) => {
@@ -1523,6 +1777,12 @@ app.post('/api/v1/orders/:id/rate', (req: Request, res: Response) => {
   const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
   if (!row) {
     res.status(404).json({ error: 'Заказ не найден' });
+    return;
+  }
+  const isAdmin = Boolean(extractValidStaffToken(req, 'admin'));
+  const userAuth = extractValidUserToken(req);
+  if (!isAdmin && (!userAuth || userAuth.phone !== String(row.user_phone))) {
+    res.status(401).json({ error: 'Требуется авторизация владельца заказа' });
     return;
   }
 
@@ -1535,7 +1795,7 @@ app.post('/api/v1/orders/:id/rate', (req: Request, res: Response) => {
     Math.min(5, Math.max(1, Number(ratingStore))),
     Math.min(5, Math.max(1, Number(ratingCourier))),
     JSON.stringify(Array.isArray(reasons) ? reasons : []),
-    String(comment),
+    String(comment).slice(0, 1000),
     now,
     id
   );
@@ -1548,6 +1808,10 @@ app.post('/api/v1/orders/:id/rate', (req: Request, res: Response) => {
 // ==================== PARTNER CABINET ====================
 
 app.patch('/api/v1/partner/stores/:slug', (req: Request, res: Response) => {
+  if (!extractValidStaffToken(req, ['partner', 'cashier', 'admin'])) {
+    res.status(401).json({ error: 'Требуется авторизация партнёра или кассира' });
+    return;
+  }
   const slug = String(req.params.slug);
   const row = db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown> | undefined;
   if (!row) {
@@ -1576,6 +1840,10 @@ app.patch('/api/v1/partner/stores/:slug', (req: Request, res: Response) => {
 });
 
 app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
+  if (!extractValidStaffToken(req, ['partner', 'cashier', 'admin'])) {
+    res.status(401).json({ error: 'Требуется авторизация партнёра или кассира' });
+    return;
+  }
   const id = String(req.params.id);
   const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown> | undefined;
   if (!row) {
@@ -1588,12 +1856,12 @@ app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
     req.body?.inStock !== undefined ? (req.body.inStock ? 1 : 0) : Number(row.in_stock);
   // Anti-cheat: partner cannot enable a product that has not been approved by Super Admin
   const inStock = modStatus === 'approved' ? requestedInStock : 0;
-  const price = req.body?.price !== undefined ? Number(req.body.price) : Number(row.price);
+  const price = req.body?.price !== undefined ? Math.max(0, Number(req.body.price)) : Number(row.price);
   const oldPrice =
     req.body?.oldPrice !== undefined
       ? req.body.oldPrice === null
         ? null
-        : Number(req.body.oldPrice)
+        : Math.max(0, Number(req.body.oldPrice))
       : row.old_price !== null
       ? Number(row.old_price)
       : null;
@@ -1621,7 +1889,13 @@ app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
 });
 
 app.post('/api/v1/partner/products', (req: Request, res: Response) => {
+  if (!extractValidStaffToken(req, ['partner', 'admin'])) {
+    res.status(401).json({ error: 'Требуется авторизация партнёра' });
+    return;
+  }
   const b = req.body || {};
+  const rawImage = String(b.image || '/images/food-pizza.jpg').trim();
+  const safeImage = isSafeImageValue(rawImage) ? rawImage : '/images/food-pizza.jpg';
   const id = 'p-' + crypto.randomUUID().slice(0, 8);
   // New partner dishes start as pending moderation (hidden from storefront until Super Admin approves)
   db.prepare(`
@@ -1641,9 +1915,9 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
     b.weightKz || b.weightRu || '300 г',
     b.compositionRu || 'Фирменный рецепт заведения',
     b.compositionKz || b.compositionRu || 'Мекеменің фирмалық рецепті',
-    Number(b.price || 1990),
-    b.oldPrice ? Number(b.oldPrice) : null,
-    b.image || '/images/food-pizza.jpg'
+    Math.max(0, Number(b.price || 1990)),
+    b.oldPrice ? Math.max(0, Number(b.oldPrice)) : null,
+    safeImage
   );
   const created = mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>);
   res.status(201).json(created);
@@ -1652,6 +1926,10 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
 // ==================== COURIER MODULE ====================
 
 app.get('/api/v1/courier/summary', (req: Request, res: Response) => {
+  if (!extractValidStaffToken(req, ['courier', 'partner', 'admin'])) {
+    res.status(401).json({ error: 'Требуется авторизация курьера QALA' });
+    return;
+  }
   const storeSlug = String(req.query?.storeSlug || '').trim();
   const allOrders = (db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[])
     .map(mapOrder)
@@ -1690,6 +1968,10 @@ app.get('/api/v1/courier/summary', (req: Request, res: Response) => {
 });
 
 app.post('/api/v1/courier/orders/:id/accept', (req: Request, res: Response) => {
+  if (!extractValidStaffToken(req, ['courier', 'partner', 'admin'])) {
+    res.status(401).json({ error: 'Требуется авторизация курьера QALA' });
+    return;
+  }
   const id = String(req.params.id);
   const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
   if (!row) {
@@ -1716,10 +1998,15 @@ app.post('/api/v1/courier/orders/:id/accept', (req: Request, res: Response) => {
 });
 
 app.post('/api/v1/orders/:id/proof-photo', (req: Request, res: Response) => {
+  const staff = extractValidStaffToken(req, ['partner', 'cashier', 'courier', 'admin']);
+  if (!staff) {
+    res.status(401).json({ error: 'Требуется авторизация персонала QALA' });
+    return;
+  }
   const id = String(req.params.id);
   const photo = String(req.body?.proofPhoto || '').trim();
-  if (!photo) {
-    res.status(400).json({ error: 'Прикрепите фото' });
+  if (!photo || !isSafeImageValue(photo)) {
+    res.status(400).json({ error: 'Прикрепите корректное изображение (PNG/JPEG/WebP или HTTPS)' });
     return;
   }
   const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
@@ -1731,10 +2018,23 @@ app.post('/api/v1/orders/:id/proof-photo', (req: Request, res: Response) => {
   db.prepare('UPDATE orders SET proof_photo = ?, updated_at = ? WHERE id = ?').run(photo, now, id);
   const updated = mapOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>);
   broadcastEvent('order.updated', updated);
+  if (staff.role === 'partner' || staff.role === 'cashier') {
+    res.json(maskOrderForPartner(updated));
+    return;
+  }
+  if (staff.role === 'courier') {
+    res.json(maskOrderForCourier(updated));
+    return;
+  }
   res.json(updated);
 });
 
 app.post('/api/v1/orders/:id/verify-payment', (req: Request, res: Response) => {
+  const staff = extractValidStaffToken(req, ['partner', 'cashier', 'admin']);
+  if (!staff) {
+    res.status(401).json({ error: 'Требуется авторизация партнёра или кассира' });
+    return;
+  }
   const id = String(req.params.id);
   const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
   if (!row) {
@@ -1758,10 +2058,14 @@ app.post('/api/v1/orders/:id/verify-payment', (req: Request, res: Response) => {
     updated.storeNameKz
   );
   broadcastEvent('order.updated', updated);
-  res.json(updated);
+  res.json(staff.role === 'admin' ? updated : maskOrderForPartner(updated));
 });
 
 app.post('/api/v1/courier/sos', (req: Request, res: Response) => {
+  if (!extractValidStaffToken(req, ['courier', 'partner', 'admin'])) {
+    res.status(401).json({ error: 'Требуется авторизация курьера QALA' });
+    return;
+  }
   const { orderNumber = '', reason = 'Требуется помощь', courierName = 'Курьер QALA', courierPhone = '' } = req.body || {};
   const id = 'sos-' + crypto.randomUUID().slice(0, 8);
   const now = new Date().toISOString();
@@ -1782,6 +2086,10 @@ app.post('/api/v1/courier/sos', (req: Request, res: Response) => {
 });
 
 app.post('/api/v1/partner/anti-sleep-alert', (req: Request, res: Response) => {
+  if (!extractValidStaffToken(req, ['partner', 'cashier', 'admin'])) {
+    res.status(401).json({ error: 'Требуется авторизация партнёра или кассира' });
+    return;
+  }
   const { storeName = 'Заведение', storeSlug = '', orderNumber = '', minutes = 5 } = req.body || {};
   const tag = `[Анти-сон] Заказ ${String(orderNumber)} не принят уже ${Number(minutes)} мин`;
   const existing = db

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
+import { staffFetch } from '@/lib/authHeaders';
 import { formatTenge } from '@/lib/format';
 import type { Order, Product, Store } from '@/lib/types';
 
@@ -107,7 +108,7 @@ function CashierScreenInner() {
   const loadStoreAndOrders = useCallback(async (slug: string) => {
     const [stRes, ordRes] = await Promise.all([
       fetch(`/api/v1/stores/${encodeURIComponent(slug)}`),
-      fetch(`/api/v1/orders?storeSlug=${encodeURIComponent(slug)}`),
+      staffFetch('cashier', `/api/v1/orders?storeSlug=${encodeURIComponent(slug)}`),
     ]);
     if (stRes.ok) {
       const detail: Store & { products: Product[] } = await stRes.json();
@@ -157,7 +158,7 @@ function CashierScreenInner() {
     const nextPause = !open && pauseMinutes ? Date.now() + pauseMinutes * 60000 : null;
     setPauseUntil(nextPause);
     setPauseModalOpen(false);
-    await fetch(`/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
+    await staffFetch('cashier', `/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isOpen: open }),
@@ -183,7 +184,7 @@ function CashierScreenInner() {
     } else if (status === 'on_the_way') {
       logCashierActionForOwner(selectedSlug, `Передал заказ ${ord.orderNumber} курьеру`);
     }
-    await fetch(`/api/v1/orders/${encodeURIComponent(ord.id)}/status`, {
+    await staffFetch('cashier', `/api/v1/orders/${encodeURIComponent(ord.id)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -211,7 +212,7 @@ function CashierScreenInner() {
       stopListStreakRef.current = 0;
       logCashierActionForOwner(selectedSlug, `Вернул в наличие: ${p.nameRu}`);
     }
-    await fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
+    await staffFetch('cashier', `/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ inStock: nextInStock }),
@@ -236,7 +237,7 @@ function CashierScreenInner() {
             }),
           }
     );
-    await fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
+    await staffFetch('cashier', `/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ modifiers: nextGroups }),
@@ -634,7 +635,7 @@ function CashierScreenInner() {
                               <button
                                 type="button"
                                 onClick={async () => {
-                                  await fetch(`/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
+                                  await staffFetch('cashier', `/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
                                     method: 'POST',
                                   });
                                   await loadStoreAndOrders(selectedSlug);

@@ -19,6 +19,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { userFetch } from '@/lib/authHeaders';
 import { EmptyState } from '@/components/EmptyState';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -276,7 +277,7 @@ function CheckoutInner() {
     }
 
     try {
-      const res = await fetch('/api/v1/orders', {
+      const res = await userFetch('/api/v1/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

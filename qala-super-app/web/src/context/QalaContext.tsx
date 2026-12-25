@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import { userFetch } from '@/lib/authHeaders';
 import type {
   CartLineItem,
   Category,
@@ -230,7 +231,13 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     const targetPhone = phoneOverride || localStorage.getItem('qala_user_phone');
     if (!targetPhone) return;
     try {
-      const res = await fetch(`/api/v1/users/${encodeURIComponent(targetPhone)}`);
+      const res = await userFetch(`/api/v1/users/${encodeURIComponent(targetPhone)}`);
+      if (res.status === 401) {
+        localStorage.removeItem('qala_user_phone');
+        localStorage.removeItem('qala_user_token');
+        setUser(null);
+        return;
+      }
       if (!res.ok) return;
       const data = await res.json();
       setUser({
@@ -293,7 +300,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     const phone = user?.phone || localStorage.getItem('qala_user_phone');
     if (!phone) return;
     try {
-      const res = await fetch(`/api/v1/orders?userPhone=${encodeURIComponent(phone)}`);
+      const res = await userFetch(`/api/v1/orders?userPhone=${encodeURIComponent(phone)}`);
       if (!res.ok) return;
       const list: Order[] = await res.json();
       setActiveOrders(
@@ -373,6 +380,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(() => {
     localStorage.removeItem('qala_user_phone');
+    localStorage.removeItem('qala_user_token');
     setUser(null);
     setActiveOrders([]);
     setNotifications([]);
@@ -390,7 +398,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
         : [...user.favorites, storeSlug];
       setUser((prev) => (prev ? { ...prev, favorites: nextFavs } : prev));
       try {
-        await fetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
+        await userFetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ favorites: nextFavs }),
@@ -625,7 +633,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     if (!user) return;
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     try {
-      await fetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
+      await userFetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ markNotificationsRead: true }),

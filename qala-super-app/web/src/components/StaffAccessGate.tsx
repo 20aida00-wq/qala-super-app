@@ -9,27 +9,23 @@ type StaffRole = 'admin' | 'partner' | 'cashier' | 'courier';
 
 const ROLE_CONFIG: Record<
   StaffRole,
-  { title: string; subtitle: string; defaultPin: string }
+  { title: string; subtitle: string }
 > = {
   admin: {
     title: 'Супер-админка QALA',
     subtitle: 'Управление городами, тарифами, промокодами и аналитикой',
-    defaultPin: process.env.NEXT_PUBLIC_ADMIN_PIN || 'admin2026',
   },
   partner: {
     title: 'Кабинет партнёра QALA',
     subtitle: 'Заказы, CRM-продажи, стоп-лист и выплаты',
-    defaultPin: process.env.NEXT_PUBLIC_PARTNER_PIN || 'partner2026',
   },
   cashier: {
     title: 'Экран кассира QALA',
     subtitle: 'Только приём заказов и быстрый стоп-лист заведения',
-    defaultPin: process.env.NEXT_PUBLIC_CASHIER_PIN || 'cashier2026',
   },
   courier: {
     title: 'Модуль курьера QALA',
     subtitle: 'Активные доставки, маршруты и баланс смен',
-    defaultPin: process.env.NEXT_PUBLIC_COURIER_PIN || 'courier2026',
   },
 };
 
@@ -52,8 +48,8 @@ export function StaffAccessGate({
     Promise.resolve().then(() => {
       try {
         const hasAuth = sessionStorage.getItem(storageKey) === '1';
-        const hasAdminToken = role !== 'admin' || Boolean(sessionStorage.getItem('qala_staff_token_admin'));
-        if (hasAuth && hasAdminToken) {
+        const hasToken = Boolean(sessionStorage.getItem(`qala_staff_token_${role}`));
+        if (hasAuth && hasToken) {
           setUnlocked(true);
         }
       } catch {
@@ -74,50 +70,23 @@ export function StaffAccessGate({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (role === 'admin') {
-      try {
-        const res = await fetch('/api/v1/staff/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ role: 'admin', pin: pin.trim() }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.token) {
-          setError(data.error || 'Неверный код доступа');
-          return;
-        }
-        sessionStorage.setItem('qala_staff_token_admin', String(data.token));
-        sessionStorage.setItem(storageKey, '1');
-        setError('');
-        setUnlocked(true);
-      } catch {
-        setError('Ошибка проверки доступа');
+    try {
+      const res = await fetch('/api/v1/staff/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role, pin: pin.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) {
+        setError(data.error || 'Неверный код доступа');
+        return;
       }
-      return;
-    }
-
-    let expectedPin = cfg.defaultPin;
-    if (role === 'cashier') {
-      try {
-        const sp = new URLSearchParams(window.location.search).get('store') || 'dodo-pizza';
-        const customCashier = localStorage.getItem(`qala_cashier_pin_${sp}`);
-        if (customCashier && customCashier.trim().length >= 4) {
-          expectedPin = customCashier.trim();
-        }
-      } catch {
-        // ignore
-      }
-    }
-    if (pin.trim() === expectedPin) {
-      try {
-        sessionStorage.setItem(storageKey, '1');
-      } catch {
-        // ignore
-      }
+      sessionStorage.setItem(`qala_staff_token_${role}`, String(data.token));
+      sessionStorage.setItem(storageKey, '1');
       setError('');
       setUnlocked(true);
-    } else {
-      setError('Неверный код доступа');
+    } catch {
+      setError('Ошибка проверки доступа');
     }
   };
 
@@ -167,10 +136,6 @@ export function StaffAccessGate({
             Войти в панель
           </button>
         </form>
-
-        <p className="text-[11.5px] text-[#9C968E] text-center">
-          Демо-код по умолчанию: <code className="text-[#141414] font-semibold">{cfg.defaultPin}</code>
-        </p>
       </div>
     </div>
   );

@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
+import { staffFetch } from '@/lib/authHeaders';
 import { formatTenge } from '@/lib/format';
 import { buildPartnerOfferSections, PARTNER_OFFER_VERSION } from '@/lib/partnerOffer';
 import type { Order, Product, Store } from '@/lib/types';
@@ -254,7 +255,7 @@ function PartnerCabinetPageInner() {
   const loadStoreAndOrders = useCallback(async (slug: string) => {
     const [stRes, ordRes] = await Promise.all([
       fetch(`/api/v1/stores/${encodeURIComponent(slug)}`),
-      fetch(`/api/v1/orders?storeSlug=${encodeURIComponent(slug)}`),
+      staffFetch('partner', `/api/v1/orders?storeSlug=${encodeURIComponent(slug)}`),
     ]);
     if (stRes.ok) {
       const detail: Store & { products: Product[] } = await stRes.json();
@@ -340,7 +341,7 @@ function PartnerCabinetPageInner() {
         }
         if (mins >= 5 && !antiSleep5Ref.current.has(ord.id)) {
           antiSleep5Ref.current.add(ord.id);
-          fetch('/api/v1/partner/anti-sleep-alert', {
+          staffFetch('partner', '/api/v1/partner/anti-sleep-alert', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -369,7 +370,7 @@ function PartnerCabinetPageInner() {
         } catch {
           // ignore
         }
-        fetch(`/api/v1/partner/stores/${encodeURIComponent(selectedSlug)}`, {
+        staffFetch('partner', `/api/v1/partner/stores/${encodeURIComponent(selectedSlug)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ isOpen: true }),
@@ -384,7 +385,7 @@ function PartnerCabinetPageInner() {
 
   const updateOrderStatus = async (orderId: string, status: string, orderNumber?: string) => {
     const prepMins = orderPrepMins[orderId] || 15;
-    await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
+    await staffFetch('partner', `/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -403,7 +404,7 @@ function PartnerCabinetPageInner() {
   const applyStorePause = async (minutes: number | null, openNow = false) => {
     if (!storeDetail) return;
     const nextOpen = openNow;
-    await fetch(`/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
+    await staffFetch('partner', `/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isOpen: nextOpen }),
@@ -440,7 +441,7 @@ function PartnerCabinetPageInner() {
   };
 
   const toggleProductStopList = async (product: Product) => {
-    await fetch(`/api/v1/partner/products/${encodeURIComponent(product.id)}`, {
+    await staffFetch('partner', `/api/v1/partner/products/${encodeURIComponent(product.id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ inStock: !product.inStock }),
@@ -457,7 +458,7 @@ function PartnerCabinetPageInner() {
     const targets = (storeDetail?.products || []).filter((p) => p.sectionRu === sectionName);
     await Promise.all(
       targets.map((p) =>
-        fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
+        staffFetch('partner', `/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ inStock: makeInStock }),
@@ -489,7 +490,7 @@ function PartnerCabinetPageInner() {
       const basePrice = product.oldPrice && product.oldPrice > product.price ? product.oldPrice : product.price;
       nextOldPrice = draftDisc > 0 ? basePrice : null;
     }
-    await fetch(`/api/v1/partner/products/${encodeURIComponent(product.id)}`, {
+    await staffFetch('partner', `/api/v1/partner/products/${encodeURIComponent(product.id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -536,7 +537,7 @@ function PartnerCabinetPageInner() {
         }),
       };
     });
-    await fetch(`/api/v1/partner/products/${encodeURIComponent(product.id)}`, {
+    await staffFetch('partner', `/api/v1/partner/products/${encodeURIComponent(product.id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ modifiers: nextModifiers }),
@@ -549,7 +550,7 @@ function PartnerCabinetPageInner() {
   const handleAddDish = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    await fetch('/api/v1/partner/products', {
+    await staffFetch('partner', '/api/v1/partner/products', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -755,7 +756,7 @@ function PartnerCabinetPageInner() {
         offerAcceptedAt: nowIso,
         offerVersion: PARTNER_OFFER_VERSION,
       };
-      const res = await fetch(`/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
+      const res = await staffFetch('partner', `/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ legalInfo }),
@@ -2208,7 +2209,7 @@ function PartnerCabinetPageInner() {
                           <button
                             type="button"
                             onClick={async () => {
-                              await fetch(`/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
+                              await staffFetch('partner', `/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
                                 method: 'POST',
                               });
                               addStaffLog(`Подтвердил оплату Kaspi Pay по заказу ${ord.orderNumber}`);
@@ -2722,7 +2723,7 @@ function PartnerCabinetPageInner() {
                             key={cnt}
                             type="button"
                             onClick={async () => {
-                              await fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
+                              await staffFetch('partner', `/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
                                 method: 'PATCH',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ dailyLimit: cnt, inStock: true }),
@@ -2743,7 +2744,7 @@ function PartnerCabinetPageInner() {
                           <button
                             type="button"
                             onClick={async () => {
-                              await fetch(`/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
+                              await staffFetch('partner', `/api/v1/partner/products/${encodeURIComponent(p.id)}`, {
                                 method: 'PATCH',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ dailyLimit: null }),
@@ -3449,7 +3450,7 @@ function PartnerCabinetPageInner() {
                         legalAddress: legalAddress.trim(),
                         kaspiPayUrl: legalKaspiPayUrl.trim(),
                       };
-                      await fetch(`/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
+                      await staffFetch('partner', `/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`, {
                         method: 'PATCH',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ legalInfo }),
@@ -3635,7 +3636,7 @@ function PartnerCabinetPageInner() {
                                 ...(storeDetail.legalInfo || {}),
                                 pendingImage: coverDraft.trim(),
                               };
-                              const res = await fetch(
+                              const res = await staffFetch('partner', 
                                 `/api/v1/partner/stores/${encodeURIComponent(storeDetail.slug)}`,
                                 {
                                   method: 'PATCH',

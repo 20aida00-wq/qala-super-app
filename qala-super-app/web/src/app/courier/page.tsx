@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
+import { staffFetch } from '@/lib/authHeaders';
 import { formatTenge } from '@/lib/format';
 import type { Order } from '@/lib/types';
 
@@ -100,7 +101,7 @@ function CourierModulePageInner() {
   }, []);
 
   const loadSummary = useCallback(async () => {
-    const res = await fetch(`/api/v1/courier/summary?storeSlug=${encodeURIComponent(storeSlug)}`);
+    const res = await staffFetch('courier', `/api/v1/courier/summary?storeSlug=${encodeURIComponent(storeSlug)}`);
     if (res.ok) {
       const data: CourierSummary = await res.json();
       setSummary(data);
@@ -132,7 +133,7 @@ function CourierModulePageInner() {
   }, [loadSummary]);
 
   const acceptOrder = async (orderId: string) => {
-    await fetch(`/api/v1/courier/orders/${encodeURIComponent(orderId)}/accept`, {
+    await staffFetch('courier', `/api/v1/courier/orders/${encodeURIComponent(orderId)}/accept`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -146,7 +147,7 @@ function CourierModulePageInner() {
   };
 
   const changeStatus = async (orderId: string, status: string) => {
-    await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
+    await staffFetch('courier', `/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -165,7 +166,7 @@ function CourierModulePageInner() {
     reader.onload = async () => {
       try {
         if (typeof reader.result !== 'string') return;
-        await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/proof-photo`, {
+        await staffFetch('courier', `/api/v1/orders/${encodeURIComponent(orderId)}/proof-photo`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ proofPhoto: reader.result }),
@@ -179,7 +180,7 @@ function CourierModulePageInner() {
   };
 
   const sendSos = async (ord: Order, reason: string) => {
-    await fetch('/api/v1/courier/sos', {
+    await staffFetch('courier', '/api/v1/courier/sos', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -200,7 +201,7 @@ function CourierModulePageInner() {
     const nextLat = Number((curLat + (ord.clientLat - curLat) * 0.35).toFixed(6));
     const nextLng = Number((curLng + (ord.clientLng - curLng) * 0.35).toFixed(6));
 
-    await fetch(`/api/v1/orders/${encodeURIComponent(ord.id)}/location`, {
+    await staffFetch('courier', `/api/v1/orders/${encodeURIComponent(ord.id)}/location`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
