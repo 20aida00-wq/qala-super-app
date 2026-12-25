@@ -1,4 +1,5 @@
 import type { Lang } from './types';
+import { translateRuToKzSync } from './kzTranslate';
 
 /**
  * Formats integer amounts in Kazakhstani Tenge with non-breaking space thousand separator (e.g. "4 620 ₸")
@@ -13,7 +14,11 @@ export function formatTenge(amount: number): string {
 }
 
 export function pickText(lang: Lang, ru: string, kz: string): string {
-  return lang === 'kz' ? kz || ru : ru;
+  if (lang !== 'kz') return ru;
+  const cleanKz = String(kz || '').trim();
+  const cleanRu = String(ru || '').trim();
+  if (cleanKz && cleanKz !== cleanRu) return cleanKz;
+  return translateRuToKzSync(cleanRu) || cleanKz || cleanRu;
 }
 
 export function normalizeLang(param?: string): Lang {
@@ -24,11 +29,18 @@ export function normalizeLang(param?: string): Lang {
  * Formats Kazakhstan phone numbers as "+7 (7XX) XXX-XX-XX" and caps at 10 national digits (11 total with 7).
  */
 export function formatKzPhoneInput(raw: string): string {
-  const digits = String(raw || '').replace(/\D/g, '');
-  const national =
-    digits.startsWith('7') || digits.startsWith('8')
-      ? digits.slice(1, 11)
-      : digits.slice(0, 10);
+  const trimmed = String(raw || '').trim();
+  const digits = trimmed.replace(/\D/g, '');
+  let national: string;
+  if (trimmed.startsWith('+7')) {
+    national = digits.slice(1, 11);
+  } else if (digits.length >= 11 && (digits.startsWith('7') || digits.startsWith('8'))) {
+    national = digits.slice(1, 11);
+  } else if (digits.startsWith('8')) {
+    national = digits.slice(1, 11);
+  } else {
+    national = digits.slice(0, 10);
+  }
 
   if (national.length === 0) return '+7 ';
   if (national.length <= 3) return `+7 (${national}`;

@@ -170,7 +170,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
         open={isCategorySheetOpen}
         onClose={handleClose}
         variant="drawer-right"
-        zIndexClass="z-50"
+        zIndexClass="z-[90]"
         ariaLabel={
           activeCategory
             ? pickText(lang, activeCategory.nameRu, activeCategory.nameKz)

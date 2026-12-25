@@ -2548,6 +2548,9 @@ function PartnerCabinetPageInner() {
                         placeholder="Например: Моцарелла, томатный соус, базилик..."
                         className="qala-input resize-none"
                       />
+                      <p className="text-[11px] text-[#6F6A63] mt-1">
+                        Название, раздел, вес и состав автоматически переводятся на казахский язык для клиентов на версии ҚАЗ.
+                      </p>
                     </div>
 
                     <button type="submit" className="qala-btn-primary w-full sm:w-auto px-6 py-3 text-[14px]">

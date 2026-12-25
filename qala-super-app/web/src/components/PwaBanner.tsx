@@ -82,23 +82,23 @@ export function PwaBanner({ lang }: { lang: Lang }) {
   return (
     <>
       <div className="qala-container pt-3">
-        <div className="bg-[#F3EFEA] border border-[#E5DFD7] rounded-[16px] px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="bg-[#F3EFEA] border border-[#E5DFD7] rounded-[16px] px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <QalaLogo size="sm" showWordmark={false} />
             <div className="min-w-0">
-              <p className="text-[13.5px] font-bold text-[#141414] truncate">
+              <p className="text-[12.5px] sm:text-[13.5px] font-bold text-[#141414] leading-tight">
                 {t.pwaBannerTitle}
               </p>
-              <p className="text-[12px] text-[#6F6A63] line-clamp-1">{t.pwaBannerSub}</p>
+              <p className="text-[11px] sm:text-[12px] text-[#6F6A63] leading-snug sm:line-clamp-1">{t.pwaBannerSub}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               id="pwa-install-btn"
               onClick={handleInstall}
-              className="bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] px-3.5 py-2 text-[12.5px] font-semibold rounded-full inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] px-3 sm:px-3.5 py-2 text-[12px] sm:text-[12.5px] font-semibold rounded-full inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
             >
               <Download size={14} strokeWidth={1.75} />
               <span>{t.pwaInstallBtn}</span>

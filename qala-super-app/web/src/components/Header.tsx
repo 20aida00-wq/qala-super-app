@@ -19,6 +19,7 @@ import { QalaLogo } from './QalaLogo';
 import { CourierBoxIcon } from './CourierBoxIcon';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, pickText } from '@/lib/format';
+import { formatAddressStreet } from '@/lib/kzTranslate';
 import { getDict } from '@/lib/i18n';
 import type { Lang, Product, Store } from '@/lib/types';
 
@@ -192,7 +193,7 @@ export function Header({ lang }: { lang: Lang }) {
               <span className="flex items-center gap-1 text-[12px] text-[#6F6A63] max-w-[215px] truncate">
                 <MapPin size={12} strokeWidth={1.75} className="text-[#141414] shrink-0" />
                 <span className="truncate">
-                  {address.street} • {address.eta || '15–25'} {t.deliveryMin}
+                  {formatAddressStreet(lang, address.street)} • {address.eta || '15–25'} {t.deliveryMin}
                 </span>
                 <ChevronDown size={12} strokeWidth={1.75} className="shrink-0" />
               </span>
@@ -228,7 +229,7 @@ export function Header({ lang }: { lang: Lang }) {
             >
               <MapPin size={16} strokeWidth={1.5} className="shrink-0 text-[#141414]" />
               <span className="truncate">
-                {address.street} • {address.eta || '15–25'} {t.deliveryMin}
+                {formatAddressStreet(lang, address.street)} • {address.eta || '15–25'} {t.deliveryMin}
               </span>
               <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-[#6F6A63]" />
             </button>

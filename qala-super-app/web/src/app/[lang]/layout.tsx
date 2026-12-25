@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { MobileTabBar } from '@/components/MobileTabBar';
@@ -13,6 +14,27 @@ import { PageTransition } from '@/components/PageTransition';
 import { PwaBanner } from '@/components/PwaBanner';
 import { ToastRack } from '@/components/ToastRack';
 import { normalizeLang } from '@/lib/format';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  const lang = normalizeLang(rawLang);
+  if (lang === 'kz') {
+    return {
+      title: 'QALA — Абай қаласының Super App сервисі | Жылдам жеткізу',
+      description:
+        'Абай қаласында тамақ, азық-түлік, гүлдер, кофе және дәрі-дәрмекті 15–35 минутта жеткізу. Kaspi Pay, бонустар және QALA Plus.',
+    };
+  }
+  return {
+    title: 'QALA — Городской Super App г. Абай | Быстрая доставка',
+    description:
+      'Быстрая доставка еды, продуктов, цветов, кофе и лекарств за 15–35 минут в городе Абай. Kaspi Pay, бонусы и QALA Plus.',
+  };
+}
 
 export default async function LocalizedLayout({
   children,
