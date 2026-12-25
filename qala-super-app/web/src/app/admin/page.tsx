@@ -185,8 +185,29 @@ function SuperAdminPageInner() {
   const [bannerSub, setBannerSub] = useState('');
   const [bannerSaved, setBannerSaved] = useState(false);
 
+  const adminFetch = useCallback(async (url: string, init?: RequestInit) => {
+    let token = '';
+    try {
+      token = sessionStorage.getItem('qala_staff_token_admin') || '';
+    } catch {
+      token = '';
+    }
+    const headers = new Headers(init?.headers || {});
+    if (token) headers.set('x-qala-staff-token', token);
+    const res = await fetch(url, { ...init, headers });
+    if (res.status === 401) {
+      try {
+        sessionStorage.removeItem('qala_staff_auth_admin');
+        sessionStorage.removeItem('qala_staff_token_admin');
+      } catch {
+        // ignore
+      }
+    }
+    return res;
+  }, []);
+
   const loadDashboard = useCallback(async () => {
-    const res = await fetch('/api/v1/admin/dashboard');
+    const res = await adminFetch('/api/v1/admin/dashboard');
     if (res.ok) {
       const json: AdminDashboardData = await res.json();
       setData(json);
@@ -223,7 +244,7 @@ function SuperAdminPageInner() {
   const toggleLaunchZeroTariff = async () => {
     if (!abayCity) return;
     const nextZero = !isLaunchZeroActive;
-    await fetch(`/api/v1/admin/cities/abay`, {
+    await adminFetch(`/api/v1/admin/cities/abay`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -236,7 +257,7 @@ function SuperAdminPageInner() {
   };
 
   const toggleCity = async (city: CityItem) => {
-    await fetch(`/api/v1/admin/cities/${city.slug}`, {
+    await adminFetch(`/api/v1/admin/cities/${city.slug}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isActive: !city.isActive }),
@@ -245,7 +266,7 @@ function SuperAdminPageInner() {
   };
 
   const updateCityTariff = async (slug: string, field: string, val: number) => {
-    await fetch(`/api/v1/admin/cities/${slug}`, {
+    await adminFetch(`/api/v1/admin/cities/${slug}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ [field]: val }),
@@ -254,7 +275,7 @@ function SuperAdminPageInner() {
   };
 
   const updateOrderStatus = async (orderId: string, status: string) => {
-    await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
+    await adminFetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
@@ -263,7 +284,7 @@ function SuperAdminPageInner() {
   };
 
   const moderateProduct = async (productId: string, action: 'approve' | 'reject') => {
-    await fetch(`/api/v1/admin/products/${encodeURIComponent(productId)}/moderate`, {
+    await adminFetch(`/api/v1/admin/products/${encodeURIComponent(productId)}/moderate`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action }),
@@ -283,7 +304,7 @@ function SuperAdminPageInner() {
     if (!image.trim()) return;
     setStoreCoverSaving(true);
     try {
-      const res = await fetch(`/api/v1/admin/stores/${encodeURIComponent(slug)}`, {
+      const res = await adminFetch(`/api/v1/admin/stores/${encodeURIComponent(slug)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: image.trim() }),
@@ -300,7 +321,7 @@ function SuperAdminPageInner() {
   };
 
   const moderateStoreImage = async (slug: string, action: 'approve' | 'reject') => {
-    const res = await fetch(`/api/v1/admin/stores/${encodeURIComponent(slug)}/moderate-image`, {
+    const res = await adminFetch(`/api/v1/admin/stores/${encodeURIComponent(slug)}/moderate-image`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action }),
@@ -315,7 +336,7 @@ function SuperAdminPageInner() {
   const handleAddStore = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStoreName.trim()) return;
-    const res = await fetch('/api/v1/admin/stores', {
+    const res = await adminFetch('/api/v1/admin/stores', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -334,7 +355,7 @@ function SuperAdminPageInner() {
   };
 
   const updateUserAdmin = async (id: string, patch: { bonusBalance?: number; qalaPlusActive?: boolean }) => {
-    await fetch(`/api/v1/admin/users/${encodeURIComponent(id)}`, {
+    await adminFetch(`/api/v1/admin/users/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(patch),
@@ -345,7 +366,7 @@ function SuperAdminPageInner() {
   const createPromo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCode.trim()) return;
-    await fetch('/api/v1/admin/promocodes', {
+    await adminFetch('/api/v1/admin/promocodes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -360,7 +381,7 @@ function SuperAdminPageInner() {
   };
 
   const togglePromo = async (code: string, currentActive: boolean) => {
-    await fetch(`/api/v1/admin/promocodes/${encodeURIComponent(code)}`, {
+    await adminFetch(`/api/v1/admin/promocodes/${encodeURIComponent(code)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isActive: !currentActive }),
@@ -370,7 +391,7 @@ function SuperAdminPageInner() {
 
   const saveBanner = async () => {
     if (!data?.banners[0]) return;
-    await fetch(`/api/v1/admin/banners/${data.banners[0].id}`, {
+    await adminFetch(`/api/v1/admin/banners/${data.banners[0].id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ titleRu: bannerTitle, subtitleRu: bannerSub }),
