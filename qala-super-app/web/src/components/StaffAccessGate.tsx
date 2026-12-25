@@ -51,7 +51,9 @@ export function StaffAccessGate({
   useEffect(() => {
     Promise.resolve().then(() => {
       try {
-        if (sessionStorage.getItem(storageKey) === '1') {
+        const hasAuth = sessionStorage.getItem(storageKey) === '1';
+        const hasAdminToken = role !== 'admin' || Boolean(sessionStorage.getItem('qala_staff_token_admin'));
+        if (hasAuth && hasAdminToken) {
           setUnlocked(true);
         }
       } catch {
@@ -60,7 +62,7 @@ export function StaffAccessGate({
         setChecked(true);
       }
     });
-  }, [storageKey]);
+  }, [storageKey, role]);
 
   if (!checked) {
     return <div className="min-h-dvh bg-[#FAF8F5]" />;
@@ -70,8 +72,30 @@ export function StaffAccessGate({
     return <>{children}</>;
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (role === 'admin') {
+      try {
+        const res = await fetch('/api/v1/staff/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'admin', pin: pin.trim() }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.token) {
+          setError(data.error || 'Неверный код доступа');
+          return;
+        }
+        sessionStorage.setItem('qala_staff_token_admin', String(data.token));
+        sessionStorage.setItem(storageKey, '1');
+        setError('');
+        setUnlocked(true);
+      } catch {
+        setError('Ошибка проверки доступа');
+      }
+      return;
+    }
+
     let expectedPin = cfg.defaultPin;
     if (role === 'cashier') {
       try {

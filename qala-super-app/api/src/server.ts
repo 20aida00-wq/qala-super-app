@@ -11,16 +11,184 @@ import { openApiSpec } from './openapi.ts';
 const PORT = Number(process.env.PORT || 4000);
 const app = express();
 
-app.use(cors({ origin: true, credentials: true }));
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+const ALLOWED_ORIGINS = new Set([
+  'https://myqala.kz',
+  'https://www.myqala.kz',
+  'https://qala-super-app.vercel.app',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+]);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      if (
+        ALLOWED_ORIGINS.has(origin) ||
+        /^https:\/\/qala-super-app[a-z0-9-]*\.vercel\.app$/i.test(origin)
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+  })
+);
+
+app.use((_req, res, next) => {
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(self)');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  next();
+});
+
 app.use(express.json({ limit: '2mb' }));
 
-// Swagger / OpenAPI Documentation
-app.get('/api/openapi.json', (_req: Request, res: Response) => {
-  res.json(openApiSpec);
+// In-memory Rate Limiter
+function createRateLimiter(opts: { windowMs: number; max: number; message: string }) {
+  const hits = new Map<string, { count: number; resetAt: number }>();
+  return (req: Request, res: Response, next: () => void) => {
+    const ip =
+      String(req.headers['x-forwarded-for'] || '')
+        .split(',')[0]
+        .trim() ||
+      req.ip ||
+      'unknown';
+    const now = Date.now();
+    const cur = hits.get(ip);
+    if (!cur || cur.resetAt <= now) {
+      hits.set(ip, { count: 1, resetAt: now + opts.windowMs });
+      if (hits.size > 5000) {
+        for (const [k, v] of hits.entries()) {
+          if (v.resetAt <= now) hits.delete(k);
+        }
+      }
+      next();
+      return;
+    }
+    if (cur.count >= opts.max) {
+      res.status(429).json({ error: opts.message });
+      return;
+    }
+    cur.count += 1;
+    next();
+  };
+}
+
+const globalLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 180,
+  message: 'Слишком много запросов. Подождите минуту.',
 });
-app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec, {
-  customSiteTitle: 'QALA Super App API • Swagger',
-}));
+const otpLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 5,
+  message: 'Слишком много запросов кода. Повторите через 10 минут.',
+});
+const orderLeadLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 12,
+  message: 'Слишком много отправок. Подождите пару минут.',
+});
+const staffAuthLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Слишком много попыток входа. Повторите через 15 минут.',
+});
+
+app.use('/api/v1', globalLimiter);
+app.use('/api/v1/auth/otp', otpLimiter);
+app.post('/api/v1/orders', orderLeadLimiter);
+app.post('/api/v1/leads', orderLeadLimiter);
+
+// Server-side HMAC Staff Auth
+const STAFF_TOKEN_SECRET =
+  process.env.STAFF_TOKEN_SECRET ||
+  crypto
+    .createHash('sha256')
+    .update(`qala-kz:${process.env.ADMIN_PIN || 'admin2026'}`)
+    .digest('hex');
+
+const STAFF_PINS: Record<string, string> = {
+  admin: process.env.ADMIN_PIN || 'admin2026',
+  partner: process.env.PARTNER_PIN || 'partner2026',
+  cashier: process.env.CASHIER_PIN || 'cashier2026',
+  courier: process.env.COURIER_PIN || 'courier2026',
+};
+
+function signStaffToken(role: string): { token: string; expiresAt: number } {
+  const expiresAt = Date.now() + 24 * 60 * 60 * 1000;
+  const payload = Buffer.from(JSON.stringify({ role, exp: expiresAt })).toString('base64url');
+  const sig = crypto.createHmac('sha256', STAFF_TOKEN_SECRET).update(payload).digest('base64url');
+  return { token: `${payload}.${sig}`, expiresAt };
+}
+
+function verifyStaffToken(token: string, requiredRole?: string): { role: string } | null {
+  if (!token || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return null;
+  const expectedSig = crypto.createHmac('sha256', STAFF_TOKEN_SECRET).update(payload).digest('base64url');
+  try {
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expectedSig);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { role?: string; exp?: number };
+    if (!parsed.role || !parsed.exp || parsed.exp < Date.now()) return null;
+    if (requiredRole && parsed.role !== requiredRole) return null;
+    return { role: parsed.role };
+  } catch {
+    return null;
+  }
+}
+
+function extractValidStaffToken(req: Request, requiredRole?: string): { role: string } | null {
+  const headerToken = String(req.headers['x-qala-staff-token'] || '').trim();
+  const authHeader = String(req.headers.authorization || '').trim();
+  const bearerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+  return verifyStaffToken(headerToken || bearerToken, requiredRole);
+}
+
+app.post('/api/v1/staff/auth', staffAuthLimiter, (req: Request, res: Response) => {
+  const role = String(req.body?.role || '').trim();
+  const pin = String(req.body?.pin || '').trim();
+  const expected = STAFF_PINS[role];
+  if (!expected || pin !== expected) {
+    res.status(401).json({ error: 'Неверный код доступа' });
+    return;
+  }
+  const signed = signStaffToken(role);
+  res.json({ role, ...signed });
+});
+
+app.use('/api/v1/admin', (req: Request, res: Response, next) => {
+  if (!extractValidStaffToken(req, 'admin')) {
+    res.status(401).json({ error: 'Требуется токен Супер-админа QALA' });
+    return;
+  }
+  next();
+});
+
+// Swagger / OpenAPI Documentation (disabled in production)
+if (process.env.NODE_ENV !== 'production') {
+  app.get('/api/openapi.json', (_req: Request, res: Response) => {
+    res.json(openApiSpec);
+  });
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec, {
+    customSiteTitle: 'QALA Super App API • Swagger',
+  }));
+} else {
+  app.get('/api/openapi.json', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'Not found' });
+  });
+  app.use('/api/docs', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'Not found' });
+  });
+}
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
@@ -940,6 +1108,13 @@ app.post('/api/v1/promocodes/validate', (req: Request, res: Response) => {
 
 app.get('/api/v1/orders', (req: Request, res: Response) => {
   const { userPhone, storeSlug, status } = req.query;
+  const isAdmin = Boolean(extractValidStaffToken(req, 'admin'));
+
+  if (!userPhone && !storeSlug && !isAdmin) {
+    res.status(401).json({ error: 'Требуется авторизация администратора QALA' });
+    return;
+  }
+
   let rows = db.prepare('SELECT * FROM orders ORDER BY created_at DESC').all() as Record<string, unknown>[];
 
   if (userPhone) {
@@ -954,7 +1129,12 @@ app.get('/api/v1/orders', (req: Request, res: Response) => {
     rows = rows.filter((r) => statuses.includes(String(r.status)));
   }
 
-  res.json(rows.map(mapOrder));
+  const mapped = rows.map(mapOrder);
+  if (storeSlug && !userPhone && !isAdmin) {
+    res.json(mapped.map(maskOrderForPartner));
+    return;
+  }
+  res.json(mapped);
 });
 
 app.get('/api/v1/orders/:id', (req: Request, res: Response) => {
