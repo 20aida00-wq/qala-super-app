@@ -21,7 +21,7 @@ import {
 import { useQala } from '@/context/QalaContext';
 import { userFetch } from '@/lib/authHeaders';
 import { EmptyState } from '@/components/EmptyState';
-import { formatTenge, normalizeLang, pickText } from '@/lib/format';
+import { formatKzPhoneInput, formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 
 function CheckoutInner() {
@@ -617,9 +617,14 @@ function CheckoutInner() {
                         </label>
                         <input
                           type="tel"
+                          inputMode="tel"
+                          maxLength={18}
                           value={recipientPhone}
-                          onChange={(e) => setRecipientPhone(e.target.value)}
-                          placeholder="+7 700 000 00 00"
+                          onChange={(e) => setRecipientPhone(formatKzPhoneInput(e.target.value))}
+                          onFocus={() => {
+                            if (!recipientPhone) setRecipientPhone('+7 ');
+                          }}
+                          placeholder="+7 (700) 000-00-00"
                           className="qala-input !bg-[#FFFFFF]"
                         />
                       </div>

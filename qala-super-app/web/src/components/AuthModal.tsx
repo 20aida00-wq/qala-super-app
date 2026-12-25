@@ -6,6 +6,7 @@ import { X, MessageCircle, Smartphone, Sparkles, ArrowRight } from 'lucide-react
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaLogo } from './QalaLogo';
+import { formatKzPhoneInput } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
 
@@ -14,7 +15,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
   const router = useRouter();
   const { isAuthModalOpen, closeAuthModal, authRedirectTarget, setUser, refreshUser } = useQala();
 
-  const [phone, setPhone] = useState('+7 701 ');
+  const [phone, setPhone] = useState('+7 ');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [otp, setOtp] = useState('');
   const [sandboxHint, setSandboxHint] = useState('');
@@ -131,8 +132,13 @@ export function AuthModal({ lang }: { lang: Lang }) {
             <input
               id="auth-phone-input"
               type="tel"
+              inputMode="tel"
+              maxLength={18}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(formatKzPhoneInput(e.target.value))}
+              onFocus={() => {
+                if (!phone.startsWith('+7')) setPhone(formatKzPhoneInput(phone));
+              }}
               placeholder="+7 (701) 000-00-00"
               className="qala-input text-[16px] font-medium py-3.5"
             />

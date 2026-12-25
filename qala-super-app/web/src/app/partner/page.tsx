@@ -44,7 +44,7 @@ import {
 import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { staffFetch } from '@/lib/authHeaders';
-import { formatTenge } from '@/lib/format';
+import { formatKzPhoneInput, formatTenge } from '@/lib/format';
 import { buildPartnerOfferSections, PARTNER_OFFER_VERSION } from '@/lib/partnerOffer';
 import type { Order, Product, Store } from '@/lib/types';
 
@@ -3501,9 +3501,14 @@ function PartnerCabinetPageInner() {
                         <input
                           required
                           type="tel"
+                          inputMode="tel"
+                          maxLength={18}
                           value={legalOwnerPhone}
-                          onChange={(e) => setLegalOwnerPhone(e.target.value)}
-                          placeholder="+7 700 000 00 00"
+                          onChange={(e) => setLegalOwnerPhone(formatKzPhoneInput(e.target.value))}
+                          onFocus={() => {
+                            if (!legalOwnerPhone) setLegalOwnerPhone('+7 ');
+                          }}
+                          placeholder="+7 (700) 000-00-00"
                           className="qala-input"
                         />
                       </div>

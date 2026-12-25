@@ -19,7 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { QalaLogo } from '@/components/QalaLogo';
-import { normalizeLang } from '@/lib/format';
+import { formatKzPhoneInput, normalizeLang } from '@/lib/format';
 
 export default function BecomePartnerPage() {
   const params = useParams<{ lang: string }>();
@@ -269,9 +269,11 @@ export default function BecomePartnerPage() {
                 <input
                   required
                   type="tel"
+                  inputMode="tel"
+                  maxLength={18}
                   value={partnerPhone}
-                  onChange={(e) => setPartnerPhone(e.target.value)}
-                  placeholder="Контактный телефон (+7...)"
+                  onChange={(e) => setPartnerPhone(formatKzPhoneInput(e.target.value))}
+                  placeholder="+7 (701) 000-00-00"
                   className="qala-input"
                 />
                 <select
@@ -320,9 +322,11 @@ export default function BecomePartnerPage() {
               <input
                 required
                 type="tel"
+                inputMode="tel"
+                maxLength={18}
                 value={courierPhone}
-                onChange={(e) => setCourierPhone(e.target.value)}
-                placeholder="Номер телефона WhatsApp (+7...)"
+                onChange={(e) => setCourierPhone(formatKzPhoneInput(e.target.value))}
+                placeholder="+7 (701) 000-00-00"
                 className="qala-input"
               />
               <select
