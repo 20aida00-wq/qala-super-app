@@ -87,7 +87,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
         setUser(data.user);
         await refreshUser(data.user.phone);
         const redirect = authRedirectTarget;
-        closeAuthModal();
+        closeAuthModal(Boolean(redirect));
         if (redirect) {
           router.push(redirect);
         }

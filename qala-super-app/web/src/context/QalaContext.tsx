@@ -68,7 +68,7 @@ interface QalaContextValue {
   setCartDrawerOpen: (open: boolean) => void;
   isAuthModalOpen: boolean;
   openAuthModal: (onSuccessRedirect?: string) => void;
-  closeAuthModal: () => void;
+  closeAuthModal: (skipHistoryGo?: boolean) => void;
   authRedirectTarget: string | null;
   isAddressModalOpen: boolean;
   setAddressModalOpen: (open: boolean) => void;
@@ -86,7 +86,7 @@ interface QalaContextValue {
   storeSheetSlug: string | null;
   openStoreSheet: (slug: string) => void;
   closeStoreSheet: () => void;
-  closeAllSheets: () => void;
+  closeAllSheets: (skipHistoryGo?: boolean) => void;
 
   // Live Orders & Notifications
   activeOrders: Order[];
@@ -648,7 +648,10 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setIsAuthModalOpen(true);
   }, []);
 
-  const closeAuthModal = useCallback(() => {
+  const skipHistoryGoRef = useRef(false);
+
+  const closeAuthModal = useCallback((skipHistoryGo = false) => {
+    if (skipHistoryGo) skipHistoryGoRef.current = true;
     setIsAuthModalOpen(false);
     setAuthRedirectTarget(null);
   }, []);
@@ -706,7 +709,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setStoreSheetSlug(null);
   }, []);
 
-  const closeAllSheets = useCallback(() => {
+  const closeAllSheets = useCallback((skipHistoryGo = false) => {
+    if (skipHistoryGo) skipHistoryGoRef.current = true;
     setStoreSheetSlug(null);
     setIsCategorySheetOpen(false);
     setIsSearchSheetOpen(false);
@@ -754,8 +758,12 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
         window.history.pushState({ qalaLayer: true }, '');
       }
       pushedCountRef.current = activeCount;
+      skipHistoryGoRef.current = false;
     } else if (activeCount < pushedCountRef.current) {
-      if (isHandlingPopRef.current) {
+      if (skipHistoryGoRef.current) {
+        skipHistoryGoRef.current = false;
+        pushedCountRef.current = activeCount;
+      } else if (isHandlingPopRef.current) {
         isHandlingPopRef.current = false;
       } else {
         const diff = pushedCountRef.current - activeCount;
@@ -763,6 +771,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
         ignoringPopCountRef.current += diff;
         window.history.go(-diff);
       }
+    } else {
+      skipHistoryGoRef.current = false;
     }
   }, [productModal, isAddressModalOpen, isAuthModalOpen, isCartDrawerOpen, storeSheetSlug, isCategorySheetOpen, isSearchSheetOpen]);
 
