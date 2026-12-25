@@ -69,6 +69,7 @@ interface QalaContextValue {
   isAuthModalOpen: boolean;
   openAuthModal: (onSuccessRedirect?: string) => void;
   closeAuthModal: () => void;
+  prepareForNavigation: () => void;
   authRedirectTarget: string | null;
   isAddressModalOpen: boolean;
   setAddressModalOpen: (open: boolean) => void;
@@ -648,6 +649,12 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setIsAuthModalOpen(true);
   }, []);
 
+  const skipHistoryGoRef = useRef(false);
+
+  const prepareForNavigation = useCallback(() => {
+    skipHistoryGoRef.current = true;
+  }, []);
+
   const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
     setAuthRedirectTarget(null);
@@ -707,6 +714,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const closeAllSheets = useCallback(() => {
+    skipHistoryGoRef.current = true;
     setStoreSheetSlug(null);
     setIsCategorySheetOpen(false);
     setIsSearchSheetOpen(false);
@@ -754,8 +762,12 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
         window.history.pushState({ qalaLayer: true }, '');
       }
       pushedCountRef.current = activeCount;
+      skipHistoryGoRef.current = false;
     } else if (activeCount < pushedCountRef.current) {
-      if (isHandlingPopRef.current) {
+      if (skipHistoryGoRef.current) {
+        skipHistoryGoRef.current = false;
+        pushedCountRef.current = activeCount;
+      } else if (isHandlingPopRef.current) {
         isHandlingPopRef.current = false;
       } else {
         const diff = pushedCountRef.current - activeCount;
@@ -763,6 +775,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
         ignoringPopCountRef.current += diff;
         window.history.go(-diff);
       }
+    } else {
+      skipHistoryGoRef.current = false;
     }
   }, [productModal, isAddressModalOpen, isAuthModalOpen, isCartDrawerOpen, storeSheetSlug, isCategorySheetOpen, isSearchSheetOpen]);
 
@@ -825,6 +839,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       isAuthModalOpen,
       openAuthModal,
       closeAuthModal,
+      prepareForNavigation,
       authRedirectTarget,
       isAddressModalOpen,
       setAddressModalOpen,
@@ -881,6 +896,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       isAuthModalOpen,
       openAuthModal,
       closeAuthModal,
+      prepareForNavigation,
       authRedirectTarget,
       isAddressModalOpen,
       productModal,
