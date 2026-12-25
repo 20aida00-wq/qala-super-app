@@ -313,6 +313,9 @@ function CheckoutInner() {
         data = {};
       }
       if (!res.ok) {
+        if (res.status === 401) {
+          openAuthModal();
+        }
         showValidationErr(data.error || `Не удалось оформить заказ (${res.status})`);
       } else {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {

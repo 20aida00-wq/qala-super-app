@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
-  ArrowUpRight,
   Check,
   Headphones,
   MessageCircle,
@@ -84,22 +83,6 @@ export default function OrderTrackingPage() {
       }
     } finally {
       setCancelling(false);
-    }
-  };
-
-  const handleSimulateNextStage = async (nextStatus: Order['status']) => {
-    const res = await userFetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: nextStatus }),
-    });
-    if (res.ok) {
-      const updated: Order = await res.json();
-      setOrder(updated);
-      await refreshActiveOrders();
-      if (updated.status === 'delivered' && updated.ratingStore === null) {
-        setRatingModalOpen(true);
-      }
     }
   };
 
@@ -393,57 +376,6 @@ export default function OrderTrackingPage() {
           </>
         )}
       </div>
-
-      {/* Interactive Ecosystem End-to-End Simulator Panel (plus direct links to Partner & Courier modules) */}
-      {!['delivered', 'cancelled'].includes(order.status) && (
-        <div className="p-4 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[12.5px] font-bold text-[#111111] uppercase tracking-wider">
-              Песочница сквозного теста экосистемы QALA
-            </span>
-            <div className="flex items-center gap-3 text-[12.5px]">
-              <Link href="/partner" className="font-semibold text-[#111111] hover:underline inline-flex items-center gap-0.5">
-                Открыть Кабинет партнёра <ArrowUpRight size={13} />
-              </Link>
-              <Link href="/courier" className="font-semibold text-[#111111] hover:underline inline-flex items-center gap-0.5">
-                Открыть Модуль курьера <ArrowUpRight size={13} />
-              </Link>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {order.status === 'created' && (
-              <button
-                type="button"
-                id="sim-partner-accept-btn"
-                onClick={() => handleSimulateNextStage('cooking')}
-                className="qala-btn-primary px-3.5 py-2 text-[12.5px]"
-              >
-                1. Партнёр принял («Готовим»)
-              </button>
-            )}
-            {['created', 'cooking'].includes(order.status) && (
-              <button
-                type="button"
-                id="sim-courier-pickup-btn"
-                onClick={() => handleSimulateNextStage('on_the_way')}
-                className="qala-btn-primary px-3.5 py-2 text-[12.5px]"
-              >
-                2. Курьер забрал («Курьер в пути» + Live GPS)
-              </button>
-            )}
-            {['cooking', 'on_the_way', 'at_door'].includes(order.status) && (
-              <button
-                type="button"
-                id="sim-courier-deliver-btn"
-                onClick={() => handleSimulateNextStage('delivered')}
-                className="qala-btn-primary px-3.5 py-2 text-[12.5px]"
-              >
-                3. Курьер доставил («Доставлен» → Оценка)
-              </button>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Order Composition Receipt */}
       <div className="qala-card p-5 space-y-3">

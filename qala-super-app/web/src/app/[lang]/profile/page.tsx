@@ -205,11 +205,16 @@ function ProfilePageInner() {
   };
 
   const toggleQalaPlus = async (nextActive: boolean, plan = 'monthly') => {
-    await userFetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
+    const res = await userFetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ qalaPlusActive: nextActive, qalaPlusPlan: plan }),
     });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      window.alert(data.error || 'Подписка QALA+ активируется после оплаты через поддержку QALA.');
+      return;
+    }
     await refreshUser(user.phone);
   };
 
