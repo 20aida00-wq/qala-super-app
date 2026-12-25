@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Bike, Calendar, CheckCircle2, Wallet } from 'lucide-react';
-import { normalizeLang } from '@/lib/format';
+import { formatKzPhoneInput, normalizeLang } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 
 export default function BecomeCourierPage() {
@@ -86,9 +86,11 @@ export default function BecomeCourierPage() {
             <input
               required
               type="tel"
+              inputMode="tel"
+              maxLength={18}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Номер телефона WhatsApp (+7...)"
+              onChange={(e) => setPhone(formatKzPhoneInput(e.target.value))}
+              placeholder="+7 (701) 000-00-00"
               className="qala-input"
             />
             <select
