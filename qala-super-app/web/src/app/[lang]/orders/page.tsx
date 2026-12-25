@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Check, Package, RotateCcw, Star } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { userFetch } from '@/lib/authHeaders';
 import { EmptyState } from '@/components/EmptyState';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -46,7 +47,7 @@ export default function OrdersPage() {
       prev.map((o) => (o.id === orderId ? { ...o, ratingStore: stars, ratingCourier: stars } : o))
     );
     try {
-      await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/rate`, {
+      await userFetch(`/api/v1/orders/${encodeURIComponent(orderId)}/rate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ratingStore: stars, ratingCourier: stars }),
@@ -85,7 +86,7 @@ export default function OrdersPage() {
       };
     }
 
-    fetch(`/api/v1/orders?userPhone=${encodeURIComponent(user.phone)}`)
+    userFetch(`/api/v1/orders?userPhone=${encodeURIComponent(user.phone)}`)
       .then((r) => r.json())
       .then((list) => {
         if (active && Array.isArray(list)) {

@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { userFetch } from '@/lib/authHeaders';
 import { AnimatedOverlay } from '@/components/AnimatedOverlay';
 import { QalaRealMap, type MapMarker } from '@/components/QalaRealMap';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
@@ -42,7 +43,7 @@ export default function OrderTrackingPage() {
 
   const loadOrder = useCallback(async () => {
     try {
-      const res = await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}`);
+      const res = await userFetch(`/api/v1/orders/${encodeURIComponent(orderId)}`);
       if (res.ok) {
         const data: Order = await res.json();
         setOrder(data);
@@ -71,7 +72,7 @@ export default function OrderTrackingPage() {
   const handleOneClickCancel = async () => {
     setCancelling(true);
     try {
-      const res = await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/cancel`, {
+      const res = await userFetch(`/api/v1/orders/${encodeURIComponent(orderId)}/cancel`, {
         method: 'POST',
       });
       if (res.ok) {
@@ -87,7 +88,7 @@ export default function OrderTrackingPage() {
   };
 
   const handleSimulateNextStage = async (nextStatus: Order['status']) => {
-    const res = await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
+    const res = await userFetch(`/api/v1/orders/${encodeURIComponent(orderId)}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status: nextStatus }),
@@ -105,7 +106,7 @@ export default function OrderTrackingPage() {
   const handleSubmitRating = async () => {
     setRatingSubmitting(true);
     try {
-      const res = await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}/rate`, {
+      const res = await userFetch(`/api/v1/orders/${encodeURIComponent(orderId)}/rate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { userFetch } from '@/lib/authHeaders';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -99,7 +100,7 @@ function ProfilePageInner() {
   useEffect(() => {
     if (!user) return;
     let active = true;
-    fetch(`/api/v1/orders?userPhone=${encodeURIComponent(user.phone)}`)
+    userFetch(`/api/v1/orders?userPhone=${encodeURIComponent(user.phone)}`)
       .then((r) => r.json())
       .then((list) => {
         if (active && Array.isArray(list)) setOrders(list);
@@ -193,7 +194,7 @@ function ProfilePageInner() {
 
   const saveName = async () => {
     if (!nameInput.trim()) return;
-    await fetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
+    await userFetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fullName: nameInput.trim() }),
@@ -204,7 +205,7 @@ function ProfilePageInner() {
   };
 
   const toggleQalaPlus = async (nextActive: boolean, plan = 'monthly') => {
-    await fetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
+    await userFetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ qalaPlusActive: nextActive, qalaPlusPlan: plan }),
