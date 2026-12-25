@@ -17,6 +17,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
   const {
     activeOrders,
     user,
+    isAuthModalOpen,
     openAuthModal,
     isSearchSheetOpen,
     isCategorySheetOpen,
@@ -57,6 +58,8 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
   if (
     productModal ||
     isCartDrawerOpen ||
+    isAuthModalOpen ||
+    isCheckoutPage ||
     pathname?.includes('/become-partner') ||
     pathname?.includes('/become-courier')
   ) {

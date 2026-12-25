@@ -999,7 +999,7 @@ function CheckoutInner() {
               </label>
             </div>
 
-            <div className="sticky bottom-0 z-20 -mx-4 px-4 py-3 bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E5DFD7] lg:static lg:mx-0 lg:p-0 lg:border-0 lg:bg-transparent">
+            <div className="sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E5DFD7] lg:static lg:mx-0 lg:p-0 lg:border-0 lg:bg-transparent">
               <button
                 type="button"
                 id="checkout-pay-submit-btn"
