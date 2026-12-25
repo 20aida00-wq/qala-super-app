@@ -354,6 +354,18 @@ try {
   // column already exists
 }
 
+function isSafeKaspiPayUrl(raw: string): boolean {
+  const s = String(raw || '').trim();
+  if (!s) return true;
+  try {
+    const u = new URL(s);
+    if (u.protocol !== 'https:') return false;
+    return u.hostname === 'pay.kaspi.kz' || u.hostname === 'kaspi.kz' || u.hostname.endsWith('.kaspi.kz');
+  } catch {
+    return false;
+  }
+}
+
 function mapStore(row: Record<string, unknown>) {
   return {
     slug: row.slug as string,
@@ -385,6 +397,18 @@ function mapStore(row: Record<string, unknown>) {
     discountLabelRu: (row.discount_label_ru as string) || '',
     discountLabelKz: (row.discount_label_kz as string) || '',
     legalInfo: JSON.parse((row.legal_json as string) || '{}'),
+  };
+}
+
+function mapPublicStore(row: Record<string, unknown>) {
+  const full = mapStore(row);
+  const kaspiPayUrl =
+    typeof full.legalInfo?.kaspiPayUrl === 'string' && isSafeKaspiPayUrl(full.legalInfo.kaspiPayUrl)
+      ? full.legalInfo.kaspiPayUrl
+      : '';
+  return {
+    ...full,
+    legalInfo: kaspiPayUrl ? { kaspiPayUrl } : {},
   };
 }
 
@@ -706,7 +730,7 @@ app.get('/api/v1/home', (_req: Request, res: Response) => {
     targetUrl: b.target_url,
     image: b.image,
   }));
-  const stores = (db.prepare('SELECT * FROM stores ORDER BY is_open DESC, rating DESC').all() as Record<string, unknown>[]).map(mapStore);
+  const stores = (db.prepare('SELECT * FROM stores ORDER BY is_open DESC, rating DESC').all() as Record<string, unknown>[]).map(mapPublicStore);
 
   res.json({
     categories,
@@ -727,7 +751,7 @@ app.get('/api/v1/categories', (_req: Request, res: Response) => {
 app.get('/api/v1/stores', (req: Request, res: Response) => {
   const { category, tag, q, sort = 'rating', freeDelivery, discount, openNow, rating45 } = req.query;
   const rows = db.prepare('SELECT * FROM stores').all() as Record<string, unknown>[];
-  let list = rows.map(mapStore);
+  let list = rows.map(mapPublicStore);
 
   if (category && category !== 'all') {
     list = list.filter((s) => s.categorySlug === String(category));
@@ -776,11 +800,13 @@ app.get('/api/v1/stores/:slug', (req: Request, res: Response) => {
     res.status(404).json({ error: 'Store not found' });
     return;
   }
-  const store = mapStore(row);
+  const isStaff = Boolean(extractValidStaffToken(req, ['admin', 'partner', 'cashier']));
+  const store = isStaff ? mapStore(row) : mapPublicStore(row);
   const productRows = db
     .prepare('SELECT * FROM products WHERE store_slug = ? ORDER BY is_popular DESC, rowid ASC')
     .all(store.slug) as Record<string, unknown>[];
-  const products = productRows.map(mapProduct);
+  const allProducts = productRows.map(mapProduct);
+  const products = isStaff ? allProducts : allProducts.filter((p) => p.moderationStatus === 'approved');
 
   res.json({ ...store, products });
 });
@@ -792,7 +818,7 @@ app.get('/api/v1/search', (req: Request, res: Response) => {
     return;
   }
 
-  const allStores = (db.prepare('SELECT * FROM stores').all() as Record<string, unknown>[]).map(mapStore);
+  const allStores = (db.prepare('SELECT * FROM stores').all() as Record<string, unknown>[]).map(mapPublicStore);
   const storeMap = new Map(allStores.map((s) => [s.slug, s]));
 
   const stores = allStores.filter(
@@ -804,7 +830,9 @@ app.get('/api/v1/search', (req: Request, res: Response) => {
       s.descriptionRu.toLowerCase().includes(q)
   );
 
-  const allProducts = (db.prepare('SELECT * FROM products').all() as Record<string, unknown>[]).map(mapProduct);
+  const allProducts = (db.prepare('SELECT * FROM products').all() as Record<string, unknown>[])
+    .map(mapProduct)
+    .filter((p) => p.moderationStatus === 'approved');
   const products = allProducts
     .filter(
       (p) =>
@@ -829,7 +857,7 @@ app.get('/api/v1/search', (req: Request, res: Response) => {
     try {
       db.prepare(
         'INSERT INTO analytics_events (id, event_type, target, meta_json, created_at) VALUES (?, ?, ?, ?, ?)'
-      ).run(crypto.randomUUID(), 'empty_search', q, JSON.stringify({ query: q }), new Date().toISOString());
+      ).run(crypto.randomUUID(), 'empty_search', q.slice(0, 160), JSON.stringify({ query: q.slice(0, 160) }), new Date().toISOString());
     } catch {
       // ignore analytics write errors
     }
@@ -849,13 +877,15 @@ app.post('/api/v1/analytics', (req: Request, res: Response) => {
     return;
   }
   try {
+    const serializedMeta = JSON.stringify(meta && typeof meta === 'object' ? meta : {});
+    const safeMeta = serializedMeta.length <= 2048 ? serializedMeta : '{}';
     db.prepare(
       'INSERT INTO analytics_events (id, event_type, target, meta_json, created_at) VALUES (?, ?, ?, ?, ?)'
     ).run(
       crypto.randomUUID(),
       eventType.slice(0, 64),
       String(target || '').slice(0, 160),
-      JSON.stringify(meta || {}),
+      safeMeta,
       new Date().toISOString()
     );
   } catch {
@@ -1395,6 +1425,12 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
       res.status(400).json({ error: `Товар «${String(pRow.name_ru)}» сейчас недоступен` });
       return;
     }
+    if (pRow.daily_limit !== null && pRow.daily_limit !== undefined && quantity > Number(pRow.daily_limit)) {
+      res.status(400).json({
+        error: `Позиции «${String(pRow.name_ru)}» осталось всего ${Number(pRow.daily_limit)} шт.`,
+      });
+      return;
+    }
 
     let modifierPrice = 0;
     const selectedMods = Array.isArray(rawIt.selectedModifiers)
@@ -1431,53 +1467,7 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     });
   }
 
-  const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(userPhone) as Record<string, unknown> | undefined;
-  const qalaPlusActive = userRow ? Boolean(userRow.qala_plus_active) : false;
-  const userName = String(body.userName || (userRow?.full_name as string) || 'Клиент QALA').slice(0, 120);
-
-  const baseStoreFee = Number(storeRow.delivery_fee);
-  const freeThreshold = Number(storeRow.free_delivery_from);
-  let deliveryFee =
-    fulfillmentType === 'pickup' || qalaPlusActive || subtotal >= freeThreshold ? 0 : baseStoreFee;
-
-  let discount = 0;
-  const promoCode = String(body.promoCode || '').trim().toUpperCase();
-  if (promoCode) {
-    const promo = db.prepare('SELECT * FROM promocodes WHERE code = ? AND is_active = 1').get(promoCode) as
-      | Record<string, unknown>
-      | undefined;
-    if (promo && subtotal >= Number(promo.min_order)) {
-      if (promo.type === 'percent') {
-        discount = Math.round((subtotal * Number(promo.value)) / 100);
-      } else if (promo.type === 'fixed') {
-        discount = Math.min(subtotal, Number(promo.value));
-      } else if (promo.type === 'free_delivery') {
-        deliveryFee = 0;
-      }
-      db.prepare('UPDATE promocodes SET usage_count = usage_count + 1 WHERE code = ?').run(promoCode);
-    }
-  }
-
-  const serviceFee = 190;
-  let bonusUsed = 0;
-  if (body.useBonuses && userRow) {
-    const available = Number(userRow.bonus_balance);
-    const maxApplicable = Math.max(0, subtotal - discount);
-    bonusUsed = Math.min(available, maxApplicable);
-  }
-
-  const total = Math.max(0, subtotal - discount - bonusUsed + deliveryFee + serviceFee);
-  const bonusEarned = qalaPlusActive ? Math.round(subtotal * 0.05) : Math.round(subtotal * 0.01);
-
-  if (userRow) {
-    const nextBalance = Math.max(0, Number(userRow.bonus_balance) - bonusUsed + bonusEarned);
-    db.prepare('UPDATE users SET bonus_balance = ? WHERE phone = ?').run(nextBalance, userPhone);
-  }
-
-  const id = 'ord-' + crypto.randomUUID().slice(0, 8);
-  const orderNumber = 'QL-' + crypto.randomInt(2000, 10000);
-  const now = new Date().toISOString();
-  const address = body.address || {
+  const address = body.address && typeof body.address === 'object' ? body.address : {
     city: 'abay',
     street: 'пр. Абая, 42',
     apartment: '18',
@@ -1487,7 +1477,15 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     lat: 49.6369,
     lng: 72.8619,
   };
+  const addressJson = JSON.stringify(address);
+  if (addressJson.length > 2048) {
+    res.status(400).json({ error: 'Слишком длинный адрес доставки' });
+    return;
+  }
 
+  const id = 'ord-' + crypto.randomUUID().slice(0, 8);
+  const orderNumber = 'QL-' + crypto.randomInt(2000, 10000);
+  const now = new Date().toISOString();
   const clientLat = Number(address.lat || 49.6369);
   const clientLng = Number(address.lng || 72.8619);
   const storeLat = Number(storeRow.lat);
@@ -1500,73 +1498,128 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     storeLegal = {};
   }
   const paymentMethod = String(body.paymentMethod || 'kaspi');
-  const hasKaspiPayLink = typeof storeLegal.kaspiPayUrl === 'string' && storeLegal.kaspiPayUrl.trim().length > 0;
+  const hasKaspiPayLink =
+    typeof storeLegal.kaspiPayUrl === 'string' &&
+    storeLegal.kaspiPayUrl.trim().length > 0 &&
+    isSafeKaspiPayUrl(storeLegal.kaspiPayUrl);
   const paymentStatus = paymentMethod === 'kaspi' && hasKaspiPayLink ? 'awaiting_verification' : 'paid';
 
-  db.prepare(`
-    INSERT INTO orders (
-      id, order_number, user_phone, user_name, store_slug, store_name_ru, store_name_kz,
-      status, items_json, subtotal, discount, promo_code, bonus_used, bonus_earned,
-      delivery_fee, service_fee, total, payment_method, payment_status,
-      address_json, leave_at_door, delivery_time_slot, courier_comment, cutlery_count,
-      courier_id, courier_name, courier_phone, courier_transport,
-      courier_lat, courier_lng, store_lat, store_lng, client_lat, client_lng,
-      eta_minutes, fulfillment_type, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    id,
-    orderNumber,
-    userPhone,
-    userName,
-    storeRow.slug as string,
-    storeRow.name_ru as string,
-    storeRow.name_kz as string,
-    JSON.stringify(verifiedItems),
-    subtotal,
-    discount,
-    promoCode,
-    bonusUsed,
-    bonusEarned,
-    deliveryFee,
-    serviceFee,
-    total,
-    paymentMethod,
-    paymentStatus,
-    JSON.stringify(address),
-    body.leaveAtDoor ? 1 : 0,
-    body.deliveryTimeSlot || 'asap',
-    String(body.courierComment || '').slice(0, 500),
-    Math.min(20, Math.max(0, Number(body.cutleryCount ?? 1))),
-    storeLat,
-    storeLng,
-    storeLat,
-    storeLng,
-    clientLat,
-    clientLng,
-    Number(storeRow.eta_max || 25),
-    fulfillmentType,
-    now,
-    now
-  );
+  const updatedProductsToBroadcast: ReturnType<typeof mapProduct>[] = [];
 
-  // Decrement daily portion limit & auto-stop if 0
-  for (const it of verifiedItems) {
-    const pRow = db.prepare('SELECT * FROM products WHERE id = ?').get(it.productId) as
+  const createOrderTx = db.transaction(() => {
+    const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(userPhone) as
       | Record<string, unknown>
       | undefined;
-    if (pRow && pRow.daily_limit !== null && pRow.daily_limit !== undefined) {
-      const nextLimit = Math.max(0, Number(pRow.daily_limit) - it.quantity);
-      const nextInStock = nextLimit === 0 ? 0 : Number(pRow.in_stock);
-      db.prepare('UPDATE products SET daily_limit = ?, in_stock = ? WHERE id = ?').run(
-        nextLimit,
-        nextInStock,
-        it.productId
-      );
-      const updatedProd = mapProduct(
-        db.prepare('SELECT * FROM products WHERE id = ?').get(it.productId) as Record<string, unknown>
-      );
-      broadcastEvent('product.updated', updatedProd);
+    const qalaPlusActive = userRow ? Boolean(userRow.qala_plus_active) : false;
+    const userName = String(body.userName || (userRow?.full_name as string) || 'Клиент QALA').slice(0, 120);
+
+    const baseStoreFee = Number(storeRow.delivery_fee);
+    const freeThreshold = Number(storeRow.free_delivery_from);
+    let deliveryFee =
+      fulfillmentType === 'pickup' || qalaPlusActive || subtotal >= freeThreshold ? 0 : baseStoreFee;
+
+    let discount = 0;
+    const promoCode = String(body.promoCode || '').trim().toUpperCase();
+    if (promoCode) {
+      const promo = db.prepare('SELECT * FROM promocodes WHERE code = ? AND is_active = 1').get(promoCode) as
+        | Record<string, unknown>
+        | undefined;
+      if (promo && subtotal >= Number(promo.min_order)) {
+        if (promo.type === 'percent') {
+          discount = Math.round((subtotal * Number(promo.value)) / 100);
+        } else if (promo.type === 'fixed') {
+          discount = Math.min(subtotal, Number(promo.value));
+        } else if (promo.type === 'free_delivery') {
+          deliveryFee = 0;
+        }
+        db.prepare('UPDATE promocodes SET usage_count = usage_count + 1 WHERE code = ?').run(promoCode);
+      }
     }
+
+    const serviceFee = 190;
+    let bonusUsed = 0;
+    if (body.useBonuses && userRow) {
+      const available = Number(userRow.bonus_balance);
+      const maxApplicable = Math.max(0, subtotal - discount);
+      bonusUsed = Math.min(available, maxApplicable);
+    }
+
+    const total = Math.max(0, subtotal - discount - bonusUsed + deliveryFee + serviceFee);
+    const bonusEarned = qalaPlusActive ? Math.round(subtotal * 0.05) : Math.round(subtotal * 0.01);
+
+    if (userRow) {
+      const nextBalance = Math.max(0, Number(userRow.bonus_balance) - bonusUsed + bonusEarned);
+      db.prepare('UPDATE users SET bonus_balance = ? WHERE phone = ?').run(nextBalance, userPhone);
+    }
+
+    db.prepare(`
+      INSERT INTO orders (
+        id, order_number, user_phone, user_name, store_slug, store_name_ru, store_name_kz,
+        status, items_json, subtotal, discount, promo_code, bonus_used, bonus_earned,
+        delivery_fee, service_fee, total, payment_method, payment_status,
+        address_json, leave_at_door, delivery_time_slot, courier_comment, cutlery_count,
+        courier_id, courier_name, courier_phone, courier_transport,
+        courier_lat, courier_lng, store_lat, store_lng, client_lat, client_lng,
+        eta_minutes, fulfillment_type, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '', '', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      id,
+      orderNumber,
+      userPhone,
+      userName,
+      storeRow.slug as string,
+      storeRow.name_ru as string,
+      storeRow.name_kz as string,
+      JSON.stringify(verifiedItems),
+      subtotal,
+      discount,
+      promoCode,
+      bonusUsed,
+      bonusEarned,
+      deliveryFee,
+      serviceFee,
+      total,
+      paymentMethod,
+      paymentStatus,
+      addressJson,
+      body.leaveAtDoor ? 1 : 0,
+      body.deliveryTimeSlot || 'asap',
+      String(body.courierComment || '').slice(0, 500),
+      Math.min(20, Math.max(0, Number(body.cutleryCount ?? 1))),
+      storeLat,
+      storeLng,
+      storeLat,
+      storeLng,
+      clientLat,
+      clientLng,
+      Number(storeRow.eta_max || 25),
+      fulfillmentType,
+      now,
+      now
+    );
+
+    for (const it of verifiedItems) {
+      const pRow = db.prepare('SELECT * FROM products WHERE id = ?').get(it.productId) as
+        | Record<string, unknown>
+        | undefined;
+      if (pRow && pRow.daily_limit !== null && pRow.daily_limit !== undefined) {
+        const nextLimit = Math.max(0, Number(pRow.daily_limit) - it.quantity);
+        const nextInStock = nextLimit === 0 ? 0 : Number(pRow.in_stock);
+        db.prepare('UPDATE products SET daily_limit = ?, in_stock = ? WHERE id = ?').run(
+          nextLimit,
+          nextInStock,
+          it.productId
+        );
+        updatedProductsToBroadcast.push(
+          mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(it.productId) as Record<string, unknown>)
+        );
+      }
+    }
+  });
+
+  createOrderTx();
+  for (const updatedProd of updatedProductsToBroadcast) {
+    broadcastEvent('product.updated', updatedProd);
   }
 
   const createdRow = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown>;
@@ -1649,6 +1702,10 @@ app.patch('/api/v1/orders/:id/status', (req: Request, res: Response) => {
   const allowed = ['created', 'cooking', 'on_the_way', 'at_door', 'delivered', 'cancelled'];
   if (!allowed.includes(status)) {
     res.status(400).json({ error: 'Некорректный статус заказа' });
+    return;
+  }
+  if (staff.role === 'courier' && !['on_the_way', 'at_door', 'delivered'].includes(status)) {
+    res.status(403).json({ error: 'Курьер может менять статус только на «В пути», «У двери» или «Доставлен»' });
     return;
   }
 
@@ -1822,10 +1879,19 @@ app.patch('/api/v1/partner/stores/:slug', (req: Request, res: Response) => {
   const isOpen = req.body?.isOpen !== undefined ? (req.body.isOpen ? 1 : 0) : Number(row.is_open);
   const etaMin = req.body?.etaMin !== undefined ? Number(req.body.etaMin) : Number(row.eta_min);
   const etaMax = req.body?.etaMax !== undefined ? Number(req.body.etaMax) : Number(row.eta_max);
-  const legalJson =
-    req.body?.legalInfo !== undefined
-      ? JSON.stringify(req.body.legalInfo)
-      : ((row.legal_json as string) || '{}');
+  let legalJson = (row.legal_json as string) || '{}';
+  if (req.body?.legalInfo !== undefined && typeof req.body.legalInfo === 'object' && req.body.legalInfo !== null) {
+    const incomingLegal = { ...req.body.legalInfo } as Record<string, unknown>;
+    if (incomingLegal.kaspiPayUrl !== undefined && !isSafeKaspiPayUrl(String(incomingLegal.kaspiPayUrl))) {
+      res.status(400).json({ error: 'Разрешены только официальные ссылки https://pay.kaspi.kz/...' });
+      return;
+    }
+    if (incomingLegal.pendingImage && !isSafeImageValue(String(incomingLegal.pendingImage))) {
+      res.status(400).json({ error: 'Некорректный формат изображения обложки' });
+      return;
+    }
+    legalJson = JSON.stringify(incomingLegal);
+  }
 
   db.prepare('UPDATE stores SET is_open = ?, eta_min = ?, eta_max = ?, legal_json = ? WHERE slug = ?').run(
     isOpen,
@@ -1926,7 +1992,7 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
 // ==================== COURIER MODULE ====================
 
 app.get('/api/v1/courier/summary', (req: Request, res: Response) => {
-  if (!extractValidStaffToken(req, ['courier', 'partner', 'admin'])) {
+  if (!extractValidStaffToken(req, ['courier', 'admin'])) {
     res.status(401).json({ error: 'Требуется авторизация курьера QALA' });
     return;
   }
@@ -1968,7 +2034,7 @@ app.get('/api/v1/courier/summary', (req: Request, res: Response) => {
 });
 
 app.post('/api/v1/courier/orders/:id/accept', (req: Request, res: Response) => {
-  if (!extractValidStaffToken(req, ['courier', 'partner', 'admin'])) {
+  if (!extractValidStaffToken(req, ['courier', 'admin'])) {
     res.status(401).json({ error: 'Требуется авторизация курьера QALA' });
     return;
   }

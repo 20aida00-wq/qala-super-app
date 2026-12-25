@@ -107,7 +107,7 @@ function CashierScreenInner() {
 
   const loadStoreAndOrders = useCallback(async (slug: string) => {
     const [stRes, ordRes] = await Promise.all([
-      fetch(`/api/v1/stores/${encodeURIComponent(slug)}`),
+      staffFetch('cashier', `/api/v1/stores/${encodeURIComponent(slug)}`),
       staffFetch('cashier', `/api/v1/orders?storeSlug=${encodeURIComponent(slug)}`),
     ]);
     if (stRes.ok) {
