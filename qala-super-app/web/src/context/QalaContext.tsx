@@ -68,7 +68,8 @@ interface QalaContextValue {
   setCartDrawerOpen: (open: boolean) => void;
   isAuthModalOpen: boolean;
   openAuthModal: (onSuccessRedirect?: string) => void;
-  closeAuthModal: (skipHistoryGo?: boolean) => void;
+  closeAuthModal: () => void;
+  prepareForNavigation: () => void;
   authRedirectTarget: string | null;
   isAddressModalOpen: boolean;
   setAddressModalOpen: (open: boolean) => void;
@@ -86,7 +87,7 @@ interface QalaContextValue {
   storeSheetSlug: string | null;
   openStoreSheet: (slug: string) => void;
   closeStoreSheet: () => void;
-  closeAllSheets: (skipHistoryGo?: boolean) => void;
+  closeAllSheets: () => void;
 
   // Live Orders & Notifications
   activeOrders: Order[];
@@ -650,8 +651,11 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
 
   const skipHistoryGoRef = useRef(false);
 
-  const closeAuthModal = useCallback((skipHistoryGo = false) => {
-    if (skipHistoryGo) skipHistoryGoRef.current = true;
+  const prepareForNavigation = useCallback(() => {
+    skipHistoryGoRef.current = true;
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
     setAuthRedirectTarget(null);
   }, []);
@@ -709,8 +713,8 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     setStoreSheetSlug(null);
   }, []);
 
-  const closeAllSheets = useCallback((skipHistoryGo = false) => {
-    if (skipHistoryGo) skipHistoryGoRef.current = true;
+  const closeAllSheets = useCallback(() => {
+    skipHistoryGoRef.current = true;
     setStoreSheetSlug(null);
     setIsCategorySheetOpen(false);
     setIsSearchSheetOpen(false);
@@ -835,6 +839,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       isAuthModalOpen,
       openAuthModal,
       closeAuthModal,
+      prepareForNavigation,
       authRedirectTarget,
       isAddressModalOpen,
       setAddressModalOpen,
@@ -891,6 +896,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       isAuthModalOpen,
       openAuthModal,
       closeAuthModal,
+      prepareForNavigation,
       authRedirectTarget,
       isAddressModalOpen,
       productModal,

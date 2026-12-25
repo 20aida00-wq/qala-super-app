@@ -149,7 +149,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
               hideSingleCheckoutCta
               onAfterNavigate={() => {
                 handleClose();
-                closeAllSheets(true);
+                closeAllSheets();
               }}
             />
           </div>
@@ -168,7 +168,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                   onClick={() => {
                     const targetUrl = `/${lang}/checkout?store=${encodeURIComponent(singleBucket.storeSlug)}`;
                     handleClose();
-                    closeAllSheets(true);
+                    closeAllSheets();
                     if (!user) {
                       openAuthModal(targetUrl);
                       return;

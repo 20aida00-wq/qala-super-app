@@ -13,7 +13,7 @@ import type { Lang } from '@/lib/types';
 export function AuthModal({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const router = useRouter();
-  const { isAuthModalOpen, closeAuthModal, authRedirectTarget, setUser, refreshUser } = useQala();
+  const { isAuthModalOpen, closeAuthModal, prepareForNavigation, authRedirectTarget, setUser, refreshUser } = useQala();
 
   const [phone, setPhone] = useState('+7 ');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
@@ -87,7 +87,10 @@ export function AuthModal({ lang }: { lang: Lang }) {
         setUser(data.user);
         await refreshUser(data.user.phone);
         const redirect = authRedirectTarget;
-        closeAuthModal(Boolean(redirect));
+        if (redirect) {
+          prepareForNavigation();
+        }
+        closeAuthModal();
         if (redirect) {
           router.push(redirect);
         }
