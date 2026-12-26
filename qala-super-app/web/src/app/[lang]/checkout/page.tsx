@@ -357,23 +357,26 @@ function CheckoutInner() {
   const ss = String(kaspiTimer % 60).padStart(2, '0');
 
   return (
-    <>
-      <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
-        <div className="qala-container h-14 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer shrink-0"
-            aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
-          >
-            <ChevronLeft size={20} strokeWidth={2} />
-          </button>
-          <div className="min-w-0 flex items-center gap-2">
+    <div className="min-h-dvh bg-[#FAF8F5]">
+      <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#EFEAE3]">
+        <div className="qala-container h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="w-9 h-9 rounded-full bg-[#FFFFFF] shadow-xs flex items-center justify-center text-[#141414] hover:bg-[#F3EFEA] cursor-pointer shrink-0 transition-colors"
+              aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
+            >
+              <ChevronLeft size={20} strokeWidth={2.1} />
+            </button>
             <h1 className="text-[18px] md:text-[20px] font-bold text-[#141414] truncate">{t.checkoutTitle}</h1>
           </div>
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] text-[12.5px] font-semibold text-[#6F6A63] shadow-xs shrink-0">
+            {pickText(lang, bucket.storeNameRu, bucket.storeNameKz)} • {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin}
+          </span>
         </div>
       </div>
-      <div className="qala-container py-5 md:py-8 space-y-6">
+      <div className="qala-container py-4 md:py-7 space-y-5">
 
       {/* Multi-cart switcher if user has items from 2+ establishments */}
       {cartBuckets.length > 1 && (
@@ -397,82 +400,92 @@ function CheckoutInner() {
       )}
 
       {/* Two-Column Desktop Layout (Section 5.6) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LEFT COLUMN (7 cols): Delivery Params & Payment Methods */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="lg:col-span-7 space-y-4">
           {/* 1. Delivery / Pickup & Address Parameters */}
-          <section className="qala-card p-5 space-y-4">
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-[14px] bg-[#F3EFEA]">
+          <section className="bg-[#FFFFFF] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-4">
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-[#F3EFEA]">
               <button
                 type="button"
                 onClick={() => setFulfillmentType('delivery')}
-                className={`py-2.5 rounded-[11px] text-[13px] font-bold transition-colors cursor-pointer ${
+                className={`py-2.5 rounded-full text-[13px] font-bold transition-all cursor-pointer ${
                   fulfillmentType === 'delivery'
-                    ? 'bg-[#141414] text-[#FFFFFF]'
+                    ? 'bg-[#FFFFFF] text-[#141414] shadow-xs'
                     : 'text-[#6F6A63] hover:text-[#141414]'
                 }`}
               >
-                🛵 Доставка курьером
+                {lang === 'kz' ? 'Курьермен жеткізу' : 'Доставка курьером'}
               </button>
               <button
                 type="button"
                 onClick={() => setFulfillmentType('pickup')}
-                className={`py-2.5 rounded-[11px] text-[13px] font-bold transition-colors cursor-pointer ${
+                className={`py-2.5 rounded-full text-[13px] font-bold transition-all cursor-pointer ${
                   fulfillmentType === 'pickup'
-                    ? 'bg-[#141414] text-[#FFFFFF]'
+                    ? 'bg-[#FFFFFF] text-[#141414] shadow-xs'
                     : 'text-[#6F6A63] hover:text-[#141414]'
                 }`}
               >
-                🏃 Самовывоз (0 ₸)
+                {lang === 'kz' ? 'Өзі алып кету (0 ₸)' : 'Самовывоз (0 ₸)'}
               </button>
             </div>
 
             {fulfillmentType === 'pickup' ? (
-              <div className="p-4 rounded-[14px] bg-[#F0FDF4] border border-[#BBF7D0] space-y-1.5">
+              <div className="p-4 rounded-[16px] bg-[#F0FDF4] space-y-1.5">
                 <p className="text-[14px] font-extrabold text-[#15803D]">
-                  Заберёте сами из «{pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}»
+                  {lang === 'kz'
+                    ? `«${pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}» мекемесінен өзіңіз аласыз`
+                    : `Заберёте сами из «${pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}»`}
                 </p>
                 <p className="text-[13px] text-[#141414] flex items-center gap-1.5">
                   <MapPin size={15} strokeWidth={1.8} />
-                  <span>Адрес заведения: {storeAddress || 'г. Абай, центр'}</span>
+                  <span>{storeAddress || (lang === 'kz' ? 'Абай қ., орталық' : 'г. Абай, центр')}</span>
                 </p>
                 <p className="text-[12px] text-[#6F6A63]">
-                  Мы пришлём уведомление, как только заказ будет готов к выдаче.
+                  {lang === 'kz'
+                    ? 'Тапсырыс дайын болған кезде хабарлама жібереміз.'
+                    : 'Мы пришлём уведомление, как только заказ будет готов к выдаче.'}
                 </p>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[18px] font-bold text-[#141414]">{t.deliveryDetails}</h2>
+                  <h2 className="text-[16.5px] font-bold text-[#141414]">{t.deliveryDetails}</h2>
                   <button
                     type="button"
                     onClick={() => setAddressModalOpen(true)}
-                    className="text-[13px] font-semibold text-[#141414] underline cursor-pointer"
+                    className="px-3 py-1 rounded-full bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[12.5px] font-semibold text-[#141414] cursor-pointer transition-colors"
                   >
                     {t.changeAddress}
                   </button>
                 </div>
 
                 {!address.inZone && (
-                  <div className="p-3 rounded-[12px] bg-[#DC2626]/10 border border-[#DC2626]/30 flex items-center gap-2.5 text-[13px] text-[#DC2626]">
+                  <div className="p-3 rounded-[14px] bg-[#FEF2F2] flex items-center gap-2.5 text-[13px] text-[#DC2626]">
                     <AlertTriangle size={16} strokeWidth={1.75} className="shrink-0" />
                     <span>{t.outOfZoneWarning}</span>
                   </div>
                 )}
 
-                <div className="flex items-center gap-3 p-3.5 rounded-[13px] bg-[#F3EFEA]">
-                  <MapPin size={18} strokeWidth={1.75} className="text-[#141414] shrink-0" />
-                  <div>
-                    <p className="text-[14.5px] font-semibold text-[#141414]">
+                <button
+                  type="button"
+                  onClick={() => setAddressModalOpen(true)}
+                  className="w-full text-left flex items-center gap-3 p-3.5 rounded-[16px] bg-[#FAF8F5] hover:bg-[#F3EFEA] transition-colors cursor-pointer"
+                >
+                  <span className="w-9 h-9 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                    <MapPin size={16} strokeWidth={1.9} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14.5px] font-semibold text-[#141414] truncate">
                       {t.cityAbay}, {address.street}
                     </p>
                     <p className="text-[12px] text-[#6F6A63]">
-                      Расчётное время доставки: {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin}
+                      {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin}
                     </p>
                   </div>
-                </div>
+                </button>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <input
                     type="text"
                     value={apartment}
@@ -504,7 +517,7 @@ function CheckoutInner() {
                 </div>
 
                 {/* Leave at door toggle */}
-                <div className="flex items-center justify-between p-3.5 rounded-[13px] border border-[#E5DFD7]">
+                <div className="flex items-center justify-between p-3.5 rounded-[16px] bg-[#FAF8F5]">
                   <div>
                     <p className="text-[14px] font-semibold text-[#141414]">{t.leaveAtDoor}</p>
                     <p className="text-[12px] text-[#6F6A63]">{t.leaveAtDoorSub}</p>
@@ -514,8 +527,8 @@ function CheckoutInner() {
                     role="switch"
                     aria-checked={leaveAtDoor}
                     onClick={() => setLeaveAtDoor((v) => !v)}
-                    className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer ${
-                      leaveAtDoor ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
+                    className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                      leaveAtDoor ? 'bg-[#141414]' : 'bg-[#D7D0C6]'
                     }`}
                   >
                     <span
@@ -529,8 +542,8 @@ function CheckoutInner() {
             )}
 
             {/* Delivery Time Choice */}
-            <div className="space-y-2">
-              <label className="block text-[13px] font-semibold text-[#6F6A63]">
+            <div className="space-y-2 pt-1">
+              <label className="block text-[12.5px] font-semibold text-[#6F6A63]">
                 {t.deliveryTime}
               </label>
               <div className="flex flex-wrap gap-2">
@@ -555,22 +568,22 @@ function CheckoutInner() {
 
             {/* Cutlery count & Courier Comment */}
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[14px] font-medium text-[#141414]">{t.cutlery}</span>
-              <div className="inline-flex items-center h-9 rounded-[10px] bg-[#F3EFEA] px-1">
+              <span className="text-[14px] font-semibold text-[#141414]">{t.cutlery}</span>
+              <div className="inline-flex items-center h-9 rounded-full bg-[#F3EFEA] px-1">
                 <button
                   type="button"
                   onClick={() => setCutleryCount((c) => Math.max(0, c - 1))}
-                  className="w-7 h-7 rounded-[8px] hover:bg-[#FFFFFF] flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <Minus size={14} strokeWidth={1.75} />
+                  <Minus size={14} strokeWidth={2} />
                 </button>
                 <span className="w-8 text-center text-[13.5px] font-bold">{cutleryCount}</span>
                 <button
                   type="button"
                   onClick={() => setCutleryCount((c) => Math.min(8, c + 1))}
-                  className="w-7 h-7 rounded-[8px] hover:bg-[#FFFFFF] flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <Plus size={14} strokeWidth={1.75} />
+                  <Plus size={14} strokeWidth={2} />
                 </button>
               </div>
             </div>
@@ -585,11 +598,11 @@ function CheckoutInner() {
 
             {/* Gift / Order for another person — Flowers only */}
             {isFlowerStore && (
-              <div className="rounded-[14px] border border-[#E5DFD7] bg-[#FAF8F5] p-3.5 space-y-3">
+              <div className="rounded-[16px] bg-[#FAF8F5] p-3.5 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-[11px] bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
-                      <Gift size={17} strokeWidth={1.7} />
+                    <div className="w-9 h-9 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                      <Gift size={16} strokeWidth={1.7} />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[14px] font-bold text-[#141414]">
@@ -608,7 +621,7 @@ function CheckoutInner() {
                     aria-checked={forAnotherPerson}
                     onClick={() => setForAnotherPerson((v) => !v)}
                     className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-                      forAnotherPerson ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
+                      forAnotherPerson ? 'bg-[#141414]' : 'bg-[#D7D0C6]'
                     }`}
                   >
                     <span
@@ -688,21 +701,21 @@ function CheckoutInner() {
             )}
           </section>
 
-          {/* 2. Payment Methods (Kaspi Pay QR on Desktop / Deep-link on Mobile, Visa/MC, Apple/Google Pay, QALA Plus Bonuses) */}
-          <section className="qala-card p-5 space-y-4">
-            <h2 className="text-[18px] font-bold text-[#141414]">{t.paymentMethod}</h2>
+          {/* 2. Payment Methods */}
+          <section className="bg-[#FFFFFF] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-4">
+            <h2 className="text-[16.5px] font-bold text-[#141414]">{t.paymentMethod}</h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <button
                 type="button"
                 onClick={() => setPaymentMethod('kaspi')}
-                className={`p-3.5 rounded-[13px] border text-left transition-all cursor-pointer ${
+                className={`p-3.5 rounded-[16px] text-left transition-all cursor-pointer ${
                   paymentMethod === 'kaspi'
-                    ? 'border-[#141414] bg-[#141414] text-[#FFFFFF]'
-                    : 'border-[#E5DFD7] hover:border-[#141414]'
+                    ? 'bg-[#141414] text-[#FFFFFF] shadow-sm'
+                    : 'bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141414]'
                 }`}
               >
-                <QrCode size={20} strokeWidth={1.5} className="mb-2" />
+                <QrCode size={20} strokeWidth={1.6} className="mb-2" />
                 <p className="text-[14px] font-bold">{t.kaspiPay}</p>
                 <p className={`text-[11.5px] ${paymentMethod === 'kaspi' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
                   Kaspi QR / Gold
@@ -712,14 +725,14 @@ function CheckoutInner() {
               <button
                 type="button"
                 onClick={() => setPaymentMethod('card')}
-                className={`p-3.5 rounded-[13px] border text-left transition-all cursor-pointer ${
+                className={`p-3.5 rounded-[16px] text-left transition-all cursor-pointer ${
                   paymentMethod === 'card'
-                    ? 'border-[#141414] bg-[#141414] text-[#FFFFFF]'
-                    : 'border-[#E5DFD7] hover:border-[#141414]'
+                    ? 'bg-[#141414] text-[#FFFFFF] shadow-sm'
+                    : 'bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141414]'
                 }`}
               >
-                <CreditCard size={20} strokeWidth={1.5} className="mb-2" />
-                <p className="text-[14px] font-bold">Карта</p>
+                <CreditCard size={20} strokeWidth={1.6} className="mb-2" />
+                <p className="text-[14px] font-bold">{lang === 'kz' ? 'Карта' : 'Карта'}</p>
                 <p className={`text-[11.5px] ${paymentMethod === 'card' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
                   Visa / MC •••• 4400
                 </p>
@@ -728,16 +741,16 @@ function CheckoutInner() {
               <button
                 type="button"
                 onClick={() => setPaymentMethod('apple_pay')}
-                className={`p-3.5 rounded-[13px] border text-left transition-all cursor-pointer ${
+                className={`p-3.5 rounded-[16px] text-left transition-all cursor-pointer ${
                   paymentMethod === 'apple_pay'
-                    ? 'border-[#141414] bg-[#141414] text-[#FFFFFF]'
-                    : 'border-[#E5DFD7] hover:border-[#141414]'
+                    ? 'bg-[#141414] text-[#FFFFFF] shadow-sm'
+                    : 'bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141414]'
                 }`}
               >
-                <Smartphone size={20} strokeWidth={1.5} className="mb-2" />
+                <Smartphone size={20} strokeWidth={1.6} className="mb-2" />
                 <p className="text-[14px] font-bold">Apple / GPay</p>
                 <p className={`text-[11.5px] ${paymentMethod === 'apple_pay' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
-                  В 1 касание
+                  {lang === 'kz' ? '1 рет түрту' : 'В 1 касание'}
                 </p>
               </button>
 
@@ -745,18 +758,18 @@ function CheckoutInner() {
                 type="button"
                 disabled={!cashAllowed}
                 onClick={() => setPaymentMethod('cash')}
-                className={`p-3.5 rounded-[13px] border text-left transition-all ${
+                className={`p-3.5 rounded-[16px] text-left transition-all ${
                   !cashAllowed
-                    ? 'border-[#FECACA] bg-[#FEF2F2]/60 opacity-60 cursor-not-allowed'
+                    ? 'bg-[#FEF2F2]/70 opacity-60 cursor-not-allowed'
                     : paymentMethod === 'cash'
-                    ? 'border-[#141414] bg-[#141414] text-[#FFFFFF] cursor-pointer'
-                    : 'border-[#E5DFD7] hover:border-[#141414] cursor-pointer'
+                    ? 'bg-[#141414] text-[#FFFFFF] shadow-sm cursor-pointer'
+                    : 'bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141414] cursor-pointer'
                 }`}
               >
                 <span className="text-[18px] block mb-1.5">💵</span>
-                <p className="text-[14px] font-bold">Наличные</p>
+                <p className="text-[14px] font-bold">{lang === 'kz' ? 'Қолма-қол' : 'Наличные'}</p>
                 <p className={`text-[11.5px] ${paymentMethod === 'cash' ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'}`}>
-                  {cashAllowed ? 'При получении' : 'Недоступно'}
+                  {cashAllowed ? (lang === 'kz' ? 'Алған кезде' : 'При получении') : (lang === 'kz' ? 'Қолжетімсіз' : 'Недоступно')}
                 </p>
               </button>
             </div>
@@ -894,21 +907,21 @@ function CheckoutInner() {
         </div>
 
         {/* RIGHT COLUMN (5 cols): Sticky Order Summary Card */}
-        <aside className="lg:col-span-5 lg:sticky lg:top-[90px]">
-          <div className="qala-card p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#E5DFD7] pb-3">
-              <h2 className="text-[18px] font-bold text-[#141414]">{t.orderSummary}</h2>
-              <span className="text-[13px] font-semibold text-[#6F6A63]">
+        <aside className="lg:col-span-5 lg:sticky lg:top-[76px]">
+          <div className="bg-[#FFFFFF] rounded-[22px] p-4 sm:p-5 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-4">
+            <div className="flex items-center justify-between border-b border-[#F3EFEA] pb-3">
+              <h2 className="text-[16.5px] font-bold text-[#141414]">{t.orderSummary}</h2>
+              <span className="text-[12.5px] font-semibold text-[#6F6A63] truncate max-w-[180px]">
                 {pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}
               </span>
             </div>
 
             {/* Line Items */}
-            <div className="space-y-2.5 max-h-[220px] overflow-y-auto pr-1">
+            <div className="divide-y divide-[#F3EFEA] max-h-[220px] overflow-y-auto pr-1">
               {bucket.items.map((it) => (
-                <div key={it.key} className="flex items-start justify-between gap-3 text-[13.5px]">
+                <div key={it.key} className="py-2 first:pt-0 last:pb-0 flex items-start justify-between gap-3 text-[13.5px]">
                   <span className="text-[#141414]">
-                    {it.quantity} × {pickText(lang, it.nameRu, it.nameKz)}
+                    <span className="font-bold">{it.quantity} ×</span> {pickText(lang, it.nameRu, it.nameKz)}
                   </span>
                   <span className="font-semibold text-[#141414] shrink-0">
                     {formatTenge(it.price * it.quantity)}
@@ -918,12 +931,12 @@ function CheckoutInner() {
             </div>
 
             {/* Promocode Box */}
-            <div className="space-y-1.5 pt-2 border-t border-[#E5DFD7]">
+            <div className="space-y-1.5 pt-2 border-t border-[#F3EFEA]">
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <Tag
                     size={14}
-                    strokeWidth={1.5}
+                    strokeWidth={1.6}
                     className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6F6A63]"
                   />
                   <input
@@ -932,14 +945,14 @@ function CheckoutInner() {
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                     placeholder={t.promoPlaceholder}
-                    className="qala-input pl-8 py-2.5 text-[13px]"
+                    className="qala-input !pl-9 py-2.5 text-[13px]"
                   />
                 </div>
                 <button
                   type="button"
                   id="checkout-apply-promo-btn"
                   onClick={handleValidatePromo}
-                  className="qala-btn-secondary px-4 py-2.5 text-[13px] font-semibold"
+                  className="qala-btn-secondary px-4 py-2.5 text-[13px] font-semibold rounded-[12px]"
                 >
                   {t.apply}
                 </button>
@@ -954,7 +967,7 @@ function CheckoutInner() {
             </div>
 
             {/* Totals Breakdown */}
-            <div className="space-y-2 pt-3 border-t border-[#E5DFD7] text-[14px]">
+            <div className="space-y-2 pt-3 border-t border-[#F3EFEA] text-[14px]">
               <div className="flex justify-between text-[#6F6A63]">
                 <span>{t.itemsTotal}</span>
                 <span className="text-[#141414] font-medium">{formatTenge(subtotal)}</span>
@@ -981,7 +994,7 @@ function CheckoutInner() {
                 <span>{t.serviceFee}</span>
                 <span className="text-[#141414] font-medium">{formatTenge(serviceFee)}</span>
               </div>
-              <div className="flex justify-between text-[18px] font-bold text-[#141414] pt-2 border-t border-[#E5DFD7]">
+              <div className="flex justify-between text-[18px] font-bold text-[#141414] pt-2.5 border-t border-[#F3EFEA]">
                 <span>{t.totalToPay}</span>
                 <span>{formatTenge(total)}</span>
               </div>
@@ -993,10 +1006,10 @@ function CheckoutInner() {
               )}
 
               <label
-                className={`flex items-start gap-2.5 p-3 rounded-[14px] border cursor-pointer text-[12.5px] leading-snug text-[#141414] transition-colors ${
+                className={`flex items-start gap-2.5 p-3 rounded-[14px] cursor-pointer text-[12.5px] leading-snug text-[#141414] transition-colors ${
                   submitErr && !offerAccepted
-                    ? 'bg-[#FEF2F2] border-[#DC2626]'
-                    : 'bg-[#FAF8F5] border-[#E5DFD7]'
+                    ? 'bg-[#FEF2F2] ring-1 ring-[#DC2626]'
+                    : 'bg-[#FAF8F5]'
                 }`}
               >
               <input
@@ -1026,24 +1039,24 @@ function CheckoutInner() {
               </label>
             </div>
 
-            <div className="sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[#FFFFFF]/95 backdrop-blur border-t border-[#E5DFD7] lg:static lg:mx-0 lg:p-0 lg:border-0 lg:bg-transparent">
+            <div className="sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[#FFFFFF]/95 backdrop-blur border-t border-[#F3EFEA] lg:static lg:mx-0 lg:p-0 lg:border-0 lg:bg-transparent">
               <button
                 type="button"
                 id="checkout-pay-submit-btn"
                 disabled={submitting}
                 onClick={handlePlaceOrder}
-                className="qala-btn-primary w-full py-4 text-[16px] disabled:opacity-50"
+                className="qala-btn-primary w-full py-4 rounded-[16px] text-[16px] font-bold disabled:opacity-50"
               >
                 {submitting
-                  ? 'Обработка платежа...'
+                  ? lang === 'kz' ? 'Төлем өңделуде...' : 'Обработка платежа...'
                   : `${t.payButton} ${formatTenge(total)}`}
               </button>
             </div>
           </div>
         </aside>
       </div>
+      </div>
     </div>
-    </>
   );
 }
 
