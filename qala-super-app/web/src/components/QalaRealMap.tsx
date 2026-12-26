@@ -49,10 +49,19 @@ function worldPxToLatLng(x: number, y: number, zoom: number) {
 }
 
 const ABAY_POLYGON: [number, number][] = [
-  [49.651, 72.842],
-  [49.652, 72.881],
-  [49.622, 72.883],
-  [49.621, 72.841],
+  [49.652, 72.840],
+  [49.655, 72.856],
+  [49.654, 72.871],
+  [49.649, 72.884],
+  [49.641, 72.890],
+  [49.632, 72.888],
+  [49.624, 72.882],
+  [49.619, 72.872],
+  [49.618, 72.858],
+  [49.621, 72.845],
+  [49.628, 72.836],
+  [49.637, 72.833],
+  [49.646, 72.835],
 ];
 
 /**
@@ -76,6 +85,7 @@ export function QalaRealMap({
   const [size, setSize] = useState({ width: 540, height: 240 });
   const [zoom, setZoom] = useState(initialZoom);
   const [viewCenter, setViewCenter] = useState({ lat: centerLat, lng: centerLng });
+  const latestViewCenterRef = useRef({ lat: centerLat, lng: centerLng });
   const [dragging, setDragging] = useState(false);
   const cartoApiKey = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim() || '';
   const [tileSourceIdx, setTileSourceIdx] = useState(cartoApiKey ? 0 : 1);
@@ -197,6 +207,7 @@ export function QalaRealMap({
       dragState.current.startWorldY - dy,
       zoom
     );
+    latestViewCenterRef.current = next;
     setViewCenter(next);
   };
 
@@ -204,7 +215,7 @@ export function QalaRealMap({
     if (!dragState.current.active) return;
     dragState.current.active = false;
     setDragging(false);
-    onCenterChange?.(viewCenter.lat, viewCenter.lng);
+    onCenterChange?.(latestViewCenterRef.current.lat, latestViewCenterRef.current.lng);
   };
 
   const handleRecenter = () => {
@@ -354,6 +365,7 @@ export function QalaRealMap({
             stroke="#111111"
             strokeWidth="1.75"
             strokeDasharray="6 5"
+            strokeLinejoin="round"
             opacity="0.55"
           />
         )}
@@ -423,8 +435,10 @@ export function QalaRealMap({
               style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
               className={`absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none flex flex-col items-center ${
                 isCourier
-                  ? 'z-30 transition-all duration-1000 ease-linear'
-                  : 'z-20 transition-all duration-300'
+                  ? dragging
+                    ? 'z-30'
+                    : 'z-30 transition-all duration-1000 ease-linear'
+                  : 'z-20'
               }`}
             >
               {m.label && (

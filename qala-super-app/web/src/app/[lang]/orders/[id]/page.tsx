@@ -186,7 +186,7 @@ export default function OrderTrackingPage() {
   ];
 
   return (
-    <div className="qala-container py-6 md:py-9 max-w-4xl space-y-6 qala-animate-in">
+    <div className="qala-container pt-6 pb-[calc(110px+env(safe-area-inset-bottom))] md:py-9 max-w-4xl space-y-6 qala-animate-in">
       {/* Top Status Heading */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
