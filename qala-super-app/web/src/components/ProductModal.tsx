@@ -229,6 +229,8 @@ export function ProductModal({ lang }: { lang: Lang }) {
             />
             <button
               type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
                 toggleFavoriteProduct(product.id);
