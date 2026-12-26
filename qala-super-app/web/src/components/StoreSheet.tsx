@@ -285,14 +285,14 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 setSelectedSection(current);
               }
             }}
-            className={`flex-1 overflow-y-auto p-4 md:p-6 ${
+            className={`flex-1 overflow-y-auto px-4 md:px-6 ${
               storeBucketCount > 0
-                ? 'pb-[calc(172px+env(safe-area-inset-bottom))] md:pb-24'
-                : 'pb-[calc(112px+env(safe-area-inset-bottom))] md:pb-8'
+                ? 'pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-24'
+                : 'pb-[calc(32px+env(safe-area-inset-bottom))] md:pb-8'
             } space-y-5 bg-[#FAF8F5]`}
           >
             {loading ? (
-              <div className="space-y-5">
+              <div className="pt-4 md:pt-5 space-y-5">
                 <div className="h-[190px] qala-skeleton" />
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
                   {Array.from({ length: 6 }).map((_, i) => (
@@ -311,7 +311,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             ) : (
               <>
                 {/* Store Hero Banner */}
-                <div className="relative rounded-[16px] overflow-hidden border border-[#E5DFD7] bg-[#141414] h-[185px] md:h-[220px]">
+                <div className="mt-4 md:mt-5 relative rounded-[16px] overflow-hidden border border-[#E5DFD7] bg-[#141414] h-[185px] md:h-[220px]">
                   <img
                     src={store.image}
                     alt={pickText(lang, store.nameRu, store.nameKz)}
@@ -408,8 +408,8 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                   />
                 </div>
 
-                {/* Sticky Section Tabs ONLY — solid #FAF8F5 at -top-px so nothing peeks through above or behind */}
-                <div className="!mt-1 sticky -top-px z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1 pb-1.5 bg-[#FAF8F5] border-b border-[#E5DFD7]">
+                {/* Sticky Section Tabs ONLY — solid #FAF8F5 flush at top-0 so nothing peeks through */}
+                <div className="!mt-0 sticky top-0 z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-2 pb-2 bg-[#FAF8F5] border-b border-[#E5DFD7]">
                   <div className="flex gap-2 overflow-x-auto no-scrollbar">
                     {sections.map((sec) => (
                       <button
@@ -590,9 +590,9 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* Floating Bottom Cart Pill inside StoreSheet (transparent container — zero background strip behind button) */}
+          {/* Floating Bottom Cart Pill inside StoreSheet (pinned to bottom edge) */}
           {store && storeBucketCount > 0 && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[calc(86px+env(safe-area-inset-bottom))] md:pb-5 pt-2 bg-transparent">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[max(14px,env(safe-area-inset-bottom))] md:pb-5 pt-2 bg-transparent">
               <button
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}
