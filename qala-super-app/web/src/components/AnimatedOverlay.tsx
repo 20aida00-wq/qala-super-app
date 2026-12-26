@@ -12,6 +12,8 @@ interface AnimatedOverlayProps {
   children: (visible: boolean) => React.ReactNode;
 }
 
+let activeOverlayCount = 0;
+
 /**
  * Zero-dependency mount/unmount animator with spring easing (cubic-bezier(0.22, 1, 0.36, 1)).
  * Keeps DOM mounted during exit animation so closing modals, sheets, and drawers never snap abruptly.
@@ -46,10 +48,13 @@ export function AnimatedOverlay({
 
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
+    activeOverlayCount += 1;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prevOverflow;
+      activeOverlayCount = Math.max(0, activeOverlayCount - 1);
+      if (activeOverlayCount === 0) {
+        document.body.style.overflow = '';
+      }
     };
   }, [open]);
 
@@ -76,7 +81,7 @@ export function AnimatedOverlay({
   return (
     <div
       className={`fixed inset-0 ${zIndexClass} ${containerAlign} transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        visible
+        visible && open
           ? 'bg-[#111111]/50 backdrop-blur-[3px]'
           : 'bg-[#111111]/0 backdrop-blur-none pointer-events-none'
       }`}

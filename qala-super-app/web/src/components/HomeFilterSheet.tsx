@@ -153,7 +153,7 @@ export function HomeFilterSheet({
       open={open}
       onClose={onClose}
       variant="sheet"
-      zIndexClass="z-[90]"
+      zIndexClass="z-[95]"
       ariaLabel={lang === 'kz' ? 'Сүзгілер' : 'Фильтры и подбор'}
     >
       {(visible) => (

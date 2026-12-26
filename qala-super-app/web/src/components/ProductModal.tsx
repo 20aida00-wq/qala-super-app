@@ -189,7 +189,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
   const canAdd = product.inStock && store.isOpen;
 
   return (
-    <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal" zIndexClass="z-[90]">
+    <AnimatedOverlay open={Boolean(productModal)} onClose={closeProductModal} variant="modal" zIndexClass="z-[95]">
       {(visible) => (
         <div
           onTouchStart={(e) => handleTouchStart(e, false)}

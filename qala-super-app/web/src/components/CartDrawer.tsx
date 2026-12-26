@@ -57,7 +57,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
       open={isCartDrawerOpen}
       onClose={handleClose}
       variant="cart-sheet"
-      zIndexClass="z-[60]"
+      zIndexClass="z-[90]"
       ariaLabel={t.cart}
     >
       {(visible) => (
