@@ -337,17 +337,36 @@ export function StoriesViewer({
             })}
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between">
+            <span className="px-3 py-1 rounded-full bg-[#141414]/45 backdrop-blur-xs text-[#FFFFFF] text-[12.5px] font-bold">
+              {cat.label}
+            </span>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 -mr-1 text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:opacity-75 cursor-pointer"
+              className="w-11 h-11 -mr-1.5 rounded-full flex items-center justify-center text-[#FFFFFF] drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] hover:opacity-75 cursor-pointer"
               aria-label="Close stories"
             >
               <X size={24} strokeWidth={2} />
             </button>
           </div>
         </div>
+
+        {/* Bottom Story CTA */}
+        {isCurrent && (
+          <div className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] left-4 right-4 z-20 flex justify-center pointer-events-none">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onAction(slide);
+              }}
+              className="pointer-events-auto px-5 py-3 rounded-full bg-[#FFFFFF] text-[#141414] text-[13.5px] font-bold shadow-lg cursor-pointer hover:bg-[#F3EFEA] transition-colors"
+            >
+              {cat.label} →
+            </button>
+          </div>
+        )}
 
         {/* Tap Zones (only on active face) */}
         {isCurrent && (

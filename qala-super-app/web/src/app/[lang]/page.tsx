@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
+import { ErrorRetryState } from '@/components/ErrorRetryState';
 import {
   HomeFilterSheet,
   DEFAULT_HOME_FILTERS,
@@ -37,6 +38,8 @@ export default function HomePage() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [activeTag, setActiveTag] = useState<string>('');
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [filters, setFilters] = useState<HomeFilterState>(DEFAULT_HOME_FILTERS);
@@ -47,17 +50,28 @@ export default function HomePage() {
   useEffect(() => {
     let mounted = true;
     const load = async () => {
+      if (mounted) {
+        setLoading(true);
+        setLoadError(false);
+      }
       try {
         const res = await fetch('/api/v1/home');
-        if (res.ok && mounted) {
-          const data = await res.json();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (mounted) {
           setCategories(data.categories || []);
           setBanners(data.banners || []);
           setStores(data.stores || []);
+          setLoadError(false);
           setLoading(false);
         }
       } catch {
-        // Offline: keep warm beige skeleton visible until connection returns
+        if (mounted) {
+          setLoadError(true);
+          setLoading(false);
+        }
       }
     };
     void load();
@@ -66,7 +80,7 @@ export default function HomePage() {
       mounted = false;
       window.removeEventListener('online', load);
     };
-  }, []);
+  }, [reloadKey]);
 
   const quickTags = [
     { id: 'open_now', label: lang === 'kz' ? 'Қазір ашық' : 'Работают сейчас', Icon: CheckCircle2 },
@@ -376,6 +390,8 @@ export default function HomePage() {
             <div className="hidden md:block col-span-1 h-[190px] qala-skeleton" />
             <div className="col-span-2 h-[108px] md:h-[190px] qala-skeleton" />
           </div>
+        ) : loadError ? (
+          <ErrorRetryState lang={lang} onRetry={() => setReloadKey((k) => k + 1)} />
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4 qala-animate-in">
             {/* 1. RESTAURANTS — Full-width on Mobile (col-span-2), 2 cols on Desktop */}
@@ -651,7 +667,7 @@ export default function HomePage() {
               <div key={i} className="min-w-[242px] h-[68px] qala-skeleton shrink-0" />
             ))}
           </div>
-        ) : (
+        ) : loadError ? null : (
           <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-2 qala-animate-in">
             {filteredStores.map((st) => {
               const name = pickText(lang, st.nameRu, st.nameKz);

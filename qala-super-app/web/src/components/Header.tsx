@@ -226,7 +226,7 @@ export function Header({ lang }: { lang: Lang }) {
                   setAddressModalOpen(true);
                 }
               }}
-              className="hidden lg:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414] text-[13px] font-medium text-[#141414] transition-all cursor-pointer max-w-[260px]"
+              className="hidden md:inline-flex items-center gap-2 px-3 lg:px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414] text-[13px] font-medium text-[#141414] transition-all cursor-pointer max-w-[140px] lg:max-w-[240px]"
             >
               <MapPin size={16} strokeWidth={1.5} className="shrink-0 text-[#141414]" />
               <span className="truncate">

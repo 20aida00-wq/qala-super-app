@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
+import { ErrorRetryState } from '@/components/ErrorRetryState';
 import { normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Category } from '@/lib/types';
@@ -15,16 +16,34 @@ export default function CategoriesHubPage() {
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError(false);
     fetch('/api/v1/categories')
-      .then((r) => r.json())
-      .then((data) => setCategories(data))
-      .finally(() => setLoading(false));
-  }, []);
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data) => {
+        if (active) setCategories(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
 
   return (
-    <div className="qala-container py-6 md:py-9 space-y-6">
+    <div className="qala-container py-6 md:py-9 pb-24 md:pb-9 space-y-6">
       <div>
         <h1 className="text-[24px] md:text-[32px] font-bold text-[#111111]">
           {t.allCategories}
@@ -42,6 +61,8 @@ export default function CategoriesHubPage() {
             <div key={i} className="h-[210px] qala-skeleton" />
           ))}
         </div>
+      ) : loadError ? (
+        <ErrorRetryState lang={lang} onRetry={() => setReloadKey((k) => k + 1)} />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
           {categories.map((cat) => (
