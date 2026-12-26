@@ -375,6 +375,7 @@ export function MultiCartView({
         description={t.emptyCartDesc}
         ctaLabel={t.backToCatalog}
         ctaHref={`/${lang}/categories`}
+        onAction={onAfterNavigate}
       />
     );
   }
