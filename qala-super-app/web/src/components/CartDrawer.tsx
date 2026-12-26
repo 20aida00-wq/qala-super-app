@@ -21,6 +21,10 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     cartBuckets,
     totalCartCount,
     closeAllSheets,
+    closeStoreSheet,
+    closeCategorySheet,
+    closeSearchSheet,
+    closeProductModal,
     user,
     openAuthModal,
   } = useQala();
@@ -103,6 +107,11 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                 if (!user) {
                   handleClose();
                   closeAllSheets();
+                } else {
+                  closeProductModal();
+                  closeStoreSheet();
+                  closeCategorySheet();
+                  closeSearchSheet();
                 }
               }}
             />
@@ -138,6 +147,10 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                       openAuthModal(targetUrl);
                       return;
                     }
+                    closeProductModal();
+                    closeStoreSheet();
+                    closeCategorySheet();
+                    closeSearchSheet();
                     router.push(targetUrl);
                   }}
                   className="qala-btn-primary w-full py-3.5 text-[15px] font-bold rounded-[14px] flex items-center justify-between px-4 cursor-pointer"
