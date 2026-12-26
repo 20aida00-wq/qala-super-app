@@ -170,7 +170,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
         open={isCategorySheetOpen}
         onClose={handleClose}
         variant="drawer-right"
-        zIndexClass="z-[90]"
+        zIndexClass="z-[80]"
         ariaLabel={
           activeCategory
             ? pickText(lang, activeCategory.nameRu, activeCategory.nameKz)
@@ -480,7 +480,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
         open={isSortOpen}
         onClose={() => setIsSortOpen(false)}
         variant="sheet"
-        zIndexClass="z-[78]"
+        zIndexClass="z-[82]"
         ariaLabel={lang === 'kz' ? 'Тәртіп' : 'Порядок'}
       >
         {(visible) => (

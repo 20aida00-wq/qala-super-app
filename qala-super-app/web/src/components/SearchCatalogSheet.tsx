@@ -192,7 +192,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
       open={isSearchSheetOpen}
       onClose={handleCancel}
       variant="drawer-right"
-      zIndexClass="z-50"
+      zIndexClass="z-[80]"
       ariaLabel={t.search}
     >
       {(visible) => (

@@ -209,7 +209,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
       open={Boolean(storeSheetSlug)}
       onClose={handleClose}
       variant="drawer-right"
-      zIndexClass="z-[55]"
+      zIndexClass="z-[85]"
       ariaLabel={store ? pickText(lang, store.nameRu, store.nameKz) : 'Store'}
     >
       {(visible) => (
