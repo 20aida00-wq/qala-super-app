@@ -31,7 +31,7 @@ export function EmptyState({
       <h3 className="text-[18px] font-bold text-[#141414] mb-1.5">{title}</h3>
       <p className="text-[14px] text-[#6F6A63] max-w-md mb-6 leading-relaxed">{description}</p>
       {ctaLabel && ctaHref && (
-        <Link href={ctaHref} className="qala-btn-primary px-6 py-3 text-[14px]">
+        <Link href={ctaHref} onClick={onAction} className="qala-btn-primary px-6 py-3 text-[14px]">
           {ctaLabel}
         </Link>
       )}

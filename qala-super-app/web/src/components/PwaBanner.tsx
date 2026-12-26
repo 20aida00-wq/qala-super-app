@@ -89,7 +89,10 @@ export function PwaBanner({ lang }: { lang: Lang }) {
               <p className="text-[12.5px] sm:text-[13.5px] font-bold text-[#141414] leading-tight">
                 {t.pwaBannerTitle}
               </p>
-              <p className="text-[11px] sm:text-[12px] text-[#6F6A63] leading-snug sm:line-clamp-1">{t.pwaBannerSub}</p>
+              <p className="text-[11px] sm:text-[12px] text-[#6F6A63] leading-snug sm:line-clamp-1">
+                <span className="sm:hidden">{lang === 'kz' ? '1 рет түрту арқылы кіру' : 'Вход в 1 касание'}</span>
+                <span className="hidden sm:inline">{t.pwaBannerSub}</span>
+              </p>
             </div>
           </div>
 

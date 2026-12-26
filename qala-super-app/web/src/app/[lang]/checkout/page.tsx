@@ -196,7 +196,7 @@ function CheckoutInner() {
             <h1 className="text-[18px] font-bold text-[#141414]">{t.checkoutTitle}</h1>
           </div>
         </div>
-        <div className="qala-container py-10 max-w-2xl">
+        <div className="qala-container py-10 !max-w-2xl">
           <EmptyState
             icon={ShoppingBag}
             title={t.emptyCartTitle}
