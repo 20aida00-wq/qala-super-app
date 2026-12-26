@@ -70,13 +70,13 @@ export function StoreCard({
   }
 
   return (
-    <div className="group relative bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] rounded-[18px] overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col qala-press">
-      <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="block relative aspect-[16/9] bg-[#F3EFEA] overflow-hidden">
+    <div className="relative bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] rounded-[18px] overflow-hidden transition-colors duration-200 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col">
+      <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="group/link block relative aspect-[16/9] bg-[#F3EFEA] overflow-hidden">
         <img
           src={store.image}
           alt={name}
           loading="lazy"
-          className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${
+          className={`w-full h-full object-cover transition-transform duration-300 md:group-hover/link:scale-[1.03] ${
             !store.isOpen ? 'grayscale contrast-75 opacity-65' : ''
           }`}
         />
@@ -111,6 +111,8 @@ export function StoreCard({
       <button
         type="button"
         aria-label={t.favorites}
+        onPointerDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
