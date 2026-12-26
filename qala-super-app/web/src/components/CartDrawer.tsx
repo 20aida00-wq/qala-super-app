@@ -94,20 +94,20 @@ export function CartDrawer({ lang }: { lang: Lang }) {
               ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
               : undefined
           }
-          className={`w-full h-[calc(100dvh-max(12px,env(safe-area-inset-top)))] rounded-t-[26px] md:rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl border-t md:border-t-0 md:border-l border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full h-dvh rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl md:border-l border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:translate-x-0'
               : 'translate-y-full md:translate-y-0 md:translate-x-full'
           }`}
         >
-          {/* Mobile grab handle */}
+          {/* Mobile grab handle + safe-area top spacing */}
           <div
             onTouchStart={(e) => {
               e.stopPropagation();
               canDragRef.current = true;
               touchStartY.current = e.touches[0].clientY;
             }}
-            className="md:hidden pt-2.5 pb-1 flex justify-center shrink-0"
+            className="md:hidden pt-[max(10px,env(safe-area-inset-top))] pb-1 flex justify-center shrink-0"
           >
             <span className="w-10 h-1 rounded-full bg-[#D7D0C6]" />
           </div>
