@@ -1494,10 +1494,10 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
   const id = 'ord-' + crypto.randomUUID().slice(0, 8);
   const orderNumber = 'QL-' + crypto.randomInt(2000, 10000);
   const now = new Date().toISOString();
-  const clientLat = Number(address.lat || 49.6369);
-  const clientLng = Number(address.lng || 72.8619);
-  const storeLat = Number(storeRow.lat);
-  const storeLng = Number(storeRow.lng);
+  const clientLat = Number.isFinite(Number(address.lat)) ? Number(address.lat) : 49.6369;
+  const clientLng = Number.isFinite(Number(address.lng)) ? Number(address.lng) : 72.8619;
+  const storeLat = Number.isFinite(Number(storeRow.lat)) ? Number(storeRow.lat) : 49.6369;
+  const storeLng = Number.isFinite(Number(storeRow.lng)) ? Number(storeRow.lng) : 72.8619;
 
   let storeLegal: Record<string, unknown> = {};
   try {
@@ -1514,7 +1514,8 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
 
   const updatedProductsToBroadcast: ReturnType<typeof mapProduct>[] = [];
 
-  const createOrderTx = db.transaction(() => {
+  db.exec('BEGIN IMMEDIATE');
+  try {
     const userRow = db.prepare('SELECT * FROM users WHERE phone = ?').get(userPhone) as
       | Record<string, unknown>
       | undefined;
@@ -1623,9 +1624,17 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
         );
       }
     }
-  });
-
-  createOrderTx();
+    db.exec('COMMIT');
+  } catch (err) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // ignore rollback error
+    }
+    console.error('[POST /api/v1/orders] Transaction failed:', err);
+    res.status(500).json({ error: 'Не удалось создать заказ. Попробуйте ещё раз.' });
+    return;
+  }
   for (const updatedProd of updatedProductsToBroadcast) {
     broadcastEvent('product.updated', updatedProd);
   }
