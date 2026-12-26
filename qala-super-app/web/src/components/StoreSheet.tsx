@@ -7,7 +7,6 @@ import {
   BellRing,
   Check,
   Clock,
-  Heart,
   Info,
   Minus,
   Plus,
@@ -15,6 +14,7 @@ import {
   Star,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { AnimatedHeart } from './AnimatedHeart';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { AnimatedNumber } from './AnimatedNumber';
 import { CourierBoxIcon } from './CourierBoxIcon';
@@ -254,15 +254,14 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               {store && (
                 <button
                   type="button"
-                  onClick={() => toggleFavoriteStore(store.slug)}
-                  className="p-1.5 text-[#141414] hover:opacity-70 cursor-pointer qala-press"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleFavoriteStore(store.slug);
+                  }}
+                  className="p-1.5 text-[#141414] hover:opacity-80 cursor-pointer"
                   aria-label={t.favorites}
                 >
-                  <Heart
-                    size={19}
-                    strokeWidth={1.8}
-                    className={isFav ? 'fill-[#141414] text-[#141414]' : ''}
-                  />
+                  <AnimatedHeart active={isFav} size={19} strokeWidth={1.8} />
                 </button>
               )}
             </div>
@@ -396,6 +395,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                   </div>
                 )}
 
+                <div className={`space-y-4 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
                 {/* Menu Search (placed above section tabs, scrolls away cleanly) */}
                 <div className="relative flex items-center">
                   <Search size={17} strokeWidth={1.5} className="absolute left-3.5 text-[#6F6A63]" />
@@ -574,6 +574,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                     </section>
                   ))
                 )}
+                </div>
 
                 <div className="pt-2 text-center">
                   <Link

@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Bike, Heart, Star, Tag, Timer } from 'lucide-react';
+import { Bike, Star, Tag, Timer } from 'lucide-react';
+import { AnimatedHeart } from './AnimatedHeart';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -112,15 +113,12 @@ export function StoreCard({
         aria-label={t.favorites}
         onClick={(e) => {
           e.preventDefault();
+          e.stopPropagation();
           void toggleFavoriteStore(store.slug);
         }}
-        className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] flex items-center justify-center shadow-sm cursor-pointer transition-transform active:scale-90"
+        className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#FFFFFF]/92 hover:bg-[#FFFFFF] flex items-center justify-center shadow-sm cursor-pointer z-10"
       >
-        <Heart
-          size={16}
-          strokeWidth={1.6}
-          className={isFav ? 'fill-[#141414] text-[#141414]' : 'text-[#141414]'}
-        />
+        <AnimatedHeart active={isFav} size={16} strokeWidth={1.7} />
       </button>
 
       {/* Content */}
