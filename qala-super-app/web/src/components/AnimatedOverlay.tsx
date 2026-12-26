@@ -32,15 +32,19 @@ export function AnimatedOverlay({
 
   useEffect(() => {
     if (open) {
-      setRendered(true);
+      let innerRaf = 0;
+      queueMicrotask(() => setRendered(true));
       const raf1 = requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
+        innerRaf = requestAnimationFrame(() => {
           setVisible(true);
         });
       });
-      return () => cancelAnimationFrame(raf1);
+      return () => {
+        cancelAnimationFrame(raf1);
+        if (innerRaf) cancelAnimationFrame(innerRaf);
+      };
     } else {
-      setVisible(false);
+      queueMicrotask(() => setVisible(false));
       const timer = setTimeout(() => setRendered(false), 390);
       return () => clearTimeout(timer);
     }

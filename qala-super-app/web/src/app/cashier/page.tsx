@@ -19,26 +19,11 @@ import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { staffFetch } from '@/lib/authHeaders';
 import { formatTenge } from '@/lib/format';
+import { playNewOrderSound, unlockOrderAudio } from '@/lib/orderSound';
 import type { Order, Product, Store } from '@/lib/types';
 
 function playCashierChime() {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(660, ctx.currentTime);
-    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.2, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.5);
-  } catch {
-    // ignore autoplay restriction
-  }
+  playNewOrderSound();
 }
 
 function logCashierActionForOwner(slug: string, action: string, isAlert = false) {
@@ -75,6 +60,11 @@ function CashierScreenInner() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const prevCreatedIdsRef = useRef<Set<string> | null>(null);
 
+  useEffect(() => {
+    window.addEventListener('pointerdown', unlockOrderAudio, { once: true });
+    return () => window.removeEventListener('pointerdown', unlockOrderAudio);
+  }, []);
+
   const [pauseModalOpen, setPauseModalOpen] = useState(false);
   const [pauseUntil, setPauseUntil] = useState<number | null>(null);
   const [liveNow, setLiveNow] = useState(() => Date.now());
@@ -92,7 +82,7 @@ function CashierScreenInner() {
 
   const [menuSearch, setMenuSearch] = useState('');
   const [menuSectionFilter, setMenuSectionFilter] = useState('Все');
-  const stopListStreakRef = useRef(0);
+  const [stopListStreak, setStopListStreak] = useState(0);
 
   useEffect(() => {
     Promise.resolve().then(() => {
@@ -117,18 +107,21 @@ function CashierScreenInner() {
     if (ordRes.ok) {
       const nextOrders: Order[] = await ordRes.json();
       setOrders(nextOrders);
-      const nextCreated = new Set(nextOrders.filter((o) => o.status === 'created').map((o) => o.id));
-      if (prevCreatedIdsRef.current !== null && soundEnabled) {
-        for (const id of nextCreated) {
-          if (!prevCreatedIdsRef.current.has(id)) {
-            playCashierChime();
-            break;
-          }
+    }
+  }, []);
+
+  useEffect(() => {
+    const nextCreated = new Set(orders.filter((o) => o.status === 'created').map((o) => o.id));
+    if (prevCreatedIdsRef.current !== null && soundEnabled) {
+      for (const id of nextCreated) {
+        if (!prevCreatedIdsRef.current.has(id)) {
+          playCashierChime();
+          break;
         }
       }
-      prevCreatedIdsRef.current = nextCreated;
     }
-  }, [soundEnabled]);
+    prevCreatedIdsRef.current = nextCreated;
+  }, [orders, soundEnabled]);
 
   useEffect(() => {
     fetch('/api/v1/stores')
@@ -146,7 +139,7 @@ function CashierScreenInner() {
 
   useEffect(() => {
     prevCreatedIdsRef.current = null;
-    void loadStoreAndOrders(selectedSlug);
+    queueMicrotask(() => void loadStoreAndOrders(selectedSlug));
     const interval = setInterval(() => {
       void loadStoreAndOrders(selectedSlug);
     }, 3000);
@@ -199,17 +192,18 @@ function CashierScreenInner() {
     if (p.moderationStatus === 'pending' || p.moderationStatus === 'rejected') return;
     const nextInStock = !p.inStock;
     if (!nextInStock) {
-      stopListStreakRef.current += 1;
-      const alert = stopListStreakRef.current >= 3;
+      const nextStreak = stopListStreak + 1;
+      setStopListStreak(nextStreak);
+      const alert = nextStreak >= 3;
       logCashierActionForOwner(
         selectedSlug,
         alert
-          ? `Убрал в стоп-лист подряд ${stopListStreakRef.current} блюд (последнее: ${p.nameRu})`
+          ? `Убрал в стоп-лист подряд ${nextStreak} блюд (последнее: ${p.nameRu})`
           : `Убрал в стоп-лист: ${p.nameRu}`,
         alert
       );
     } else {
-      stopListStreakRef.current = 0;
+      setStopListStreak(0);
       logCashierActionForOwner(selectedSlug, `Вернул в наличие: ${p.nameRu}`);
     }
     await staffFetch('cashier', `/api/v1/partner/products/${encodeURIComponent(p.id)}`, {

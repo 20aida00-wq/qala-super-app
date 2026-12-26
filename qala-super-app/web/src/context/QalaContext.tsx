@@ -314,23 +314,25 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate from localStorage
   useEffect(() => {
-    try {
-      const savedAddr = localStorage.getItem('qala_address_v1');
-      if (savedAddr) {
-        setAddressState(JSON.parse(savedAddr));
+    queueMicrotask(() => {
+      try {
+        const savedAddr = localStorage.getItem('qala_address_v1');
+        if (savedAddr) {
+          setAddressState(JSON.parse(savedAddr));
+        }
+        const savedCart = localStorage.getItem('qala_multicart_v1');
+        if (savedCart) {
+          setCarts(JSON.parse(savedCart));
+        }
+        const savedPhone = localStorage.getItem('qala_user_phone');
+        if (savedPhone) {
+          void refreshUser(savedPhone);
+        }
+      } catch {
+        // ignore malformed storage
       }
-      const savedCart = localStorage.getItem('qala_multicart_v1');
-      if (savedCart) {
-        setCarts(JSON.parse(savedCart));
-      }
-      const savedPhone = localStorage.getItem('qala_user_phone');
-      if (savedPhone) {
-        void refreshUser(savedPhone);
-      }
-    } catch {
-      // ignore malformed storage
-    }
-    setHydrated(true);
+      setHydrated(true);
+    });
   }, [refreshUser]);
 
   // Persist cart & address

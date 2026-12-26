@@ -1057,3 +1057,52 @@ function seedIfNeeded() {
 }
 
 seedIfNeeded();
+
+function migrateAbayPolygonIfNeeded() {
+  try {
+    const row = db.prepare("SELECT polygon_json FROM cities WHERE slug = 'abay'").get() as
+      | { polygon_json?: string }
+      | undefined;
+    if (!row) return;
+    const parsed = JSON.parse(row.polygon_json || '[]');
+    if (Array.isArray(parsed) && parsed.length < 20) {
+      const officialAbayPolygon = [
+        [49.6345647, 72.8450232],
+        [49.6274162, 72.852272],
+        [49.6236368, 72.8557019],
+        [49.6199592, 72.8592702],
+        [49.6159715, 72.8630861],
+        [49.6060769, 72.8726845],
+        [49.6079692, 72.8788117],
+        [49.6118741, 72.8779634],
+        [49.618609, 72.8759525],
+        [49.6218459, 72.8660059],
+        [49.6225965, 72.8727007],
+        [49.6249059, 72.8865622],
+        [49.629867, 72.8944391],
+        [49.6311681, 72.8943354],
+        [49.6339203, 72.8940615],
+        [49.6377718, 72.8918815],
+        [49.6384602, 72.8877409],
+        [49.6392337, 72.8823635],
+        [49.639698, 72.876356],
+        [49.6417296, 72.8727809],
+        [49.6428631, 72.8677951],
+        [49.6440766, 72.8652669],
+        [49.647969, 72.8620844],
+        [49.6480605, 72.8581241],
+        [49.6504727, 72.8528424],
+        [49.649955, 72.8435333],
+        [49.6462708, 72.8408886],
+        [49.640532, 72.8410721],
+      ];
+      db.prepare("UPDATE cities SET polygon_json = ? WHERE slug = 'abay'").run(
+        JSON.stringify(officialAbayPolygon)
+      );
+    }
+  } catch {
+    // ignore migration errors
+  }
+}
+
+migrateAbayPolygonIfNeeded();

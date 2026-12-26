@@ -54,7 +54,7 @@ export default function CategoryStoresPage() {
   }, [categorySlug]);
 
   useEffect(() => {
-    setLoading(true);
+    queueMicrotask(() => setLoading(true));
     const qs = new URLSearchParams({
       category: categorySlug,
       sort,

@@ -704,7 +704,28 @@ app.post('/api/v1/geocode', (req: Request, res: Response) => {
 
   const outOfZoneByKeyword =
     strLower.includes('дубовка') || strLower.includes('вне зоны') || strLower.includes('аймақтан тыс') || strLower.includes('шахтинск');
-  const inZone = !outOfZoneByKeyword && distKm <= (cityObj?.radiusKm ?? 4.5);
+
+  const isPointInPolygon = (latPt: number, lngPt: number, poly: number[][]): boolean => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0];
+      const yi = poly[i][1];
+      const xj = poly[j][0];
+      const yj = poly[j][1];
+      const intersect =
+        yi > lngPt !== yj > lngPt &&
+        latPt < ((xj - xi) * (lngPt - yi)) / (yj - yi + 1e-12) + xi;
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  };
+
+  const poly = Array.isArray(cityObj?.polygon) ? (cityObj.polygon as number[][]) : [];
+  const inZoneByGeo =
+    poly.length >= 3
+      ? isPointInPolygon(targetLat, targetLng, poly)
+      : distKm <= (cityObj?.radiusKm ?? 4.5);
+  const inZone = !outOfZoneByKeyword && inZoneByGeo;
 
   res.json({
     streetRu: street || 'пр. Абая, 42',

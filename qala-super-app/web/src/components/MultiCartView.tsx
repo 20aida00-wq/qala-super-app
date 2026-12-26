@@ -109,6 +109,8 @@ function StoreBucketCard({
           <img
             src={bucket.storeImage}
             alt={pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}
+            loading="lazy"
+            decoding="async"
             className="w-11 h-11 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
           />
           <div className="min-w-0">
@@ -165,6 +167,8 @@ function StoreBucketCard({
                 <img
                   src={item.image}
                   alt={pickText(lang, item.nameRu, item.nameKz)}
+                  loading="lazy"
+                  decoding="async"
                   className="w-14 h-14 rounded-[13px] object-cover shrink-0 bg-[#F3EFEA]"
                 />
                 <div className="min-w-0">

@@ -57,11 +57,13 @@ function CheckoutInner() {
   );
 
   useEffect(() => {
-    if (requestedStore && carts[requestedStore]) {
-      setSelectedStoreSlug(requestedStore);
-    } else if (!carts[selectedStoreSlug] && cartBuckets.length > 0) {
-      setSelectedStoreSlug(cartBuckets[0].storeSlug);
-    }
+    queueMicrotask(() => {
+      if (requestedStore && carts[requestedStore]) {
+        setSelectedStoreSlug(requestedStore);
+      } else if (!carts[selectedStoreSlug] && cartBuckets.length > 0) {
+        setSelectedStoreSlug(cartBuckets[0].storeSlug);
+      }
+    });
   }, [requestedStore, carts, cartBuckets, selectedStoreSlug]);
 
   // Delivery parameters (Section 5.6)
@@ -215,10 +217,12 @@ function CheckoutInner() {
   }, [paymentMethod]);
 
   useEffect(() => {
-    setApartment(address.apartment || '');
-    setEntrance(address.entrance || '');
-    setFloor(address.floor || '');
-    setIntercom(address.intercom || '');
+    queueMicrotask(() => {
+      setApartment(address.apartment || '');
+      setEntrance(address.entrance || '');
+      setFloor(address.floor || '');
+      setIntercom(address.intercom || '');
+    });
   }, [address]);
 
   if (orderSuccessAnim) {
