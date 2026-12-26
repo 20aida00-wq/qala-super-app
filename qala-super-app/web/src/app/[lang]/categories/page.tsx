@@ -21,8 +21,12 @@ export default function CategoriesHubPage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setLoadError(false);
+    queueMicrotask(() => {
+      if (active) {
+        setLoading(true);
+        setLoadError(false);
+      }
+    });
     fetch('/api/v1/categories')
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);

@@ -120,7 +120,9 @@ export function QalaRealMap({
   // Sync external center updates (e.g. clicking suggestion chip) smoothly
   useEffect(() => {
     if (!dragState.current.active) {
-      setViewCenter({ lat: centerLat, lng: centerLng });
+      const next = { lat: centerLat, lng: centerLng };
+      latestViewCenterRef.current = next;
+      queueMicrotask(() => setViewCenter(next));
     }
   }, [centerLat, centerLng]);
 

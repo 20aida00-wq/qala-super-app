@@ -274,6 +274,8 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                             <img
                               src={st.image}
                               alt={pickText(lang, st.nameRu, st.nameKz)}
+                              loading="lazy"
+                              decoding="async"
                               className="w-12 h-12 rounded-[11px] object-cover shrink-0"
                             />
                             <div className="min-w-0 flex-1">
@@ -320,6 +322,8 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                               <img
                                 src={pr.image}
                                 alt={pickText(lang, pr.nameRu, pr.nameKz)}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-12 h-12 rounded-[11px] object-cover shrink-0"
                               />
                               <div className="min-w-0">

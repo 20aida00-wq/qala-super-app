@@ -59,12 +59,14 @@ export function Header({ lang }: { lang: Lang }) {
   const addrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('qala_recent_searches');
-      if (saved) setRecentQueries(JSON.parse(saved));
-    } catch {
-      // ignore
-    }
+    queueMicrotask(() => {
+      try {
+        const saved = localStorage.getItem('qala_recent_searches');
+        if (saved) setRecentQueries(JSON.parse(saved));
+      } catch {
+        // ignore
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -87,7 +89,7 @@ export function Header({ lang }: { lang: Lang }) {
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
-      setSearchResults({ stores: [], products: [] });
+      queueMicrotask(() => setSearchResults({ stores: [], products: [] }));
       return;
     }
     const timer = setTimeout(async () => {

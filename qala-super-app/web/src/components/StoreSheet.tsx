@@ -473,6 +473,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     src={product.image}
                                     alt={pickText(lang, product.nameRu, product.nameKz)}
                                     loading="lazy"
+                                    decoding="async"
                                     className={`w-full h-full object-cover transition-transform duration-300 hover:scale-[1.04] ${
                                       !product.inStock ? 'grayscale opacity-55' : ''
                                     }`}

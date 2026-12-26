@@ -36,17 +36,21 @@ function SearchPageInner() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('qala_recent_searches');
-      if (saved) setRecentQueries(JSON.parse(saved));
-    } catch {
-      // ignore
-    }
+    queueMicrotask(() => {
+      try {
+        const saved = localStorage.getItem('qala_recent_searches');
+        if (saved) setRecentQueries(JSON.parse(saved));
+      } catch {
+        // ignore
+      }
+    });
   }, []);
 
   useEffect(() => {
-    setLoading(true);
-    setLoadError(false);
+    queueMicrotask(() => {
+      setLoading(true);
+      setLoadError(false);
+    });
     const timer = setTimeout(async () => {
       try {
         const qs = new URLSearchParams({

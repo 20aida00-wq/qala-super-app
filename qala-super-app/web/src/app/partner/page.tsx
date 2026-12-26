@@ -45,6 +45,7 @@ import { QalaLogo } from '@/components/QalaLogo';
 import { StaffAccessGate } from '@/components/StaffAccessGate';
 import { staffFetch } from '@/lib/authHeaders';
 import { formatKzPhoneInput, formatTenge } from '@/lib/format';
+import { playNewOrderSound, unlockOrderAudio } from '@/lib/orderSound';
 import { buildPartnerOfferSections, PARTNER_OFFER_VERSION } from '@/lib/partnerOffer';
 import type { Order, Product, Store } from '@/lib/types';
 
@@ -73,23 +74,7 @@ const DEFAULT_SCHEDULE: DaySchedule[] = [
 ];
 
 function playPartnerChime() {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(660, ctx.currentTime);
-    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.2, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.5);
-  } catch {
-    // Browser autoplay policy may block until user interacts
-  }
+  playNewOrderSound();
 }
 
 function PartnerCabinetPageInner() {
@@ -103,6 +88,11 @@ function PartnerCabinetPageInner() {
   const [crmPeriod, setCrmPeriod] = useState<'today' | '7d' | '30d' | 'all'>('all');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const prevCreatedIdsRef = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    window.addEventListener('pointerdown', unlockOrderAudio, { once: true });
+    return () => window.removeEventListener('pointerdown', unlockOrderAudio);
+  }, []);
 
   // Staff role (Owner vs Cashier)
   const [staffRole, setStaffRole] = useState<'owner' | 'kitchen'>('owner');
@@ -282,18 +272,21 @@ function PartnerCabinetPageInner() {
     if (ordRes.ok) {
       const list: Order[] = await ordRes.json();
       setOrders(list);
-      const createdIds = new Set(list.filter((o) => o.status === 'created').map((o) => o.id));
-      if (prevCreatedIdsRef.current !== null && soundEnabled) {
-        for (const id of createdIds) {
-          if (!prevCreatedIdsRef.current.has(id)) {
-            playPartnerChime();
-            break;
-          }
+    }
+  }, []);
+
+  useEffect(() => {
+    const createdIds = new Set(orders.filter((o) => o.status === 'created').map((o) => o.id));
+    if (prevCreatedIdsRef.current !== null && soundEnabled) {
+      for (const id of createdIds) {
+        if (!prevCreatedIdsRef.current.has(id)) {
+          playPartnerChime();
+          break;
         }
       }
-      prevCreatedIdsRef.current = createdIds;
     }
-  }, [soundEnabled]);
+    prevCreatedIdsRef.current = createdIds;
+  }, [orders, soundEnabled]);
 
   useEffect(() => {
     fetch('/api/v1/stores')
@@ -304,7 +297,7 @@ function PartnerCabinetPageInner() {
 
   useEffect(() => {
     prevCreatedIdsRef.current = null;
-    void loadStoreAndOrders(selectedSlug);
+    queueMicrotask(() => void loadStoreAndOrders(selectedSlug));
   }, [selectedSlug, loadStoreAndOrders]);
 
   // Real-time incoming order polling every 3s

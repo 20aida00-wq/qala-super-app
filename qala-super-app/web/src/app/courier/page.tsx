@@ -119,7 +119,7 @@ function CourierModulePageInner() {
   }, [soundEnabled, onShift, storeSlug]);
 
   useEffect(() => {
-    void loadSummary();
+    queueMicrotask(() => void loadSummary());
     const interval = setInterval(() => {
       void loadSummary();
     }, 3000);

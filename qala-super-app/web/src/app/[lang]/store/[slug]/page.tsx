@@ -108,7 +108,7 @@ export default function StoreDetailPage() {
 
   useEffect(() => {
     if (sections.length > 0 && !activeSection) {
-      setActiveSection(sections[0].title);
+      queueMicrotask(() => setActiveSection(sections[0].title));
     }
   }, [sections, activeSection]);
 

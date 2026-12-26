@@ -46,6 +46,8 @@ export function StoreCard({
           <img
             src={store.image}
             alt={name}
+            loading="lazy"
+            decoding="async"
             className={`w-full h-full object-cover ${!store.isOpen ? 'grayscale contrast-75 opacity-70' : ''}`}
           />
         </div>
@@ -76,6 +78,7 @@ export function StoreCard({
           src={store.image}
           alt={name}
           loading="lazy"
+          decoding="async"
           className={`w-full h-full object-cover transition-transform duration-300 md:group-hover/link:scale-[1.03] ${
             !store.isOpen ? 'grayscale contrast-75 opacity-65' : ''
           }`}
