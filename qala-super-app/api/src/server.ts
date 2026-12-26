@@ -1544,7 +1544,7 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
       }
     }
 
-    const serviceFee = 190;
+    const serviceFee = 0;
     let bonusUsed = 0;
     if (body.useBonuses && userRow) {
       const available = Number(userRow.bonus_balance);

@@ -69,12 +69,31 @@ function CheckoutInner() {
   const [floor, setFloor] = useState(address.floor || '4');
   const [intercom, setIntercom] = useState(address.intercom || '18К');
   const [leaveAtDoor, setLeaveAtDoor] = useState(false);
-  const [timeSlot, setTimeSlot] = useState('asap');
+  const timeSlot = 'asap';
   const [courierComment, setCourierComment] = useState('');
   const [cutleryCount, setCutleryCount] = useState(1);
 
-  // Payment & Bonuses
-  const [paymentMethod, setPaymentMethod] = useState<'kaspi' | 'card' | 'apple_pay' | 'cash'>('kaspi');
+  // Payment & Bonuses (remember last selected method)
+  const [paymentMethod, setPaymentMethod] = useState<'kaspi' | 'card' | 'apple_pay' | 'cash'>(() => {
+    if (typeof window === 'undefined') return 'kaspi';
+    try {
+      const saved = localStorage.getItem('qala_last_payment_method');
+      if (saved === 'kaspi' || saved === 'card' || saved === 'apple_pay' || saved === 'cash') {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return 'kaspi';
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('qala_last_payment_method', paymentMethod);
+    } catch {
+      // ignore
+    }
+  }, [paymentMethod]);
+
   const [useBonuses, setUseBonuses] = useState(false);
   const [kaspiTimer, setKaspiTimer] = useState(179); // 02:59 QR countdown
 
@@ -102,11 +121,19 @@ function CheckoutInner() {
   const [cashReason, setCashReason] = useState('');
 
   // Compact pro-delivery disclosure states
+  const hasSavedAddress = Boolean(address.street && address.street.trim().length > 0);
   const [showAddressDetails, setShowAddressDetails] = useState(false);
-  const [showTimeSlots, setShowTimeSlots] = useState(false);
   const [showCommentBox, setShowCommentBox] = useState(false);
   const [showOrderItems, setShowOrderItems] = useState(false);
   const [showPromoBox, setShowPromoBox] = useState(Boolean(bucket?.promoCode));
+
+  const handleSmartBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push(bucket ? `/${lang}/store/${bucket.storeSlug}` : `/${lang}`);
+  };
 
   useEffect(() => {
     let active = true;
@@ -187,8 +214,8 @@ function CheckoutInner() {
           <div className="qala-container h-14 flex items-center gap-3">
             <button
               type="button"
-              onClick={() => router.back()}
-              className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer shrink-0"
+              onClick={handleSmartBack}
+              className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer shrink-0 qala-press"
               aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
             >
               <ChevronLeft size={20} strokeWidth={2} />
@@ -216,7 +243,7 @@ function CheckoutInner() {
       ? 0
       : bucket.deliveryFee;
   const discount = bucket.promoDiscount || 0;
-  const serviceFee = 190;
+  const serviceFee = 0;
   const maxBonusDeductible = Math.max(0, subtotal - discount);
   const bonusUsed =
     useBonuses && user ? Math.min(user.bonusBalance, maxBonusDeductible) : 0;
@@ -352,6 +379,9 @@ function CheckoutInner() {
             // ignore
           }
         }
+        if (fulfillmentType === 'delivery') {
+          setAddress({ ...address, apartment, entrance, floor, intercom });
+        }
         clearStoreCart(bucket.storeSlug);
         void refreshUser(user.phone).catch(() => {});
         void refreshActiveOrders().catch(() => {});
@@ -374,8 +404,8 @@ function CheckoutInner() {
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => router.back()}
-              className="w-9 h-9 rounded-full bg-[#FFFFFF] shadow-xs flex items-center justify-center text-[#141414] hover:bg-[#F3EFEA] cursor-pointer shrink-0 transition-colors"
+              onClick={handleSmartBack}
+              className="w-9 h-9 rounded-full bg-[#FFFFFF] shadow-xs flex items-center justify-center text-[#141414] hover:bg-[#F3EFEA] cursor-pointer shrink-0 transition-colors qala-press"
               aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
             >
               <ChevronLeft size={20} strokeWidth={2.1} />
@@ -492,95 +522,63 @@ function CheckoutInner() {
                   <ChevronRight size={18} className="text-[#9C968E] group-hover:text-[#141414] shrink-0" />
                 </button>
 
-                {/* Collapsible apartment / entrance / floor / intercom */}
-                <div className="py-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowAddressDetails((v) => !v)}
-                    className="w-full flex items-center justify-between text-[13px] font-semibold text-[#141414] cursor-pointer"
-                  >
-                    <span>{lang === 'kz' ? 'Пәтер, кіреберіс, домофон' : 'Кв., подъезд, этаж, домофон'}</span>
-                    <span className="text-[12px] text-[#6F6A63] flex items-center gap-1">
-                      <span>{showAddressDetails ? (lang === 'kz' ? 'Жасыру' : 'Скрыть') : (lang === 'kz' ? 'Өзгерту' : 'Уточнить')}</span>
-                      <ChevronDown size={15} className={`transition-transform ${showAddressDetails ? 'rotate-180' : ''}`} />
-                    </span>
-                  </button>
-                  {showAddressDetails && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 qala-animate-in">
-                      <input
-                        type="text"
-                        value={apartment}
-                        onChange={(e) => setApartment(e.target.value)}
-                        placeholder={t.apartment}
-                        className="qala-input text-[13px]"
-                      />
-                      <input
-                        type="text"
-                        value={entrance}
-                        onChange={(e) => setEntrance(e.target.value)}
-                        placeholder={t.entrance}
-                        className="qala-input text-[13px]"
-                      />
-                      <input
-                        type="text"
-                        value={floor}
-                        onChange={(e) => setFloor(e.target.value)}
-                        placeholder={t.floor}
-                        className="qala-input text-[13px]"
-                      />
-                      <input
-                        type="text"
-                        value={intercom}
-                        onChange={(e) => setIntercom(e.target.value)}
-                        placeholder={t.intercom}
-                        className="qala-input text-[13px]"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Delivery time row */}
-                <div className="py-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowTimeSlots((v) => !v)}
-                    className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Clock size={16} strokeWidth={1.8} className="text-[#6F6A63] shrink-0" />
-                      <span className="text-[13.5px] font-medium text-[#141414] truncate">
-                        {timeSlot === 'asap'
-                          ? `${t.asap} • ${bucket.etaMin}–${bucket.etaMax} ${t.deliveryMin}`
-                          : `${t.scheduled}: ${timeSlot}`}
+                {/* Collapsible apartment / entrance / floor / intercom (hidden when address already exists) */}
+                {!hasSavedAddress && (
+                  <div className="py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowAddressDetails((v) => !v)}
+                      className="w-full flex items-center justify-between text-[13px] font-semibold text-[#141414] cursor-pointer"
+                    >
+                      <span>{lang === 'kz' ? 'Пәтер, кіреберіс, домофон' : 'Кв., подъезд, этаж, домофон'}</span>
+                      <span className="text-[12px] text-[#6F6A63] flex items-center gap-1">
+                        <span>{showAddressDetails ? (lang === 'kz' ? 'Жасыру' : 'Скрыть') : (lang === 'kz' ? 'Өзгерту' : 'Уточнить')}</span>
+                        <ChevronDown size={15} className={`transition-transform ${showAddressDetails ? 'rotate-180' : ''}`} />
                       </span>
+                    </button>
+                    {showAddressDetails && (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 qala-animate-in">
+                        <input
+                          type="text"
+                          value={apartment}
+                          onChange={(e) => setApartment(e.target.value)}
+                          placeholder={t.apartment}
+                          className="qala-input text-[13px]"
+                        />
+                        <input
+                          type="text"
+                          value={entrance}
+                          onChange={(e) => setEntrance(e.target.value)}
+                          placeholder={t.entrance}
+                          className="qala-input text-[13px]"
+                        />
+                        <input
+                          type="text"
+                          value={floor}
+                          onChange={(e) => setFloor(e.target.value)}
+                          placeholder={t.floor}
+                          className="qala-input text-[13px]"
+                        />
+                        <input
+                          type="text"
+                          value={intercom}
+                          onChange={(e) => setIntercom(e.target.value)}
+                          placeholder={t.intercom}
+                          className="qala-input text-[13px]"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Fixed ASAP delivery time (non-selectable) */}
+                <div className="py-2.5 flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Clock size={16} strokeWidth={1.8} className="text-[#6F6A63] shrink-0" />
+                    <span className="text-[13.5px] font-medium text-[#141414] truncate">
+                      {t.asap} • {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin}
                     </span>
-                    <span className="text-[12.5px] font-semibold text-[#6F6A63] shrink-0">
-                      {lang === 'kz' ? 'Өзгерту' : 'Изменить'}
-                    </span>
-                  </button>
-                  {showTimeSlots && (
-                    <div className="flex flex-wrap gap-2 pt-2.5 qala-animate-in">
-                      {[
-                        { id: 'asap', label: `${t.asap} (${bucket.etaMin}–${bucket.etaMax} ${t.deliveryMin})` },
-                        { id: '13:00–13:30', label: '13:00–13:30' },
-                        { id: '18:30–19:00', label: '18:30–19:00' },
-                      ].map((slot) => (
-                        <button
-                          key={slot.id}
-                          type="button"
-                          onClick={() => {
-                            setTimeSlot(slot.id);
-                            setShowTimeSlots(false);
-                          }}
-                          className={`qala-chip px-3 py-1.5 text-[12.5px] ${
-                            timeSlot === slot.id ? 'qala-chip-active' : ''
-                          }`}
-                        >
-                          {slot.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  </span>
                 </div>
 
                 {/* Leave at door */}
@@ -1011,7 +1009,9 @@ function CheckoutInner() {
               </div>
               <div className="flex justify-between text-[#6F6A63]">
                 <span>{t.serviceFee}</span>
-                <span className="text-[#141414] font-medium">{formatTenge(serviceFee)}</span>
+                <span className={serviceFee === 0 ? 'text-[#16A34A] font-semibold' : 'text-[#141414] font-medium'}>
+                  {serviceFee === 0 ? '0 ₸' : formatTenge(serviceFee)}
+                </span>
               </div>
               <div className="flex justify-between text-[17.5px] font-bold text-[#141414] pt-2 border-t border-[#F3EFEA]">
                 <span>{t.totalToPay}</span>
