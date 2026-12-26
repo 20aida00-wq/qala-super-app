@@ -49,19 +49,22 @@ function worldPxToLatLng(x: number, y: number, zoom: number) {
 }
 
 const ABAY_POLYGON: [number, number][] = [
-  [49.652, 72.840],
-  [49.655, 72.856],
-  [49.654, 72.871],
-  [49.649, 72.884],
-  [49.641, 72.890],
-  [49.632, 72.888],
-  [49.624, 72.882],
-  [49.619, 72.872],
-  [49.618, 72.858],
-  [49.621, 72.845],
-  [49.628, 72.836],
-  [49.637, 72.833],
-  [49.646, 72.835],
+  [49.6565, 72.8365],
+  [49.6590, 72.8485],
+  [49.6550, 72.8620],
+  [49.6525, 72.8745],
+  [49.6480, 72.8855],
+  [49.6425, 72.8935],
+  [49.6345, 72.8965],
+  [49.6265, 72.8890],
+  [49.6200, 72.8790],
+  [49.6155, 72.8675],
+  [49.6185, 72.8545],
+  [49.6230, 72.8435],
+  [49.6255, 72.8325],
+  [49.6335, 72.8260],
+  [49.6425, 72.8280],
+  [49.6495, 72.8320],
 ];
 
 /**
@@ -97,6 +100,9 @@ export function QalaRealMap({
     startWorldX: number;
     startWorldY: number;
   }>({ active: false, startX: 0, startY: 0, startWorldX: 0, startWorldY: 0 });
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchRef = useRef<{ startDist: number; startZoom: number } | null>(null);
+  const wheelLockRef = useRef<number>(0);
 
   // Sync external center updates (e.g. clicking suggestion chip) smoothly
   useEffect(() => {
@@ -186,19 +192,53 @@ export function QalaRealMap({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const cw = latLngToWorldPx(viewCenter.lat, viewCenter.lng, zoom);
-    dragState.current = {
-      active: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      startWorldX: cw.x,
-      startWorldY: cw.y,
-    };
-    setDragging(true);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchRef.current = { startDist: Math.max(dist, 1), startZoom: zoom };
+      dragState.current.active = false;
+      setDragging(true);
+      return;
+    }
+
+    if (activePointersRef.current.size === 1) {
+      const cw = latLngToWorldPx(viewCenter.lat, viewCenter.lng, zoom);
+      dragState.current = {
+        active: true,
+        startX: e.clientX,
+        startY: e.clientY,
+        startWorldX: cw.x,
+        startWorldY: cw.y,
+      };
+      setDragging(true);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!activePointersRef.current.has(e.pointerId)) return;
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size >= 2 && pinchRef.current) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const scale = dist / pinchRef.current.startDist;
+      const nextZoom = Math.max(
+        12,
+        Math.min(18, Math.round(pinchRef.current.startZoom + Math.log2(Math.max(scale, 0.25))))
+      );
+      if (nextZoom !== zoom) {
+        setZoom(nextZoom);
+      }
+      return;
+    }
+
     if (!dragState.current.active) return;
     const dx = e.clientX - dragState.current.startX;
     const dy = e.clientY - dragState.current.startY;
@@ -211,11 +251,41 @@ export function QalaRealMap({
     setViewCenter(next);
   };
 
-  const handlePointerUp = () => {
-    if (!dragState.current.active) return;
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (activePointersRef.current.size < 2) {
+      pinchRef.current = null;
+    }
+
+    if (activePointersRef.current.size === 1) {
+      const [remaining] = Array.from(activePointersRef.current.values());
+      const cw = latLngToWorldPx(latestViewCenterRef.current.lat, latestViewCenterRef.current.lng, zoom);
+      dragState.current = {
+        active: true,
+        startX: remaining.x,
+        startY: remaining.y,
+        startWorldX: cw.x,
+        startWorldY: cw.y,
+      };
+      return;
+    }
+
+    if (!dragState.current.active && !dragging) return;
+    const wasDragging = dragState.current.active;
     dragState.current.active = false;
     setDragging(false);
-    onCenterChange?.(latestViewCenterRef.current.lat, latestViewCenterRef.current.lng);
+    if (wasDragging) {
+      onCenterChange?.(latestViewCenterRef.current.lat, latestViewCenterRef.current.lng);
+    }
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const now = Date.now();
+    if (now - wheelLockRef.current < 160) return;
+    if (Math.abs(e.deltaY) < 4) return;
+    wheelLockRef.current = now;
+    const delta = e.deltaY < 0 ? 1 : -1;
+    setZoom((z) => Math.max(12, Math.min(18, z + delta)));
   };
 
   const handleRecenter = () => {
@@ -264,6 +334,7 @@ export function QalaRealMap({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onWheel={handleWheel}
       className={`relative w-full ${heightClass} rounded-[16px] bg-[#ECEEF1] border border-[#E5DFD7] overflow-hidden select-none touch-none ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
@@ -361,12 +432,11 @@ export function QalaRealMap({
         {polygon.length >= 3 && (
           <polygon
             points={polygonPointsStr}
-            fill="rgba(17, 17, 17, 0.04)"
-            stroke="#111111"
-            strokeWidth="1.75"
-            strokeDasharray="6 5"
-            strokeLinejoin="round"
-            opacity="0.55"
+            fill="rgba(20, 20, 20, 0.05)"
+            stroke="#141414"
+            strokeWidth="2"
+            strokeDasharray="6 4"
+            opacity="0.72"
           />
         )}
         {routePoints.length >= 2 && (
