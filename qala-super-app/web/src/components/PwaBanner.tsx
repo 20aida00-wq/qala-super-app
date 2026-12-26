@@ -67,7 +67,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
     };
   }, []);
 
-  if (!visible || pathname?.includes('/orders') || pathname?.includes('/profile')) return null;
+  if (!visible || pathname?.includes('/orders') || pathname?.includes('/profile') || pathname?.includes('/checkout')) return null;
 
   const handleInstall = async () => {
     if (deferredPrompt && !isInAppBrowser) {

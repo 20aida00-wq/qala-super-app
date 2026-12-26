@@ -14,6 +14,7 @@ export function Footer({ lang }: { lang: Lang }) {
 
   if (
     pathname?.includes('/orders') ||
+    pathname?.includes('/checkout') ||
     pathname?.includes('/become-partner') ||
     pathname?.includes('/become-courier')
   ) {

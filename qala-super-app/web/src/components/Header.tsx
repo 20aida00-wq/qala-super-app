@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   MapPin,
   Search,
+  ShoppingBag,
   SlidersHorizontal,
   Star,
   User,
@@ -16,7 +17,6 @@ import {
   Clock,
 } from 'lucide-react';
 import { QalaLogo } from './QalaLogo';
-import { CourierBoxIcon } from './CourierBoxIcon';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, pickText } from '@/lib/format';
 import { formatAddressStreet } from '@/lib/kzTranslate';
@@ -132,6 +132,7 @@ export function Header({ lang }: { lang: Lang }) {
   if (
     pathname?.includes('/profile') ||
     pathname?.includes('/orders') ||
+    pathname?.includes('/checkout') ||
     pathname?.includes('/become-partner') ||
     pathname?.includes('/become-courier')
   ) {
@@ -570,20 +571,20 @@ export function Header({ lang }: { lang: Lang }) {
               </button>
             )}
 
-            {/* Desktop Contrast Black Cart Button (opens 420px right Drawer per Section 4.1 & 5.5) */}
+            {/* Desktop Cart Pill Button */}
             <button
               type="button"
               id="desktop-cart-btn"
               onClick={() => setCartDrawerOpen(true)}
-              className="hidden md:inline-flex items-center gap-2.5 px-4 h-10 rounded-[12px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold transition-all qala-press cursor-pointer"
+              className="hidden md:inline-flex items-center gap-2 px-4 h-10 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold shadow-xs transition-all qala-press cursor-pointer"
             >
-              <CourierBoxIcon size={18} strokeWidth={1.65} />
+              <ShoppingBag size={16} strokeWidth={1.9} />
               {totalCartCount > 0 ? (
                 <>
                   <span>{formatTenge(totalCartAmount)}</span>
                   <span
                     key={totalCartCount}
-                    className="px-2 py-0.5 rounded-full bg-[#FFFFFF]/18 text-[12px] font-bold qala-cart-bump"
+                    className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[11.5px] font-extrabold inline-flex items-center justify-center qala-cart-bump"
                   >
                     {totalCartCount}
                   </span>

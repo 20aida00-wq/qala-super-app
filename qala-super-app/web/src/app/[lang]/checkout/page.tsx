@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
+  ChevronLeft,
   CreditCard,
   Gift,
   MapPin,
@@ -170,14 +171,29 @@ function CheckoutInner() {
 
   if (!bucket) {
     return (
-      <div className="qala-container py-10 max-w-2xl">
-        <EmptyState
-          icon={ShoppingBag}
-          title={t.emptyCartTitle}
-          description={t.emptyCartDesc}
-          ctaLabel={t.backToCatalog}
-          ctaHref={`/${lang}`}
-        />
+      <div className="min-h-dvh bg-[#FAF8F5]">
+        <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
+          <div className="qala-container h-14 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer shrink-0"
+              aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
+            >
+              <ChevronLeft size={20} strokeWidth={2} />
+            </button>
+            <h1 className="text-[18px] font-bold text-[#141414]">{t.checkoutTitle}</h1>
+          </div>
+        </div>
+        <div className="qala-container py-10 max-w-2xl">
+          <EmptyState
+            icon={ShoppingBag}
+            title={t.emptyCartTitle}
+            description={t.emptyCartDesc}
+            ctaLabel={t.backToCatalog}
+            ctaHref={`/${lang}`}
+          />
+        </div>
       </div>
     );
   }
@@ -341,17 +357,23 @@ function CheckoutInner() {
   const ss = String(kaspiTimer % 60).padStart(2, '0');
 
   return (
-    <div className="qala-container py-6 md:py-9 space-y-6">
-      <div>
-        <Link
-          href={`/${lang}/store/${bucket.storeSlug}`}
-          className="inline-flex items-center gap-1.5 text-[13px] text-[#6F6A63] hover:text-[#141414] mb-2"
-        >
-          <ArrowLeft size={15} strokeWidth={1.5} />
-          <span>{pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}</span>
-        </Link>
-        <h1 className="text-[24px] md:text-[32px] font-bold text-[#141414]">{t.checkoutTitle}</h1>
+    <>
+      <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
+        <div className="qala-container h-14 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer shrink-0"
+            aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
+          >
+            <ChevronLeft size={20} strokeWidth={2} />
+          </button>
+          <div className="min-w-0 flex items-center gap-2">
+            <h1 className="text-[18px] md:text-[20px] font-bold text-[#141414] truncate">{t.checkoutTitle}</h1>
+          </div>
+        </div>
       </div>
+      <div className="qala-container py-5 md:py-8 space-y-6">
 
       {/* Multi-cart switcher if user has items from 2+ establishments */}
       {cartBuckets.length > 1 && (
@@ -1021,6 +1043,7 @@ function CheckoutInner() {
         </aside>
       </div>
     </div>
+    </>
   );
 }
 

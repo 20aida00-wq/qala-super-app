@@ -99,9 +99,9 @@ function StoreBucketCard({
   };
 
   return (
-    <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[16px] p-4 space-y-4">
+    <div className="bg-[#FFFFFF] rounded-[20px] p-4 shadow-[0_2px_12px_rgba(20,20,20,0.04)] space-y-3.5">
       {/* Store Header */}
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E5DFD7]">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#F3EFEA]">
         <Link
           href={`/${lang}/store/${bucket.storeSlug}`}
           className="flex items-center gap-3 min-w-0 group"
@@ -112,7 +112,7 @@ function StoreBucketCard({
             className="w-11 h-11 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
           />
           <div className="min-w-0">
-            <h3 className="text-[16px] font-bold text-[#141414] truncate group-hover:underline">
+            <h3 className="text-[15.5px] font-bold text-[#141414] truncate group-hover:underline">
               {pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}
             </h3>
             <p className="text-[12px] text-[#6F6A63]">
@@ -125,19 +125,19 @@ function StoreBucketCard({
           <button
             type="button"
             onClick={() => clearStoreCart(bucket.storeSlug)}
-            className="w-8 h-8 rounded-[10px] hover:bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414] flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-full hover:bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414] flex items-center justify-center cursor-pointer"
             aria-label={t.clearCart}
           >
-            <Trash2 size={16} strokeWidth={1.5} />
+            <Trash2 size={15} strokeWidth={1.6} />
           </button>
         )}
       </div>
 
-      {/* Free Delivery Motivator Bar */}
-      <div className="p-3 rounded-[12px] bg-[#F3EFEA] border border-[#E5DFD7]/70 space-y-2">
-        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#141414]">
-          <Gift size={16} strokeWidth={1.6} className="shrink-0 text-[#141414]" />
-          <span>
+      {/* Compact Free Delivery Progress */}
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2 text-[12px] font-medium text-[#6F6A63]">
+          <Gift size={14} strokeWidth={1.7} className="shrink-0 text-[#141414]" />
+          <span className={remainingForFree === 0 || qalaPlusActive ? 'text-[#15803D] font-semibold' : ''}>
             {qalaPlusActive
               ? t.qalaPlusFreeDelivery
               : remainingForFree === 0
@@ -145,61 +145,69 @@ function StoreBucketCard({
               : t.addMoreForFreeDelivery.replace('{amount}', formatTenge(remainingForFree))}
           </span>
         </div>
-        <div className="h-1.5 w-full rounded-full bg-[#E5DFD7] overflow-hidden">
+        <div className="h-1 w-full rounded-full bg-[#EFEAE3] overflow-hidden">
           <div
-            className="h-full bg-[#141414] rounded-full transition-all duration-300"
+            className={`h-full rounded-full transition-all duration-300 ${
+              remainingForFree === 0 || qalaPlusActive ? 'bg-[#16A34A]' : 'bg-[#141414]'
+            }`}
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </div>
 
-      {/* Items List with Steppers (- 1 +) */}
-      <div className="space-y-3">
+      {/* Items List with Pill Steppers */}
+      <div className="divide-y divide-[#F3EFEA]">
         {bucket.items.map((item) => {
           const mods = lang === 'kz' ? item.selectedModifiersKz : item.selectedModifiersRu;
           return (
-            <div key={item.key} className="flex items-center justify-between gap-3">
+            <div key={item.key} className="py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={item.image}
                   alt={pickText(lang, item.nameRu, item.nameKz)}
-                  className="w-12 h-12 rounded-[10px] object-cover shrink-0 bg-[#F3EFEA]"
+                  className="w-14 h-14 rounded-[13px] object-cover shrink-0 bg-[#F3EFEA]"
                 />
                 <div className="min-w-0">
-                  <p className="text-[14px] font-medium text-[#141414] line-clamp-2 leading-snug">
+                  <p className="text-[14px] font-semibold text-[#141414] line-clamp-2 leading-snug">
                     {pickText(lang, item.nameRu, item.nameKz)}
                   </p>
                   {mods && mods.length > 0 && (
-                    <p className="text-[11.5px] text-[#6F6A63] leading-snug line-clamp-2">
+                    <p className="text-[11.5px] text-[#6F6A63] leading-snug line-clamp-2 mt-0.5">
                       {mods.join(' • ')}
                     </p>
                   )}
                   {item.comment && (
-                    <p className="text-[11.5px] italic text-[#6F6A63] truncate">
+                    <p className="text-[11.5px] italic text-[#6F6A63] truncate mt-0.5">
                       «{item.comment}»
                     </p>
                   )}
-                  <p className="text-[13px] font-semibold text-[#141414] mt-0.5">
+                  <p className="text-[13.5px] font-bold text-[#141414] mt-1">
                     <AnimatedNumber value={item.price * item.quantity} format={formatTenge} />
                   </p>
                 </div>
               </div>
 
-              <div className="inline-flex items-center h-9 rounded-[10px] bg-[#F3EFEA] px-1 shrink-0">
+              <div className="inline-flex items-center h-8 rounded-full bg-[#F3EFEA] px-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => updateItemQuantity(bucket.storeSlug, item.key, -1)}
-                  className="w-7 h-7 rounded-[8px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
+                  className="w-7 h-7 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
+                  aria-label={item.quantity <= 1 ? (lang === 'kz' ? 'Жою' : 'Удалить') : '-'}
                 >
-                  <Minus size={14} strokeWidth={1.75} />
+                  {item.quantity <= 1 ? (
+                    <Trash2 size={13} strokeWidth={1.75} className="text-[#6F6A63]" />
+                  ) : (
+                    <Minus size={13} strokeWidth={2} />
+                  )}
                 </button>
                 <AnimatedNumber value={item.quantity} className="w-6 text-center text-[13px] font-bold text-[#141414]" />
                 <button
                   type="button"
                   onClick={() => updateItemQuantity(bucket.storeSlug, item.key, 1)}
-                  className="w-7 h-7 rounded-[8px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
+                  className="w-7 h-7 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
+                  aria-label="+"
                 >
-                  <Plus size={14} strokeWidth={1.75} />
+                  <Plus size={13} strokeWidth={2} />
                 </button>
               </div>
             </div>
@@ -207,9 +215,9 @@ function StoreBucketCard({
         })}
       </div>
 
-      {/* Quick Upsells inside Cart ("Добавить к заказу") */}
+      {/* Compact Quick Upsells */}
       {storeDetail && upsellItems.length > 0 && (
-        <div className="pt-2.5 border-t border-[#E5DFD7] space-y-2">
+        <div className="pt-2.5 border-t border-[#F3EFEA] space-y-2">
           <p className="text-[12.5px] font-bold text-[#141414]">
             {lang === 'kz' ? 'Тапсырысқа қосу' : 'Добавить к заказу'}
           </p>
@@ -217,15 +225,15 @@ function StoreBucketCard({
             {upsellItems.map((item) => (
               <div
                 key={item.id}
-                className="w-[136px] shrink-0 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] p-2 flex flex-col justify-between gap-1.5"
+                className="w-[126px] shrink-0 rounded-[14px] bg-[#FAF8F5] p-2 flex flex-col justify-between gap-1.5"
               >
                 <div className="space-y-1">
                   <img
                     src={item.image}
                     alt={pickText(lang, item.nameRu, item.nameKz)}
-                    className="w-full h-[68px] rounded-[8px] object-cover"
+                    className="w-full h-[64px] rounded-[10px] object-cover"
                   />
-                  <p className="text-[12px] font-semibold text-[#141414] line-clamp-2 leading-tight">
+                  <p className="text-[11.5px] font-semibold text-[#141414] line-clamp-2 leading-tight">
                     {pickText(lang, item.nameRu, item.nameKz)}
                   </p>
                 </div>
@@ -236,7 +244,7 @@ function StoreBucketCard({
                   <button
                     type="button"
                     onClick={() => addToCart(storeDetail, item, 1, item.price, [], [])}
-                    className="w-7 h-7 rounded-[8px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer qala-press"
+                    className="w-7 h-7 rounded-full bg-[#FFFFFF] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] shadow-xs flex items-center justify-center transition-colors cursor-pointer qala-press"
                     aria-label={`Add ${item.nameRu}`}
                   >
                     <Plus size={14} strokeWidth={2} />
@@ -248,19 +256,19 @@ function StoreBucketCard({
         </div>
       )}
 
-      {/* Expandable Promocode Section: "У вас есть промокод?" -> Input ("Промокод") */}
-      <div className="space-y-2 pt-2 border-t border-[#E5DFD7]">
+      {/* Compact Promocode Row */}
+      <div className="space-y-2 pt-2 border-t border-[#F3EFEA]">
         {!promoExpanded ? (
           <button
             type="button"
             onClick={() => setPromoExpanded(true)}
-            className="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FAF8F5] hover:bg-[#F3EFEA] border border-[#E5DFD7] flex items-center justify-between gap-2 text-[13.5px] font-medium text-[#141414] cursor-pointer transition-colors"
+            className="w-full px-3.5 py-2.5 rounded-[12px] bg-[#FAF8F5] hover:bg-[#F3EFEA] flex items-center justify-between gap-2 text-[13px] font-medium text-[#141414] cursor-pointer transition-colors"
           >
             <span className="flex items-center gap-2">
-              <Tag size={15} strokeWidth={1.7} className="text-[#6F6A63]" />
+              <Tag size={14} strokeWidth={1.7} className="text-[#6F6A63]" />
               <span>{lang === 'kz' ? 'Промокодыңыз бар ма?' : 'У вас есть промокод?'}</span>
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#F3EFEA] text-[12px] font-semibold text-[#141414]">
+            <span className="text-[12px] font-semibold text-[#6F6A63]">
               {lang === 'kz' ? 'Енгізу' : 'Ввести'}
             </span>
           </button>
@@ -277,7 +285,7 @@ function StoreBucketCard({
                 value={promoInput}
                 onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                 placeholder={lang === 'kz' ? 'Промокод' : 'Промокод'}
-                className="qala-input pl-9 py-2 text-[13.5px]"
+                className="qala-input !pl-9 py-2 text-[13.5px]"
               />
             </div>
             <button

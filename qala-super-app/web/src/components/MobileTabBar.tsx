@@ -3,10 +3,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, LayoutGrid, Package, User, ArrowRight, Navigation } from 'lucide-react';
+import { Home, LayoutGrid, Package, ShoppingBag, User, ArrowRight, Navigation } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedNumber } from './AnimatedNumber';
-import { CourierBoxIcon } from './CourierBoxIcon';
 import { getDict } from '@/lib/i18n';
 import { formatTenge, pickText } from '@/lib/format';
 import type { Lang } from '@/lib/types';
@@ -107,7 +106,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           className="md:hidden fixed z-[74] left-4 right-4 bottom-[calc(86px+env(safe-area-inset-bottom))] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3 shadow-2xl flex items-center justify-between gap-3 cursor-pointer transition-all qala-press"
         >
           <span className="flex items-center gap-2.5 text-[14px] font-semibold">
-            <CourierBoxIcon size={19} strokeWidth={1.75} />
+            <ShoppingBag size={18} strokeWidth={1.85} />
             <span>
               {t.cart} • <AnimatedNumber value={totalCartCount} />
             </span>
@@ -172,7 +171,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
                 isCartDrawerOpen ? 'scale-105 ring-[#E5DFD7]' : ''
               }`}
             >
-              <CourierBoxIcon size={22} strokeWidth={1.8} />
+              <ShoppingBag size={21} strokeWidth={1.9} />
               {totalCartCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-[#16A34A] text-[#FFFFFF] text-[10.5px] font-extrabold flex items-center justify-center ring-2 ring-[#FAF8F5]">
                   <AnimatedNumber value={totalCartCount} />
