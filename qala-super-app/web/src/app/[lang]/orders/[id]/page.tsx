@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
+  ArrowLeft,
   Check,
+  ChevronDown,
   Headphones,
   MessageCircle,
   Phone,
+  Receipt,
   RotateCcw,
   Star,
+  Timer,
   XCircle,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
@@ -18,17 +21,20 @@ import { AnimatedOverlay } from '@/components/AnimatedOverlay';
 import { QalaRealMap, type MapMarker } from '@/components/QalaRealMap';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
-import type { Order } from '@/lib/types';
+import type { Order, Store } from '@/lib/types';
 
 export default function OrderTrackingPage() {
   const params = useParams<{ lang: string; id: string }>();
+  const router = useRouter();
   const lang = normalizeLang(params?.lang);
   const orderId = String(params?.id || '');
   const t = getDict(lang);
   const { refreshActiveOrders, refreshUser } = useQala();
 
   const [order, setOrder] = useState<Order | null>(null);
+  const [storeInfo, setStoreInfo] = useState<Pick<Store, 'image' | 'addressRu' | 'addressKz'> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [itemsExpanded, setItemsExpanded] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
@@ -56,8 +62,29 @@ export default function OrderTrackingPage() {
   }, [orderId]);
 
   useEffect(() => {
-    void loadOrder();
+    queueMicrotask(() => void loadOrder());
   }, [loadOrder]);
+
+  useEffect(() => {
+    const slug = order?.storeSlug;
+    if (!slug) return;
+    let active = true;
+    fetch(`/api/v1/stores/${encodeURIComponent(slug)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: Store | null) => {
+        if (active && data) {
+          setStoreInfo({
+            image: data.image,
+            addressRu: data.addressRu,
+            addressKz: data.addressKz,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [order?.storeSlug]);
 
   // Live WebSocket + 2.5s polling for instant courier telemetry & status updates
   useEffect(() => {
@@ -138,6 +165,8 @@ export default function OrderTrackingPage() {
   const courierLat = order.courierLat ?? order.storeLat;
   const courierLng = order.courierLng ?? order.storeLng;
 
+  const storeAddress = storeInfo ? pickText(lang, storeInfo.addressRu, storeInfo.addressKz) : undefined;
+
   const mapMarkers: MapMarker[] = [
     {
       id: 'store',
@@ -145,6 +174,8 @@ export default function OrderTrackingPage() {
       lng: order.storeLng,
       kind: 'store',
       label: pickText(lang, order.storeNameRu, order.storeNameKz),
+      sublabel: storeAddress,
+      image: storeInfo?.image,
     },
     {
       id: 'client',
@@ -160,7 +191,7 @@ export default function OrderTrackingPage() {
             lat: courierLat,
             lng: courierLng,
             kind: 'courier' as const,
-            label: `Курьер • ${order.etaMinutes} мин`,
+            label: `${lang === 'kz' ? 'Курьер' : 'Курьер'} • ${order.etaMinutes} ${t.deliveryMin}`,
           },
         ]
       : []),
@@ -177,6 +208,55 @@ export default function OrderTrackingPage() {
         [order.clientLat, order.clientLng],
       ];
 
+  const distanceLabel = (() => {
+    const R = 6371;
+    const dLat = ((order.clientLat - order.storeLat) * Math.PI) / 180;
+    const dLng = ((order.clientLng - order.storeLng) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((order.storeLat * Math.PI) / 180) *
+        Math.cos((order.clientLat * Math.PI) / 180) *
+        Math.sin(dLng / 2) *
+        Math.sin(dLng / 2);
+    const km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    if (km < 1) return `~${Math.max(150, Math.round(km * 1000))} м`;
+    return `~${km.toFixed(1)} ${lang === 'kz' ? 'км' : 'км'}`;
+  })();
+
+  const arrivalTimeLabel = (() => {
+    try {
+      const base = new Date(order.createdAt).getTime();
+      if (Number.isNaN(base)) return '';
+      const etaMs = (order.etaMinutes || 25) * 60000;
+      const d = new Date(base + etaMs);
+      return d.toLocaleTimeString(lang === 'kz' ? 'kk-KZ' : 'ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return '';
+    }
+  })();
+
+  const totalItemsCount = order.items.reduce((s, it) => s + it.quantity, 0);
+  const itemsWord =
+    lang === 'kz'
+      ? 'тауар'
+      : totalItemsCount === 1
+      ? 'блюдо'
+      : totalItemsCount >= 2 && totalItemsCount <= 4
+      ? 'блюда'
+      : 'блюд';
+
+  const fulfillmentLabel =
+    order.fulfillmentType === 'pickup'
+      ? lang === 'kz'
+        ? 'Өзім алып кетемін'
+        : 'Самовывоз'
+      : lang === 'kz'
+      ? 'Курьермен'
+      : 'Курьером';
+
   const reasonChips = [
     'Быстрая доставка',
     'Горячая и свежая еда',
@@ -186,14 +266,27 @@ export default function OrderTrackingPage() {
   ];
 
   return (
-    <div className="qala-container pt-6 pb-[calc(110px+env(safe-area-inset-bottom))] md:py-9 max-w-4xl space-y-6 qala-animate-in">
-      {/* Top Status Heading */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="text-[12.5px] font-semibold text-[#6F6A63]">
-            Заказ {order.orderNumber} • {pickText(lang, order.storeNameRu, order.storeNameKz)}
-          </span>
-          <h1 className="text-[24px] md:text-[32px] font-bold text-[#111111] mt-0.5">
+    <div className="qala-container pt-3 pb-[calc(110px+env(safe-area-inset-bottom))] md:py-8 max-w-2xl space-y-4 qala-animate-in">
+      {/* Compact Top Navigation Bar */}
+      <div className="relative flex items-center justify-center h-10">
+        <button
+          type="button"
+          onClick={() => router.push(`/${lang}/orders`)}
+          aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
+          className="absolute left-0 p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 transition-opacity cursor-pointer"
+        >
+          <ArrowLeft size={21} strokeWidth={1.9} />
+        </button>
+        <span className="text-[14px] font-semibold text-[#6F6A63] truncate max-w-[75%]">
+          {lang === 'kz' ? 'Тапсырыс' : 'Заказ'} {order.orderNumber} •{' '}
+          {pickText(lang, order.storeNameRu, order.storeNameKz)}
+        </span>
+      </div>
+
+      {/* Main Status + Arrival Time + Payment Pill */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-[24px] md:text-[28px] font-extrabold text-[#141414] tracking-tight leading-tight">
             {order.status === 'cancelled'
               ? t.orderStatusCancelled
               : order.status === 'delivered'
@@ -202,212 +295,288 @@ export default function OrderTrackingPage() {
               ? `${t.orderStatusAtDoor}!`
               : `${steps[currentStepIdx]?.label} • ~${order.etaMinutes} ${t.deliveryMin}`}
           </h1>
+
+          {order.status !== 'cancelled' && order.status !== 'delivered' && arrivalTimeLabel && (
+            <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#16A34A] shrink-0">
+              <Timer size={15} strokeWidth={2} />
+              <span>
+                {order.fulfillmentType === 'pickup'
+                  ? lang === 'kz'
+                    ? `${arrivalTimeLabel} дейін дайын`
+                    : `Готов к ${arrivalTimeLabel}`
+                  : lang === 'kz'
+                  ? `${arrivalTimeLabel} шамасында`
+                  : `Приедет к ${arrivalTimeLabel}`}
+              </span>
+            </span>
+          )}
         </div>
 
-        {order.paymentStatus === 'refunded' ? (
-          <span className="px-3.5 py-1.5 rounded-full bg-[#F3EFEA] text-[#111111] text-[13px] font-semibold inline-flex items-center gap-1.5">
-            <RotateCcw size={14} strokeWidth={1.75} />
-            Автовозврат {formatTenge(order.total)} выполнен
-          </span>
-        ) : (
-          <span className="px-3.5 py-1.5 rounded-full bg-[#16A34A]/12 text-[#16A34A] text-[13px] font-semibold">
-            Оплачено • {formatTenge(order.total)}
-          </span>
-        )}
+        <div>
+          {order.paymentStatus === 'refunded' ? (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] text-[12.5px] font-semibold shadow-2xs">
+              <RotateCcw size={13} strokeWidth={1.85} />
+              <span>
+                {lang === 'kz' ? 'Автоқайтарым' : 'Автовозврат'} {formatTenge(order.total)}
+              </span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12.5px] font-semibold text-[#141414] shadow-2xs">
+              <Check size={13} strokeWidth={2.4} className="text-[#16A34A]" />
+              <span className="text-[#16A34A]">
+                {order.paymentMethod === 'cash'
+                  ? lang === 'kz'
+                    ? 'Қолма-қол'
+                    : 'При получении'
+                  : lang === 'kz'
+                  ? 'Төленді'
+                  : 'Оплачено'}
+              </span>
+              <span className="text-[#9C968E]">•</span>
+              <span>{formatTenge(order.total)}</span>
+              <span className="text-[#9C968E]">•</span>
+              <span className="text-[#6F6A63] font-medium">{fulfillmentLabel}</span>
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Real Interactive Street Map of Abay (Store, Client, Smooth Gliding Courier GPS Pin) */}
+      {/* Interactive Street Map of Abay */}
       <QalaRealMap
         mode="tracking"
         centerLat={(order.storeLat + order.clientLat) / 2}
         centerLng={(order.storeLng + order.clientLng) / 2}
-        zoom={16}
-        heightClass="h-[280px] md:h-[340px]"
+        zoom={15}
+        heightClass="h-[245px] md:h-[300px]"
         markers={mapMarkers}
         routePoints={routePoints}
+        routeBadge={order.fulfillmentType === 'pickup' ? undefined : distanceLabel}
       />
 
-      {/* Monochrome #111111 Progress Status Bar */}
+      {/* Minimalist 4-Step Progress Stepper */}
       {order.status !== 'cancelled' && (
-        <div className="qala-card p-5 space-y-4">
-          <div className="grid grid-cols-4 gap-2">
+        <div className="pt-1 pb-0.5 px-1">
+          <div className="grid grid-cols-4 relative">
+            {/* Connecting Line */}
+            <div className="absolute top-[11px] left-[12.5%] right-[12.5%] h-[2px] bg-[#E5DFD7] z-0">
+              <div
+                className="h-full bg-[#141414] transition-all duration-500"
+                style={{
+                  width: `${Math.min(100, Math.max(0, (currentStepIdx / 3) * 100))}%`,
+                }}
+              />
+            </div>
+
             {steps.map((st, idx) => {
-              const done = idx <= currentStepIdx;
+              const done = idx < currentStepIdx;
+              const active = idx === currentStepIdx;
               return (
-                <div key={st.key} className="space-y-2">
+                <div key={st.key} className="relative z-10 flex flex-col items-center text-center gap-1.5">
                   <div
-                    className={`h-2 rounded-full transition-colors ${
-                      done ? 'bg-[#111111]' : 'bg-[#E5DFD7]'
+                    className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all ${
+                      done || active
+                        ? 'bg-[#141414] text-[#FFFFFF] shadow-xs'
+                        : 'bg-[#FAF8F5] border-2 border-[#D7D0C6]'
                     }`}
-                  />
-                  <p
-                    className={`text-[12px] md:text-[13px] font-semibold ${
-                      done ? 'text-[#111111]' : 'text-[#9CA3AF]'
+                  >
+                    {(done || active) && <Check size={12} strokeWidth={2.8} />}
+                  </div>
+                  <span
+                    className={`text-[12px] font-semibold leading-tight ${
+                      done || active ? 'text-[#141414]' : 'text-[#9C968E]'
                     }`}
                   >
                     {st.label}
-                  </p>
+                  </span>
                 </div>
               );
             })}
           </div>
-
-          {/* Courier Contact Row when assigned */}
-          {order.courierName && (
-            <div className="pt-3 border-t border-[#E5DFD7] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#111111] text-[#FFFFFF] font-bold flex items-center justify-center text-[15px]">
-                  {order.courierName.slice(0, 1)}
-                </div>
-                <div>
-                  <p className="text-[14.5px] font-bold text-[#111111]">{order.courierName}</p>
-                  <p className="text-[12px] text-[#6F6A63]">{order.courierTransport}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href={`tel:${order.courierPhone}`}
-                  className="qala-btn-secondary px-3.5 py-2 text-[13px]"
-                >
-                  <Phone size={15} strokeWidth={1.5} />
-                  <span>Позвонить</span>
-                </a>
-                <a
-                  href="https://wa.me/77078123456"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="qala-btn-primary px-3.5 py-2 text-[13px]"
-                >
-                  <MessageCircle size={15} strokeWidth={1.5} />
-                  <span>Чат</span>
-                </a>
-              </div>
-            </div>
-          )}
         </div>
       )}
 
-      {/* Cancellation vs Support Rule (Section 5.7: 1-click cancel ONLY before 'cooking') */}
-      <div className="qala-card p-5 flex flex-wrap items-center justify-between gap-4">
-        {order.status === 'created' ? (
-          <>
-            <div>
-              <p className="text-[14.5px] font-semibold text-[#111111]">
-                Заказ передан в заведение
-              </p>
-              <p className="text-[12.5px] text-[#6F6A63]">
-                До начала готовки доступна мгновенная отмена с автовозвратом средств.
-              </p>
-            </div>
-            {!cancelConfirmOpen ? (
+      {/* Contextual Action Card: Kitchen / Cancel OR Courier OR Delivered Rating */}
+      {order.status === 'created' ? (
+        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] p-4 space-y-3 shadow-2xs">
+          <div>
+            <p className="text-[15px] font-bold text-[#141414]">
+              {lang === 'kz' ? 'Тапсырыс ас үйде' : 'Заказ на кухне'}
+            </p>
+            <p className="text-[13px] text-[#6F6A63] mt-0.5">
+              {lang === 'kz'
+                ? 'Дайындау басталғанша бір рет басып бас тартуға болады'
+                : 'Можно отменить до начала готовки'}
+            </p>
+          </div>
+          {!cancelConfirmOpen ? (
+            <button
+              type="button"
+              id="cancel-order-trigger-btn"
+              onClick={() => setCancelConfirmOpen(true)}
+              className="px-3.5 py-2 rounded-full border border-[#DC2626]/35 bg-[#FAF8F5] text-[#DC2626] hover:bg-[#DC2626] hover:text-[#FFFFFF] text-[13px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <XCircle size={15} strokeWidth={1.8} />
+              <span>
+                {lang === 'kz' ? 'Тапсырыстан бас тарту • Автоқайтарым' : 'Отменить заказ • Автовозврат'}
+              </span>
+            </button>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                id="cancel-order-trigger-btn"
-                onClick={() => setCancelConfirmOpen(true)}
-                className="px-4 py-2.5 rounded-[12px] border border-[#DC2626]/40 text-[#DC2626] hover:bg-[#DC2626] hover:text-[#FFFFFF] text-[13.5px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                id="confirm-cancel-order-btn"
+                disabled={cancelling}
+                onClick={handleOneClickCancel}
+                className="px-4 py-2 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[13px] font-semibold cursor-pointer"
               >
-                <XCircle size={16} strokeWidth={1.5} />
-                <span>{t.cancelOrderOneClick}</span>
+                {lang === 'kz' ? 'Бас тартуды растау' : 'Подтвердить отмену'}
               </button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  id="confirm-cancel-order-btn"
-                  disabled={cancelling}
-                  onClick={handleOneClickCancel}
-                  className="px-4 py-2 rounded-[11px] bg-[#DC2626] text-[#FFFFFF] text-[13px] font-semibold cursor-pointer"
-                >
-                  Подтвердить отмену
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCancelConfirmOpen(false)}
-                  className="qala-btn-secondary px-3 py-2 text-[13px]"
-                >
-                  Нет
-                </button>
-              </div>
-            )}
-          </>
-        ) : order.status === 'delivered' ? (
-          <>
-            <div>
-              <p className="text-[14.5px] font-semibold text-[#16A34A]">
-                Заказ успешно доставлен
-              </p>
-              <p className="text-[12.5px] text-[#6F6A63]">
-                {order.ratingStore
-                  ? `Ваша оценка: Заведение ${order.ratingStore}★ • Курьер ${order.ratingCourier}★`
-                  : 'Оцените качество блюд и скорость курьера QALA'}
-              </p>
-            </div>
-            {order.ratingStore === null && (
               <button
                 type="button"
-                id="open-rating-modal-btn"
-                onClick={() => setRatingModalOpen(true)}
-                className="qala-btn-primary px-4 py-2.5 text-[13.5px]"
+                onClick={() => setCancelConfirmOpen(false)}
+                className="qala-btn-secondary px-3.5 py-2 text-[13px]"
               >
-                <Star size={15} className="fill-[#F59E0B] text-[#F59E0B]" />
-                <span>{t.rateOrderTitle}</span>
+                {lang === 'kz' ? 'Жоқ' : 'Нет'}
               </button>
-            )}
-          </>
-        ) : (
-          <>
-            <div>
-              <p className="text-[14.5px] font-semibold text-[#111111]">
-                Нужна помощь по заказу?
-              </p>
-              <p className="text-[12.5px] text-[#6F6A63]">
-                После начала готовки изменения и отмена оформляются через службу заботы QALA.
-              </p>
             </div>
+          )}
+        </div>
+      ) : order.status === 'delivered' ? (
+        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div>
+            <p className="text-[15px] font-bold text-[#16A34A]">
+              {lang === 'kz' ? 'Тапсырыс сәтті жеткізілді' : 'Заказ успешно доставлен'}
+            </p>
+            <p className="text-[12.5px] text-[#6F6A63] mt-0.5">
+              {order.ratingStore
+                ? `Ваша оценка: Заведение ${order.ratingStore}★ • Курьер ${order.ratingCourier}★`
+                : 'Оцените качество блюд и скорость курьера QALA'}
+            </p>
+          </div>
+          {order.ratingStore === null && (
+            <button
+              type="button"
+              id="open-rating-modal-btn"
+              onClick={() => setRatingModalOpen(true)}
+              className="qala-btn-primary px-4 py-2 text-[13px]"
+            >
+              <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
+              <span>{t.rateOrderTitle}</span>
+            </button>
+          )}
+        </div>
+      ) : order.courierName && order.status !== 'cancelled' ? (
+        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#141414] text-[#FFFFFF] font-bold flex items-center justify-center text-[14.5px]">
+              {order.courierName.slice(0, 1)}
+            </div>
+            <div>
+              <p className="text-[14.5px] font-bold text-[#141414]">{order.courierName}</p>
+              <p className="text-[12px] text-[#6F6A63]">{order.courierTransport}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
             <a
-              href="https://wa.me/77015550142"
+              href={`tel:${order.courierPhone}`}
+              className="qala-btn-secondary px-3 py-2 text-[12.5px]"
+            >
+              <Phone size={14} strokeWidth={1.7} />
+              <span>{lang === 'kz' ? 'Қоңырау' : 'Позвонить'}</span>
+            </a>
+            <a
+              href="https://wa.me/77078123456"
               target="_blank"
               rel="noreferrer"
-              className="qala-btn-secondary px-4 py-2.5 text-[13.5px]"
+              className="qala-btn-primary px-3 py-2 text-[12.5px]"
             >
-              <Headphones size={16} strokeWidth={1.5} />
-              <span>{t.contactSupport}</span>
+              <MessageCircle size={14} strokeWidth={1.7} />
+              <span>{lang === 'kz' ? 'Чат' : 'Чат'}</span>
             </a>
-          </>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Collapsible Order Composition Accordion */}
+      <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] overflow-hidden shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setItemsExpanded((v) => !v)}
+          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#FAF8F5]/60 transition-colors cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-2.5 text-[14.5px] font-semibold text-[#141414] min-w-0 truncate">
+            <Receipt size={17} strokeWidth={1.8} className="text-[#141414] shrink-0" />
+            <span className="truncate">
+              {lang === 'kz' ? 'Тапсырыс құрамы' : 'Состав заказа'} • {totalItemsCount} {itemsWord} •{' '}
+              {formatTenge(order.total)}
+            </span>
+          </span>
+          <ChevronDown
+            size={18}
+            strokeWidth={1.8}
+            className={`text-[#6F6A63] shrink-0 transition-transform duration-200 ${
+              itemsExpanded ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        {itemsExpanded && (
+          <div className="px-4 pb-4 pt-1 border-t border-[#F3EFEA] space-y-2.5 qala-animate-in">
+            <div className="divide-y divide-[#F3EFEA]">
+              {order.items.map((it, idx) => (
+                <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-[13.5px]">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={it.image}
+                      alt={pickText(lang, it.nameRu, it.nameKz)}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-10 h-10 rounded-[10px] object-cover bg-[#F3EFEA] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-medium text-[#141414] truncate">
+                        {it.quantity} × {pickText(lang, it.nameRu, it.nameKz)}
+                      </p>
+                      {it.selectedModifiers && it.selectedModifiers.length > 0 && (
+                        <p className="text-[11.5px] text-[#6F6A63] truncate">
+                          {it.selectedModifiers.join(', ')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <span className="font-semibold text-[#141414] shrink-0">
+                    {formatTenge(it.price * it.quantity)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="pt-2 border-t border-[#E5DFD7] flex items-center justify-between text-[12.5px] text-[#6F6A63]">
+              <span>{lang === 'kz' ? 'Мекенжай' : 'Адрес'}</span>
+              <span className="font-medium text-[#141414]">{order.address.street}</span>
+            </div>
+            <div className="flex items-center justify-between text-[15px] font-bold text-[#141414]">
+              <span>{t.totalToPay}</span>
+              <span>{formatTenge(order.total)}</span>
+            </div>
+          </div>
         )}
       </div>
 
-      {/* Order Composition Receipt */}
-      <div className="qala-card p-5 space-y-3">
-        <h2 className="text-[17px] font-bold text-[#111111]">Состав заказа</h2>
-        <div className="divide-y divide-[#F3EFEA]">
-          {order.items.map((it, idx) => (
-            <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-[14px]">
-              <div className="flex items-center gap-3">
-                <img
-                  src={it.image}
-                  alt={pickText(lang, it.nameRu, it.nameKz)}
-                  className="w-11 h-11 rounded-[10px] object-cover bg-[#F3EFEA]"
-                />
-                <div>
-                  <p className="font-medium text-[#111111]">
-                    {it.quantity} × {pickText(lang, it.nameRu, it.nameKz)}
-                  </p>
-                  {it.selectedModifiers && it.selectedModifiers.length > 0 && (
-                    <p className="text-[12px] text-[#6F6A63]">{it.selectedModifiers.join(', ')}</p>
-                  )}
-                </div>
-              </div>
-              <span className="font-semibold text-[#111111]">
-                {formatTenge(it.price * it.quantity)}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="pt-3 border-t border-[#E5DFD7] flex items-center justify-between text-[16px] font-bold text-[#111111]">
-          <span>{t.totalToPay}</span>
-          <span>{formatTenge(order.total)}</span>
-        </div>
+      {/* Subtle Support Footer Link */}
+      <div className="pt-1 text-center">
+        <a
+          href="https://wa.me/77015550142"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#6F6A63] hover:text-[#141414] transition-colors"
+        >
+          <Headphones size={13.5} strokeWidth={1.7} />
+          <span>
+            {lang === 'kz'
+              ? 'Тапсырыс бойынша көмек керек пе? • Қолдау қызметі'
+              : 'Нужна помощь с заказом? • Служба заботы QALA'}
+          </span>
+        </a>
       </div>
 
       {/* Post-Order 5-Star Rating Modal / Bottom Sheet (Section 5.7) */}
