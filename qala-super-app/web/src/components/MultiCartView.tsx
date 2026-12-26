@@ -191,7 +191,7 @@ function StoreBucketCard({
                 <button
                   type="button"
                   onClick={() => updateItemQuantity(bucket.storeSlug, item.key, -1)}
-                  className="w-7 h-7 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
+                  className="w-7 h-7 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer transition-colors qala-press"
                   aria-label={item.quantity <= 1 ? (lang === 'kz' ? 'Жою' : 'Удалить') : '-'}
                 >
                   {item.quantity <= 1 ? (
@@ -204,7 +204,7 @@ function StoreBucketCard({
                 <button
                   type="button"
                   onClick={() => updateItemQuantity(bucket.storeSlug, item.key, 1)}
-                  className="w-7 h-7 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
+                  className="w-7 h-7 rounded-full hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer transition-colors qala-press"
                   aria-label="+"
                 >
                   <Plus size={13} strokeWidth={2} />
@@ -231,7 +231,7 @@ function StoreBucketCard({
                   <img
                     src={item.image}
                     alt={pickText(lang, item.nameRu, item.nameKz)}
-                    className="w-full h-[64px] rounded-[10px] object-cover"
+                    className="w-full h-[64px] rounded-[10px] object-cover bg-[#F3EFEA]"
                   />
                   <p className="text-[11.5px] font-semibold text-[#141414] line-clamp-2 leading-tight">
                     {pickText(lang, item.nameRu, item.nameKz)}

@@ -125,7 +125,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={handleClose}
-              className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer transition-colors shrink-0"
+              className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer transition-colors shrink-0 qala-press"
               aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
             >
               <ChevronLeft size={20} strokeWidth={2} />
@@ -153,7 +153,18 @@ export function CartDrawer({ lang }: { lang: Lang }) {
 
           {/* Pinned Bottom Checkout CTA for Single Store */}
           {singleBucket && (
-            <div className="shrink-0 bg-[#FFFFFF] border-t border-[#EEE8E0] px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] space-y-2 shadow-[0_-6px_20px_rgba(20,20,20,0.04)]">
+            <div className="shrink-0 bg-[#FFFFFF] border-t border-[#EEE8E0] px-4 pt-2.5 pb-[max(14px,env(safe-area-inset-bottom))] space-y-2 shadow-[0_-6px_20px_rgba(20,20,20,0.04)]">
+              <div className="flex items-center justify-between text-[12px] text-[#6F6A63] px-0.5">
+                <span>
+                  {t.itemsTotal}: <strong className="text-[#141414]">{formatTenge(singleSubtotal)}</strong>
+                </span>
+                <span>
+                  {t.deliveryCost}:{' '}
+                  <strong className={singleDeliveryFee === 0 ? 'text-[#16A34A]' : 'text-[#141414]'}>
+                    {singleDeliveryFee === 0 ? '0 ₸' : formatTenge(singleDeliveryFee)}
+                  </strong>
+                </span>
+              </div>
               {singleRemainingMin > 0 ? (
                 <button type="button" disabled className="qala-btn-primary w-full py-3.5 text-[14px] opacity-60 rounded-[14px]">
                   {t.minOrderNotice.replace('{amount}', formatTenge(singleRemainingMin))}
