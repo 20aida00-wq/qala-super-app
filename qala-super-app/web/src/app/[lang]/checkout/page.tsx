@@ -436,6 +436,13 @@ function CheckoutInner() {
         }
         setOrderSuccessAnim(true);
         const placedStoreSlug = bucket.storeSlug;
+        if (paymentMethod === 'kaspi' && storeKaspiPayUrl) {
+          try {
+            window.open(storeKaspiPayUrl, '_blank', 'noopener,noreferrer');
+          } catch {
+            // Popup blockers on iOS may block async open; tracking page also shows direct Kaspi button
+          }
+        }
         void refreshUser(user.phone).catch(() => {});
         void refreshActiveOrders().catch(() => {});
         setTimeout(() => {

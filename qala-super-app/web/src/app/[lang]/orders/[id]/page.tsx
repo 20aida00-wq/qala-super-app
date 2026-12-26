@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   Check,
   ChevronDown,
+  Copy,
+  ExternalLink,
   Headphones,
   MessageCircle,
   Phone,
@@ -32,9 +34,10 @@ export default function OrderTrackingPage() {
   const { refreshActiveOrders, refreshUser } = useQala();
 
   const [order, setOrder] = useState<Order | null>(null);
-  const [storeInfo, setStoreInfo] = useState<Pick<Store, 'image' | 'addressRu' | 'addressKz'> | null>(null);
+  const [storeInfo, setStoreInfo] = useState<(Pick<Store, 'image' | 'addressRu' | 'addressKz'> & { kaspiPayUrl?: string }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [itemsExpanded, setItemsExpanded] = useState(false);
+  const [copiedAmount, setCopiedAmount] = useState(false);
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
@@ -77,6 +80,7 @@ export default function OrderTrackingPage() {
             image: data.image,
             addressRu: data.addressRu,
             addressKz: data.addressKz,
+            kaspiPayUrl: String(data.legalInfo?.kaspiPayUrl || '').trim(),
           });
         }
       })
@@ -320,8 +324,19 @@ export default function OrderTrackingPage() {
                 {lang === 'kz' ? 'Автоқайтарым' : 'Автовозврат'} {formatTenge(order.total)}
               </span>
             </span>
+          ) : order.paymentStatus === 'awaiting_verification' ? (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[12.5px] font-semibold shadow-2xs">
+              <Timer size={13} strokeWidth={2} />
+              <span>
+                {lang === 'kz' ? 'Төлем күтілуде' : 'Ожидает оплаты в Kaspi'}
+              </span>
+              <span className="text-[#D97706]">•</span>
+              <span>{formatTenge(order.total)}</span>
+              <span className="text-[#D97706]">•</span>
+              <span className="font-medium">{fulfillmentLabel}</span>
+            </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12.5px] font-semibold text-[#141414] shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] text-[12.5px] font-semibold text-[#141414] shadow-2xs">
               <Check size={13} strokeWidth={2.4} className="text-[#16A34A]" />
               <span className="text-[#16A34A]">
                 {order.paymentMethod === 'cash'
@@ -340,6 +355,55 @@ export default function OrderTrackingPage() {
           )}
         </div>
       </div>
+
+      {/* Direct Kaspi Pay Card while awaiting payment verification */}
+      {order.paymentStatus === 'awaiting_verification' && order.status !== 'cancelled' && (
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-[18px] p-4 space-y-3 shadow-2xs">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[14.5px] font-bold text-[#92400E]">
+                {lang === 'kz' ? 'Kaspi арқылы төлем' : 'Оплатите заказ в Kaspi.kz'}
+              </p>
+              <p className="text-[12.5px] text-[#B45309] mt-0.5">
+                {lang === 'kz'
+                  ? `Ашылған бетте дәл соманы енгізіңіз: ${formatTenge(order.total)}. Төлем түскен соң мейрамхана тапсырысты бастайды.`
+                  : `Если Kaspi попросит ввести сумму вручную — укажите ровно ${formatTenge(order.total)}. После перевода кассир сразу запустит заказ.`}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  void navigator.clipboard.writeText(String(order.total));
+                  setCopiedAmount(true);
+                  setTimeout(() => setCopiedAmount(false), 1800);
+                } catch {
+                  // ignore
+                }
+              }}
+              className="px-2.5 py-1.5 rounded-[10px] bg-[#FFFFFF] border border-[#FDE68A] text-[#92400E] text-[12px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer hover:bg-[#FEF3C7]"
+            >
+              {copiedAmount ? <Check size={13} strokeWidth={2.4} /> : <Copy size={13} strokeWidth={1.8} />}
+              <span>{copiedAmount ? (lang === 'kz' ? 'Көшірілді' : 'Скопировано') : String(order.total)}</span>
+            </button>
+          </div>
+          {storeInfo?.kaspiPayUrl && (
+            <a
+              href={storeInfo.kaspiPayUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 px-4 rounded-[13px] bg-[#F14635] hover:bg-[#DC3828] text-[#FFFFFF] text-[14px] font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+            >
+              <span>
+                {lang === 'kz'
+                  ? `Kaspi.kz ашу • ${formatTenge(order.total)}`
+                  : `Открыть Kaspi.kz для оплаты • ${formatTenge(order.total)}`}
+              </span>
+              <ExternalLink size={15} strokeWidth={2} />
+            </a>
+          )}
+        </div>
+      )}
 
       {/* Interactive Street Map of Abay */}
       <QalaRealMap
