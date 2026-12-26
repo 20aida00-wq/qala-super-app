@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
+  Banknote,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -18,8 +19,6 @@ import {
   Plus,
   QrCode,
   ShoppingBag,
-  Smartphone,
-  Sparkles,
   Tag,
   Utensils,
 } from 'lucide-react';
@@ -73,12 +72,12 @@ function CheckoutInner() {
   const [courierComment, setCourierComment] = useState('');
   const [cutleryCount, setCutleryCount] = useState(1);
 
-  // Payment & Bonuses (remember last selected method)
-  const [paymentMethod, setPaymentMethod] = useState<'kaspi' | 'card' | 'apple_pay' | 'cash'>(() => {
+  // Payment (remember last selected method)
+  const [paymentMethod, setPaymentMethod] = useState<'kaspi' | 'card' | 'cash'>(() => {
     if (typeof window === 'undefined') return 'kaspi';
     try {
       const saved = localStorage.getItem('qala_last_payment_method');
-      if (saved === 'kaspi' || saved === 'card' || saved === 'apple_pay' || saved === 'cash') {
+      if (saved === 'kaspi' || saved === 'card' || saved === 'cash') {
         return saved;
       }
     } catch {
@@ -732,84 +731,102 @@ function CheckoutInner() {
             )}
           </section>
 
-          {/* 2. Compact Payment Methods */}
-          <section className="bg-[#FFFFFF] rounded-[22px] p-4 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-3">
+          {/* 2. Linear Payment Methods */}
+          <section className="bg-[#FFFFFF] rounded-[22px] p-4 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-2.5">
             <h2 className="text-[15.5px] font-bold text-[#141414]">{t.paymentMethod}</h2>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="divide-y divide-[#F3EFEA]">
+              {/* 1. Kaspi Pay */}
               <button
                 type="button"
                 onClick={() => setPaymentMethod('kaspi')}
-                className={`p-3 rounded-[14px] text-left transition-all cursor-pointer flex items-center sm:block gap-2.5 ${
-                  paymentMethod === 'kaspi'
-                    ? 'bg-[#141414] text-[#FFFFFF] shadow-sm'
-                    : 'bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141414]'
-                }`}
+                className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group qala-press"
               >
-                <QrCode size={18} strokeWidth={1.7} className="sm:mb-1.5 shrink-0" />
-                <div>
-                  <p className="text-[13.5px] font-bold leading-tight">{t.kaspiPay}</p>
-                  <p className={`text-[11px] ${paymentMethod === 'kaspi' ? 'text-[#FFFFFF]/70' : 'text-[#6F6A63]'}`}>
-                    Kaspi QR
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-full bg-[#F14635]/10 text-[#F14635] flex items-center justify-center shrink-0">
+                    <QrCode size={19} strokeWidth={1.9} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-[#141414] leading-tight">{t.kaspiPay}</p>
+                    <p className="text-[12px] text-[#6F6A63]">Kaspi QR / Gold</p>
+                  </div>
                 </div>
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                    paymentMethod === 'kaspi'
+                      ? 'bg-[#141414] ring-4 ring-[#141414]/10'
+                      : 'border-2 border-[#D7D0C6] group-hover:border-[#141414]'
+                  }`}
+                >
+                  {paymentMethod === 'kaspi' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
+                </span>
               </button>
 
+              {/* 2. Card on delivery */}
               <button
                 type="button"
                 onClick={() => setPaymentMethod('card')}
-                className={`p-3 rounded-[14px] text-left transition-all cursor-pointer flex items-center sm:block gap-2.5 ${
-                  paymentMethod === 'card'
-                    ? 'bg-[#141414] text-[#FFFFFF] shadow-sm'
-                    : 'bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141414]'
-                }`}
+                className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group qala-press"
               >
-                <CreditCard size={18} strokeWidth={1.7} className="sm:mb-1.5 shrink-0" />
-                <div>
-                  <p className="text-[13.5px] font-bold leading-tight">{lang === 'kz' ? 'Карта' : 'Карта'}</p>
-                  <p className={`text-[11px] ${paymentMethod === 'card' ? 'text-[#FFFFFF]/70' : 'text-[#6F6A63]'}`}>
-                    •••• 4400
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
+                    <CreditCard size={19} strokeWidth={1.85} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-[#141414] leading-tight">
+                      {lang === 'kz' ? 'Алған кезде картамен' : 'Карта при получении'}
+                    </p>
+                    <p className="text-[12px] text-[#6F6A63]">POS-терминал • Visa / MC</p>
+                  </div>
                 </div>
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                    paymentMethod === 'card'
+                      ? 'bg-[#141414] ring-4 ring-[#141414]/10'
+                      : 'border-2 border-[#D7D0C6] group-hover:border-[#141414]'
+                  }`}
+                >
+                  {paymentMethod === 'card' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
+                </span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setPaymentMethod('apple_pay')}
-                className={`p-3 rounded-[14px] text-left transition-all cursor-pointer flex items-center sm:block gap-2.5 ${
-                  paymentMethod === 'apple_pay'
-                    ? 'bg-[#141414] text-[#FFFFFF] shadow-sm'
-                    : 'bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141414]'
-                }`}
-              >
-                <Smartphone size={18} strokeWidth={1.7} className="sm:mb-1.5 shrink-0" />
-                <div>
-                  <p className="text-[13.5px] font-bold leading-tight">Apple / GPay</p>
-                  <p className={`text-[11px] ${paymentMethod === 'apple_pay' ? 'text-[#FFFFFF]/70' : 'text-[#6F6A63]'}`}>
-                    {lang === 'kz' ? '1 түрту' : 'В 1 клик'}
-                  </p>
-                </div>
-              </button>
-
+              {/* 3. Cash on delivery */}
               <button
                 type="button"
                 disabled={!cashAllowed}
                 onClick={() => setPaymentMethod('cash')}
-                className={`p-3 rounded-[14px] text-left transition-all flex items-center sm:block gap-2.5 ${
-                  !cashAllowed
-                    ? 'bg-[#FEF2F2]/70 opacity-60 cursor-not-allowed'
-                    : paymentMethod === 'cash'
-                    ? 'bg-[#141414] text-[#FFFFFF] shadow-sm cursor-pointer'
-                    : 'bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141414] cursor-pointer'
+                className={`w-full py-2.5 flex items-center justify-between gap-3 text-left group ${
+                  !cashAllowed ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer qala-press'
                 }`}
               >
-                <span className="text-[16px] sm:block sm:mb-1 shrink-0">💵</span>
-                <div>
-                  <p className="text-[13.5px] font-bold leading-tight">{lang === 'kz' ? 'Қолма-қол' : 'Наличные'}</p>
-                  <p className={`text-[11px] ${paymentMethod === 'cash' ? 'text-[#FFFFFF]/70' : 'text-[#6F6A63]'}`}>
-                    {cashAllowed ? (lang === 'kz' ? 'Алған кезде' : 'Курьеру') : (lang === 'kz' ? 'Жоқ' : 'Недоступно')}
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-full bg-[#16A34A]/10 text-[#15803D] flex items-center justify-center shrink-0">
+                    <Banknote size={19} strokeWidth={1.85} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-[#141414] leading-tight">
+                      {lang === 'kz' ? 'Қолма-қол' : 'Наличные'}
+                    </p>
+                    <p className="text-[12px] text-[#6F6A63]">
+                      {cashAllowed
+                        ? lang === 'kz'
+                          ? 'Курьерге алған кезде'
+                          : 'Курьеру при получении'
+                        : lang === 'kz'
+                        ? 'Қолжетімсіз'
+                        : 'Недоступно'}
+                    </p>
+                  </div>
                 </div>
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                    paymentMethod === 'cash'
+                      ? 'bg-[#141414] ring-4 ring-[#141414]/10'
+                      : 'border-2 border-[#D7D0C6]'
+                  }`}
+                >
+                  {paymentMethod === 'cash' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
+                </span>
               </button>
             </div>
 
@@ -858,39 +875,6 @@ function CheckoutInner() {
                     'После нажатия «Оплатить» откроется счёт в Kaspi.kz'
                   )}
                 </p>
-              </div>
-            )}
-
-            {/* QALA Plus Bonus Deduction Switch */}
-            {user && (
-              <div className="flex items-center justify-between pt-2 border-t border-[#F3EFEA]">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center">
-                    <Sparkles size={13} strokeWidth={1.7} />
-                  </span>
-                  <div>
-                    <p className="text-[13.5px] font-semibold text-[#141414]">{t.useQalaPlusBonuses}</p>
-                    <p className="text-[11.5px] text-[#6F6A63]">
-                      {t.availableBonuses}: {formatTenge(user.bonusBalance)}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={useBonuses}
-                  disabled={user.bonusBalance <= 0}
-                  onClick={() => setUseBonuses((v) => !v)}
-                  className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer ${
-                    useBonuses ? 'bg-[#141414]' : 'bg-[#D7D0C6]'
-                  }`}
-                >
-                  <span
-                    className={`block w-5 h-5 rounded-full bg-[#FFFFFF] transition-transform ${
-                      useBonuses ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
               </div>
             )}
           </section>
