@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
@@ -14,6 +14,7 @@ import type { Lang } from '@/lib/types';
 export function CartDrawer({ lang }: { lang: Lang }) {
   const t = getDict(lang);
   const router = useRouter();
+  const pathname = usePathname();
   const {
     isCartDrawerOpen,
     setCartDrawerOpen,
@@ -23,19 +24,23 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     user,
     openAuthModal,
   } = useQala();
-  const [dragY, setDragY] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const touchStartY = useRef<number | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const canDragRef = useRef(false);
+
+  const isOnCheckout = pathname?.includes('/checkout') ?? false;
+
+  useEffect(() => {
+    if (isOnCheckout && isCartDrawerOpen) {
+      setCartDrawerOpen(false);
+      closeAllSheets();
+    }
+  }, [isOnCheckout, isCartDrawerOpen, setCartDrawerOpen, closeAllSheets]);
 
   const handleClose = () => {
-    setDragY(0);
-    setDragging(false);
-    touchStartY.current = null;
-    canDragRef.current = false;
     setCartDrawerOpen(false);
   };
+
+  if (isOnCheckout) {
+    return null;
+  }
 
   const singleBucket = cartBuckets.length === 1 ? cartBuckets[0] : null;
   const singleSubtotal = singleBucket
@@ -62,91 +67,43 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <aside
-          onTouchStart={(e) => {
-            if (window.innerWidth >= 768) return;
-            const atTop = (scrollRef.current?.scrollTop ?? 0) <= 2;
-            canDragRef.current = atTop;
-            if (atTop) {
-              touchStartY.current = e.touches[0].clientY;
-            }
-          }}
-          onTouchMove={(e) => {
-            if (!canDragRef.current || touchStartY.current === null) return;
-            const dy = e.touches[0].clientY - touchStartY.current;
-            if (dy > 6) {
-              setDragging(true);
-              setDragY(dy);
-            }
-          }}
-          onTouchEnd={() => {
-            if (!canDragRef.current) return;
-            setDragging(false);
-            if (dragY > 85) {
-              handleClose();
-            } else {
-              setDragY(0);
-            }
-            touchStartY.current = null;
-            canDragRef.current = false;
-          }}
-          style={
-            dragY > 0
-              ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
-              : undefined
-          }
           className={`w-full h-dvh rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl md:border-l border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:translate-x-0'
               : 'translate-y-full md:translate-y-0 md:translate-x-full'
           }`}
         >
-          {/* Mobile grab handle + safe-area top spacing */}
-          <div
-            onTouchStart={(e) => {
-              e.stopPropagation();
-              canDragRef.current = true;
-              touchStartY.current = e.touches[0].clientY;
-            }}
-            className="md:hidden pt-[max(10px,env(safe-area-inset-top))] pb-1 flex justify-center shrink-0"
-          >
-            <span className="w-10 h-1 rounded-full bg-[#D7D0C6]" />
-          </div>
-
-          {/* Clean header without X or Clear */}
-          <div
-            onTouchStart={(e) => {
-              if (window.innerWidth >= 768) return;
-              e.stopPropagation();
-              canDragRef.current = true;
-              touchStartY.current = e.touches[0].clientY;
-            }}
-            className="h-[54px] md:h-[64px] px-4 flex items-center gap-3 shrink-0 bg-[#FAF8F5]"
-          >
-            <button
-              type="button"
-              onClick={handleClose}
-              className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer transition-colors shrink-0 qala-press"
-              aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
-            >
-              <ChevronLeft size={20} strokeWidth={2} />
-            </button>
-            <div className="flex items-center gap-2 min-w-0">
-              <h2 className="text-[20px] font-bold text-[#141414] tracking-tight">{t.cart}</h2>
-              {totalCartCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-bold">
-                  {totalCartCount}
-                </span>
-              )}
+          {/* Clean header without X, Clear, or drag handle */}
+          <div className="pt-[env(safe-area-inset-top)] bg-[#FAF8F5] shrink-0">
+            <div className="h-[58px] md:h-[64px] px-4 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer transition-colors shrink-0 qala-press"
+                aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
+              >
+                <ChevronLeft size={20} strokeWidth={2} />
+              </button>
+              <div className="flex items-center gap-2 min-w-0">
+                <h2 className="text-[20px] font-bold text-[#141414] tracking-tight">{t.cart}</h2>
+                {totalCartCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-bold">
+                    {totalCartCount}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 pb-4 pt-1 bg-[#FAF8F5]">
+          <div className="flex-1 overflow-y-auto px-4 pb-4 pt-1 bg-[#FAF8F5]">
             <MultiCartView
               lang={lang}
               hideSingleCheckoutCta
               onAfterNavigate={() => {
-                handleClose();
-                closeAllSheets();
+                if (!user) {
+                  handleClose();
+                  closeAllSheets();
+                }
               }}
             />
           </div>
@@ -175,9 +132,9 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                   id={`checkout-store-${singleBucket.storeSlug}-btn`}
                   onClick={() => {
                     const targetUrl = `/${lang}/checkout?store=${encodeURIComponent(singleBucket.storeSlug)}`;
-                    handleClose();
-                    closeAllSheets();
                     if (!user) {
+                      handleClose();
+                      closeAllSheets();
                       openAuthModal(targetUrl);
                       return;
                     }
