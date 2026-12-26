@@ -754,10 +754,43 @@ app.get('/api/v1/home', (_req: Request, res: Response) => {
   }));
   const stores = (db.prepare('SELECT * FROM stores ORDER BY is_open DESC, rating DESC').all() as Record<string, unknown>[]).map(mapPublicStore);
 
+  const dealRows = db
+    .prepare(
+      `SELECT p.*, s.name_ru AS store_name_ru, s.name_kz AS store_name_kz,
+              s.image AS store_image,
+              s.eta_min AS store_eta_min, s.eta_max AS store_eta_max,
+              s.delivery_fee AS store_delivery_fee, s.free_delivery_from AS store_free_delivery_from,
+              s.min_order AS store_min_order
+       FROM products p
+       JOIN stores s ON p.store_slug = s.slug
+       WHERE p.in_stock = 1
+         AND s.is_open = 1
+         AND (p.moderation_status IS NULL OR p.moderation_status = 'approved')
+       ORDER BY
+         CASE WHEN p.old_price IS NOT NULL AND p.old_price > p.price THEN 0 ELSE 1 END ASC,
+         CASE WHEN p.old_price IS NOT NULL AND p.old_price > p.price THEN (p.old_price - p.price) * 1.0 / p.old_price ELSE 0 END DESC,
+         p.is_popular DESC
+       LIMIT 4`
+    )
+    .all() as Record<string, unknown>[];
+
+  const dailyDeals = dealRows.map((row) => ({
+    ...mapProduct(row),
+    storeNameRu: String(row.store_name_ru || ''),
+    storeNameKz: String(row.store_name_kz || ''),
+    storeImage: String(row.store_image || ''),
+    storeEtaMin: Number(row.store_eta_min || 20),
+    storeEtaMax: Number(row.store_eta_max || 35),
+    storeDeliveryFee: Number(row.store_delivery_fee || 0),
+    storeFreeDeliveryFrom: Number(row.store_free_delivery_from || 4000),
+    storeMinOrder: Number(row.store_min_order || 0),
+  }));
+
   res.json({
     categories,
     banners,
     stores,
+    dailyDeals,
     popularSearches: {
       ru: ['Пепперони', 'Круассан', 'Авокадо', 'Пионы', 'Капучино', 'Филадельфия', 'Витамин D3'],
       kz: ['Пепперони', 'Круассан', 'Авокадо', 'Таушымылдық', 'Капучино', 'Филадельфия', 'D3 дәрумені'],

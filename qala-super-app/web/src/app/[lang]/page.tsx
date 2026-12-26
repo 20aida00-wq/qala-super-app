@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
+  Flame,
   Percent,
   Search,
   SlidersHorizontal,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
 import { ErrorRetryState } from '@/components/ErrorRetryState';
+import { ComboOfDaySheet, type DailyDealItem } from '@/components/ComboOfDaySheet';
 import {
   HomeFilterSheet,
   DEFAULT_HOME_FILTERS,
@@ -32,11 +34,22 @@ export default function HomePage() {
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
   const router = useRouter();
-  const { openSearchSheet, openCategorySheet, openStoreSheet, openProductModal } = useQala();
+  const {
+    openSearchSheet,
+    openCategorySheet,
+    openStoreSheet,
+    openProductModal,
+    isCartDrawerOpen,
+    isSearchSheetOpen,
+    isCategorySheetOpen,
+    storeSheetSlug,
+  } = useQala();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
   const [stores, setStores] = useState<Store[]>([]);
+  const [dailyDeals, setDailyDeals] = useState<DailyDealItem[]>([]);
+  const [comboPopupOpen, setComboPopupOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -64,6 +77,7 @@ export default function HomePage() {
           setCategories(data.categories || []);
           setBanners(data.banners || []);
           setStores(data.stores || []);
+          setDailyDeals(data.dailyDeals || []);
           setLoadError(false);
           setLoading(false);
         }
@@ -81,6 +95,25 @@ export default function HomePage() {
       window.removeEventListener('online', load);
     };
   }, [reloadKey]);
+
+  useEffect(() => {
+    if (loading || dailyDeals.length === 0) return;
+    if (isCartDrawerOpen || isSearchSheetOpen || isCategorySheetOpen || Boolean(storeSheetSlug)) return;
+    try {
+      if (sessionStorage.getItem('qala_combo_popup_seen') === '1') return;
+    } catch {
+      // ignore
+    }
+    const timer = setTimeout(() => {
+      try {
+        sessionStorage.setItem('qala_combo_popup_seen', '1');
+      } catch {
+        // ignore
+      }
+      setComboPopupOpen(true);
+    }, 750);
+    return () => clearTimeout(timer);
+  }, [loading, dailyDeals.length, isCartDrawerOpen, isSearchSheetOpen, isCategorySheetOpen, storeSheetSlug]);
 
   const quickTags = [
     { id: 'open_now', label: lang === 'kz' ? 'Қазір ашық' : 'Работают сейчас', Icon: CheckCircle2 },
@@ -638,10 +671,20 @@ export default function HomePage() {
       {/* RECOMMENDED FEED ("Рекомендуем вам" — 4 per row Desktop, 2 Tablet, 1–2 Mobile per Section 5.1) */}
       <section aria-labelledby="recommended-heading" className="space-y-2.5 md:space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 flex-wrap">
             <h2 id="recommended-heading" className="text-[17px] md:text-[22px] font-bold text-[#141414]">
               {t.recommendedForYou}
             </h2>
+            {dailyDeals.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setComboPopupOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF1EE] border border-[#FFD6CE] text-[#F14635] text-[11.5px] font-bold cursor-pointer hover:bg-[#FFE4DE] transition-colors qala-press"
+              >
+                <Flame size={11} strokeWidth={2.5} className="fill-[#F14635]" />
+                <span>{lang === 'kz' ? 'Күн комбосы' : 'Комбо дня'}</span>
+              </button>
+            )}
             {activeTag && (
               <button
                 type="button"
@@ -760,6 +803,12 @@ export default function HomePage() {
         appliedFilters={filters}
         onClose={() => setFilterSheetOpen(false)}
         onApply={(next) => setFilters(next)}
+      />
+      <ComboOfDaySheet
+        open={comboPopupOpen}
+        onClose={() => setComboPopupOpen(false)}
+        deals={dailyDeals}
+        lang={lang}
       />
     </div>
   );
