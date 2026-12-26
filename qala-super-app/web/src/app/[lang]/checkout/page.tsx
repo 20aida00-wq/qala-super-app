@@ -221,6 +221,31 @@ function CheckoutInner() {
     setIntercom(address.intercom || '');
   }, [address]);
 
+  if (orderSuccessAnim) {
+    return (
+      <div className="fixed inset-0 z-[120] bg-[#FAF8F5] flex items-center justify-center p-4 qala-animate-in">
+        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[28px] p-8 max-w-xs w-full text-center shadow-2xl space-y-4">
+          <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
+            <span className="absolute inset-0 rounded-full bg-[#16A34A]/20 animate-ping" />
+            <div className="relative w-16 h-16 rounded-full bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center qala-cart-bump shadow-lg">
+              <Check size={34} strokeWidth={2.8} />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-[21px] font-extrabold text-[#141414]">
+              {lang === 'kz' ? 'Тапсырыс расталды!' : 'Заказ подтверждён!'}
+            </h2>
+            <p className="text-[13.5px] text-[#6F6A63]">
+              {lang === 'kz'
+                ? 'Тапсырысыңыз мейрамханаға жіберілді. Қадағалауға өтудеміз...'
+                : 'Заказ отправлен в заведение. Переходим к отслеживанию...'}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!bucket) {
     return (
       <div className="min-h-dvh bg-[#FAF8F5]">
@@ -406,12 +431,13 @@ function CheckoutInner() {
           setAddress({ ...address, apartment, entrance, floor, intercom });
         }
         setOrderSuccessAnim(true);
-        clearStoreCart(bucket.storeSlug);
+        const placedStoreSlug = bucket.storeSlug;
         void refreshUser(user.phone).catch(() => {});
         void refreshActiveOrders().catch(() => {});
         setTimeout(() => {
+          clearStoreCart(placedStoreSlug);
           router.push(`/${lang}/orders/${data.id || ''}`);
-        }, 780);
+        }, 1050);
       }
     } catch {
       showValidationErr('Ошибка соединения при оформлении заказа');
