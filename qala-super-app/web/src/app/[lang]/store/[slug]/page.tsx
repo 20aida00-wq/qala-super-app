@@ -6,7 +6,6 @@ import { useParams } from 'next/navigation';
 import {
   ArrowLeft,
   Clock,
-  Heart,
   Info,
   Minus,
   Plus,
@@ -15,6 +14,7 @@ import {
   Star,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { AnimatedHeart } from '@/components/AnimatedHeart';
 import { EmptyState } from '@/components/EmptyState';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -172,14 +172,13 @@ export default function StoreDetailPage() {
 
             <button
               type="button"
-              onClick={() => toggleFavoriteStore(store.slug)}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFavoriteStore(store.slug);
+              }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#141414] text-[13px] font-semibold cursor-pointer"
             >
-              <Heart
-                size={15}
-                strokeWidth={1.75}
-                className={isFav ? 'fill-[#141414] text-[#141414]' : ''}
-              />
+              <AnimatedHeart active={isFav} size={15} strokeWidth={1.75} />
               <span className="hidden sm:inline">{t.favorites}</span>
             </button>
           </div>
@@ -227,7 +226,7 @@ export default function StoreDetailPage() {
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         {/* Left Sticky Section Menu (Desktop) / Horizontal Hug-Contents Tabs (Mobile) */}
         <aside className="w-full lg:w-[220px] lg:sticky lg:top-[88px] shrink-0">
-          <div className="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-1">
+          <div className={`flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-1 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
             {sections.map((sec) => (
               <a
                 key={sec.title}
@@ -246,7 +245,7 @@ export default function StoreDetailPage() {
         </aside>
 
         {/* Center Column: Search inside store + 3–4 desktop / 2 mobile Product Grid */}
-        <div className="flex-1 w-full space-y-7">
+        <div className={`flex-1 w-full space-y-7 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
           <div className="relative flex items-center">
             <Search size={18} strokeWidth={1.5} className="absolute left-3.5 text-[#6F6A63]" />
             <input

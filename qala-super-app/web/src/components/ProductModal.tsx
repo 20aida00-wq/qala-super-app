@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { X, Minus, Plus, Check, Heart } from 'lucide-react';
+import { X, Minus, Plus, Check } from 'lucide-react';
+import { AnimatedHeart } from './AnimatedHeart';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { AnimatedNumber } from './AnimatedNumber';
@@ -228,18 +229,17 @@ export function ProductModal({ lang }: { lang: Lang }) {
             />
             <button
               type="button"
-              onClick={() => toggleFavoriteProduct(product.id)}
-              className="absolute top-3.5 right-14 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#E5DFD7]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer transition-transform active:scale-90"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFavoriteProduct(product.id);
+              }}
+              className="absolute top-3.5 right-14 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#E5DFD7]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer z-10"
               aria-label={t.favorites}
             >
-              <Heart
+              <AnimatedHeart
+                active={favoriteProductIds.includes(product.id)}
                 size={18}
                 strokeWidth={1.9}
-                className={
-                  favoriteProductIds.includes(product.id)
-                    ? 'fill-[#DC2626] text-[#DC2626]'
-                    : 'text-[#141414]'
-                }
               />
             </button>
             <button
