@@ -263,7 +263,7 @@ export default function BecomePartnerPage() {
                   type="text"
                   value={partnerName}
                   onChange={(e) => setPartnerName(e.target.value)}
-                  placeholder="Название заведения или магазина"
+                  placeholder="Название заведения"
                   className="qala-input"
                 />
                 <input
@@ -277,6 +277,7 @@ export default function BecomePartnerPage() {
                   className="qala-input"
                 />
                 <select
+                  aria-label="Категория бизнеса"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="qala-input"

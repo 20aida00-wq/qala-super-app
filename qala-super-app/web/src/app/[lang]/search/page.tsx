@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { Clock, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { StoreCard } from '@/components/StoreCard';
 import { EmptyState } from '@/components/EmptyState';
+import { ErrorRetryState } from '@/components/ErrorRetryState';
 import { AnimatedOverlay } from '@/components/AnimatedOverlay';
 import { useQala } from '@/context/QalaContext';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
@@ -31,6 +32,8 @@ function SearchPageInner() {
   const [stores, setStores] = useState<Store[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     try {
@@ -43,6 +46,7 @@ function SearchPageInner() {
 
   useEffect(() => {
     setLoading(true);
+    setLoadError(false);
     const timer = setTimeout(async () => {
       try {
         const qs = new URLSearchParams({
@@ -55,9 +59,10 @@ function SearchPageInner() {
           ...(rating45 ? { rating45: 'true' } : {}),
         });
         const storesRes = await fetch(`/api/v1/stores?${qs.toString()}`);
-        if (storesRes.ok) {
-          setStores(await storesRes.json());
+        if (!storesRes.ok) {
+          throw new Error(`HTTP ${storesRes.status}`);
         }
+        setStores(await storesRes.json());
 
         if (query.trim().length >= 2) {
           const searchRes = await fetch(`/api/v1/search?q=${encodeURIComponent(query.trim())}`);
@@ -68,13 +73,15 @@ function SearchPageInner() {
         } else {
           setProducts([]);
         }
+      } catch {
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     }, 140);
 
     return () => clearTimeout(timer);
-  }, [query, tag, sort, freeDelivery, discount, openNow, rating45]);
+  }, [query, tag, sort, freeDelivery, discount, openNow, rating45, reloadKey]);
 
   const rememberQuery = (val: string) => {
     const clean = val.trim();
@@ -95,7 +102,7 @@ function SearchPageInner() {
   };
 
   return (
-    <div className="qala-container py-5 md:py-8 space-y-6">
+    <div className="qala-container pt-5 pb-24 md:py-8 space-y-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-[22px] md:text-[32px] font-bold text-[#111111]">{t.search}</h1>
         <button
@@ -302,6 +309,8 @@ function SearchPageInner() {
               <div key={i} className="h-[240px] qala-skeleton" />
             ))}
           </div>
+        ) : loadError ? (
+          <ErrorRetryState lang={lang} onRetry={() => setReloadKey((k) => k + 1)} />
         ) : stores.length === 0 && products.length === 0 ? (
           <EmptyState
             icon={Search}
