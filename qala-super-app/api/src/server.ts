@@ -7,6 +7,7 @@ import swaggerUi from 'swagger-ui-express';
 import { WebSocketServer, WebSocket } from 'ws';
 import { db } from './db.ts';
 import { openApiSpec } from './openapi.ts';
+import { translateRuToKz } from './translator.ts';
 
 const PORT = Number(process.env.PORT || 4000);
 const app = express();
@@ -1912,7 +1913,7 @@ app.patch('/api/v1/partner/stores/:slug', (req: Request, res: Response) => {
   res.json(updated);
 });
 
-app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
+app.patch('/api/v1/partner/products/:id', async (req: Request, res: Response) => {
   if (!extractValidStaffToken(req, ['partner', 'cashier', 'admin'])) {
     res.status(401).json({ error: 'Требуется авторизация партнёра или кассира' });
     return;
@@ -1939,11 +1940,44 @@ app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
       ? Number(row.old_price)
       : null;
   const nameRu = req.body?.nameRu ?? (row.name_ru as string);
-  const nameKz = req.body?.nameKz ?? (row.name_kz as string);
-  const modifiersJson =
-    req.body?.modifiers !== undefined
-      ? JSON.stringify(req.body.modifiers)
-      : (row.modifiers_json as string);
+  let nameKz = req.body?.nameKz as string | undefined;
+  if (nameKz === undefined || nameKz.trim() === '' || nameKz.trim() === nameRu.trim()) {
+    if (req.body?.nameRu !== undefined || String(row.name_kz || '').trim() === String(row.name_ru || '').trim()) {
+      nameKz = await translateRuToKz(nameRu);
+    } else {
+      nameKz = row.name_kz as string;
+    }
+  }
+
+  let modifiersJson = row.modifiers_json as string;
+  if (req.body?.modifiers !== undefined && Array.isArray(req.body.modifiers)) {
+    const translatedModifiers = await Promise.all(
+      req.body.modifiers.map(async (g: Record<string, unknown>) => {
+        const titleRu = String(g.titleRu || '');
+        const rawTitleKz = String(g.titleKz || '');
+        const titleKz =
+          rawTitleKz.trim() && rawTitleKz.trim() !== titleRu.trim()
+            ? rawTitleKz
+            : await translateRuToKz(titleRu);
+        const options = Array.isArray(g.options)
+          ? await Promise.all(
+              g.options.map(async (o: Record<string, unknown>) => {
+                const labelRu = String(o.labelRu || '');
+                const rawLabelKz = String(o.labelKz || '');
+                const labelKz =
+                  rawLabelKz.trim() && rawLabelKz.trim() !== labelRu.trim()
+                    ? rawLabelKz
+                    : await translateRuToKz(labelRu);
+                return { ...o, labelKz };
+              })
+            )
+          : [];
+        return { ...g, titleKz, options };
+      })
+    );
+    modifiersJson = JSON.stringify(translatedModifiers);
+  }
+
   const dailyLimit =
     req.body?.dailyLimit !== undefined
       ? req.body.dailyLimit === null || req.body.dailyLimit === ''
@@ -1961,7 +1995,7 @@ app.patch('/api/v1/partner/products/:id', (req: Request, res: Response) => {
   res.json(updated);
 });
 
-app.post('/api/v1/partner/products', (req: Request, res: Response) => {
+app.post('/api/v1/partner/products', async (req: Request, res: Response) => {
   if (!extractValidStaffToken(req, ['partner', 'admin'])) {
     res.status(401).json({ error: 'Требуется авторизация партнёра' });
     return;
@@ -1970,6 +2004,27 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
   const rawImage = String(b.image || '/images/food-pizza.jpg').trim();
   const safeImage = isSafeImageValue(rawImage) ? rawImage : '/images/food-pizza.jpg';
   const id = 'p-' + crypto.randomUUID().slice(0, 8);
+
+  const sectionRu = String(b.sectionRu || 'Новинки').trim();
+  const nameRu = String(b.nameRu || 'Новое блюдо').trim();
+  const weightRu = String(b.weightRu || '300 г').trim();
+  const compositionRu = String(b.compositionRu || 'Фирменный рецепт заведения').trim();
+
+  const [sectionKz, nameKz, weightKz, compositionKz] = await Promise.all([
+    b.sectionKz && String(b.sectionKz).trim() && String(b.sectionKz).trim() !== sectionRu
+      ? String(b.sectionKz).trim()
+      : translateRuToKz(sectionRu),
+    b.nameKz && String(b.nameKz).trim() && String(b.nameKz).trim() !== nameRu
+      ? String(b.nameKz).trim()
+      : translateRuToKz(nameRu),
+    b.weightKz && String(b.weightKz).trim() && String(b.weightKz).trim() !== weightRu
+      ? String(b.weightKz).trim()
+      : translateRuToKz(weightRu),
+    b.compositionKz && String(b.compositionKz).trim() && String(b.compositionKz).trim() !== compositionRu
+      ? String(b.compositionKz).trim()
+      : translateRuToKz(compositionRu),
+  ]);
+
   // New partner dishes start as pending moderation (hidden from storefront until Super Admin approves)
   db.prepare(`
     INSERT INTO products (
@@ -1980,20 +2035,30 @@ app.post('/api/v1/partner/products', (req: Request, res: Response) => {
   `).run(
     id,
     b.storeSlug || 'dodo-pizza',
-    b.sectionRu || 'Новинки',
-    b.sectionKz || 'Жаңалықтар',
-    b.nameRu || 'Новое блюдо',
-    b.nameKz || b.nameRu || 'Жаңа тағам',
-    b.weightRu || '300 г',
-    b.weightKz || b.weightRu || '300 г',
-    b.compositionRu || 'Фирменный рецепт заведения',
-    b.compositionKz || b.compositionRu || 'Мекеменің фирмалық рецепті',
+    sectionRu,
+    sectionKz || 'Жаңалықтар',
+    nameRu,
+    nameKz || 'Жаңа тағам',
+    weightRu,
+    weightKz || weightRu,
+    compositionRu,
+    compositionKz || 'Мекеменің фирмалық рецепті',
     Math.max(0, Number(b.price || 1990)),
     b.oldPrice ? Math.max(0, Number(b.oldPrice)) : null,
     safeImage
   );
   const created = mapProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(id) as Record<string, unknown>);
   res.status(201).json(created);
+});
+
+app.post('/api/v1/translate', async (req: Request, res: Response) => {
+  const texts = Array.isArray(req.body?.texts)
+    ? req.body.texts.slice(0, 30).map((t: unknown) => String(t || ''))
+    : req.body?.text
+    ? [String(req.body.text)]
+    : [];
+  const translations = await Promise.all(texts.map((t: string) => translateRuToKz(t)));
+  res.json({ translations });
 });
 
 // ==================== COURIER MODULE ====================
@@ -2414,7 +2479,7 @@ app.patch('/api/v1/admin/users/:id', (req: Request, res: Response) => {
   res.json({ id, bonusBalance, qalaPlusActive: Boolean(qalaPlusActive) });
 });
 
-app.post('/api/v1/admin/stores', (req: Request, res: Response) => {
+app.post('/api/v1/admin/stores', async (req: Request, res: Response) => {
   const b = req.body || {};
   const nameRu = String(b.nameRu || '').trim();
   if (!nameRu) {
@@ -2427,6 +2492,17 @@ app.post('/api/v1/admin/stores', (req: Request, res: Response) => {
       .toLowerCase()
       .replace(/[^a-z0-9-]+/g, '-') || `store-${crypto.randomUUID().slice(0, 6)}`;
   const categorySlug = String(b.categorySlug || 'restaurants');
+  const descriptionRu = String(b.descriptionRu || 'Быстрая доставка по г. Абай');
+  const cuisineRu = String(b.cuisineRu || 'Доставка');
+  const addressRu = String(b.addressRu || 'г. Абай, центр');
+
+  const [nameKz, descriptionKz, cuisineKz, addressKz] = await Promise.all([
+    b.nameKz ? String(b.nameKz).trim() : translateRuToKz(nameRu),
+    b.descriptionKz ? String(b.descriptionKz).trim() : translateRuToKz(descriptionRu),
+    b.cuisineKz ? String(b.cuisineKz).trim() : translateRuToKz(cuisineRu),
+    b.addressKz ? String(b.addressKz).trim() : translateRuToKz(addressRu),
+  ]);
+
   db.prepare(`
     INSERT INTO stores (
       slug, city_slug, category_slug, name_ru, name_kz,
@@ -2440,14 +2516,14 @@ app.post('/api/v1/admin/stores', (req: Request, res: Response) => {
     slug,
     categorySlug,
     nameRu,
-    nameRu,
-    String(b.descriptionRu || 'Быстрая доставка по г. Абай'),
-    String(b.descriptionRu || 'Абай қ. бойынша жылдам жеткізу'),
-    String(b.cuisineRu || 'Доставка'),
-    String(b.cuisineRu || 'Жеткізу'),
+    nameKz || nameRu,
+    descriptionRu,
+    descriptionKz || 'Абай қ. бойынша жылдам жеткізу',
+    cuisineRu,
+    cuisineKz || 'Жеткізу',
     String(b.image || '/images/food-pizza.jpg'),
-    String(b.addressRu || 'г. Абай, центр'),
-    String(b.addressRu || 'Абай қ., орталық')
+    addressRu,
+    addressKz || 'Абай қ., орталық'
   );
   const created = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
   res.status(201).json(created);

@@ -149,19 +149,19 @@ export default function StoreDetailPage() {
     : 0;
 
   return (
-    <div className="qala-container py-5 md:py-7 space-y-6">
+    <div className="qala-container pt-5 pb-32 md:py-7 space-y-6">
       {/* Top Store Hero Banner (Section 5.4: H1, #F59E0B rating, ETA, min order, working hours, Favorite button) */}
       <div className="relative rounded-[16px] overflow-hidden border border-[#E5DFD7] bg-[#141414]">
-        <div className="relative h-[200px] md:h-[250px]">
+        <div className="relative min-h-[230px] md:min-h-[260px] flex flex-col justify-between gap-6 p-4 md:p-6">
           <img
             src={store.image}
             alt={pickText(lang, store.nameRu, store.nameKz)}
-            className={`w-full h-full object-cover ${!store.isOpen ? 'grayscale opacity-50' : 'opacity-70'}`}
+            className={`absolute inset-0 w-full h-full object-cover ${!store.isOpen ? 'grayscale opacity-50' : 'opacity-70'}`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/45 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/55 to-[#141414]/20" />
 
           {/* Top Navigation & Favorite */}
-          <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+          <div className="relative z-10 flex items-center justify-between gap-2">
             <Link
               href={`/${lang}/${store.categorySlug}`}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#141414] text-[13px] font-semibold"
@@ -185,17 +185,17 @@ export default function StoreDetailPage() {
           </div>
 
           {/* Bottom Store Info */}
-          <div className="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-6 md:right-6 flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
               {!store.isOpen && (
                 <span className="inline-block mb-2 px-3 py-1 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[12px] font-bold">
                   {t.closedBadge} {store.opensAt}
                 </span>
               )}
-              <h1 className="text-[24px] md:text-[32px] font-bold text-[#FFFFFF] leading-tight">
+              <h1 className="text-[22px] sm:text-[24px] md:text-[32px] font-bold text-[#FFFFFF] leading-tight">
                 {pickText(lang, store.nameRu, store.nameKz)}
               </h1>
-              <p className="text-[13.5px] text-[#FFFFFF]/80 mt-1 max-w-2xl">
+              <p className="text-[13px] sm:text-[13.5px] text-[#FFFFFF]/85 mt-1 max-w-2xl">
                 {pickText(lang, store.descriptionRu, store.descriptionKz)}
               </p>
             </div>

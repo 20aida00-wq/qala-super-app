@@ -12,7 +12,7 @@ export default function CustomerOfferPage() {
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link
             href="/ru"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[13px] font-bold text-[#141414] hover:border-[#141414]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[13px] font-bold text-[#141414] hover:border-[#141414] whitespace-nowrap shrink-0"
           >
             <ArrowLeft size={15} />
             <span>Назад</span>
@@ -21,7 +21,7 @@ export default function CustomerOfferPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141414] text-[#FFFFFF] text-[12.5px] font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141414] text-[#FFFFFF] text-[12.5px] font-bold cursor-pointer whitespace-nowrap shrink-0"
           >
             <Printer size={14} />
             <span>Печать / PDF</span>

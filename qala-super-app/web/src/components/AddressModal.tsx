@@ -319,8 +319,12 @@ export function AddressModal({ lang }: { lang: Lang }) {
                     setStreet(e.target.value);
                     void verifyGeocode(e.target.value);
                   }}
-                  placeholder="Улица и номер дома (например, пр. Абая, 42)"
-                  className="qala-input pl-10 pr-10"
+                  placeholder={
+                    lang === 'kz'
+                      ? 'Көше және үй нөмірі (мысалы, Абай даңғылы, 42)'
+                      : 'Улица и номер дома (например, пр. Абая, 42)'
+                  }
+                  className="qala-input !pl-10 !pr-10"
                 />
                 {street.length > 0 && (
                   <button

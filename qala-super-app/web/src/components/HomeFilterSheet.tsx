@@ -288,7 +288,7 @@ export function HomeFilterSheet({
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <Icon size={14} strokeWidth={1.8} className="shrink-0" />
-                        <span className="truncate">{item.label}</span>
+                        <span className="text-left leading-tight">{item.label}</span>
                       </span>
                       <Check
                         size={13}

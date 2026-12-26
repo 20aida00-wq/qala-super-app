@@ -14,6 +14,7 @@ export function Footer({ lang }: { lang: Lang }) {
 
   if (
     pathname?.includes('/orders') ||
+    pathname?.includes('/checkout') ||
     pathname?.includes('/become-partner') ||
     pathname?.includes('/become-courier')
   ) {
@@ -38,7 +39,9 @@ export function Footer({ lang }: { lang: Lang }) {
           </Link>
         </div>
         <p className="text-[11px] text-[#9C968E]">
-          © 2026 QALA • ТОО «QALA Tech Kazakhstan» • БИН 261240018921
+          {lang === 'kz'
+            ? '© 2026 QALA • «QALA Tech Kazakhstan» ЖШС • БСН 261240018921'
+            : '© 2026 QALA • ТОО «QALA Tech Kazakhstan» • БИН 261240018921'}
         </p>
       </div>
 
@@ -71,7 +74,7 @@ export function Footer({ lang }: { lang: Lang }) {
               </li>
               <li>
                 <Link href={`/${lang}/profile`} className="hover:text-[#141414] transition-colors font-medium text-[#141414]">
-                  {t.qalaPlusTitle} (Кешбэк 5%)
+                  {t.qalaPlusTitle} ({lang === 'kz' ? '5% кэшбэк' : 'Кешбэк 5%'})
                 </Link>
               </li>
               <li>
@@ -102,9 +105,13 @@ export function Footer({ lang }: { lang: Lang }) {
                 </Link>
               </li>
               <li className="pt-1 text-[12px] leading-relaxed">
-                ТОО «QALA Tech Kazakhstan» • БИН: 261240018921
+                {lang === 'kz'
+                  ? '«QALA Tech Kazakhstan» ЖШС • БСН: 261240018921'
+                  : 'ТОО «QALA Tech Kazakhstan» • БИН: 261240018921'}
                 <br />
-                Карагандинская обл., г. Абай, пр. Абая, 42
+                {lang === 'kz'
+                  ? 'Қарағанды обл., Абай қ., Абай даңғылы, 42'
+                  : 'Карагандинская обл., г. Абай, пр. Абая, 42'}
               </li>
               <li className="inline-flex items-center gap-1.5 text-[12px] text-[#141414] font-medium pt-0.5">
                 <ShieldCheck size={14} strokeWidth={1.6} />
@@ -115,8 +122,12 @@ export function Footer({ lang }: { lang: Lang }) {
         </div>
 
         <div className="mt-7 pt-5 border-t border-[#E5DFD7] flex items-center justify-between text-[12px] text-[#6F6A63]">
-          <span>© 2026 QALA Super App. Все права защищены.</span>
-          <span>Версия 1.0 • Web & PWA</span>
+          <span>
+            {lang === 'kz'
+              ? '© 2026 QALA Super App. Барлық құқықтар қорғалған.'
+              : '© 2026 QALA Super App. Все права защищены.'}
+          </span>
+          <span>{lang === 'kz' ? 'Нұсқа 1.0 • Web & PWA' : 'Версия 1.0 • Web & PWA'}</span>
         </div>
       </div>
     </footer>
