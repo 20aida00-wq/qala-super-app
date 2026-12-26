@@ -6,6 +6,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
   Banknote,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { userFetch } from '@/lib/authHeaders';
+import { AnimatedNumber } from '@/components/AnimatedNumber';
 import { EmptyState } from '@/components/EmptyState';
 import { formatKzPhoneInput, formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
@@ -125,6 +127,19 @@ function CheckoutInner() {
   const [showCommentBox, setShowCommentBox] = useState(false);
   const [showOrderItems, setShowOrderItems] = useState(false);
   const [showPromoBox, setShowPromoBox] = useState(Boolean(bucket?.promoCode));
+  const [shakeOffer, setShakeOffer] = useState(false);
+  const [shakePromo, setShakePromo] = useState(false);
+  const [orderSuccessAnim, setOrderSuccessAnim] = useState(false);
+
+  const hapticTap = (ms = 10) => {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(ms);
+      } catch {
+        // ignore
+      }
+    }
+  };
 
   const handleSmartBack = () => {
     if (typeof window !== 'undefined' && window.history.length > 1) {
@@ -266,12 +281,18 @@ function CheckoutInner() {
       if (!res.ok) {
         setPromoErr(pickText(lang, data.errorRu, data.errorKz));
         setStorePromo(bucket.storeSlug, '', 0, false);
+        setShakePromo(true);
+        setTimeout(() => setShakePromo(false), 450);
+        hapticTap(20);
       } else {
         setStorePromo(bucket.storeSlug, data.code, data.discount, Boolean(data.freeDelivery));
         setPromoMsg(pickText(lang, data.descriptionRu, data.descriptionKz));
+        hapticTap(10);
       }
     } catch {
       setPromoErr('Ошибка проверки промокода');
+      setShakePromo(true);
+      setTimeout(() => setShakePromo(false), 450);
     }
   };
 
@@ -291,6 +312,9 @@ function CheckoutInner() {
     }
 
     if (!offerAccepted) {
+      setShakeOffer(true);
+      setTimeout(() => setShakeOffer(false), 450);
+      hapticTap(20);
       showValidationErr(
         lang === 'kz'
           ? 'Тапсырыс беру алдында жария офертамен келісіңіз'
@@ -381,10 +405,13 @@ function CheckoutInner() {
         if (fulfillmentType === 'delivery') {
           setAddress({ ...address, apartment, entrance, floor, intercom });
         }
+        setOrderSuccessAnim(true);
         clearStoreCart(bucket.storeSlug);
         void refreshUser(user.phone).catch(() => {});
         void refreshActiveOrders().catch(() => {});
-        router.push(`/${lang}/orders/${data.id || ''}`);
+        setTimeout(() => {
+          router.push(`/${lang}/orders/${data.id || ''}`);
+        }, 780);
       }
     } catch {
       showValidationErr('Ошибка соединения при оформлении заказа');
@@ -739,7 +766,10 @@ function CheckoutInner() {
               {/* 1. Kaspi Pay */}
               <button
                 type="button"
-                onClick={() => setPaymentMethod('kaspi')}
+                onClick={() => {
+                  hapticTap(10);
+                  setPaymentMethod('kaspi');
+                }}
                 className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group qala-press"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -765,7 +795,10 @@ function CheckoutInner() {
               {/* 2. Card on delivery */}
               <button
                 type="button"
-                onClick={() => setPaymentMethod('card')}
+                onClick={() => {
+                  hapticTap(10);
+                  setPaymentMethod('card');
+                }}
                 className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group qala-press"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -794,7 +827,10 @@ function CheckoutInner() {
               <button
                 type="button"
                 disabled={!cashAllowed}
-                onClick={() => setPaymentMethod('cash')}
+                onClick={() => {
+                  hapticTap(10);
+                  setPaymentMethod('cash');
+                }}
                 className={`w-full py-2.5 flex items-center justify-between gap-3 text-left group ${
                   !cashAllowed ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer qala-press'
                 }`}
@@ -834,9 +870,9 @@ function CheckoutInner() {
               <p className="text-[12px] font-medium text-[#DC2626]">⚠ {cashReason}</p>
             )}
 
-            {/* Concise Kaspi Pay info (desktop QR + optional direct link without clutter) */}
+            {/* Desktop Kaspi QR or Store direct Kaspi Pay link */}
             {paymentMethod === 'kaspi' && (
-              <div className="p-3 rounded-[14px] bg-[#FAF8F5] space-y-2">
+              <div className={`${storeKaspiPayUrl ? 'block' : 'hidden md:block'} p-3 rounded-[14px] bg-[#FAF8F5] space-y-2`}>
                 <div className="hidden md:flex items-center gap-3.5">
                   <div className="w-[72px] h-[72px] rounded-[10px] bg-[#FFFFFF] p-1.5 shrink-0 flex items-center justify-center">
                     <svg viewBox="0 0 100 100" className="w-full h-full">
@@ -855,12 +891,15 @@ function CheckoutInner() {
                       Kaspi QR • <span className="font-mono">{mm}:{ss}</span>
                     </p>
                     <p className="text-[12px] text-[#6F6A63]">
-                      {lang === 'kz' ? 'Төлем сомасы:' : 'К оплате:'} <strong className="text-[#141414]">{formatTenge(total)}</strong>
+                      {lang === 'kz' ? 'Төлем сомасы:' : 'К оплате:'}{' '}
+                      <strong className="text-[#141414]">
+                        <AnimatedNumber value={total} format={formatTenge} />
+                      </strong>
                     </p>
                   </div>
                 </div>
-                <p className="md:hidden text-[12px] text-[#6F6A63]">
-                  {storeKaspiPayUrl ? (
+                {storeKaspiPayUrl && (
+                  <p className="md:hidden text-[12px] text-[#6F6A63]">
                     <a
                       href={storeKaspiPayUrl}
                       target="_blank"
@@ -869,12 +908,8 @@ function CheckoutInner() {
                     >
                       {lang === 'kz' ? 'Kaspi Pay сілтемесін ашу →' : 'Открыть ссылку Kaspi Pay заведения →'}
                     </a>
-                  ) : lang === 'kz' ? (
-                    '«Төлеу» батырмасын басқанда Kaspi.kz ашылады'
-                  ) : (
-                    'После нажатия «Оплатить» откроется счёт в Kaspi.kz'
-                  )}
-                </p>
+                  </p>
+                )}
               </div>
             )}
           </section>
@@ -930,7 +965,7 @@ function CheckoutInner() {
                   <span>{lang === 'kz' ? '+ Промокод енгізу' : '+ У меня есть промокод'}</span>
                 </button>
               ) : (
-                <div className="space-y-1.5">
+                <div className={`space-y-1.5 ${shakePromo ? 'qala-shake' : ''}`}>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Tag
@@ -999,7 +1034,7 @@ function CheckoutInner() {
               </div>
               <div className="flex justify-between text-[17.5px] font-bold text-[#141414] pt-2 border-t border-[#F3EFEA]">
                 <span>{t.totalToPay}</span>
-                <span>{formatTenge(total)}</span>
+                <AnimatedNumber value={total} format={formatTenge} />
               </div>
             </div>
 
@@ -1011,8 +1046,8 @@ function CheckoutInner() {
 
               <label
                 className={`flex items-start gap-2 cursor-pointer text-[12px] leading-snug ${
-                  submitErr && !offerAccepted ? 'text-[#DC2626]' : 'text-[#6F6A63]'
-                }`}
+                  shakeOffer ? 'qala-shake' : ''
+                } ${submitErr && !offerAccepted ? 'text-[#DC2626]' : 'text-[#6F6A63]'}`}
               >
                 <input
                   type="checkbox"
@@ -1043,18 +1078,45 @@ function CheckoutInner() {
               <button
                 type="button"
                 id="checkout-pay-submit-btn"
-                disabled={submitting}
+                disabled={submitting || orderSuccessAnim}
                 onClick={handlePlaceOrder}
                 className="qala-btn-primary w-full py-4 rounded-[16px] text-[15.5px] font-bold flex items-center justify-between px-5 disabled:opacity-50 cursor-pointer"
               >
-                <span>{submitting ? (lang === 'kz' ? 'Төлем өңделуде...' : 'Оформляем...') : t.payButton}</span>
-                <span>{formatTenge(total)}</span>
+                <span>
+                  {submitting
+                    ? lang === 'kz'
+                      ? 'Төлем өңделуде...'
+                      : 'Оформляем...'
+                    : paymentMethod === 'kaspi'
+                    ? lang === 'kz'
+                      ? 'Kaspi арқылы төлеу'
+                      : 'Оплатить через Kaspi'
+                    : t.payButton}
+                </span>
+                <AnimatedNumber value={total} format={formatTenge} />
               </button>
             </div>
           </div>
         </aside>
       </div>
       </div>
+
+      {/* Order Placed Success Overlay */}
+      {orderSuccessAnim && (
+        <div className="fixed inset-0 z-[120] bg-[#141414]/45 backdrop-blur-sm flex items-center justify-center p-4 qala-animate-in">
+          <div className="bg-[#FFFFFF] rounded-[24px] p-7 max-w-xs w-full text-center shadow-2xl space-y-3">
+            <div className="w-16 h-16 rounded-full bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center mx-auto qala-cart-bump">
+              <Check size={32} strokeWidth={2.8} />
+            </div>
+            <h2 className="text-[20px] font-bold text-[#141414]">
+              {lang === 'kz' ? 'Тапсырыс рәсімделді!' : 'Заказ оформлен!'}
+            </h2>
+            <p className="text-[13px] text-[#6F6A63]">
+              {lang === 'kz' ? 'Қадағалау экранына өтудеміз...' : 'Переходим к отслеживанию заказа...'}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

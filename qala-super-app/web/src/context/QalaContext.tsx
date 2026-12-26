@@ -449,6 +449,13 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       selectedModifiersKz: string[],
       comment?: string
     ) => {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try {
+          navigator.vibrate(10);
+        } catch {
+          // ignore
+        }
+      }
       const cleanComment = (comment || '').trim();
       const key = cleanComment
         ? `${product.id}::${selectedModifiersRu.join('|')}::${cleanComment}`
@@ -515,6 +522,13 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateItemQuantity = useCallback((storeSlug: string, itemKey: string, delta: number) => {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(10);
+      } catch {
+        // ignore
+      }
+    }
     setCarts((prev) => {
       const bucket = prev[storeSlug];
       if (!bucket) return prev;
