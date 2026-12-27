@@ -182,7 +182,7 @@ export default function OrdersPage() {
             <h2 className="text-[18px] font-bold text-[#141414]">
               {lang === 'kz' ? 'Тапсырыстарды көру үшін кіріңіз' : 'Войдите, чтобы видеть заказы'}
             </h2>
-            <p className="text-[13.5px] text-[#6F6A63] max-w-[320px] mx-auto">
+            <p className="text-[14px] text-[#6F6A63] max-w-[320px] mx-auto">
               {lang === 'kz'
                 ? 'Телефон нөміріңіз арқылы кірген соң барлық белсенді және өткен тапсырыстар осында болады.'
                 : 'После входа по номеру телефона здесь появятся ваши активные и прошлые заказы.'}
@@ -191,7 +191,7 @@ export default function OrdersPage() {
           <button
             type="button"
             onClick={() => openAuthModal(`/${lang}/orders`)}
-            className="qala-btn-primary px-6 py-3 text-[14.5px]"
+            className="qala-btn-primary px-6 py-3 text-[15px]"
           >
             {t.signIn}
           </button>
@@ -256,7 +256,7 @@ export default function OrdersPage() {
                   </div>
 
                   {isActive ? (
-                    <span className="px-2.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-semibold shrink-0">
+                    <span className="px-2.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-semibold shrink-0">
                       {ord.fulfillmentType === 'pickup'
                         ? ord.status === 'at_door'
                           ? lang === 'kz'
@@ -268,7 +268,7 @@ export default function OrdersPage() {
                         : t.activeOrderInWay}
                     </span>
                   ) : ord.status === 'delivered' ? (
-                    <span className="px-2.5 py-1 rounded-full bg-[#E8F7EE] text-[#16A34A] text-[11.5px] font-semibold inline-flex items-center gap-1 shrink-0">
+                    <span className="px-2.5 py-1 rounded-full bg-[#E8F7EE] text-[#16A34A] text-[12px] font-semibold inline-flex items-center gap-1 shrink-0">
                       <Check size={12} strokeWidth={2.5} />
                       {ord.fulfillmentType === 'pickup'
                         ? lang === 'kz'
@@ -277,7 +277,7 @@ export default function OrdersPage() {
                         : t.orderStatusDelivered}
                     </span>
                   ) : (
-                    <span className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[#6F6A63] text-[11.5px] font-semibold shrink-0">
+                    <span className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[#6F6A63] text-[12px] font-semibold shrink-0">
                       {t.orderStatusCancelled}
                     </span>
                   )}
@@ -354,14 +354,14 @@ export default function OrdersPage() {
                             <Package size={14} className="text-[#6F6A63]" />
                           )}
                         </div>
-                        <span className="text-[13.5px] text-[#141414] truncate">
+                        <span className="text-[14px] text-[#141414] truncate">
                           {item.quantity}× {pickText(lang, item.nameRu, item.nameKz)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[13.5px] text-[#141414] leading-snug">
+                  <p className="text-[14px] text-[#141414] leading-snug">
                     {ord.items
                       .map((i) => `${i.quantity}× ${pickText(lang, i.nameRu, i.nameKz)}`)
                       .join(', ')}
@@ -378,7 +378,7 @@ export default function OrdersPage() {
                       className="w-14 h-14 rounded-[10px] object-cover border border-[#E5DFD7] shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="text-[12.5px] font-bold text-[#141414]">
+                      <p className="text-[13px] font-bold text-[#141414]">
                         {lang === 'kz' ? 'Курьер тапсырысты фотоға түсірді' : 'Фотоотчёт курьера у двери'}
                       </p>
                       <p className="text-[11px] text-[#6F6A63]">
@@ -392,7 +392,7 @@ export default function OrdersPage() {
                 {ord.status === 'delivered' && (
                   <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]/80">
                     {ord.ratingStore ? (
-                      <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#141414]">
+                      <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#141414]">
                         <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
                         <span>
                           {lang === 'kz'
@@ -402,7 +402,7 @@ export default function OrdersPage() {
                       </div>
                     ) : (
                       <>
-                        <span className="text-[12.5px] font-medium text-[#6F6A63]">
+                        <span className="text-[13px] font-medium text-[#6F6A63]">
                           {lang === 'kz' ? 'Тапсырысты бағалаңыз:' : 'Оцените заказ:'}
                         </span>
                         <div className="flex items-center gap-1">

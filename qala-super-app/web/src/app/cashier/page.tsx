@@ -272,7 +272,7 @@ function CashierScreenInner() {
           <button
             type="button"
             onClick={() => setTab('orders')}
-            className={`w-full px-3 py-2.5 rounded-xl text-[13.5px] font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+            className={`w-full px-3 py-2.5 rounded-xl text-[14px] font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
               tab === 'orders' ? 'bg-[#141414] text-white' : 'text-[#141414] hover:bg-[#FAF8F5]'
             }`}
           >
@@ -290,7 +290,7 @@ function CashierScreenInner() {
           <button
             type="button"
             onClick={() => setTab('stoplist')}
-            className={`w-full px-3 py-2.5 rounded-xl text-[13.5px] font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+            className={`w-full px-3 py-2.5 rounded-xl text-[14px] font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
               tab === 'stoplist' ? 'bg-[#141414] text-white' : 'text-[#141414] hover:bg-[#FAF8F5]'
             }`}
           >
@@ -306,7 +306,7 @@ function CashierScreenInner() {
           <button
             type="button"
             onClick={() => setShiftModalOpen(true)}
-            className="w-full px-3 py-2.5 rounded-xl text-[13.5px] font-semibold flex items-center gap-2.5 text-[#141414] hover:bg-[#FAF8F5] cursor-pointer transition-colors"
+            className="w-full px-3 py-2.5 rounded-xl text-[14px] font-semibold flex items-center gap-2.5 text-[#141414] hover:bg-[#FAF8F5] cursor-pointer transition-colors"
           >
             <Wallet size={16} />
             <span>Сдать смену (касса)</span>
@@ -315,7 +315,7 @@ function CashierScreenInner() {
 
         <div className="p-3 border-t border-[#E5DFD7] bg-[#FAF8F5]/70">
           <div className="p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD7]">
-            <p className="text-[12.5px] font-extrabold text-[#141414]">Кассир</p>
+            <p className="text-[13px] font-extrabold text-[#141414]">Кассир</p>
             <p className="text-[11px] text-[#6F6A63]">Только заказы и стоп-лист</p>
           </div>
         </div>
@@ -329,7 +329,7 @@ function CashierScreenInner() {
             <h1 className="text-[18px] font-extrabold text-[#141414] truncate">
               {tab === 'orders' ? 'Входящие заказы' : 'Стоп-лист заведения'}
             </h1>
-            <span className="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[11.5px] font-semibold text-[#6F6A63]">
+            <span className="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-semibold text-[#6F6A63]">
               {storeDetail?.nameRu || selectedSlug}
             </span>
           </div>
@@ -447,7 +447,7 @@ function CashierScreenInner() {
             <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse">
               <div className="flex items-center gap-2.5">
                 <BellRing size={18} className="text-[#F59E0B] shrink-0" />
-                <span className="text-[13.5px] font-bold">
+                <span className="text-[14px] font-bold">
                   Новый заказ ({incomingCount})! Примите в работу
                 </span>
               </div>
@@ -556,7 +556,7 @@ function CashierScreenInner() {
                                 type="button"
                                 onClick={() => setReceiptOrder(ord)}
                                 title="Печать чека сборки (58/80 мм)"
-                                className="px-2 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11px] font-bold text-[#141414] inline-flex items-center gap-1 hover:border-[#141414] cursor-pointer"
+                                className="px-2 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11px] font-bold text-[#141414] inline-flex items-center gap-1 hover:border-[#141414]/30 cursor-pointer"
                               >
                                 <Printer size={12} />
                                 <span>Чек</span>
@@ -575,7 +575,7 @@ function CashierScreenInner() {
                                 <AlertTriangle size={13} strokeWidth={1.75} />
                               </button>
                               <span
-                                className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold ${
+                                className={`px-2.5 py-1 rounded-full text-[12px] font-bold ${
                                   ord.status === 'created'
                                     ? 'bg-[#141414] text-[#FFFFFF]'
                                     : ord.status === 'cooking'
@@ -661,7 +661,7 @@ function CashierScreenInner() {
                             {ord.courierComment && `• «${ord.courierComment}»`}
                           </div>
 
-                          <div className="border-t border-b border-[#F3EFEA] py-2.5 space-y-1.5 text-[13.5px]">
+                          <div className="border-t border-b border-[#F3EFEA] py-2.5 space-y-1.5 text-[14px]">
                             {ord.items.map((it, idx) => (
                               <div key={idx} className="flex justify-between">
                                 <span className="font-medium text-[#141414]">
@@ -691,7 +691,7 @@ function CashierScreenInner() {
                         {ord.status === 'created' && (
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-1.5">
-                              <span className="text-[11.5px] font-semibold text-[#6F6A63]">Готовность:</span>
+                              <span className="text-[12px] font-semibold text-[#6F6A63]">Готовность:</span>
                               <div className="flex items-center gap-1">
                                 {[10, 15, 25, 40].map((m) => (
                                   <button
@@ -730,7 +730,7 @@ function CashierScreenInner() {
 
                         {ord.status === 'cooking' && (
                           <div className="space-y-2">
-                            <label className="w-full py-2 px-3 rounded-[11px] bg-[#FAF8F5] border border-dashed border-[#D7D0C6] hover:border-[#141414] text-[12.5px] font-semibold text-[#141414] flex items-center justify-center gap-1.5 cursor-pointer">
+                            <label className="w-full py-2 px-3 rounded-[12px] bg-[#FAF8F5] border border-dashed border-[#D7D0C6] hover:border-[#141414]/30 text-[13px] font-semibold text-[#141414] flex items-center justify-center gap-1.5 cursor-pointer">
                               <Camera size={14} strokeWidth={1.7} />
                               <span>{photoUrl ? 'Обновить фото заказа' : 'Прикрепить фото (букет/заказ)'}</span>
                               <input
@@ -808,7 +808,7 @@ function CashierScreenInner() {
                       value={menuSearch}
                       onChange={(e) => setMenuSearch(e.target.value)}
                       placeholder="Поиск блюда для стоп-листа..."
-                      className="qala-input pl-9 py-2 text-[13.5px]"
+                      className="qala-input pl-9 py-2 text-[14px]"
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -817,7 +817,7 @@ function CashierScreenInner() {
                         key={sec}
                         type="button"
                         onClick={() => setMenuSectionFilter(sec)}
-                        className={`qala-chip px-3 py-1.5 text-[12.5px] ${
+                        className={`qala-chip px-3 py-1.5 text-[13px] ${
                           menuSectionFilter === sec ? 'qala-chip-active' : '!bg-[#FAF8F5]'
                         }`}
                       >
@@ -838,7 +838,7 @@ function CashierScreenInner() {
                             <img src={p.image} alt={p.nameRu} className="w-12 h-12 rounded-[10px] object-cover shrink-0" />
                             <div className="min-w-0">
                               <p className="text-[15px] font-semibold text-[#141414] truncate">{p.nameRu}</p>
-                              <p className="text-[12.5px] text-[#6F6A63]">
+                              <p className="text-[13px] text-[#6F6A63]">
                                 {p.sectionRu} • {p.weightRu} • {formatTenge(p.price)}
                               </p>
                             </div>
@@ -848,7 +848,7 @@ function CashierScreenInner() {
                             type="button"
                             disabled={isPendingMod}
                             onClick={() => toggleProductStopList(p)}
-                            className={`px-3.5 h-9 rounded-full text-[12.5px] font-bold transition-colors shrink-0 ${
+                            className={`px-3.5 h-9 rounded-full text-[13px] font-bold transition-colors shrink-0 ${
                               isPendingMod
                                 ? 'bg-[#F3EFEA] text-[#6F6A63] cursor-not-allowed'
                                 : p.inStock
@@ -861,7 +861,7 @@ function CashierScreenInner() {
                         </div>
 
                         {p.modifiers && p.modifiers.length > 0 && (
-                          <div className="pt-1 flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                          <div className="pt-1 flex flex-wrap items-center gap-1.5 text-[12px]">
                             <span className="text-[#6F6A63] font-semibold mr-1">Варианты:</span>
                             {p.modifiers.map((grp, gi) =>
                               grp.options.map((opt, oi) => {
@@ -946,7 +946,7 @@ function CashierScreenInner() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="qala-btn-primary w-full py-2.5 text-[13.5px] print:hidden"
+              className="qala-btn-primary w-full py-2.5 text-[14px] print:hidden"
             >
               <Printer size={15} />
               <span>Печать чека</span>
@@ -958,7 +958,7 @@ function CashierScreenInner() {
       {/* Cashier Shift Close / X-Report Modal */}
       {shiftModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
-          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-extrabold text-[#141414]">Сверка смены кассира</h3>
               <button
@@ -969,7 +969,7 @@ function CashierScreenInner() {
                 <X size={15} />
               </button>
             </div>
-            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5 text-[13.5px]">
+            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5 text-[14px]">
               <div className="flex justify-between">
                 <span className="text-[#6F6A63]">Заказов в смену:</span>
                 <span className="font-extrabold text-[#141414]">{shiftOrders.length}</span>
@@ -986,7 +986,7 @@ function CashierScreenInner() {
             <button
               type="button"
               onClick={() => setShiftModalOpen(false)}
-              className="qala-btn-primary w-full py-2.5 text-[13.5px]"
+              className="qala-btn-primary w-full py-2.5 text-[14px]"
             >
               Понятно
             </button>
@@ -997,7 +997,7 @@ function CashierScreenInner() {
       {/* Temporary Pause Modal */}
       {pauseModalOpen && storeDetail && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
-          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-extrabold text-[#141414]">Статус витрины</h3>
               <button
@@ -1021,21 +1021,21 @@ function CashierScreenInner() {
               <button
                 type="button"
                 onClick={() => setStoreOpenState(false, 30)}
-                className="qala-btn-secondary w-full py-2.5 text-[13.5px] font-semibold"
+                className="qala-btn-secondary w-full py-2.5 text-[14px] font-semibold"
               >
                 Пауза 30 минут (аврал)
               </button>
               <button
                 type="button"
                 onClick={() => setStoreOpenState(false, 60)}
-                className="qala-btn-secondary w-full py-2.5 text-[13.5px] font-semibold"
+                className="qala-btn-secondary w-full py-2.5 text-[14px] font-semibold"
               >
                 Пауза 60 минут
               </button>
               <button
                 type="button"
                 onClick={() => setStoreOpenState(false)}
-                className="w-full py-2.5 rounded-[12px] bg-[#DC2626]/10 text-[#DC2626] text-[13.5px] font-bold cursor-pointer"
+                className="w-full py-2.5 rounded-[12px] bg-[#DC2626]/10 text-[#DC2626] text-[14px] font-bold cursor-pointer"
               >
                 Закрыть смену
               </button>
@@ -1047,7 +1047,7 @@ function CashierScreenInner() {
       {/* Support Modal */}
       {supportOrder && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
-          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#141414]">
                 Проблема по {supportOrder.orderNumber}

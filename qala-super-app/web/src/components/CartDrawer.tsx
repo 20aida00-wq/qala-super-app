@@ -83,7 +83,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414] cursor-pointer transition-colors shrink-0 qala-press"
+                className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414]/30 cursor-pointer transition-colors shrink-0 qala-press"
                 aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
               >
                 <ChevronLeft size={20} strokeWidth={2} />
@@ -91,7 +91,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
               <div className="flex items-center gap-2 min-w-0">
                 <h2 className="text-[20px] font-bold text-[#141414] tracking-tight">{t.cart}</h2>
                 {totalCartCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold">
                     {totalCartCount}
                   </span>
                 )}

@@ -290,7 +290,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                           {pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}
                         </h2>
                       )}
-                      <p className="text-[11.5px] text-[#6F6A63]">
+                      <p className="text-[12px] text-[#6F6A63]">
                         {lang === 'kz'
                           ? `${visibleStores.length} мекеме`
                           : `${visibleStores.length} заведений`}
@@ -304,7 +304,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         setPendingSort(sort);
                         setIsSortOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[11px] bg-[#FFFFFF] border border-[#E5DFD7] text-[12.5px] font-semibold text-[#141414] hover:border-[#141414] cursor-pointer transition-colors shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] text-[13px] font-semibold text-[#141414] hover:border-[#141414]/30 cursor-pointer transition-colors shrink-0"
                     >
                       <ArrowUpDown size={13} strokeWidth={1.75} />
                       <span>{sortLabel(sort)}</span>
@@ -371,7 +371,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="px-3 py-1.5 rounded-[11px] text-[12px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 cursor-pointer"
+                      className="px-3 py-1.5 rounded-[12px] text-[12px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 cursor-pointer"
                     >
                       {t.resetFilters}
                     </button>
@@ -396,7 +396,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         key={cat.slug}
                         type="button"
                         onClick={() => setCategorySheetSlug(cat.slug)}
-                        className="group relative h-[165px] md:h-[185px] rounded-[16px] overflow-hidden border border-[#E5DFD7] hover:border-[#141414] transition-all bg-[#F3EFEA] text-left flex flex-col justify-between cursor-pointer qala-press"
+                        className="group relative h-[165px] md:h-[185px] rounded-[16px] overflow-hidden border border-[#E5DFD7] hover:border-[#141414]/30 transition-all bg-[#F3EFEA] text-left flex flex-col justify-between cursor-pointer qala-press"
                       >
                         <img
                           src={cat.image}
@@ -406,7 +406,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/80 via-[#141414]/25 to-[#141414]/35" />
 
                         <div className="relative z-10 p-3 flex items-start justify-between gap-2 w-full">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/95 text-[#141414] text-[10.5px] font-semibold truncate max-w-[75%]">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/95 text-[#141414] text-[11px] font-semibold truncate max-w-[75%]">
                             {pickText(lang, cat.badgeRu, cat.badgeKz)}
                           </span>
                           <span className="w-7 h-7 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[#FFFFFF] flex items-center justify-center group-hover:bg-[#FFFFFF] group-hover:text-[#141414] transition-colors shrink-0">
@@ -418,7 +418,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                           <h3 className="text-[16px] md:text-[18px] font-bold text-[#FFFFFF] leading-tight">
                             {pickText(lang, cat.nameRu, cat.nameKz)}
                           </h3>
-                          <p className="text-[11.5px] text-[#FFFFFF]/85 mt-0.5 line-clamp-1">
+                          <p className="text-[12px] text-[#FFFFFF]/85 mt-0.5 line-clamp-1">
                             {pickText(lang, cat.subtitleRu, cat.subtitleKz)}
                           </p>
                         </div>
@@ -461,7 +461,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                   <Link
                     href={`/${lang}/${categorySheetSlug}`}
                     onClick={closeCategorySheet}
-                    className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#6F6A63] hover:text-[#141414]"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6F6A63] hover:text-[#141414]"
                   >
                     <span>
                       {lang === 'kz' ? 'Толық бетте ашу' : 'Открыть на отдельной странице'}
@@ -521,10 +521,10 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     key={option}
                     type="button"
                     onClick={() => setPendingSort(option)}
-                    className={`w-full px-4 py-3 rounded-[14px] border flex items-center justify-between text-[14.5px] font-semibold transition-all cursor-pointer ${
+                    className={`w-full px-4 py-3 rounded-[14px] border flex items-center justify-between text-[15px] font-semibold transition-all cursor-pointer ${
                       active
                         ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                        : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                        : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
                     }`}
                   >
                     <span>{sortLabel(option)}</span>

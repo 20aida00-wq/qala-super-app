@@ -24,7 +24,7 @@ export function ToastRack() {
       }`}
     >
       {toastMessage && (
-        <div className="pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-[16px] bg-[#141414]/95 backdrop-blur-md text-[#FFFFFF] shadow-[0_14px_34px_rgba(0,0,0,0.32)] border border-[#FFFFFF]/12 text-[13.5px] font-medium">
+        <div className="pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-[16px] bg-[#141414]/95 backdrop-blur-md text-[#FFFFFF] shadow-[0_14px_34px_rgba(0,0,0,0.32)] border border-[#FFFFFF]/12 text-[14px] font-medium">
           <div className="flex items-center gap-2.5 min-w-0">
             <CheckCircle2 size={17} strokeWidth={2.2} className="text-[#22C55E] shrink-0" />
             <span className="leading-snug line-clamp-2">{toastMessage}</span>

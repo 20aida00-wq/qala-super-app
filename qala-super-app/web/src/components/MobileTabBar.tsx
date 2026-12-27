@@ -92,7 +92,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               strokeWidth={isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 2 : 1.5}
               className={isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'fill-[#141414] text-[#141414]' : ''}
             />
-            <span className="text-[10.5px] font-medium truncate max-w-full">{t.home}</span>
+            <span className="text-[11px] font-medium truncate max-w-full">{t.home}</span>
           </Link>
 
           {/* 2. Categories */}
@@ -108,7 +108,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             }`}
           >
             <LayoutGrid size={21} strokeWidth={isCategories ? 2 : 1.5} />
-            <span className="text-[10.5px] font-medium truncate max-w-full">{t.categories}</span>
+            <span className="text-[11px] font-medium truncate max-w-full">{t.categories}</span>
           </button>
 
           {/* 3. Cart — Central raised courier box button with live animated count */}
@@ -128,12 +128,12 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             >
               <ShoppingBag size={21} strokeWidth={1.9} />
               {totalCartCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-[#16A34A] text-[#FFFFFF] text-[10.5px] font-extrabold flex items-center justify-center ring-2 ring-[#FAF8F5]">
+                <span className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-[#16A34A] text-[#FFFFFF] text-[11px] font-extrabold flex items-center justify-center ring-2 ring-[#FAF8F5]">
                   <AnimatedNumber value={totalCartCount} />
                 </span>
               )}
             </span>
-            <span className="text-[10.5px] font-semibold -mt-2 truncate max-w-full text-[#141414]">
+            <span className="text-[11px] font-semibold -mt-2 truncate max-w-full text-[#141414]">
               {t.cart}
             </span>
           </button>
@@ -213,7 +213,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               }`}
             >
               <User size={21} strokeWidth={isProfile ? 2 : 1.5} />
-              <span className="text-[10.5px] font-medium truncate max-w-full">{t.profile}</span>
+              <span className="text-[11px] font-medium truncate max-w-full">{t.profile}</span>
             </Link>
           ) : (
             <button
@@ -223,7 +223,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               className="flex flex-col items-center justify-center gap-0.5 text-[#6F6A63] cursor-pointer"
             >
               <User size={21} strokeWidth={1.5} />
-              <span className="text-[10.5px] font-medium truncate max-w-full">{t.profile}</span>
+              <span className="text-[11px] font-medium truncate max-w-full">{t.profile}</span>
             </button>
           )}
         </div>

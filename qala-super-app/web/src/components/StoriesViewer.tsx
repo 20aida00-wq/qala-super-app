@@ -338,7 +338,7 @@ export function StoriesViewer({
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="px-3 py-1 rounded-full bg-[#141414]/45 backdrop-blur-xs text-[#FFFFFF] text-[12.5px] font-bold">
+            <span className="px-3 py-1 rounded-full bg-[#141414]/45 backdrop-blur-xs text-[#FFFFFF] text-[13px] font-bold">
               {cat.label}
             </span>
             <button
@@ -361,7 +361,7 @@ export function StoriesViewer({
                 onClose();
                 onAction(slide);
               }}
-              className="pointer-events-auto px-5 py-3 rounded-full bg-[#FFFFFF] text-[#141414] text-[13.5px] font-bold shadow-lg cursor-pointer hover:bg-[#F3EFEA] transition-colors"
+              className="pointer-events-auto px-5 py-3 rounded-full bg-[#FFFFFF] text-[#141414] text-[14px] font-bold shadow-lg cursor-pointer hover:bg-[#F3EFEA] transition-colors"
             >
               {cat.label} →
             </button>

@@ -488,7 +488,7 @@ export function QalaRealMap({
       {mode === 'picker' && (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full pointer-events-none z-20 flex flex-col items-center">
           <div
-            className={`px-3 py-1 rounded-full text-[11.5px] font-bold shadow-lg mb-1.5 whitespace-nowrap transition-all duration-200 ${
+            className={`px-3 py-1 rounded-full text-[12px] font-bold shadow-lg mb-1.5 whitespace-nowrap transition-all duration-200 ${
               inZone ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
             } ${dragging ? '-translate-y-2 scale-105 opacity-90' : 'translate-y-0 scale-100'}`}
           >
@@ -539,7 +539,7 @@ export function QalaRealMap({
                       : 'bg-[#FFFFFF]/95 backdrop-blur-xs border border-[#E5DFD7] text-[#141414]'
                   }`}
                 >
-                  {m.label && <p className="text-[11.5px] font-bold">{m.label}</p>}
+                  {m.label && <p className="text-[12px] font-bold">{m.label}</p>}
                   {m.sublabel && (
                     <p className="text-[10px] font-medium text-[#6F6A63] mt-0.5">{m.sublabel}</p>
                   )}
@@ -628,7 +628,7 @@ export function QalaRealMap({
       {/* Subtle QALA Maps Attribution */}
       <div
         title={usingCarto ? 'QALA Maps • OpenStreetMap / CARTO' : 'QALA Maps • OpenStreetMap'}
-        className="absolute left-3 bottom-2.5 z-20 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs border border-[#E5DFD7] text-[10.5px] font-semibold text-[#6F6A63] pointer-events-none shadow-xs"
+        className="absolute left-3 bottom-2.5 z-20 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs border border-[#E5DFD7] text-[11px] font-semibold text-[#6F6A63] pointer-events-none shadow-xs"
       >
         г. Абай • QALA Maps
       </div>

@@ -249,7 +249,7 @@ export function HomeFilterSheet({
                       className={`py-2.5 px-1.5 rounded-[12px] text-[12px] font-semibold border text-center transition-all cursor-pointer qala-press ${
                         active
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                          : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                          : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
                       }`}
                     >
                       {opt.label}
@@ -280,10 +280,10 @@ export function HomeFilterSheet({
                       key={item.id}
                       type="button"
                       onClick={() => toggleCuisine(item.id)}
-                      className={`w-full px-3 py-2.5 rounded-[14px] border text-[12.5px] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer qala-press ${
+                      className={`w-full px-3 py-2.5 rounded-[14px] border text-[13px] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer qala-press ${
                         selected
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                          : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                          : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
@@ -403,7 +403,7 @@ export function HomeFilterSheet({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 h-12 rounded-[14px] bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[14.5px] font-semibold cursor-pointer transition-colors qala-press"
+                className="flex-1 h-12 rounded-[14px] bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[15px] font-semibold cursor-pointer transition-colors qala-press"
               >
                 {lang === 'kz' ? 'Болдырмау' : 'Отменить'}
               </button>
@@ -416,7 +416,7 @@ export function HomeFilterSheet({
               }}
               className={`${
                 hasAnyDraft ? 'flex-[1.5]' : 'w-full'
-              } h-12 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[14.5px] font-semibold cursor-pointer transition-all qala-press`}
+              } h-12 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[15px] font-semibold cursor-pointer transition-all qala-press`}
             >
               {lang === 'kz' ? 'Қолдану' : 'Применить'}
             </button>

@@ -37,7 +37,7 @@ export function ErrorRetryState({
       <button
         type="button"
         onClick={onRetry}
-        className="qala-btn-primary px-5 py-2.5 rounded-full text-[13.5px] font-semibold inline-flex items-center gap-2 cursor-pointer"
+        className="qala-btn-primary px-5 py-2.5 rounded-full text-[14px] font-semibold inline-flex items-center gap-2 cursor-pointer"
       >
         <RefreshCw size={15} strokeWidth={2} />
         <span>{lang === 'kz' ? 'Қайталау' : 'Повторить'}</span>

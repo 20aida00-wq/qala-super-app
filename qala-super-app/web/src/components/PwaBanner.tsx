@@ -86,7 +86,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <QalaLogo size="sm" showWordmark={false} />
             <div className="min-w-0">
-              <p className="text-[12.5px] sm:text-[13.5px] font-bold text-[#141414] leading-tight">
+              <p className="text-[13px] sm:text-[14px] font-bold text-[#141414] leading-tight">
                 {t.pwaBannerTitle}
               </p>
               <p className="text-[11px] sm:text-[12px] text-[#6F6A63] leading-snug sm:line-clamp-1">
@@ -101,7 +101,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
               type="button"
               id="pwa-install-btn"
               onClick={handleInstall}
-              className="bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] px-3 sm:px-3.5 py-2 text-[12px] sm:text-[12.5px] font-semibold rounded-full inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+              className="bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] px-3 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-semibold rounded-full inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
             >
               <Download size={14} strokeWidth={1.75} />
               <span>{t.pwaInstallBtn}</span>
@@ -173,7 +173,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                   <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[13px] font-bold text-[#141414]">
                     1
                   </span>
-                  <p className="text-[13.5px] text-[#141414]">
+                  <p className="text-[14px] text-[#141414]">
                     {lang === 'kz'
                       ? 'Экранның жоғарғы немесе төменгі бұрышындағы «⋯» немесе «Бөлісу» батырмасын басыңыз'
                       : 'Нажмите «⋯» или иконку меню в углу экрана (внутри Instagram / WhatsApp)'}
@@ -183,7 +183,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                   <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
                     <ExternalLink size={16} strokeWidth={1.8} />
                   </span>
-                  <p className="text-[13.5px] text-[#141414]">
+                  <p className="text-[14px] text-[#141414]">
                     {lang === 'kz'
                       ? '«Браузерде ашу» (Safari / Chrome) таңдап, «Орнату» түймесін басыңыз'
                       : 'Выберите «Открыть в браузере» (Safari или Chrome) и нажмите «Установить»'}
@@ -196,7 +196,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                   <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
                     <Share size={16} strokeWidth={1.8} />
                   </span>
-                  <p className="text-[13.5px] text-[#141414]">
+                  <p className="text-[14px] text-[#141414]">
                     {lang === 'kz'
                       ? '1. Төмендегі «Бөлісу» (көрсеткісі бар шаршы) батырмасын басыңыз'
                       : '1. Нажмите «Поделиться» в нижней панели браузера (квадрат со стрелкой вверх)'}
@@ -206,7 +206,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                   <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
                     <PlusSquare size={16} strokeWidth={1.8} />
                   </span>
-                  <p className="text-[13.5px] text-[#141414]">
+                  <p className="text-[14px] text-[#141414]">
                     {lang === 'kz'
                       ? '2. Тізімнен «Басты экранға қосу» тармағын таңдап, «Қосу» батырмасын басыңыз'
                       : '2. Выберите «На экран Домой» и нажмите «Добавить» в правом верхнем углу'}

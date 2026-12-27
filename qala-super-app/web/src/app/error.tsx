@@ -25,19 +25,19 @@ export default function GlobalErrorBoundary({
       <h1 className="text-[26px] md:text-[32px] font-bold text-[#111111] mb-2">
         Техническая ошибка
       </h1>
-      <p className="text-[14.5px] text-[#6F6A63] max-w-md mb-7 leading-relaxed">
+      <p className="text-[15px] text-[#6F6A63] max-w-md mb-7 leading-relaxed">
         Мы уже получили уведомление и восстанавливаем работу страницы. Попробуйте обновить или вернуться на главную.
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => reset()}
-          className="qala-btn-secondary px-5 py-3.5 text-[14.5px]"
+          className="qala-btn-secondary px-5 py-3.5 text-[15px]"
         >
           <RotateCcw size={16} strokeWidth={1.5} />
           <span>Повторить</span>
         </button>
-        <Link href="/ru" className="qala-btn-primary px-7 py-3.5 text-[14.5px]">
+        <Link href="/ru" className="qala-btn-primary px-7 py-3.5 text-[15px]">
           На главную
         </Link>
       </div>

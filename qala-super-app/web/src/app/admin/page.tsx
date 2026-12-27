@@ -560,7 +560,7 @@ function SuperAdminPageInner() {
                 <Zap size={18} className="text-[#F59E0B]" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[14.5px] sm:text-[15px] font-extrabold leading-snug">
+                <p className="text-[15px] sm:text-[15px] font-extrabold leading-snug">
                   Тариф запуска г. Абай: {isLaunchZeroActive ? '0 ₸ доставка • 0% комиссии' : 'Стандартный тариф'}
                 </p>
                 <p className="text-[12px] text-[#FFFFFF]/70 mt-0.5">
@@ -584,7 +584,7 @@ function SuperAdminPageInner() {
                 {isLaunchZeroActive ? '● Режим 0 ₸ активен' : 'Включить 0 ₸ / 0%'}
               </button>
 
-              <div className="flex items-center gap-2 text-[11.5px] text-[#FFFFFF]/75">
+              <div className="flex items-center gap-2 text-[12px] text-[#FFFFFF]/75">
                 <span>Бюджет 0 ₸:</span>
                 <strong className="text-white">{formatTenge(freeDeliveryStats.spent)}</strong>
                 <span>/ {formatTenge(freeDeliveryBudgetLimit)}</span>
@@ -598,7 +598,7 @@ function SuperAdminPageInner() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Оборот (GMV) with green sparkline */}
             <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
-              <span className="text-[11.5px] text-[#6F6A63] font-medium">Оборот (GMV)</span>
+              <span className="text-[12px] text-[#6F6A63] font-medium">Оборот (GMV)</span>
               <div className="flex items-end justify-between gap-2 mt-1.5">
                 <div>
                   <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] leading-tight">
@@ -621,10 +621,10 @@ function SuperAdminPageInner() {
             <button
               type="button"
               onClick={() => setTab('orders')}
-              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414] transition-colors"
+              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[11.5px] text-[#6F6A63] font-medium">Заказы (Live)</span>
+                <span className="text-[12px] text-[#6F6A63] font-medium">Заказы (Live)</span>
                 <span className="text-[11px] font-bold text-[#16A34A]">● Live</span>
               </div>
               <div className="mt-1.5">
@@ -639,10 +639,10 @@ function SuperAdminPageInner() {
             <button
               type="button"
               onClick={() => setTab('stores')}
-              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414] transition-colors"
+              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[11.5px] text-[#6F6A63] font-medium truncate">Заведения в сети</span>
+                <span className="text-[12px] text-[#6F6A63] font-medium truncate">Заведения в сети</span>
                 <span className="text-[11px] font-bold text-[#16A34A] shrink-0">● Активно</span>
               </div>
               <div className="mt-1.5">
@@ -662,7 +662,7 @@ function SuperAdminPageInner() {
               className="rounded-[18px] bg-[#FEF2F2] border border-[#FECACA] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#DC2626] transition-colors"
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[11.5px] text-[#6F6A63] font-medium truncate">Заявки и тикеты</span>
+                <span className="text-[12px] text-[#6F6A63] font-medium truncate">Заявки и тикеты</span>
                 <span className="text-[11px] font-bold text-[#DC2626] inline-flex items-center gap-0.5 shrink-0">
                   <AlertTriangle size={11} />
                   <span>Срочно</span>
@@ -770,7 +770,7 @@ function SuperAdminPageInner() {
                     key={f.id}
                     type="button"
                     onClick={() => setOrderFilter(f.id)}
-                    className={`qala-chip px-3 py-1.5 text-[12.5px] ${
+                    className={`qala-chip px-3 py-1.5 text-[13px] ${
                       orderFilter === f.id ? 'qala-chip-active' : '!bg-[#FFFFFF]'
                     }`}
                   >
@@ -781,7 +781,7 @@ function SuperAdminPageInner() {
               <button
                 type="button"
                 onClick={exportAdminOrdersCsv}
-                className="qala-btn-secondary px-3.5 py-2 text-[12.5px]"
+                className="qala-btn-secondary px-3.5 py-2 text-[13px]"
               >
                 <Download size={14} />
                 <span>Экспорт заказов CSV</span>
@@ -789,7 +789,7 @@ function SuperAdminPageInner() {
             </div>
 
             {filteredOrders.length === 0 ? (
-              <div className="qala-card p-8 text-center text-[13.5px] text-[#6F6A63]">
+              <div className="qala-card p-8 text-center text-[14px] text-[#6F6A63]">
                 Заказов в выбранном статусе пока нет.
               </div>
             ) : (
@@ -799,14 +799,14 @@ function SuperAdminPageInner() {
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <span className="text-[16px] font-extrabold text-[#141414]">{ord.orderNumber}</span>
-                        <p className="text-[12.5px] font-semibold text-[#6F6A63]">{ord.storeNameRu}</p>
+                        <p className="text-[13px] font-semibold text-[#6F6A63]">{ord.storeNameRu}</p>
                       </div>
                       <span className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[11px] font-bold text-[#141414] uppercase">
                         {ord.status}
                       </span>
                     </div>
 
-                    <div className="text-[12.5px] text-[#6F6A63] space-y-0.5">
+                    <div className="text-[13px] text-[#6F6A63] space-y-0.5">
                       <p>Клиент: <strong className="text-[#141414]">{ord.userName}</strong> ({ord.userPhone})</p>
                       <p>Сумма: <strong className="text-[#141414]">{formatTenge(ord.total)}</strong> • {ord.paymentMethod.toUpperCase()}</p>
                       {ord.courierName && <p>Курьер: {ord.courierName}</p>}
@@ -817,7 +817,7 @@ function SuperAdminPageInner() {
                         <button
                           type="button"
                           onClick={() => updateOrderStatus(ord.id, 'cooking')}
-                          className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[11.5px] font-bold text-[#141414] cursor-pointer"
+                          className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[12px] font-bold text-[#141414] cursor-pointer"
                         >
                           → Готовим
                         </button>
@@ -826,7 +826,7 @@ function SuperAdminPageInner() {
                         <button
                           type="button"
                           onClick={() => updateOrderStatus(ord.id, 'on_the_way')}
-                          className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[11.5px] font-bold text-[#141414] cursor-pointer"
+                          className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[12px] font-bold text-[#141414] cursor-pointer"
                         >
                           → В пути
                         </button>
@@ -835,7 +835,7 @@ function SuperAdminPageInner() {
                         <button
                           type="button"
                           onClick={() => updateOrderStatus(ord.id, 'delivered')}
-                          className="px-2.5 py-1 rounded-full bg-[#16A34A]/15 text-[11.5px] font-bold text-[#16A34A] cursor-pointer"
+                          className="px-2.5 py-1 rounded-full bg-[#16A34A]/15 text-[12px] font-bold text-[#16A34A] cursor-pointer"
                         >
                           ✓ Доставлен
                         </button>
@@ -844,7 +844,7 @@ function SuperAdminPageInner() {
                         <button
                           type="button"
                           onClick={() => updateOrderStatus(ord.id, 'cancelled')}
-                          className="px-2.5 py-1 rounded-full bg-[#DC2626]/12 text-[11.5px] font-bold text-[#DC2626] cursor-pointer"
+                          className="px-2.5 py-1 rounded-full bg-[#DC2626]/12 text-[12px] font-bold text-[#DC2626] cursor-pointer"
                         >
                           Отменить
                         </button>
@@ -986,7 +986,7 @@ function SuperAdminPageInner() {
                     </div>
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] font-bold text-[#141414] hover:border-[#141414] cursor-pointer">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] font-bold text-[#141414] hover:border-[#141414]/30 cursor-pointer">
                           <ImagePlus size={14} />
                           <span>Загрузить фото обложки</span>
                           <input
@@ -1007,7 +1007,7 @@ function SuperAdminPageInner() {
                           className="qala-input flex-1 min-w-[180px]"
                         />
                       </div>
-                      <button type="submit" className="qala-btn-primary w-full sm:w-auto px-5 py-2.5 text-[13.5px]">
+                      <button type="submit" className="qala-btn-primary w-full sm:w-auto px-5 py-2.5 text-[14px]">
                         Создать точку
                       </button>
                     </div>
@@ -1036,7 +1036,7 @@ function SuperAdminPageInner() {
               return (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-[15.5px] font-extrabold text-[#141414]">
+                    <h2 className="text-[16px] font-extrabold text-[#141414]">
                       Заведения в сети ({list.length})
                     </h2>
                     <select
@@ -1071,7 +1071,7 @@ function SuperAdminPageInner() {
                           key={st.slug}
                           type="button"
                           onClick={() => setSelectedStore(st)}
-                          className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3 flex items-center justify-between gap-3 text-left hover:border-[#141414] transition-colors cursor-pointer"
+                          className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3 flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1082,7 +1082,7 @@ function SuperAdminPageInner() {
                             />
                             <div className="min-w-0 space-y-1">
                               <div className="flex items-center gap-1.5 min-w-0">
-                                <p className="text-[14.5px] font-bold text-[#141414] truncate">{st.nameRu}</p>
+                                <p className="text-[15px] font-bold text-[#141414] truncate">{st.nameRu}</p>
                                 {hasOffer && (
                                   <span className="px-1.5 py-0.5 rounded bg-[#16A34A]/12 text-[#15803D] text-[10px] font-bold shrink-0">
                                     Оферта ✓
@@ -1094,7 +1094,7 @@ function SuperAdminPageInner() {
                                   </span>
                                 )}
                               </div>
-                              <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#6F6A63]">
+                              <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-[#6F6A63]">
                                 <span className="px-2 py-0.5 rounded-md bg-[#F3EFEA] text-[#141414] font-semibold">
                                   {catLabel}
                                 </span>
@@ -1139,13 +1139,13 @@ function SuperAdminPageInner() {
                   <Bike size={18} />
                 </div>
                 <div>
-                  <p className="text-[14.5px] font-bold text-[#141414]">Курьерская служба г. Абай</p>
+                  <p className="text-[15px] font-bold text-[#141414]">Курьерская служба г. Абай</p>
                   <p className="text-[12px] text-[#6F6A63]">
                     На маршруте сейчас: {courierStats.inTransit} • Доставлено всего: {courierStats.delivered} • Рейтинг: ★ {courierStats.avg}
                   </p>
                 </div>
               </div>
-              <Link href="/courier" className="qala-btn-secondary px-3.5 py-2 text-[12.5px]">
+              <Link href="/courier" className="qala-btn-secondary px-3.5 py-2 text-[13px]">
                 Открыть Модуль курьера
               </Link>
             </div>
@@ -1200,14 +1200,14 @@ function SuperAdminPageInner() {
                           ? '🚨 SOS Курьер'
                           : l.lead_type;
                       return (
-                        <div key={l.id} className="p-3.5 rounded-[13px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1.5">
+                        <div key={l.id} className="p-3.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[14px] font-bold text-[#141414]">{l.name}</span>
                             <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-semibold">
                               {badge}
                             </span>
                           </div>
-                          <p className="text-[12.5px] text-[#141414]">
+                          <p className="text-[13px] text-[#141414]">
                             {l.phone !== 'partner-cabinet' ? `${l.phone} • ` : ''}г. {l.city} • {l.extra}
                           </p>
                           {l.comment && !l.comment.startsWith('data:image') && (
@@ -1262,21 +1262,21 @@ function SuperAdminPageInner() {
                         <button
                           type="button"
                           onClick={() => updateUserAdmin(u.id, { bonusBalance: u.bonusBalance + 500 })}
-                          className="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11.5px] font-bold text-[#141414] cursor-pointer"
+                          className="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] cursor-pointer"
                         >
                           +500 ₸
                         </button>
                         <button
                           type="button"
                           onClick={() => updateUserAdmin(u.id, { bonusBalance: Math.max(0, u.bonusBalance - 500) })}
-                          className="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11.5px] font-bold text-[#6F6A63] cursor-pointer"
+                          className="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[12px] font-bold text-[#6F6A63] cursor-pointer"
                         >
                           −500 ₸
                         </button>
                         <button
                           type="button"
                           onClick={() => updateUserAdmin(u.id, { qalaPlusActive: !u.qalaPlusActive })}
-                          className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer ${
+                          className={`px-2.5 py-1 rounded-full text-[12px] font-bold cursor-pointer ${
                             u.qalaPlusActive
                               ? 'bg-[#DC2626]/12 text-[#DC2626]'
                               : 'bg-[#141414] text-[#FFFFFF]'
@@ -1314,7 +1314,7 @@ function SuperAdminPageInner() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 text-[12.5px]">
+                <div className="grid grid-cols-2 gap-2.5 text-[13px]">
                   <div>
                     <label className="text-[#6F6A63] block mb-1">Базовая доставка (₸)</label>
                     <input
@@ -1395,7 +1395,7 @@ function SuperAdminPageInner() {
                 <button
                   type="button"
                   onClick={saveBanner}
-                  className="qala-btn-primary w-full py-3 text-[13.5px]"
+                  className="qala-btn-primary w-full py-3 text-[14px]"
                 >
                   {bannerSaved ? (
                     <span className="inline-flex items-center gap-1.5"><Check size={15} /> Сохранено на витрине</span>
@@ -1450,8 +1450,8 @@ function SuperAdminPageInner() {
                   <div key={p.code} className="py-3 flex items-center justify-between gap-3">
                     <div>
                       <span className="font-mono font-bold text-[14px] text-[#141414]">{p.code}</span>
-                      <span className="text-[12.5px] text-[#6F6A63] ml-2">{p.description_ru}</span>
-                      <span className="text-[11.5px] text-[#6F6A63] block">
+                      <span className="text-[13px] text-[#6F6A63] ml-2">{p.description_ru}</span>
+                      <span className="text-[12px] text-[#6F6A63] block">
                         Использований: {p.usage_count} • Мин. заказ {formatTenge(p.min_order)}
                       </span>
                     </div>
@@ -1482,14 +1482,14 @@ function SuperAdminPageInner() {
             </div>
             <div className="space-y-2">
               {data.whatsappLogs.length === 0 ? (
-                <p className="text-[13.5px] text-[#6F6A63]">
+                <p className="text-[14px] text-[#6F6A63]">
                   Уведомления о статусах заказов («Принят», «Курьер в пути», «У двери», «Оцените заказ») логируются здесь в реальном времени.
                 </p>
               ) : (
                 data.whatsappLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3.5 rounded-[13px] bg-[#FAF8F5] border border-[#E5DFD7] flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                    className="p-3.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] flex flex-wrap items-center justify-between gap-2 text-[13px]"
                   >
                     <div>
                       <span className="font-bold text-[#141414]">{log.title_ru}</span>
@@ -1510,7 +1510,7 @@ function SuperAdminPageInner() {
       {/* MODAL 1: Store Legal & Owner Details (NO IBAN, Read-Only Status) */}
       {selectedStore && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] shadow-2xl overflow-hidden">
+          <div className="w-full max-w-md rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] shadow-2xl overflow-hidden">
             <div className="p-5 bg-[#FAF8F5] border-b border-[#E5DFD7] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1531,15 +1531,15 @@ function SuperAdminPageInner() {
               </button>
             </div>
 
-            <div className="p-5 space-y-3 text-[13.5px] max-h-[80vh] overflow-y-auto">
+            <div className="p-5 space-y-3 text-[14px] max-h-[80vh] overflow-y-auto">
               {/* Обложка заведения (16:9) — прямой контроль Супер-админа */}
               <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12.5px] font-extrabold text-[#141414] flex items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold text-[#141414] flex items-center gap-1.5">
                     <Camera size={14} />
                     Обложка заведения (16:9)
                   </span>
-                  <label className="text-[11.5px] font-bold text-[#141414] underline cursor-pointer">
+                  <label className="text-[12px] font-bold text-[#141414] underline cursor-pointer">
                     Загрузить файл
                     <input
                       type="file"
@@ -1579,7 +1579,7 @@ function SuperAdminPageInner() {
                 </div>
                 {selectedStore.legalInfo?.pendingImage && (
                   <div className="pt-2 border-t border-[#E5DFD7] space-y-2">
-                    <p className="text-[11.5px] font-bold text-[#B45309]">
+                    <p className="text-[12px] font-bold text-[#B45309]">
                       ⏳ Владелец отправил новую обложку на модерацию:
                     </p>
                     <div className="aspect-video w-full rounded-[10px] overflow-hidden border-2 border-[#F59E0B]">
@@ -1658,7 +1658,7 @@ function SuperAdminPageInner() {
                   href={`https://wa.me/${selectedStore.legalInfo.ownerPhone.replace(/\D/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="qala-btn-primary w-full py-3 text-[13.5px]"
+                  className="qala-btn-primary w-full py-3 text-[14px]"
                 >
                   <MessageCircle size={15} />
                   <span>Написать владельцу в WhatsApp</span>
@@ -1672,7 +1672,7 @@ function SuperAdminPageInner() {
       {/* MODAL 2: Daily 22:00 Owner Telegram Summary */}
       {reportModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-md rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-extrabold text-[#141414]">Ежедневная сводка 22:00</h3>
               <button
@@ -1683,7 +1683,7 @@ function SuperAdminPageInner() {
                 <X size={15} />
               </button>
             </div>
-            <pre className="p-4 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12.5px] text-[#141414] whitespace-pre-wrap font-sans leading-relaxed">
+            <pre className="p-4 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] whitespace-pre-wrap font-sans leading-relaxed">
               {dailyTelegramReport}
             </pre>
             <button
@@ -1748,7 +1748,7 @@ function SuperAdminPageInner() {
                   setReportCopied(false);
                   setReportModalOpen(true);
                 }}
-                className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
+                className="qala-btn-secondary py-2.5 text-[13px] font-bold"
               >
                 Сводка 22:00
               </button>
@@ -1758,7 +1758,7 @@ function SuperAdminPageInner() {
                   setMoreMenuOpen(false);
                   exportPartnersRegistryCsv();
                 }}
-                className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
+                className="qala-btn-secondary py-2.5 text-[13px] font-bold"
               >
                 Реестр ИП/ТОО (CSV)
               </button>
@@ -1768,7 +1768,7 @@ function SuperAdminPageInner() {
                   setMoreMenuOpen(false);
                   setTab('cities');
                 }}
-                className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
+                className="qala-btn-secondary py-2.5 text-[13px] font-bold"
               >
                 Тарифы и города
               </button>
@@ -1778,7 +1778,7 @@ function SuperAdminPageInner() {
                   setMoreMenuOpen(false);
                   setTab('whatsapp');
                 }}
-                className="qala-btn-secondary py-2.5 text-[12.5px] font-bold"
+                className="qala-btn-secondary py-2.5 text-[13px] font-bold"
               >
                 WhatsApp / SMS
               </button>
@@ -1796,7 +1796,7 @@ function SuperAdminPageInner() {
               setTab('stores');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
               tab === 'stores' ? 'text-[#141414]' : 'text-[#6F6A63]'
             }`}
           >
@@ -1807,7 +1807,7 @@ function SuperAdminPageInner() {
           <button
             type="button"
             onClick={() => setTab('orders')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
               tab === 'orders' ? 'text-[#141414]' : 'text-[#6F6A63]'
             }`}
           >
@@ -1818,7 +1818,7 @@ function SuperAdminPageInner() {
           <button
             type="button"
             onClick={() => setTab('stores')}
-            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
               tab === 'stores' ? 'text-[#141414]' : 'text-[#6F6A63]'
             }`}
           >
@@ -1836,7 +1836,7 @@ function SuperAdminPageInner() {
           <button
             type="button"
             onClick={() => setTab('marketing')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
               tab === 'marketing' ? 'text-[#141414]' : 'text-[#6F6A63]'
             }`}
           >
@@ -1847,7 +1847,7 @@ function SuperAdminPageInner() {
           <button
             type="button"
             onClick={() => setMoreMenuOpen(true)}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-bold cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
               moreMenuOpen || tab === 'cities' || tab === 'whatsapp' || tab === 'leads'
                 ? 'text-[#141414]'
                 : 'text-[#6F6A63]'
