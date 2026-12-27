@@ -485,7 +485,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
       >
         {(visible) => (
           <div
-            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[24px] border-t border-[#E5DFD7] shadow-2xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#E5DFD7] shadow-2xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >
@@ -521,7 +521,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     key={option}
                     type="button"
                     onClick={() => setPendingSort(option)}
-                    className={`w-full px-4 py-3 rounded-[14px] border flex items-center justify-between text-[15px] font-semibold transition-all cursor-pointer ${
+                    className={`w-full px-4 py-3 rounded-[16px] border flex items-center justify-between text-[15px] font-semibold transition-all cursor-pointer ${
                       active
                         ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                         : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'

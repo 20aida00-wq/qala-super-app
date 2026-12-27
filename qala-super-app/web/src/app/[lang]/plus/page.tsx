@@ -65,7 +65,7 @@ export default function QalaPlusPage() {
       </div>
 
       <div className="qala-container py-6 max-w-2xl space-y-5">
-        <div className="bg-[#141414] text-[#FFFFFF] rounded-[24px] p-6 space-y-4 shadow-lg">
+        <div className="bg-[#141414] text-[#FFFFFF] rounded-[28px] p-6 space-y-4 shadow-lg">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[12px] font-bold">
             <Crown size={14} className="text-[#F59E0B]" />
             <span>{lang === 'kz' ? 'Премиум жазылым' : 'Премиум-подписка'}</span>

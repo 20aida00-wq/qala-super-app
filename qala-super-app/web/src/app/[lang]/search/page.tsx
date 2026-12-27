@@ -129,7 +129,7 @@ function SearchPageInner() {
           onChange={(e) => setQuery(e.target.value)}
           onBlur={() => rememberQuery(query)}
           placeholder={t.searchPlaceholder}
-          className="w-full h-12 pl-11 pr-10 rounded-[14px] bg-[#F3EFEA] text-[15px] text-[#111111] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
+          className="w-full h-12 pl-11 pr-10 rounded-[16px] bg-[#F3EFEA] text-[15px] text-[#111111] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
         />
         {query && (
           <button

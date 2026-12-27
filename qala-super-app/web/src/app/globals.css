@@ -15,9 +15,12 @@
   --state-disabled-bg: #E5DFD7;
   --state-disabled-text: #9C968E;
 
-  /* Radii (Section 2.2) */
+  /* Radii scale — use ONLY these: 8 (badges) · 12 (buttons, inputs, chips) · 16 (cards) · 20 (large cards, photos) · 28 (sheets, modals) · full (pills, avatars) */
+  --radius-badge: 8px;
   --radius-card: 16px;
   --radius-control: 12px;
+  --radius-large: 20px;
+  --radius-sheet: 28px;
   --radius-pill: 999px;
 
   /* Motion & depth — one spring curve and two soft shadow levels everywhere */

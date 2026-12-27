@@ -607,7 +607,7 @@ function CashierScreenInner() {
                           </div>
 
                           {ord.fulfillmentType === 'pickup' && (
-                            <div className="px-3 py-1.5 rounded-[10px] bg-[#141414] text-[#FFFFFF] text-[12px] font-bold inline-flex items-center gap-1.5">
+                            <div className="px-3 py-1.5 rounded-[12px] bg-[#141414] text-[#FFFFFF] text-[12px] font-bold inline-flex items-center gap-1.5">
                               <span>🏃 Самовывоз — клиент заберёт сам</span>
                             </div>
                           )}
@@ -835,7 +835,7 @@ function CashierScreenInner() {
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={p.image} alt={p.nameRu} className="w-12 h-12 rounded-[10px] object-cover shrink-0" />
+                            <img src={p.image} alt={p.nameRu} className="w-12 h-12 rounded-[12px] object-cover shrink-0" />
                             <div className="min-w-0">
                               <p className="text-[15px] font-semibold text-[#141414] truncate">{p.nameRu}</p>
                               <p className="text-[13px] text-[#6F6A63]">
@@ -898,7 +898,7 @@ function CashierScreenInner() {
       {/* Narrow 58/80mm Thermal Receipt Preview & Print Modal */}
       {receiptOrder && (
         <div className="fixed inset-0 z-50 bg-[#141414]/60 backdrop-blur-xs flex items-center justify-center p-4 print:static print:bg-white print:p-0">
-          <div className="w-full max-w-[300px] bg-[#FFFFFF] rounded-[18px] border border-[#E5DFD7] p-4 shadow-2xl space-y-3 print:shadow-none print:border-0 print:rounded-none print:max-w-[72mm] print:p-2">
+          <div className="w-full max-w-[300px] bg-[#FFFFFF] rounded-[20px] border border-[#E5DFD7] p-4 shadow-2xl space-y-3 print:shadow-none print:border-0 print:rounded-none print:max-w-[72mm] print:p-2">
             <div className="flex items-center justify-between print:hidden">
               <span className="text-[13px] font-bold text-[#141414]">Чек сборки (58/80 мм)</span>
               <button

@@ -414,7 +414,7 @@ export default function StoreDetailPage() {
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
-            className="pointer-events-auto md:hidden w-full bg-[#141414] text-[#FFFFFF] rounded-[14px] px-4 py-3.5 shadow-xl flex items-center justify-between text-[14px] font-semibold cursor-pointer"
+            className="pointer-events-auto md:hidden w-full bg-[#141414] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-xl flex items-center justify-between text-[14px] font-semibold cursor-pointer"
           >
             <span className="flex items-center gap-2">
               <ShoppingBag size={17} strokeWidth={1.5} />

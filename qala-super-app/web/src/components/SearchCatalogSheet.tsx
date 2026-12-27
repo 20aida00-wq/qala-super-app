@@ -245,7 +245,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
               searching ? (
                 <div className="space-y-2.5">
                   {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="h-16 rounded-[14px] qala-skeleton" />
+                    <div key={i} className="h-16 rounded-[16px] qala-skeleton" />
                   ))}
                 </div>
               ) : results.stores.length === 0 && results.products.length === 0 ? (
@@ -269,7 +269,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                               saveRecentQuery(query);
                               openStoreSheet(st.slug);
                             }}
-                            className="w-full p-2.5 rounded-[14px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
                           >
                             <img
                               src={st.image}
@@ -316,7 +316,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                                 openStoreSheet(pr.storeSlug);
                               }
                             }}
-                            className="w-full p-2.5 rounded-[14px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <img

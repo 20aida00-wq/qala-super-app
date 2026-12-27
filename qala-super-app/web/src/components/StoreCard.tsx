@@ -72,7 +72,7 @@ export function StoreCard({
   }
 
   return (
-    <div className="relative bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 rounded-[18px] overflow-hidden transition-colors duration-200 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col">
+    <div className="relative bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 rounded-[20px] overflow-hidden transition-colors duration-200 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col">
       <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="group/link block relative aspect-[16/9] bg-[#F3EFEA] overflow-hidden">
         <img
           src={store.image}

@@ -550,7 +550,7 @@ function CheckoutInner() {
               <div className="divide-y divide-[#F3EFEA]">
                 {!address.inZone && (
                   <div className="pb-3">
-                    <div className="p-3 rounded-[14px] bg-[#FEF2F2] flex items-center gap-2.5 text-[13px] text-[#DC2626]">
+                    <div className="p-3 rounded-[16px] bg-[#FEF2F2] flex items-center gap-2.5 text-[13px] text-[#DC2626]">
                       <AlertTriangle size={16} strokeWidth={1.75} className="shrink-0" />
                       <span>{t.outOfZoneWarning}</span>
                     </div>
@@ -909,9 +909,9 @@ function CheckoutInner() {
 
             {/* Desktop Kaspi QR or Store direct Kaspi Pay link */}
             {paymentMethod === 'kaspi' && (
-              <div className={`${storeKaspiPayUrl ? 'block' : 'hidden md:block'} p-3 rounded-[14px] bg-[#FAF8F5] space-y-2`}>
+              <div className={`${storeKaspiPayUrl ? 'block' : 'hidden md:block'} p-3 rounded-[16px] bg-[#FAF8F5] space-y-2`}>
                 <div className="hidden md:flex items-center gap-3.5">
-                  <div className="w-[72px] h-[72px] rounded-[10px] bg-[#FFFFFF] p-1.5 shrink-0 flex items-center justify-center">
+                  <div className="w-[72px] h-[72px] rounded-[12px] bg-[#FFFFFF] p-1.5 shrink-0 flex items-center justify-center">
                     <svg viewBox="0 0 100 100" className="w-full h-full">
                       <rect x="4" y="4" width="28" height="28" rx="4" fill="none" stroke="#141414" strokeWidth="6" />
                       <rect x="12" y="12" width="12" height="12" fill="#141414" />
@@ -1141,7 +1141,7 @@ function CheckoutInner() {
       {/* Order Placed Success Overlay */}
       {orderSuccessAnim && (
         <div className="fixed inset-0 z-[120] bg-[#141414]/45 backdrop-blur-sm flex items-center justify-center p-4 qala-animate-in">
-          <div className="bg-[#FFFFFF] rounded-[24px] p-7 max-w-xs w-full text-center shadow-2xl space-y-3">
+          <div className="bg-[#FFFFFF] rounded-[28px] p-7 max-w-xs w-full text-center shadow-2xl space-y-3">
             <div className="w-16 h-16 rounded-full bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center mx-auto qala-cart-bump">
               <Check size={32} strokeWidth={2.8} />
             </div>
