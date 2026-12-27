@@ -102,6 +102,8 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
     setCartDrawerOpen(true);
   };
 
+  const totalSavings = Math.max(0, totalOldPrice - totalNewPrice);
+
   return (
     <AnimatedOverlay
       open={open}
@@ -112,20 +114,20 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
     >
       {(visible) => (
         <div
-          className={`w-full md:max-w-[440px] md:mb-6 bg-[#141414] text-[#FFFFFF] rounded-t-[28px] md:rounded-[28px] shadow-2xl border-t md:border border-white/10 overflow-hidden flex flex-col max-h-[88dvh] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full md:max-w-[440px] md:mb-6 bg-[#161514] text-[#FAF8F5] rounded-t-[28px] md:rounded-[28px] shadow-2xl border-t md:border border-white/[0.08] overflow-hidden flex flex-col max-h-[88dvh] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible ? 'translate-y-0' : 'translate-y-full md:translate-y-8'
           }`}
         >
-          {/* Flash-sale header with radial accent */}
+          {/* Editorial dark luxury header with subtle warm glow */}
           <div
-            className="relative px-5 pt-3 pb-4 shrink-0"
+            className="relative px-5 pt-2.5 pb-4 shrink-0"
             style={{
               background:
-                'radial-gradient(circle at 85% 0%, rgba(241, 70, 53, 0.42) 0%, rgba(20, 20, 20, 0) 60%)',
+                'radial-gradient(circle at 88% 0%, rgba(241, 70, 53, 0.22) 0%, rgba(22, 21, 20, 0) 58%)',
             }}
           >
             {/* Top grab pill */}
-            <div className="pb-2.5 flex justify-center md:hidden">
+            <div className="pb-2 flex justify-center md:hidden">
               <span className="w-10 h-1 rounded-full bg-white/20" />
             </div>
 
@@ -133,30 +135,39 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
               type="button"
               onClick={onClose}
               aria-label={lang === 'kz' ? 'Жабу' : 'Закрыть'}
-              className="absolute top-3.5 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer qala-press"
+              className="absolute top-3.5 right-4 w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.08] text-[#FAF8F5] flex items-center justify-center transition-colors cursor-pointer qala-press"
             >
-              <X size={16} strokeWidth={2.2} />
+              <X size={17} strokeWidth={2} />
             </button>
 
-            <div className="inline-flex items-center gap-1.5 text-[12px] font-extrabold tracking-[0.12em] uppercase text-[#FF8A7D]">
-              <Zap size={13} strokeWidth={2.5} className="fill-[#FF8A7D]" />
-              <span>{lang === 'kz' ? 'ФЛЕШ-САТЫЛЫМ' : 'ФЛЕШ-РАСПРОДАЖА'}</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.1em] uppercase text-[#F14635]">
+                <Zap size={12} strokeWidth={2.4} className="fill-[#F14635]" />
+                <span>{lang === 'kz' ? 'КҮН КОМБОСЫ' : 'КОМБО ДНЯ'}</span>
+              </span>
+              {totalSavings > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[#16A34A]/20 border border-[#16A34A]/30 text-[#4ADE80] text-[11px] font-semibold qala-nums">
+                  {lang === 'kz'
+                    ? `Үнем: ${formatTenge(totalSavings)}`
+                    : `Выгода ${formatTenge(totalSavings)}`}
+                </span>
+              )}
             </div>
 
-            {/* Flip-clock digit countdown */}
+            {/* Dark-glass tabular digit countdown */}
             <div className="flex items-center gap-1.5 mt-2.5">
               {timerChars.map((ch, idx) =>
                 ch === ':' ? (
                   <span
                     key={`sep-${idx}`}
-                    className="text-[28px] font-extrabold text-white/80 px-0.5 leading-none select-none"
+                    className="text-[24px] font-bold text-white/45 px-0.5 leading-none select-none"
                   >
                     :
                   </span>
                 ) : (
                   <span
                     key={`dig-${idx}`}
-                    className="w-11 h-14 rounded-[12px] bg-[#FFFFFF] text-[#141414] flex items-center justify-center text-[32px] font-black tabular-nums leading-none shadow-md"
+                    className="w-10 h-12 rounded-[12px] bg-white/[0.08] border border-white/[0.1] text-[#FAF8F5] flex items-center justify-center text-[26px] font-bold tabular-nums leading-none"
                   >
                     {ch}
                   </span>
@@ -164,15 +175,15 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
               )}
             </div>
 
-            <p className="text-[13px] text-white/70 mt-2">
+            <p className="text-[13px] text-[#FAF8F5]/60 mt-2">
               {lang === 'kz'
                 ? 'акция аяқталғанша — кейін баға қайта өседі'
-                : 'до конца акции — потом цены вырастут'}
+                : 'до конца спецпредложения — затем обычная цена'}
             </p>
           </div>
 
           {/* Dark deals list */}
-          <div className="px-4 pb-2 space-y-2.5 overflow-y-auto">
+          <div className="px-4 pb-2 space-y-2 overflow-y-auto">
             {shownDeals.map((deal) => {
               const hasDiscount = Boolean(deal.oldPrice && deal.oldPrice > deal.price);
               const discountPct =
@@ -188,9 +199,9 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                     onClose();
                     openStoreSheet(deal.storeSlug);
                   }}
-                  className="bg-white/[0.08] hover:bg-white/[0.12] border border-white/[0.08] rounded-[20px] p-2.5 flex items-center gap-3 transition-colors cursor-pointer"
+                  className="bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.07] rounded-[16px] p-2.5 flex items-center gap-3 transition-colors cursor-pointer"
                 >
-                  <div className="relative w-16 h-16 rounded-[16px] overflow-hidden bg-white/10 shrink-0">
+                  <div className="relative w-15 h-15 rounded-[12px] overflow-hidden bg-white/10 shrink-0">
                     <img
                       src={deal.image}
                       alt={pickText(lang, deal.nameRu, deal.nameKz)}
@@ -201,8 +212,8 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] text-white/60 truncate">
-                      <span className="font-semibold text-white/85 truncate">
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/55 truncate">
+                      <span className="font-medium text-white/80 truncate">
                         {pickText(lang, deal.storeNameRu, deal.storeNameKz)}
                       </span>
                       <span>•</span>
@@ -211,15 +222,15 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                         {lang === 'kz' ? 'мин' : 'мин'}
                       </span>
                     </div>
-                    <p className="text-[15px] font-bold text-[#FFFFFF] leading-snug truncate mt-0.5">
+                    <p className="text-[14px] font-semibold text-[#FAF8F5] leading-snug truncate mt-0.5">
                       {pickText(lang, deal.nameRu, deal.nameKz)}
                     </p>
-                    <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-[15px] font-extrabold text-[#FFFFFF]">
+                    <div className="flex items-baseline gap-2 mt-1 qala-nums">
+                      <span className="text-[15px] font-bold text-[#FAF8F5]">
                         {formatTenge(deal.price)}
                       </span>
                       {hasDiscount && deal.oldPrice && (
-                        <span className="text-[12px] text-white/45 line-through">
+                        <span className="text-[12px] text-white/40 line-through">
                           {formatTenge(deal.oldPrice)}
                         </span>
                       )}
@@ -228,11 +239,11 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
 
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     {discountPct > 0 ? (
-                      <span className="px-2 py-0.5 rounded-full bg-[#F14635] text-[#FFFFFF] text-[11px] font-extrabold leading-none">
-                        -{discountPct}%
+                      <span className="px-2 py-0.5 rounded-full bg-[#F14635] text-[#FFFFFF] text-[11px] font-bold leading-none qala-nums">
+                        −{discountPct}%
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-white/15 text-[#FFFFFF] text-[11px] font-bold leading-none inline-flex items-center gap-0.5">
+                      <span className="px-2 py-0.5 rounded-full bg-white/12 text-[#FAF8F5] text-[11px] font-semibold leading-none inline-flex items-center gap-0.5">
                         <Sparkles size={9} /> {lang === 'kz' ? 'Хит' : 'Хит'}
                       </span>
                     )}
@@ -244,20 +255,20 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                         handleQuickAdd(deal);
                       }}
                       aria-label={lang === 'kz' ? 'Себетке қосу' : 'Добавить в корзину'}
-                      className={`h-8 px-2.5 rounded-[12px] text-[12px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer qala-press ${
+                      className={`h-8 px-3 rounded-[12px] text-[12px] font-semibold inline-flex items-center gap-1 transition-all cursor-pointer qala-press ${
                         isAdded
                           ? 'bg-[#16A34A] text-[#FFFFFF]'
-                          : 'bg-[#FFFFFF] hover:bg-white/90 text-[#141414]'
+                          : 'bg-[#FAF8F5] hover:bg-[#FFFFFF] text-[#141414]'
                       }`}
                     >
                       {isAdded ? (
                         <>
-                          <Check size={13} strokeWidth={2.5} />
-                          <span>{lang === 'kz' ? 'Қосылды' : 'Добавлено'}</span>
+                          <Check size={13} strokeWidth={2.4} />
+                          <span>{lang === 'kz' ? 'Қосылды' : 'В корзине'}</span>
                         </>
                       ) : (
                         <>
-                          <Plus size={13} strokeWidth={2.5} />
+                          <Plus size={13} strokeWidth={2.2} />
                           <span>{lang === 'kz' ? 'Алу' : 'Взять'}</span>
                         </>
                       )}
@@ -268,21 +279,18 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
             })}
           </div>
 
-          {/* Scarcity bar + primary white CTA */}
+          {/* Scarcity bar + primary warm-cream 16px CTA */}
           <div className="px-4 pt-2 pb-[max(16px,env(safe-area-inset-bottom))] shrink-0">
-            <div className="flex items-center justify-between text-[12px] text-white/75 mb-1.5">
-              <span>{lang === 'kz' ? 'Жылдам сатылып жатыр' : 'Раскупают быстро'}</span>
-              <span className="font-semibold text-white">
+            <div className="flex items-center justify-between text-[12px] text-white/60 mb-1.5">
+              <span>{lang === 'kz' ? 'Жылдам сатылып жатыр' : 'Спрос высокий'}</span>
+              <span className="font-semibold text-[#FAF8F5] qala-nums">
                 {lang === 'kz' ? `40-тан ${leftCount} қалды` : `Осталось ${leftCount} из 40`}
               </span>
             </div>
-            <div className="h-2 rounded-full bg-white/15 overflow-hidden mb-3.5">
+            <div className="h-1.5 rounded-full bg-white/12 overflow-hidden mb-3.5">
               <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${soldPct}%`,
-                  background: 'linear-gradient(90deg, #F14635, #ffb199)',
-                }}
+                className="h-full rounded-full transition-all duration-500 bg-[#F14635]"
+                style={{ width: `${soldPct}%` }}
               />
             </div>
 
@@ -293,9 +301,9 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                   onClose();
                   setCartDrawerOpen(true);
                 }}
-                className="w-full py-3.5 rounded-full bg-[#FFFFFF] hover:bg-white/95 text-[#141414] text-[15px] font-extrabold flex items-center justify-center gap-2 transition-transform cursor-pointer qala-press"
+                className="w-full py-3.5 rounded-[16px] bg-[#FAF8F5] hover:bg-[#FFFFFF] text-[#141414] text-[15px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer qala-press"
               >
-                <ShoppingBag size={17} strokeWidth={2.2} />
+                <ShoppingBag size={17} strokeWidth={2} />
                 <span>
                   {lang === 'kz'
                     ? `Себетке өту (${totalCartCount})`
@@ -306,7 +314,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
               <button
                 type="button"
                 onClick={handleTakeAll}
-                className="w-full py-3.5 rounded-full bg-[#FFFFFF] hover:bg-white/95 text-[#141414] text-[15px] font-extrabold flex items-center justify-center gap-2 transition-transform cursor-pointer qala-press"
+                className="w-full py-3.5 rounded-[16px] bg-[#FAF8F5] hover:bg-[#FFFFFF] text-[#141414] text-[15px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer qala-press qala-nums"
               >
                 <span>
                   {shownDeals.length > 1
@@ -318,7 +326,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                     : `Забрать · ${formatTenge(totalNewPrice)}`}
                 </span>
                 {totalOldPrice > totalNewPrice && (
-                  <span className="text-[13px] font-semibold text-[#141414]/45 line-through">
+                  <span className="text-[13px] font-medium text-[#141414]/45 line-through">
                     {formatTenge(totalOldPrice)}
                   </span>
                 )}

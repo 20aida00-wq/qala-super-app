@@ -787,7 +787,7 @@ function CourierModulePageInner() {
             <div className="relative">
               <Package size={19} strokeWidth={tab === 'orders' ? 2.2 : 1.7} />
               {availableCount + activeCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[9.5px] font-extrabold flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-extrabold flex items-center justify-center">
                   {availableCount + activeCount}
                 </span>
               )}

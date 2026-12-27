@@ -1154,7 +1154,7 @@ function SuperAdminPageInner() {
               {/* Leads / Stories / Support */}
               <div className="qala-card p-5 space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-[16.5px] font-bold text-[#141414]">
+                  <h3 className="text-[17px] font-bold text-[#141414]">
                     Входящие заявки, Сторис и Поддержка ({filteredLeads.length})
                   </h3>
                 </div>
@@ -1236,7 +1236,7 @@ function SuperAdminPageInner() {
 
               {/* Customers + Bonus & QALA Plus Controls */}
               <div className="qala-card p-5 space-y-3.5">
-                <h3 className="text-[16.5px] font-bold text-[#141414]">
+                <h3 className="text-[17px] font-bold text-[#141414]">
                   Клиенты, бонусы и QALA Plus ({data.users.length})
                 </h3>
                 <div className="divide-y divide-[#E5DFD7]">
@@ -1825,7 +1825,7 @@ function SuperAdminPageInner() {
             <div className="relative">
               <StoreIcon size={19} strokeWidth={tab === 'stores' ? 2.2 : 1.7} />
               {(data?.pendingProducts?.length || 0) > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#F59E0B] text-[#141414] text-[9.5px] font-extrabold flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#F59E0B] text-[#141414] text-[10px] font-extrabold flex items-center justify-center">
                   {data?.pendingProducts?.length}
                 </span>
               )}

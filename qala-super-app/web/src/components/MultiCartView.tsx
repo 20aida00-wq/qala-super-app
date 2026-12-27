@@ -99,7 +99,7 @@ function StoreBucketCard({
   };
 
   return (
-    <div className="bg-[#FFFFFF] rounded-[20px] p-4 shadow-[0_2px_12px_rgba(20,20,20,0.04)] space-y-3.5">
+    <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-3.5">
       {/* Store Header */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#F3EFEA]">
         <Link

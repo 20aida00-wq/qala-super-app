@@ -230,19 +230,19 @@ export function StoreSheet({ lang }: { lang: Lang }) {
           }`}
         >
           {/* Sticky Top Bar */}
-          <div className="relative px-4 py-3 pt-[max(12px,env(safe-area-inset-top))] border-b border-[#E5DFD7] bg-[#FAF8F5] flex items-center justify-center min-h-[52px] shrink-0">
+          <div className="relative px-4 py-2.5 pt-[max(10px,env(safe-area-inset-top))] border-b border-[#ECE6DE] bg-[#FAF8F5]/92 backdrop-blur-xl flex items-center justify-center min-h-[54px] shrink-0">
             <button
               type="button"
               onClick={handleClose}
-              className="absolute left-3 p-1.5 text-[#141414] hover:opacity-70 cursor-pointer qala-press"
+              className="qala-icon-btn absolute left-4"
               aria-label="Back"
             >
-              <ArrowLeft size={21} strokeWidth={1.85} />
+              <ArrowLeft size={18} strokeWidth={1.9} />
             </button>
 
             {store && (
               <span
-                className={`text-[16px] font-bold text-[#141414] truncate max-w-[62%] text-center transition-all duration-200 ${
+                className={`text-[16px] font-bold text-[#141414] truncate max-w-[60%] text-center transition-all duration-200 ${
                   showHeaderTitle ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none'
                 }`}
               >
@@ -250,7 +250,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               </span>
             )}
 
-            <div className="absolute right-3 flex items-center shrink-0">
+            <div className="absolute right-4 flex items-center shrink-0">
               {store && (
                 <button
                   type="button"
@@ -258,10 +258,10 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                     e.stopPropagation();
                     toggleFavoriteStore(store.slug);
                   }}
-                  className="p-1.5 text-[#141414] hover:opacity-80 cursor-pointer"
+                  className="qala-icon-btn"
                   aria-label={t.favorites}
                 >
-                  <AnimatedHeart active={isFav} size={19} strokeWidth={1.8} />
+                  <AnimatedHeart active={isFav} size={17} strokeWidth={1.8} />
                 </button>
               )}
             </div>
@@ -311,12 +311,12 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             ) : (
               <>
                 {/* Store Hero Banner */}
-                <div className="mt-4 md:mt-5 relative rounded-[16px] overflow-hidden border border-[#E5DFD7] bg-[#141414] h-[185px] md:h-[220px]">
+                <div className="mt-4 md:mt-5 relative rounded-[20px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] bg-[#141414] h-[190px] md:h-[224px]">
                   <img
                     src={store.image}
                     alt={pickText(lang, store.nameRu, store.nameKz)}
                     className={`w-full h-full object-cover ${
-                      !store.isOpen ? 'grayscale opacity-50' : 'opacity-70'
+                      !store.isOpen ? 'grayscale opacity-50' : 'opacity-75'
                     }`}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/45 to-transparent" />
@@ -357,7 +357,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
                 {/* Closed Store Notice + "Напомнить об открытии" */}
                 {!store.isOpen && (
-                  <div className="rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] p-3.5 flex items-center justify-between gap-3">
+                  <div className="rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[14px] font-bold text-[#141414]">
                         {lang === 'kz'
@@ -396,20 +396,20 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 )}
 
                 <div className={`space-y-4 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
-                {/* Menu Search (placed above section tabs, scrolls away cleanly) */}
+                {/* Menu Search */}
                 <div className="relative flex items-center">
-                  <Search size={17} strokeWidth={1.5} className="absolute left-3.5 text-[#6F6A63]" />
+                  <Search size={17} strokeWidth={1.6} className="absolute left-3.5 text-[#6F6A63]" />
                   <input
                     type="text"
                     value={menuQuery}
                     onChange={(e) => setMenuQuery(e.target.value)}
                     placeholder={t.searchInsideStore}
-                    className="w-full h-10 pl-10 pr-4 rounded-[12px] bg-[#F3EFEA] text-[15px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+                    className="w-full h-10 pl-10 pr-4 rounded-[12px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] text-[15px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] focus:border-[#141414] focus:outline-none transition-colors"
                   />
                 </div>
 
-                {/* Sticky Section Tabs ONLY — solid #FAF8F5 flush at top-0 so nothing peeks through */}
-                <div className="!mt-0 sticky top-0 z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-2 pb-2 bg-[#FAF8F5] border-b border-[#E5DFD7]">
+                {/* Sticky Section Pill Tabs */}
+                <div className="!mt-0 sticky top-0 z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-2 pb-2.5 bg-[#FAF8F5]/94 backdrop-blur-xl border-b border-[#ECE6DE]">
                   <div className="flex gap-2 overflow-x-auto no-scrollbar">
                     {sections.map((sec) => (
                       <button
@@ -421,10 +421,8 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                             .getElementById(`sheet-sec-${sec.title}`)
                             ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className={`px-3.5 py-1.5 rounded-[12px] text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                          activeSection === sec.title
-                            ? 'bg-[#141414] text-[#FFFFFF]'
-                            : 'bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414]'
+                        className={`qala-chip px-3.5 py-1.5 text-[13px] font-semibold ${
+                          activeSection === sec.title ? 'qala-chip-active' : ''
                         }`}
                       >
                         {sec.title}
@@ -461,7 +459,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                           return (
                             <div
                               key={product.id}
-                              className="bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
+                              className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
                             >
                               <button
                                 type="button"

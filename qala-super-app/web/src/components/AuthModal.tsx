@@ -106,10 +106,10 @@ export function AuthModal({ lang }: { lang: Lang }) {
     <AnimatedOverlay open={isAuthModalOpen} onClose={closeAuthModal} variant="modal" zIndexClass="z-[95]">
       {(visible) => (
         <div
-          className={`bg-[#FFFFFF] w-full md:max-w-[440px] max-h-[90dvh] overflow-y-auto rounded-t-[20px] md:rounded-[16px] border border-[#E5DFD7] shadow-2xl p-6 pt-3 md:pt-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[440px] max-h-[90dvh] overflow-y-auto rounded-t-[28px] md:rounded-[20px] border border-[#ECE6DE] shadow-2xl p-6 pt-3 md:pt-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
-              : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
+              : 'translate-y-full md:translate-y-4 md:scale-[0.95] opacity-0'
           }`}
         >
         <div className="md:hidden w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto" />
@@ -118,10 +118,10 @@ export function AuthModal({ lang }: { lang: Lang }) {
           <button
             type="button"
             onClick={closeAuthModal}
-            className="p-1.5 -mr-1 text-[#141414] hover:opacity-70 cursor-pointer transition-opacity"
+            className="qala-icon-btn"
             aria-label="Close"
           >
-            <X size={21} strokeWidth={1.85} />
+            <X size={18} strokeWidth={1.9} />
           </button>
         </div>
 
@@ -143,7 +143,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
                 if (!phone.startsWith('+7')) setPhone(formatKzPhoneInput(phone));
               }}
               placeholder="+7 (701) 000-00-00"
-              className="qala-input text-[16px] font-medium py-3.5"
+              className="qala-input !bg-[#FFFFFF] !border-[#ECE6DE] text-[16px] font-medium py-3.5"
             />
 
             {error && <p className="text-[13px] text-[#DC2626] font-medium">{error}</p>}
@@ -153,9 +153,9 @@ export function AuthModal({ lang }: { lang: Lang }) {
               id="send-whatsapp-otp-btn"
               disabled={loading}
               onClick={() => requestOtp('whatsapp')}
-              className="qala-btn-primary w-full py-3.5 text-[14px]"
+              className="qala-btn-primary w-full py-3.5 text-[15px]"
             >
-              <MessageCircle size={18} strokeWidth={1.5} />
+              <MessageCircle size={18} strokeWidth={1.6} />
               <span>{t.sendCodeWhatsapp}</span>
             </button>
 
@@ -164,29 +164,29 @@ export function AuthModal({ lang }: { lang: Lang }) {
               id="send-sms-otp-btn"
               disabled={loading}
               onClick={() => requestOtp('sms')}
-              className="qala-btn-secondary w-full py-3 text-[14px]"
+              className="qala-btn-secondary w-full py-3 text-[14px] !rounded-[16px]"
             >
-              <Smartphone size={17} strokeWidth={1.5} />
+              <Smartphone size={17} strokeWidth={1.6} />
               <span>{t.sendCodeSms}</span>
             </button>
 
-            <div className="pt-3 border-t border-[#E5DFD7]">
+            <div className="pt-3 border-t border-[#ECE6DE]">
               <button
                 type="button"
                 id="demo-qala-plus-signin-btn"
                 onClick={() => verifyCode('+77015550142', '1111')}
-                className="w-full p-3 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414]/30 flex items-center justify-between text-left transition-all cursor-pointer"
+                className="w-full p-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA] flex items-center justify-between text-left transition-all cursor-pointer qala-press"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-8 h-8 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
-                    <Sparkles size={15} strokeWidth={1.5} />
+                    <Sparkles size={15} strokeWidth={1.6} />
                   </span>
                   <div>
                     <p className="text-[13px] font-semibold text-[#141414]">{t.demoQuickSignIn}</p>
                     <p className="text-[11px] text-[#6F6A63]">+7 (701) 555-01-42 • 1 850 ₸ бонусов</p>
                   </div>
                 </div>
-                <ArrowRight size={16} strokeWidth={1.5} className="text-[#141414]" />
+                <ArrowRight size={16} strokeWidth={1.6} className="text-[#141414]" />
               </button>
             </div>
           </div>

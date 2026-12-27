@@ -473,7 +473,7 @@ export function QalaRealMap({
             <polyline
               points={routePointsStr}
               fill="none"
-              stroke="#111111"
+              stroke="#141414"
               strokeWidth="2.5"
               strokeDasharray="7 6"
               strokeLinecap="round"
@@ -489,7 +489,7 @@ export function QalaRealMap({
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full pointer-events-none z-20 flex flex-col items-center">
           <div
             className={`px-3 py-1 rounded-full text-[12px] font-bold shadow-lg mb-1.5 whitespace-nowrap transition-all duration-200 ${
-              inZone ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
+              inZone ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
             } ${dragging ? '-translate-y-2 scale-105 opacity-90' : 'translate-y-0 scale-100'}`}
           >
             {pinLabel || (inZone ? 'г. Абай • В зоне доставки' : 'Вне зоны доставки')}
@@ -497,7 +497,7 @@ export function QalaRealMap({
 
           <div
             className={`w-9 h-9 rounded-full flex items-center justify-center shadow-xl ring-4 ring-[#FFFFFF] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              inZone ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
+              inZone ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
             } ${dragging ? '-translate-y-3 scale-110' : 'translate-y-0 scale-100'}`}
           >
             <MapPin size={18} strokeWidth={2} />
@@ -505,7 +505,7 @@ export function QalaRealMap({
 
           {/* Ground shadow that shrinks when pin lifts */}
           <span
-            className={`mt-0.5 rounded-full bg-[#111111]/35 blur-[1.5px] transition-all duration-200 ${
+            className={`mt-0.5 rounded-full bg-[#141414]/35 blur-[1.5px] transition-all duration-200 ${
               dragging ? 'w-2 h-1 opacity-40' : 'w-3.5 h-1.5 opacity-80'
             }`}
           />

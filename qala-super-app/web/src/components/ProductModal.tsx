@@ -499,13 +499,13 @@ export function ProductModal({ lang }: { lang: Lang }) {
           )}
 
           {/* Bottom Stepper (- 1 +) + Black CTA */}
-          <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] md:pb-4 border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3 shrink-0">
+          <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] md:pb-4 border-t border-[#ECE6DE] bg-[#FFFFFF] flex items-center gap-3 shrink-0">
             {canAdd && (
-              <div className="inline-flex items-center h-12 rounded-[12px] bg-[#F3EFEA] border border-[#E5DFD7] px-1.5 shrink-0">
+              <div className="inline-flex items-center h-12 rounded-[16px] bg-[#F3EFEA] px-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-9 h-9 rounded-[12px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
+                  className="w-9 h-9 rounded-[12px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
                   aria-label="Decrease quantity"
                 >
                   <Minus size={16} strokeWidth={1.75} />
@@ -514,7 +514,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="w-9 h-9 rounded-[12px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
+                  className="w-9 h-9 rounded-[12px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer transition-colors"
                   aria-label="Increase quantity"
                 >
                   <Plus size={16} strokeWidth={1.75} />
@@ -539,14 +539,14 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 addToCart(store, product, quantity, unitPrice, modsRu, modsKz, dishComment);
                 closeProductModal();
               }}
-              className={`qala-press flex-1 h-12 px-5 text-[15px] rounded-[12px] font-semibold transition-all cursor-pointer ${
+              className={`qala-press flex-1 h-12 px-5 text-[15px] rounded-[16px] font-semibold transition-all cursor-pointer qala-nums ${
                 shakeMissing ? 'qala-shake' : ''
               } ${
                 !canAdd
                   ? 'bg-[#E5DFD7] text-[#9C968E] cursor-not-allowed'
                   : !allRequiredSelected
                   ? 'bg-[#141414]/85 text-[#FFFFFF]'
-                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
+                  : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] shadow-[0_8px_20px_-10px_rgba(20,20,20,0.5)]'
               }`}
             >
               {!product.inStock ? (

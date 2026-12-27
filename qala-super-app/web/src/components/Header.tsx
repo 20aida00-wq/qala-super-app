@@ -163,7 +163,7 @@ export function Header({ lang }: { lang: Lang }) {
       )}
 
       {/* Main Sticky Header: 72px on Desktop, compact Native-like bar on Mobile (< 768px) */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/88 backdrop-blur-xl border-b border-[#ECE6DE]">
         <div className="qala-container h-[60px] md:h-[72px] flex items-center justify-between gap-3 lg:gap-5">
           {/* LEFT: Logo + Categories (desktop) + Address selector */}
           <div ref={addrRef} className="relative flex items-center gap-2.5 lg:gap-4 min-w-0">
@@ -181,7 +181,7 @@ export function Header({ lang }: { lang: Lang }) {
               </div>
             </Link>
 
-            {/* Mobile stacked Brand + Address (matches imageоо.jpeg reference!) */}
+            {/* Mobile stacked Brand + Address */}
             <button
               type="button"
               id="mobile-address-btn"
@@ -207,13 +207,13 @@ export function Header({ lang }: { lang: Lang }) {
               type="button"
               id="desktop-categories-btn"
               onClick={() => openCategorySheet(null)}
-              className={`hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] text-[14px] font-semibold transition-colors cursor-pointer qala-press ${
+              className={`hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] border text-[14px] font-semibold transition-all cursor-pointer qala-press ${
                 isCategoriesActive
-                  ? 'bg-[#141414] text-[#FFFFFF]'
-                  : 'bg-[#F3EFEA] text-[#141414] hover:border hover:border-[#141414]/30'
+                  ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                  : 'bg-[#F3EFEA] text-[#141414] border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15'
               }`}
             >
-              <LayoutGrid size={17} strokeWidth={1.5} />
+              <LayoutGrid size={17} strokeWidth={1.6} />
               <span>{t.categories}</span>
             </button>
 
@@ -228,18 +228,18 @@ export function Header({ lang }: { lang: Lang }) {
                   setAddressModalOpen(true);
                 }
               }}
-              className="hidden md:inline-flex items-center gap-2 px-3 lg:px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414]/30 text-[13px] font-medium text-[#141414] transition-all cursor-pointer max-w-[140px] lg:max-w-[240px]"
+              className="hidden md:inline-flex items-center gap-2 px-3 lg:px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-medium text-[#141414] transition-all cursor-pointer max-w-[140px] lg:max-w-[240px]"
             >
-              <MapPin size={16} strokeWidth={1.5} className="shrink-0 text-[#141414]" />
+              <MapPin size={16} strokeWidth={1.6} className="shrink-0 text-[#141414]" />
               <span className="truncate">
                 {formatAddressStreet(lang, address.street)} • {address.eta || '15–25'} {t.deliveryMin}
               </span>
-              <ChevronDown size={14} strokeWidth={1.5} className="shrink-0 text-[#6F6A63]" />
+              <ChevronDown size={14} strokeWidth={1.6} className="shrink-0 text-[#6F6A63]" />
             </button>
 
             {/* Quick Saved-Address Dropdown */}
             {addrOpen && user?.addresses && user.addresses.length > 0 && (
-              <div className="absolute left-0 top-[54px] md:top-[58px] w-[285px] bg-[#FAF8F5] border border-[#E5DFD7] rounded-[16px] shadow-xl p-2.5 z-50 space-y-1.5 qala-animate-in">
+              <div className="absolute left-0 top-[54px] md:top-[58px] w-[285px] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] shadow-[var(--shadow-lift)] p-2.5 z-50 space-y-1.5 qala-animate-in">
                 <p className="px-2 pt-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#6F6A63]">
                   {lang === 'kz' ? 'Сақталған мекенжайлар' : 'Сохранённые адреса'}
                 </p>
@@ -268,7 +268,7 @@ export function Header({ lang }: { lang: Lang }) {
                       className={`w-full text-left px-3 py-2 rounded-[12px] text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                         isCurrent
                           ? 'bg-[#141414] text-[#FFFFFF]'
-                          : 'bg-[#F3EFEA] text-[#141414] hover:bg-[#EAE3DA]'
+                          : 'bg-[#FAF8F5] text-[#141414] hover:bg-[#F3EFEA]'
                       }`}
                     >
                       <span className="truncate font-medium">
@@ -284,7 +284,7 @@ export function Header({ lang }: { lang: Lang }) {
                     setAddrOpen(false);
                     setAddressModalOpen(true);
                   }}
-                  className="w-full mt-1 px-3 py-2 rounded-[12px] border border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414]/30 text-[13px] font-semibold text-[#141414] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full mt-1 px-3 py-2 rounded-[12px] border border-[#ECE6DE] bg-[#FFFFFF] hover:bg-[#FAF8F5] text-[13px] font-semibold text-[#141414] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <MapPin size={14} strokeWidth={1.75} />
                   <span>{lang === 'kz' ? 'Картадан таңдау' : 'Выбрать на карте'}</span>
@@ -298,7 +298,7 @@ export function Header({ lang }: { lang: Lang }) {
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
               <Search
                 size={18}
-                strokeWidth={1.5}
+                strokeWidth={1.6}
                 className="absolute left-3.5 text-[#6F6A63] pointer-events-none"
               />
               <input
@@ -311,21 +311,21 @@ export function Header({ lang }: { lang: Lang }) {
                   setSearchOpen(true);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-11 pl-10 pr-12 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none transition-all"
+                className="w-full h-11 pl-10 pr-12 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent hover:border-[#DFD8CE] focus:bg-[#FFFFFF] focus:border-[#141414] focus:shadow-[0_0_0_4px_rgba(20,20,20,0.05)] focus:outline-none transition-all"
               />
               <Link
                 href={`/${lang}/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`}
                 onClick={() => setSearchOpen(false)}
                 aria-label={t.filters}
-                className="absolute right-2 w-8 h-8 rounded-[12px] flex items-center justify-center text-[#141414] hover:bg-[#E5DFD7] transition-colors"
+                className="absolute right-2 w-8 h-8 rounded-[8px] flex items-center justify-center text-[#141414] hover:bg-[#EAE4DC] transition-colors"
               >
-                <SlidersHorizontal size={16} strokeWidth={1.5} />
+                <SlidersHorizontal size={16} strokeWidth={1.6} />
               </Link>
             </form>
 
             {/* Live Search Dropdown */}
             {searchOpen && (
-              <div className="absolute left-0 right-0 top-[50px] bg-[#FFFFFF] border border-[#E5DFD7] rounded-[16px] shadow-xl p-4 z-50 max-h-[440px] overflow-y-auto qala-animate-in">
+              <div className="absolute left-0 right-0 top-[50px] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] shadow-[var(--shadow-lift)] p-4 z-50 max-h-[440px] overflow-y-auto qala-animate-in">
                 {query.trim().length < 2 ? (
                   <div className="space-y-4">
                     {recentQueries.length > 0 && (
@@ -501,7 +501,7 @@ export function Header({ lang }: { lang: Lang }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-12 w-[min(340px,calc(100vw-24px))] bg-[#FFFFFF] border border-[#E5DFD7] rounded-[16px] shadow-xl p-4 z-50 qala-animate-in">
+                <div className="absolute right-0 top-12 w-[min(340px,calc(100vw-24px))] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] shadow-[var(--shadow-lift)] p-4 z-50 qala-animate-in">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[15px] font-bold text-[#141414]">{t.notifications}</span>
                     {user && (
@@ -521,7 +521,7 @@ export function Header({ lang }: { lang: Lang }) {
                       {inAppNotifications.slice(0, 8).map((n) => (
                         <div
                           key={n.id}
-                          className="p-3 rounded-[12px] bg-[#F3EFEA] text-left space-y-1"
+                          className="p-3 rounded-[12px] bg-[#FAF8F5] border border-[#ECE6DE] text-left space-y-1"
                         >
                           <p className="text-[13px] font-semibold text-[#141414]">
                             {pickText(lang, n.titleRu, n.titleKz)}
@@ -551,9 +551,9 @@ export function Header({ lang }: { lang: Lang }) {
               <Link
                 href={`/${lang}/profile`}
                 id="desktop-profile-btn"
-                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414]/30 text-[13px] font-semibold text-[#141414] transition-all"
+                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-semibold text-[#141414] transition-all"
               >
-                <User size={17} strokeWidth={1.5} />
+                <User size={17} strokeWidth={1.6} />
                 <span className="max-w-[100px] truncate">{user.fullName.split(' ')[0]}</span>
                 {user.qalaPlusActive && (
                   <span className="px-1.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold">
@@ -566,9 +566,9 @@ export function Header({ lang }: { lang: Lang }) {
                 type="button"
                 id="desktop-signin-btn"
                 onClick={() => openAuthModal()}
-                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414]/30 text-[13px] font-semibold text-[#141414] transition-all cursor-pointer"
+                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-semibold text-[#141414] transition-all cursor-pointer"
               >
-                <User size={17} strokeWidth={1.5} />
+                <User size={17} strokeWidth={1.6} />
                 <span>{t.signIn}</span>
               </button>
             )}

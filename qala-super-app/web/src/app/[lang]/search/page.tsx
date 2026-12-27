@@ -108,7 +108,7 @@ function SearchPageInner() {
   return (
     <div className="qala-container pt-5 pb-24 md:py-8 space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[22px] md:text-[32px] font-bold text-[#111111]">{t.search}</h1>
+        <h1 className="text-[22px] md:text-[32px] font-bold text-[#141414]">{t.search}</h1>
         <button
           type="button"
           onClick={() => setMobileSheetOpen(true)}
@@ -129,7 +129,7 @@ function SearchPageInner() {
           onChange={(e) => setQuery(e.target.value)}
           onBlur={() => rememberQuery(query)}
           placeholder={t.searchPlaceholder}
-          className="w-full h-12 pl-11 pr-10 rounded-[16px] bg-[#F3EFEA] text-[15px] text-[#111111] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#111111] focus:outline-none"
+          className="w-full h-12 pl-11 pr-10 rounded-[16px] bg-[#F3EFEA] text-[15px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
         />
         {query && (
           <button
@@ -157,7 +157,7 @@ function SearchPageInner() {
                     setRecentQueries([]);
                     localStorage.removeItem('qala_recent_searches');
                   }}
-                  className="text-[12px] text-[#6F6A63] hover:text-[#111111] cursor-pointer"
+                  className="text-[12px] text-[#6F6A63] hover:text-[#141414] cursor-pointer"
                 >
                   {t.clearHistory}
                 </button>
@@ -208,7 +208,7 @@ function SearchPageInner() {
             type="button"
             onClick={() => setFreeDelivery((v) => !v)}
             className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
-              freeDelivery ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+              freeDelivery ? '!bg-[#141414] !text-[#FFFFFF]' : ''
             }`}
           >
             {t.filterFreeDelivery}
@@ -217,7 +217,7 @@ function SearchPageInner() {
             type="button"
             onClick={() => setDiscount((v) => !v)}
             className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
-              discount ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+              discount ? '!bg-[#141414] !text-[#FFFFFF]' : ''
             }`}
           >
             {t.filterDiscounts}
@@ -226,7 +226,7 @@ function SearchPageInner() {
             type="button"
             onClick={() => setOpenNow((v) => !v)}
             className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
-              openNow ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+              openNow ? '!bg-[#141414] !text-[#FFFFFF]' : ''
             }`}
           >
             {t.filterOpenNow}
@@ -235,7 +235,7 @@ function SearchPageInner() {
             type="button"
             onClick={() => setRating45((v) => !v)}
             className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
-              rating45 ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+              rating45 ? '!bg-[#141414] !text-[#FFFFFF]' : ''
             }`}
           >
             {t.filterRating45}
@@ -250,7 +250,7 @@ function SearchPageInner() {
               type="button"
               onClick={() => setSort(s)}
               className={`px-3 py-1.5 rounded-full text-[13px] font-semibold cursor-pointer ${
-                sort === s ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111]'
+                sort === s ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#141414]'
               }`}
             >
               {s === 'rating' ? t.sortRating : s === 'faster' ? t.sortFaster : t.sortCheaper}
@@ -262,7 +262,7 @@ function SearchPageInner() {
       {/* Matching Products Section (when searching dishes/items directly) */}
       {products.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-[18px] font-bold text-[#111111]">{t.foundProducts}</h2>
+          <h2 className="text-[18px] font-bold text-[#141414]">{t.foundProducts}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {products.map((pr) => (
               <button
@@ -275,7 +275,7 @@ function SearchPageInner() {
                     openProductModal(pr, st);
                   }
                 }}
-                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#111111] text-left transition-all cursor-pointer"
+                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-left transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img
@@ -284,18 +284,18 @@ function SearchPageInner() {
                     className="w-16 h-16 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
                   />
                   <div className="min-w-0">
-                    <p className="text-[15px] font-semibold text-[#111111] line-clamp-2 leading-snug">
+                    <p className="text-[15px] font-semibold text-[#141414] line-clamp-2 leading-snug">
                       {pickText(lang, pr.nameRu, pr.nameKz)}
                     </p>
                     <p className="text-[12px] text-[#6F6A63] mt-0.5 truncate">
                       {pickText(lang, pr.storeNameRu || '', pr.storeNameKz || '')}
                     </p>
-                    <p className="text-[14px] font-bold text-[#111111] mt-1">
+                    <p className="text-[14px] font-bold text-[#141414] mt-1">
                       {formatTenge(pr.price)}
                     </p>
                   </div>
                 </div>
-                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] flex items-center justify-center shrink-0 text-[#111111]">
+                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] flex items-center justify-center shrink-0 text-[#141414]">
                   <Plus size={17} strokeWidth={1.75} />
                 </span>
               </button>
@@ -306,7 +306,7 @@ function SearchPageInner() {
 
       {/* Matching Stores Section */}
       <section className="space-y-3">
-        <h2 className="text-[18px] font-bold text-[#111111]">{t.foundStores}</h2>
+        <h2 className="text-[18px] font-bold text-[#141414]">{t.foundStores}</h2>
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -345,11 +345,11 @@ function SearchPageInner() {
             }`}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-[18px] font-bold text-[#111111]">{t.filters}</h3>
+              <h3 className="text-[18px] font-bold text-[#141414]">{t.filters}</h3>
               <button
                 type="button"
                 onClick={() => setMobileSheetOpen(false)}
-                className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer"
+                className="p-1.5 -mr-1 text-[#141414] hover:opacity-70 cursor-pointer"
                 aria-label="Close"
               >
                 <X size={20} strokeWidth={1.85} />

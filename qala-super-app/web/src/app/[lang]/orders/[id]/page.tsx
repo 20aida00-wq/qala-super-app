@@ -272,16 +272,16 @@ export default function OrderTrackingPage() {
   return (
     <div className="qala-container pt-3 pb-[calc(110px+env(safe-area-inset-bottom))] md:py-8 max-w-2xl space-y-4 qala-animate-in">
       {/* Compact Top Navigation Bar */}
-      <div className="relative flex items-center justify-center h-10">
+      <div className="relative flex items-center justify-center h-11">
         <button
           type="button"
           onClick={() => router.push(`/${lang}/orders`)}
           aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
-          className="absolute left-0 p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 transition-opacity cursor-pointer"
+          className="qala-icon-btn absolute left-0"
         >
-          <ArrowLeft size={21} strokeWidth={1.9} />
+          <ArrowLeft size={18} strokeWidth={1.9} />
         </button>
-        <span className="text-[14px] font-semibold text-[#6F6A63] truncate max-w-[75%]">
+        <span className="text-[14px] font-semibold text-[#6F6A63] truncate max-w-[72%]">
           {lang === 'kz' ? 'Тапсырыс' : 'Заказ'} {order.orderNumber} •{' '}
           {pickText(lang, order.storeNameRu, order.storeNameKz)}
         </span>
@@ -657,11 +657,11 @@ export default function OrderTrackingPage() {
                 : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'
             }`}
           >
-            <h2 className="text-[20px] font-bold text-[#111111]">{t.rateOrderTitle}</h2>
+            <h2 className="text-[20px] font-bold text-[#141414]">{t.rateOrderTitle}</h2>
 
             {/* Store 5-star rating */}
             <div className="space-y-2">
-              <p className="text-[14px] font-semibold text-[#111111]">
+              <p className="text-[14px] font-semibold text-[#141414]">
                 {t.rateStoreLabel}: {pickText(lang, order.storeNameRu, order.storeNameKz)}
               </p>
               <div className="flex items-center gap-2">
@@ -688,7 +688,7 @@ export default function OrderTrackingPage() {
 
             {/* Courier 5-star rating */}
             <div className="space-y-2">
-              <p className="text-[14px] font-semibold text-[#111111]">
+              <p className="text-[14px] font-semibold text-[#141414]">
                 {t.rateCourierLabel} {order.courierName ? `(${order.courierName})` : ''}
               </p>
               <div className="flex items-center gap-2">

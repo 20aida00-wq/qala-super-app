@@ -77,21 +77,21 @@ export function CartDrawer({ lang }: { lang: Lang }) {
               : 'translate-y-full md:translate-y-0 md:translate-x-full'
           }`}
         >
-          {/* Clean header without X, Clear, or drag handle */}
-          <div className="pt-[env(safe-area-inset-top)] bg-[#FAF8F5] shrink-0">
+          {/* Clean header */}
+          <div className="pt-[env(safe-area-inset-top)] bg-[#FAF8F5] border-b border-[#ECE6DE] shrink-0">
             <div className="h-[58px] md:h-[64px] px-4 flex items-center gap-3">
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414]/30 cursor-pointer transition-colors shrink-0 qala-press"
+                className="qala-icon-btn"
                 aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
               >
-                <ChevronLeft size={20} strokeWidth={2} />
+                <ChevronLeft size={19} strokeWidth={2} />
               </button>
               <div className="flex items-center gap-2 min-w-0">
-                <h2 className="text-[20px] font-bold text-[#141414] tracking-tight">{t.cart}</h2>
+                <h2 className="text-[19px] font-bold text-[#141414] tracking-tight">{t.cart}</h2>
                 {totalCartCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold qala-nums">
                     {totalCartCount}
                   </span>
                 )}

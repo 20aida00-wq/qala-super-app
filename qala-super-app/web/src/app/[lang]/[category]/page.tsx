@@ -84,12 +84,12 @@ export default function CategoryStoresPage() {
         <div>
           <Link
             href={`/${lang}/categories`}
-            className="inline-flex items-center gap-1.5 text-[13px] text-[#6F6A63] hover:text-[#111111] mb-2"
+            className="inline-flex items-center gap-1.5 text-[13px] text-[#6F6A63] hover:text-[#141414] mb-2"
           >
             <ArrowLeft size={15} strokeWidth={1.5} />
             <span>{t.allCategories}</span>
           </Link>
-          <h1 className="text-[24px] md:text-[32px] font-bold text-[#111111]">
+          <h1 className="text-[24px] md:text-[32px] font-bold text-[#141414]">
             {categoryInfo
               ? pickText(lang, categoryInfo.nameRu, categoryInfo.nameKz)
               : categorySlug}
@@ -119,7 +119,7 @@ export default function CategoryStoresPage() {
             type="button"
             onClick={() => setFreeDelivery((v) => !v)}
             className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
-              freeDelivery ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+              freeDelivery ? '!bg-[#141414] !text-[#FFFFFF]' : ''
             }`}
           >
             {t.filterFreeDelivery}
@@ -128,7 +128,7 @@ export default function CategoryStoresPage() {
             type="button"
             onClick={() => setDiscount((v) => !v)}
             className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
-              discount ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+              discount ? '!bg-[#141414] !text-[#FFFFFF]' : ''
             }`}
           >
             {t.filterDiscounts}
@@ -137,7 +137,7 @@ export default function CategoryStoresPage() {
             type="button"
             onClick={() => setOpenNow((v) => !v)}
             className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
-              openNow ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+              openNow ? '!bg-[#141414] !text-[#FFFFFF]' : ''
             }`}
           >
             {t.filterOpenNow}
@@ -146,7 +146,7 @@ export default function CategoryStoresPage() {
             type="button"
             onClick={() => setRating45((v) => !v)}
             className={`qala-chip px-3.5 py-2 text-[13px] !bg-[#FFFFFF] ${
-              rating45 ? '!bg-[#111111] !text-[#FFFFFF]' : ''
+              rating45 ? '!bg-[#141414] !text-[#FFFFFF]' : ''
             }`}
           >
             {t.filterRating45}
@@ -161,7 +161,7 @@ export default function CategoryStoresPage() {
               type="button"
               onClick={() => setSort(s)}
               className={`px-3 py-1.5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
-                sort === s ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] hover:border-[#111111]'
+                sort === s ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#141414] hover:border-[#141414]'
               }`}
             >
               {s === 'rating' ? t.sortRating : s === 'faster' ? t.sortFaster : t.sortCheaper}
@@ -206,11 +206,11 @@ export default function CategoryStoresPage() {
             }`}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-[18px] font-bold text-[#111111]">{t.filters}</h3>
+              <h3 className="text-[18px] font-bold text-[#141414]">{t.filters}</h3>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="p-1.5 -mr-1 text-[#111111] hover:opacity-70 cursor-pointer"
+                className="p-1.5 -mr-1 text-[#141414] hover:opacity-70 cursor-pointer"
                 aria-label="Close"
               >
                 <X size={20} strokeWidth={1.85} />
