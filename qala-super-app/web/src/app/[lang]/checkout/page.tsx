@@ -462,20 +462,20 @@ function CheckoutInner() {
 
   return (
     <div className="min-h-dvh bg-[#FAF8F5]">
-      <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#EFEAE3]">
+      <div className="sticky top-0 z-30 bg-[#FAF8F5]/92 backdrop-blur-xl border-b border-[#ECE6DE]">
         <div className="qala-container h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={handleSmartBack}
-              className="w-9 h-9 rounded-full bg-[#FFFFFF] shadow-xs flex items-center justify-center text-[#141414] hover:bg-[#F3EFEA] cursor-pointer shrink-0 transition-colors qala-press"
+              className="qala-icon-btn"
               aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
             >
-              <ChevronLeft size={20} strokeWidth={2.1} />
+              <ChevronLeft size={19} strokeWidth={2} />
             </button>
             <h1 className="text-[18px] md:text-[20px] font-bold text-[#141414] truncate">{t.checkoutTitle}</h1>
           </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] text-[13px] font-semibold text-[#6F6A63] shadow-xs shrink-0">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] text-[13px] font-semibold text-[#6F6A63] shadow-[var(--shadow-soft)] shrink-0">
             {pickText(lang, bucket.storeNameRu, bucket.storeNameKz)} • {bucket.etaMin}–{bucket.etaMax} {t.deliveryMin}
           </span>
         </div>
@@ -508,7 +508,7 @@ function CheckoutInner() {
         {/* LEFT COLUMN (7 cols): Delivery Params & Payment Methods */}
         <div className="lg:col-span-7 space-y-3.5">
           {/* 1. Delivery / Pickup & Address Parameters */}
-          <section className="bg-[#FFFFFF] rounded-[20px] p-4 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-3">
+          <section className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-3">
             <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F3EFEA]">
               <button
                 type="button"
@@ -796,7 +796,7 @@ function CheckoutInner() {
           </section>
 
           {/* 2. Linear Payment Methods */}
-          <section className="bg-[#FFFFFF] rounded-[20px] p-4 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-2.5">
+          <section className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-2.5">
             <h2 className="text-[16px] font-bold text-[#141414]">{t.paymentMethod}</h2>
 
             <div className="divide-y divide-[#F3EFEA]">
@@ -810,8 +810,8 @@ function CheckoutInner() {
                 className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group qala-press"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-full bg-[#F14635]/10 text-[#F14635] flex items-center justify-center shrink-0">
-                    <QrCode size={19} strokeWidth={1.9} />
+                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${paymentMethod === 'kaspi' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
+                    <QrCode size={18} strokeWidth={1.85} />
                   </span>
                   <div className="min-w-0">
                     <p className="text-[14px] font-semibold text-[#141414] leading-tight">{t.kaspiPay}</p>
@@ -839,8 +839,8 @@ function CheckoutInner() {
                 className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group qala-press"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
-                    <CreditCard size={19} strokeWidth={1.85} />
+                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${paymentMethod === 'card' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
+                    <CreditCard size={18} strokeWidth={1.85} />
                   </span>
                   <div className="min-w-0">
                     <p className="text-[14px] font-semibold text-[#141414] leading-tight">
@@ -873,8 +873,8 @@ function CheckoutInner() {
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-full bg-[#16A34A]/10 text-[#15803D] flex items-center justify-center shrink-0">
-                    <Banknote size={19} strokeWidth={1.85} />
+                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${paymentMethod === 'cash' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
+                    <Banknote size={18} strokeWidth={1.85} />
                   </span>
                   <div className="min-w-0">
                     <p className="text-[14px] font-semibold text-[#141414] leading-tight">
@@ -909,9 +909,9 @@ function CheckoutInner() {
 
             {/* Desktop Kaspi QR or Store direct Kaspi Pay link */}
             {paymentMethod === 'kaspi' && (
-              <div className={`${storeKaspiPayUrl ? 'block' : 'hidden md:block'} p-3 rounded-[16px] bg-[#FAF8F5] space-y-2`}>
+              <div className={`${storeKaspiPayUrl ? 'block' : 'hidden md:block'} p-3 rounded-[16px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-2`}>
                 <div className="hidden md:flex items-center gap-3.5">
-                  <div className="w-[72px] h-[72px] rounded-[12px] bg-[#FFFFFF] p-1.5 shrink-0 flex items-center justify-center">
+                  <div className="w-[72px] h-[72px] rounded-[12px] bg-[#FFFFFF] border border-[#ECE6DE] p-1.5 shrink-0 flex items-center justify-center">
                     <svg viewBox="0 0 100 100" className="w-full h-full">
                       <rect x="4" y="4" width="28" height="28" rx="4" fill="none" stroke="#141414" strokeWidth="6" />
                       <rect x="12" y="12" width="12" height="12" fill="#141414" />
@@ -954,7 +954,7 @@ function CheckoutInner() {
 
         {/* RIGHT COLUMN (5 cols): Compact Order Summary Card */}
         <aside className="lg:col-span-5 lg:sticky lg:top-[76px]">
-          <div className="bg-[#FFFFFF] rounded-[20px] p-4 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-3">
+          <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-3">
             {/* Collapsible Order Items Summary */}
             <button
               type="button"
@@ -969,7 +969,7 @@ function CheckoutInner() {
                   {pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}
                 </p>
               </div>
-              <span className="flex items-center gap-1.5 text-[14px] font-bold text-[#141414] shrink-0">
+              <span className="flex items-center gap-1.5 text-[14px] font-bold text-[#141414] shrink-0 qala-nums">
                 <span>{formatTenge(subtotal)}</span>
                 <ChevronDown size={16} className={`text-[#6F6A63] transition-transform ${showOrderItems ? 'rotate-180' : ''}`} />
               </span>
@@ -982,7 +982,7 @@ function CheckoutInner() {
                     <span className="text-[#141414]">
                       <span className="font-bold">{it.quantity} ×</span> {pickText(lang, it.nameRu, it.nameKz)}
                     </span>
-                    <span className="font-semibold text-[#141414] shrink-0">
+                    <span className="font-semibold text-[#141414] shrink-0 qala-nums">
                       {formatTenge(it.price * it.quantity)}
                     </span>
                   </div>
@@ -1040,7 +1040,7 @@ function CheckoutInner() {
             </div>
 
             {/* Clean Totals Breakdown */}
-            <div className="space-y-1.5 pt-2.5 border-t border-[#F3EFEA] text-[14px]">
+            <div className="space-y-1.5 pt-2.5 border-t border-[#F3EFEA] text-[14px] qala-nums">
               <div className="flex justify-between text-[#6F6A63]">
                 <span>{t.itemsTotal}</span>
                 <span className="text-[#141414] font-medium">{formatTenge(subtotal)}</span>
@@ -1069,7 +1069,7 @@ function CheckoutInner() {
                   {serviceFee === 0 ? '0 ₸' : formatTenge(serviceFee)}
                 </span>
               </div>
-              <div className="flex justify-between text-[17.5px] font-bold text-[#141414] pt-2 border-t border-[#F3EFEA]">
+              <div className="flex justify-between text-[18px] font-bold text-[#141414] pt-2 border-t border-[#F3EFEA]">
                 <span>{t.totalToPay}</span>
                 <AnimatedNumber value={total} format={formatTenge} />
               </div>
@@ -1117,7 +1117,7 @@ function CheckoutInner() {
                 id="checkout-pay-submit-btn"
                 disabled={submitting || orderSuccessAnim}
                 onClick={handlePlaceOrder}
-                className="qala-btn-primary w-full py-4 rounded-[16px] text-[16px] font-bold flex items-center justify-between px-5 disabled:opacity-50 cursor-pointer"
+                className="qala-btn-primary w-full py-3.5 rounded-[16px] text-[15px] font-bold flex items-center justify-between px-5 disabled:opacity-50 cursor-pointer"
               >
                 <span>
                   {submitting
@@ -1137,23 +1137,6 @@ function CheckoutInner() {
         </aside>
       </div>
       </div>
-
-      {/* Order Placed Success Overlay */}
-      {orderSuccessAnim && (
-        <div className="fixed inset-0 z-[120] bg-[#141414]/45 backdrop-blur-sm flex items-center justify-center p-4 qala-animate-in">
-          <div className="bg-[#FFFFFF] rounded-[28px] p-7 max-w-xs w-full text-center shadow-2xl space-y-3">
-            <div className="w-16 h-16 rounded-full bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center mx-auto qala-cart-bump">
-              <Check size={32} strokeWidth={2.8} />
-            </div>
-            <h2 className="text-[20px] font-bold text-[#141414]">
-              {lang === 'kz' ? 'Тапсырыс рәсімделді!' : 'Заказ оформлен!'}
-            </h2>
-            <p className="text-[13px] text-[#6F6A63]">
-              {lang === 'kz' ? 'Қадағалау экранына өтудеміз...' : 'Переходим к отслеживанию заказа...'}
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

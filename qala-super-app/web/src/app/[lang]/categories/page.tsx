@@ -49,7 +49,7 @@ export default function CategoriesHubPage() {
   return (
     <div className="qala-container py-6 md:py-9 pb-24 md:pb-9 space-y-6">
       <div>
-        <h1 className="text-[24px] md:text-[32px] font-bold text-[#111111]">
+        <h1 className="text-[24px] md:text-[32px] font-bold text-[#141414]">
           {t.allCategories}
         </h1>
         <p className="text-[14px] text-[#6F6A63] mt-1">
@@ -73,20 +73,20 @@ export default function CategoriesHubPage() {
             <Link
               key={cat.slug}
               href={`/${lang}/${cat.slug}`}
-              className="group relative h-[205px] rounded-[16px] overflow-hidden border border-[#E5DFD7] hover:border-[#111111] transition-all bg-[#F3EFEA] flex flex-col justify-between"
+              className="group relative h-[205px] rounded-[16px] overflow-hidden border border-[#E5DFD7] hover:border-[#141414] transition-all bg-[#F3EFEA] flex flex-col justify-between"
             >
               <img
                 src={cat.image}
                 alt={pickText(lang, cat.nameRu, cat.nameKz)}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/75 via-[#111111]/25 to-[#111111]/40" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/75 via-[#141414]/25 to-[#141414]/40" />
 
               <div className="relative z-10 p-4 flex items-start justify-between gap-2">
-                <span className="px-3 py-1 rounded-full bg-[#FFFFFF]/95 text-[#111111] text-[12px] font-semibold">
+                <span className="px-3 py-1 rounded-full bg-[#FFFFFF]/95 text-[#141414] text-[12px] font-semibold">
                   {pickText(lang, cat.badgeRu, cat.badgeKz)}
                 </span>
-                <span className="w-8 h-8 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[#FFFFFF] flex items-center justify-center group-hover:bg-[#FFFFFF] group-hover:text-[#111111] transition-colors">
+                <span className="w-8 h-8 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[#FFFFFF] flex items-center justify-center group-hover:bg-[#FFFFFF] group-hover:text-[#141414] transition-colors">
                   <ArrowRight size={15} strokeWidth={1.75} />
                 </span>
               </div>

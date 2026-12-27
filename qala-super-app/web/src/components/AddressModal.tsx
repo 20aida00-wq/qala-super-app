@@ -219,10 +219,10 @@ export function AddressModal({ lang }: { lang: Lang }) {
               canDragRef.current = true;
               touchStartY.current = e.touches[0].clientY;
             }}
-            className="px-5 pt-2.5 pb-4 md:pt-4 border-b border-[#E5DFD7]"
+            className="px-5 pt-2.5 pb-4 md:pt-4 border-b border-[#ECE6DE]"
           >
             <div className="md:hidden w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto mb-2.5" />
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 id="address-modal-title" className="text-[18px] font-bold text-[#141414]">
                   {t.selectAddressTitle}
@@ -234,10 +234,10 @@ export function AddressModal({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => setAddressModalOpen(false)}
-                className="p-1.5 -mr-1 text-[#141414] hover:opacity-70 cursor-pointer transition-opacity"
+                className="qala-icon-btn"
                 aria-label="Close"
               >
-                <X size={21} strokeWidth={1.85} />
+                <X size={18} strokeWidth={1.9} />
               </button>
             </div>
           </div>

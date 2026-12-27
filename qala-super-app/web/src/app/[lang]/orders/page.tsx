@@ -137,22 +137,22 @@ export default function OrdersPage() {
 
   return (
     <div className="qala-container pt-3 md:pt-6 max-w-[760px] mx-auto pb-[calc(94px+env(safe-area-inset-bottom))] space-y-4">
-      {/* Clean Top Bar: Back arrow on left, "Мои заказы" centered */}
+      {/* Unified Top Bar */}
       <div className="relative flex items-center justify-center h-11">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
-          className="absolute left-0 p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 transition-opacity cursor-pointer"
+          className="qala-icon-btn absolute left-0"
         >
-          <ArrowLeft size={22} strokeWidth={1.8} />
+          <ArrowLeft size={18} strokeWidth={1.9} />
         </button>
-        <h1 className="text-[19px] font-bold text-[#141414]">{t.myOrders}</h1>
+        <h1 className="text-[18px] md:text-[20px] font-bold text-[#141414]">{t.myOrders}</h1>
       </div>
 
       {/* Filter Pills: Все / Активные / Завершённые / Архив */}
       {user && (
-        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           {filterTabs.map((tab) => {
             const active = filter === tab.id;
             return (
@@ -160,10 +160,8 @@ export default function OrdersPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`px-4 py-1.5 rounded-full text-[13px] font-medium border transition-colors shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                    : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/40'
+                className={`qala-chip px-4 py-1.5 text-[13px] font-medium shrink-0 ${
+                  active ? 'qala-chip-active' : ''
                 }`}
               >
                 {tab.label}
@@ -175,7 +173,7 @@ export default function OrdersPage() {
 
       {!user ? (
         <div className="qala-card p-6 sm:p-8 text-center space-y-4">
-          <div className="w-14 h-14 mx-auto rounded-full bg-[#F3EFEA] border border-[#E5DFD7] flex items-center justify-center text-[#141414]">
+          <div className="w-14 h-14 mx-auto rounded-full bg-[#F3EFEA] flex items-center justify-center text-[#141414]">
             <Package size={24} strokeWidth={1.6} />
           </div>
           <div className="space-y-1.5">
@@ -227,12 +225,12 @@ export default function OrdersPage() {
             return (
               <div
                 key={ord.id}
-                className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[20px] p-4 space-y-3.5 shadow-[0_1px_3px_rgba(20,20,20,0.03)]"
+                className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 space-y-3.5 shadow-[var(--shadow-soft)]"
               >
                 {/* Header: Store logo + Name + Order # & Date + Status Badge */}
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-[12px] border border-[#E5DFD7] bg-[#FAF8F5] overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="w-11 h-11 rounded-[12px] border border-[#ECE6DE] bg-[#FAF8F5] overflow-hidden shrink-0 flex items-center justify-center">
                       {storeImg ? (
                         <img
                           src={storeImg}
@@ -430,7 +428,7 @@ export default function OrdersPage() {
 
                 {/* Footer: Total + Детали + Повторить заказ / Отследить */}
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-[16.5px] font-bold text-[#141414] qala-nums">
+                  <span className="text-[17px] font-bold text-[#141414] qala-nums">
                     {formatTenge(ord.total)}
                   </span>
                   <div className="flex items-center gap-2">

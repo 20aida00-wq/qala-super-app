@@ -245,26 +245,27 @@ function ProfilePageInner() {
           activeScreen ? 'scale-[0.97] brightness-95' : 'scale-100'
         }`}
       >
-        {/* Top Back Arrow (icon only, no background) */}
-        <div className="flex items-center justify-between">
+        {/* Unified Top Navigation Bar */}
+        <div className="relative flex items-center justify-center h-11">
           <button
             type="button"
             onClick={() => router.back()}
-            className="p-1.5 -ml-1.5 text-[#111111] hover:opacity-70 cursor-pointer qala-press"
+            className="qala-icon-btn absolute left-0"
             aria-label="Back"
           >
-            <ArrowLeft size={22} strokeWidth={1.85} />
+            <ArrowLeft size={18} strokeWidth={1.9} />
           </button>
+          <span className="text-[18px] font-bold text-[#141414]">{t.profile}</span>
         </div>
 
         {/* 1. Top User Card (Avatar + PLUS badge + Name → + Phone) */}
-        <div className="rounded-[20px] bg-[#F3EFEA] px-5 py-6 flex flex-col items-center text-center">
+        <div className="rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] px-5 py-6 flex flex-col items-center text-center">
           <div className="relative">
-            <div className="w-[76px] h-[76px] rounded-full bg-[#111111] text-[#FFFFFF] text-[24px] font-bold flex items-center justify-center">
+            <div className="w-[76px] h-[76px] rounded-full bg-[#141414] text-[#FFFFFF] text-[24px] font-bold flex items-center justify-center shadow-sm">
               {initials || <User size={32} strokeWidth={1.5} />}
             </div>
             {user.qalaPlusActive && (
-              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#111111] border-2 border-[#FFFFFF] text-[#FFFFFF] text-[9.5px] font-extrabold tracking-wide whitespace-nowrap">
+              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#141414] border-2 border-[#FFFFFF] text-[#FFFFFF] text-[10px] font-extrabold tracking-wide whitespace-nowrap">
                 PLUS
               </span>
             )}
@@ -275,23 +276,23 @@ function ProfilePageInner() {
             onClick={() => openSubScreen('account')}
             className="mt-4 inline-flex items-center gap-1.5 group cursor-pointer qala-press"
           >
-            <h1 className="text-[20px] font-bold text-[#111111] tracking-[-0.02em]">
+            <h1 className="text-[20px] font-bold text-[#141414] tracking-[-0.02em]">
               {user.fullName}
             </h1>
             <ArrowRight
               size={18}
               strokeWidth={2}
-              className="text-[#111111] group-hover:translate-x-0.5 transition-transform"
+              className="text-[#141414] group-hover:translate-x-0.5 transition-transform"
             />
           </button>
-          <p className="text-[14px] text-[#6F6A63] mt-0.5 font-medium">{user.phone}</p>
+          <p className="text-[14px] text-[#6F6A63] mt-0.5 font-medium qala-nums">{user.phone}</p>
         </div>
 
         {/* 2. Black QALA Plus Card */}
         <button
           type="button"
           onClick={() => openSubScreen('qalaplus')}
-          className="w-full rounded-[20px] bg-[#111111] hover:bg-[#1C1C1C] text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer qala-press"
+          className="w-full rounded-[20px] bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] px-4 py-4 shadow-[var(--shadow-lift)] flex items-center justify-between gap-3 text-left transition-all cursor-pointer qala-press"
         >
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-2">
@@ -299,7 +300,7 @@ function ProfilePageInner() {
               <span className="text-[16px] font-bold">QALA Plus</span>
             </div>
             <div className="flex items-center gap-1.5 text-[12px] text-[#FFFFFF]/80 flex-wrap">
-              <span className="px-2 py-0.5 rounded-[8px] bg-[#FFFFFF] text-[#111111] text-[11px] font-bold">
+              <span className="px-2 py-0.5 rounded-[8px] bg-[#FFFFFF] text-[#141414] text-[11px] font-bold">
                 {user.qalaPlusActive
                   ? lang === 'kz'
                     ? 'Белсенді'
@@ -314,7 +315,7 @@ function ProfilePageInner() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0 qala-nums">
             <span className="text-[15px] font-bold">{formatTenge(user.bonusBalance)}</span>
             <ChevronRight size={17} strokeWidth={1.85} className="text-[#FFFFFF]/75" />
           </div>
@@ -334,10 +335,10 @@ function ProfilePageInner() {
                 key={btn.id}
                 type="button"
                 onClick={() => openSubScreen(btn.id)}
-                className="rounded-[16px] bg-[#F3EFEA] hover:bg-[#EAECEF] py-3.5 px-1.5 flex flex-col items-center justify-center gap-2 transition-colors cursor-pointer qala-press"
+                className="rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA] py-3.5 px-1.5 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer qala-press"
               >
-                <Icon size={22} strokeWidth={1.7} className="text-[#111111]" />
-                <span className="text-[12px] font-medium text-[#111111] truncate max-w-full">
+                <Icon size={21} strokeWidth={1.7} className="text-[#141414]" />
+                <span className="text-[12px] font-medium text-[#141414] truncate max-w-full">
                   {btn.label}
                 </span>
               </button>
@@ -345,19 +346,21 @@ function ProfilePageInner() {
           })}
         </div>
 
-        {/* 4. Grouped Menu Cards */}
+        {/* 4. Grouped Menu Cards (Unified White Surface + Soft Hairline + Sand Icon Circles) */}
         <div className="space-y-3">
           {/* Group 1: Promos & Payment Methods */}
-          <div className="rounded-[20px] bg-[#F3EFEA] overflow-hidden divide-y divide-[#E5DFD7]">
+          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
             <button
               type="button"
               onClick={() => openSubScreen('promos')}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <Gift size={21} strokeWidth={1.7} className="text-[#111111] shrink-0" />
+                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
+                  <Gift size={17} strokeWidth={1.75} />
+                </span>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-[#111111]">
+                  <p className="text-[15px] font-semibold text-[#141414]">
                     {lang === 'kz' ? 'Жеңілдіктер мен промокодтар' : 'Скидки и промокоды'}
                   </p>
                   <p className="text-[13px] text-[#6F6A63] truncate">
@@ -365,88 +368,90 @@ function ProfilePageInner() {
                   </p>
                 </div>
               </div>
-              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9C968E] shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => openSubScreen('payments')}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <CreditCard size={21} strokeWidth={1.7} className="text-[#111111] shrink-0" />
+                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
+                  <CreditCard size={17} strokeWidth={1.75} />
+                </span>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-[#111111]">{t.paymentMethods}</p>
+                  <p className="text-[15px] font-semibold text-[#141414]">{t.paymentMethods}</p>
                   <p className="text-[13px] text-[#6F6A63] truncate">
                     {defaultCard ? `${defaultCard.brand} ${defaultCard.masked}` : 'Kaspi Pay'}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="px-2 py-0.5 rounded-[8px] bg-[#16A34A]/15 text-[#16A34A] text-[11px] font-bold">
+                <span className="px-2 py-0.5 rounded-[8px] bg-[#F3EFEA] text-[#141414] text-[11px] font-semibold">
                   Kaspi
                 </span>
-                <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF]" />
+                <ChevronRight size={18} strokeWidth={1.75} className="text-[#9C968E]" />
               </div>
             </button>
           </div>
 
           {/* Group 2: Favorites & Notifications */}
-          <div className="rounded-[20px] bg-[#F3EFEA]/85 border border-[#E5DFD7]/80 overflow-hidden divide-y divide-[#E5DFD7]">
+          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
             <button
               type="button"
               onClick={() => openSubScreen('favorites')}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#111111] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
                   <Heart size={17} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-[#111111]">{t.favorites}</p>
+                  <p className="text-[15px] font-semibold text-[#141414]">{t.favorites}</p>
                   <p className="text-[13px] text-[#6F6A63] truncate">
                     {favoriteStores.length}{' '}
                     {lang === 'kz' ? 'таңдаулы мекеме' : 'сохранённых заведений'}
                   </p>
                 </div>
               </div>
-              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9C968E] shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => openSubScreen('notifications')}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#111111] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
                   <Bell size={17} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-[#111111]">{t.notifications}</p>
+                  <p className="text-[15px] font-semibold text-[#141414]">{t.notifications}</p>
                   <p className="text-[13px] text-[#6F6A63] truncate">WhatsApp + Web</p>
                 </div>
               </div>
-              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9C968E] shrink-0" />
             </button>
           </div>
 
           {/* Group 3: Info & Sign Out */}
-          <div className="rounded-[20px] bg-[#F3EFEA]/85 border border-[#E5DFD7]/80 overflow-hidden divide-y divide-[#E5DFD7]">
+          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
             <button
               type="button"
               onClick={() => openSubScreen('info')}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#EAECEF]/70 transition-colors text-left cursor-pointer"
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#111111] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
                   <Info size={17} strokeWidth={1.75} />
                 </span>
-                <p className="text-[15px] font-semibold text-[#111111]">
+                <p className="text-[15px] font-semibold text-[#141414]">
                   {lang === 'kz' ? 'Ақпарат' : 'Информация'}
                 </p>
               </div>
-              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
+              <ChevronRight size={18} strokeWidth={1.75} className="text-[#9C968E] shrink-0" />
             </button>
 
             <button
@@ -465,7 +470,7 @@ function ProfilePageInner() {
         </div>
       </div>
 
-      {/* RIGHT-TO-LEFT SLIDING SUB-SCREEN (All profile buttons open here with top-left Back Arrow) */}
+      {/* RIGHT-TO-LEFT SLIDING SUB-SCREEN */}
       <AnimatedOverlay
         open={Boolean(activeScreen)}
         onClose={closeSubScreen}
@@ -486,27 +491,27 @@ function ProfilePageInner() {
                   }
                 : undefined
             }
-            className={`w-full md:max-w-[560px] bg-[#FFFFFF] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-full md:max-w-[560px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible ? 'translate-x-0' : 'translate-x-full'
             }`}
           >
-            {/* Top-Left Back Arrow (icon only, no background) + Screen Title */}
-            <div className="px-4 py-3.5 pt-[max(14px,env(safe-area-inset-top))] border-b border-[#E5DFD7] bg-[#FFFFFF] flex items-center gap-3 shrink-0">
+            {/* Unified Sub-Screen Header */}
+            <div className="px-4 py-3 pt-[max(12px,env(safe-area-inset-top))] border-b border-[#ECE6DE] bg-[#FAF8F5]/92 backdrop-blur-xl flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={closeSubScreen}
-                className="p-1.5 -ml-1.5 text-[#111111] hover:opacity-70 cursor-pointer qala-press shrink-0"
+                className="qala-icon-btn"
                 aria-label="Back"
               >
-                <ArrowLeft size={21} strokeWidth={1.85} />
+                <ArrowLeft size={18} strokeWidth={1.9} />
               </button>
-              <h2 className="text-[18px] font-bold text-[#111111] truncate">
+              <h2 className="text-[18px] font-bold text-[#141414] truncate">
                 {activeScreen ? subScreenTitles[activeScreen] : ''}
               </h2>
             </div>
 
             {/* Sub-Screen Body */}
-            <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-[max(24px,env(safe-area-inset-bottom))] bg-[#F3EFEA]/35 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 md:p-6 pb-[max(24px,env(safe-area-inset-bottom))] bg-[#FAF8F5] space-y-4">
               {/* 1. ACCOUNT / EDIT NAME */}
               {activeScreen === 'account' && (
                 <div className="space-y-4">
@@ -567,13 +572,13 @@ function ProfilePageInner() {
                         <div key={ord.id} className="qala-card p-4 space-y-3">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="text-[16px] font-bold text-[#111111]">
+                              <p className="text-[16px] font-bold text-[#141414]">
                                 {pickText(lang, ord.storeNameRu, ord.storeNameKz)}
                               </p>
                               <p className="text-[12px] text-[#6F6A63]">{ord.orderNumber}</p>
                             </div>
                             {isActive ? (
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-bold shrink-0">
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold shrink-0">
                                 {t.activeOrderInWay}
                               </span>
                             ) : ord.status === 'delivered' ? (
@@ -594,7 +599,7 @@ function ProfilePageInner() {
                           </p>
 
                           <div className="flex items-center justify-between pt-2 border-t border-[#F3EFEA]">
-                            <span className="text-[15px] font-bold text-[#111111]">
+                            <span className="text-[15px] font-bold text-[#141414]">
                               {formatTenge(ord.total)}
                             </span>
                             <div className="flex items-center gap-2">
@@ -640,11 +645,11 @@ function ProfilePageInner() {
               {/* 3. SUPPORT 24/7 */}
               {activeScreen === 'support' && (
                 <div className="qala-card p-5 space-y-4">
-                  <div className="w-12 h-12 rounded-full bg-[#F3EFEA] flex items-center justify-center text-[#111111]">
+                  <div className="w-12 h-12 rounded-full bg-[#F3EFEA] flex items-center justify-center text-[#141414]">
                     <Headphones size={24} strokeWidth={1.6} />
                   </div>
                   <div>
-                    <h3 className="text-[18px] font-bold text-[#111111]">{t.support247}</h3>
+                    <h3 className="text-[18px] font-bold text-[#141414]">{t.support247}</h3>
                     <p className="text-[14px] text-[#6F6A63] mt-1 leading-relaxed">
                       {lang === 'kz'
                         ? 'Абай қаласындағы QALA қолдау қызметі WhatsApp және Telegram арқылы орташа есеппен 45 секундта жауап береді.'
@@ -688,11 +693,11 @@ function ProfilePageInner() {
                       key={a.id || idx}
                       className="qala-card p-4 flex items-center gap-3"
                     >
-                      <span className="w-10 h-10 rounded-full bg-[#F3EFEA] flex items-center justify-center text-[#111111] shrink-0">
+                      <span className="w-10 h-10 rounded-full bg-[#F3EFEA] flex items-center justify-center text-[#141414] shrink-0">
                         <MapPin size={18} strokeWidth={1.6} />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-[15px] font-semibold text-[#111111]">
+                        <p className="text-[15px] font-semibold text-[#141414]">
                           {a.label ? `${a.label} — ` : ''}
                           {t.cityAbay}, {a.street}
                         </p>
@@ -709,8 +714,8 @@ function ProfilePageInner() {
               {activeScreen === 'settings' && (
                 <div className="qala-card p-5 space-y-4">
                   <div className="flex items-center gap-2.5">
-                    <Globe size={18} strokeWidth={1.6} className="text-[#111111]" />
-                    <h3 className="text-[16px] font-bold text-[#111111]">
+                    <Globe size={18} strokeWidth={1.6} className="text-[#141414]" />
+                    <h3 className="text-[16px] font-bold text-[#141414]">
                       {lang === 'kz' ? 'Қолданба тілі' : 'Язык приложения'}
                     </h3>
                   </div>
@@ -719,8 +724,8 @@ function ProfilePageInner() {
                       href="/ru/profile"
                       className={`py-3 rounded-[12px] text-center text-[14px] font-semibold border transition-colors ${
                         lang === 'ru'
-                          ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
-                          : 'bg-[#F3EFEA] text-[#111111] border-transparent'
+                          ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                          : 'bg-[#F3EFEA] text-[#141414] border-transparent'
                       }`}
                     >
                       Русский
@@ -729,8 +734,8 @@ function ProfilePageInner() {
                       href="/kz/profile"
                       className={`py-3 rounded-[12px] text-center text-[14px] font-semibold border transition-colors ${
                         lang === 'kz'
-                          ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
-                          : 'bg-[#F3EFEA] text-[#111111] border-transparent'
+                          ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
+                          : 'bg-[#F3EFEA] text-[#141414] border-transparent'
                       }`}
                     >
                       Қазақша
@@ -742,7 +747,7 @@ function ProfilePageInner() {
               {/* 6. QALA PLUS & BONUSES */}
               {activeScreen === 'qalaplus' && (
                 <div className="space-y-4">
-                  <div className="rounded-[20px] bg-[#111111] text-[#FFFFFF] p-5 space-y-3">
+                  <div className="rounded-[20px] bg-[#141414] text-[#FFFFFF] p-5 space-y-3">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[12px] font-bold">
                       <Sparkles size={13} />
                       <span>QALA PLUS • {user.qalaPlusActive ? 'АКТИВНА' : 'НЕ ПОДКЛЮЧЕНА'}</span>
@@ -755,25 +760,25 @@ function ProfilePageInner() {
                     <button
                       type="button"
                       onClick={() => toggleQalaPlus(true, 'monthly')}
-                      className="w-full p-4 rounded-[12px] border border-[#111111] bg-[#F3EFEA] flex items-center justify-between text-left cursor-pointer qala-press"
+                      className="w-full p-4 rounded-[12px] border border-[#141414] bg-[#F3EFEA] flex items-center justify-between text-left cursor-pointer qala-press"
                     >
                       <div>
-                        <p className="text-[15px] font-bold text-[#111111]">Месячный тариф</p>
+                        <p className="text-[15px] font-bold text-[#141414]">Месячный тариф</p>
                         <p className="text-[12px] text-[#6F6A63]">Окупается за 3 доставки</p>
                       </div>
-                      <span className="text-[15px] font-extrabold text-[#111111]">1 490 ₸ / мес</span>
+                      <span className="text-[15px] font-extrabold text-[#141414]">1 490 ₸ / мес</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => toggleQalaPlus(true, 'yearly')}
-                      className="w-full p-4 rounded-[12px] border border-[#E5DFD7] hover:border-[#111111] flex items-center justify-between text-left cursor-pointer qala-press"
+                      className="w-full p-4 rounded-[12px] border border-[#E5DFD7] hover:border-[#141414] flex items-center justify-between text-left cursor-pointer qala-press"
                     >
                       <div>
-                        <p className="text-[15px] font-bold text-[#111111]">Годовой тариф (-33%)</p>
+                        <p className="text-[15px] font-bold text-[#141414]">Годовой тариф (-33%)</p>
                         <p className="text-[12px] text-[#6F6A63]">990 ₸ в пересчёте на месяц</p>
                       </div>
-                      <span className="text-[15px] font-extrabold text-[#111111]">11 900 ₸ / год</span>
+                      <span className="text-[15px] font-extrabold text-[#141414]">11 900 ₸ / год</span>
                     </button>
 
                     {user.qalaPlusActive && (
@@ -799,7 +804,7 @@ function ProfilePageInner() {
                   ].map((pr) => (
                     <div key={pr.code} className="qala-card p-4 flex items-center justify-between gap-3">
                       <div>
-                        <span className="inline-block px-3 py-1 rounded-full bg-[#111111] text-[#FFFFFF] font-mono text-[13px] font-bold">
+                        <span className="inline-block px-3 py-1 rounded-full bg-[#141414] text-[#FFFFFF] font-mono text-[13px] font-bold">
                           {pr.code}
                         </span>
                         <p className="text-[13px] text-[#6F6A63] mt-2">{pr.desc}</p>
@@ -835,7 +840,7 @@ function ProfilePageInner() {
                         K
                       </span>
                       <div>
-                        <p className="text-[15px] font-bold text-[#111111]">Kaspi Pay / Kaspi QR</p>
+                        <p className="text-[15px] font-bold text-[#141414]">Kaspi Pay / Kaspi QR</p>
                         <p className="text-[12px] text-[#6F6A63]">Быстрая оплата через Kaspi.kz</p>
                       </div>
                     </div>
@@ -844,18 +849,18 @@ function ProfilePageInner() {
                   {user.cards.map((c) => (
                     <div key={c.id} className="qala-card p-4 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <span className="w-10 h-10 rounded-full bg-[#F3EFEA] flex items-center justify-center text-[#111111]">
+                        <span className="w-10 h-10 rounded-full bg-[#F3EFEA] flex items-center justify-center text-[#141414]">
                           <CreditCard size={18} strokeWidth={1.6} />
                         </span>
                         <div>
-                          <p className="text-[15px] font-semibold text-[#111111]">
+                          <p className="text-[15px] font-semibold text-[#141414]">
                             {c.brand} {c.masked}
                           </p>
                           <p className="text-[12px] text-[#6F6A63]">Срок {c.expiry}</p>
                         </div>
                       </div>
                       {c.isDefault && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[11px] font-semibold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-semibold">
                           Основная
                         </span>
                       )}
@@ -933,7 +938,7 @@ function ProfilePageInner() {
                     notifications.slice(0, 15).map((n) => (
                       <div key={n.id} className="qala-card p-4 text-[13px] space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#111111]">
+                          <span className="font-semibold text-[#141414]">
                             {pickText(lang, n.titleRu, n.titleKz)}
                           </span>
                           <span className="text-[11px] uppercase px-2 py-0.5 rounded bg-[#F3EFEA] text-[#6F6A63] shrink-0">

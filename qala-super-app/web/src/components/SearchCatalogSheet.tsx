@@ -399,20 +399,20 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                               openCategorySheet(tile.categorySlug);
                             }
                           }}
-                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-gradient-to-b from-[#E04F26] to-[#B83214] border border-[#B83214] p-1.5 flex flex-col items-center justify-between text-center shadow-sm cursor-pointer qala-press"
+                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#141414] border border-[#141414] p-1.5 flex flex-col items-center justify-between text-center shadow-[var(--shadow-soft)] cursor-pointer qala-press"
                         >
-                          <div className="w-11 h-11 sm:w-14 sm:h-14 mt-1 rounded-full overflow-hidden border-2 border-[#FFFFFF]/85 shadow-sm shrink-0">
+                          <div className="w-11 h-11 sm:w-14 sm:h-14 mt-1 rounded-full overflow-hidden ring-2 ring-[#FAF8F5]/25 shrink-0">
                             <img
                               src={tile.image}
                               alt="Додо Пицца"
                               className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                             />
                           </div>
-                          <span className="text-[11px] sm:text-[12px] font-extrabold text-[#FFFFFF] leading-tight px-0.5 line-clamp-2">
+                          <span className="text-[11px] sm:text-[12px] font-bold text-[#FAF8F5] leading-tight px-0.5 line-clamp-2">
                             Додо Пицца
                           </span>
-                          <span className="inline-flex items-center justify-center px-2 py-[3px] rounded-full bg-[#FFFFFF] text-[#141414] text-[9px] sm:text-[10px] font-bold leading-none whitespace-nowrap shadow-xs mb-0.5">
-                            {lang === 'kz' ? 'Демеушілік' : 'Спонсорская'}
+                          <span className="inline-flex items-center justify-center px-2 py-[3px] rounded-full bg-[#FAF8F5] text-[#141414] text-[10px] font-semibold leading-none whitespace-nowrap mb-0.5">
+                            {lang === 'kz' ? 'Ұсыныс' : 'Промо'}
                           </span>
                         </button>
                       ) : (
@@ -420,7 +420,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                           key={tile.id}
                           type="button"
                           onClick={() => openCategorySheet(tile.categorySlug)}
-                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 flex flex-col text-center shadow-[0_1px_2px_rgba(20,20,20,0.03)] transition-colors cursor-pointer qala-press"
+                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] flex flex-col text-center shadow-[var(--shadow-soft)] transition-all cursor-pointer qala-press"
                         >
                           <div className="w-full h-[64%] bg-[#FAF8F5] overflow-hidden shrink-0">
                             <img

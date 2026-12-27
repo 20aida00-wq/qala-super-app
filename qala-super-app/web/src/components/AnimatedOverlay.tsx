@@ -86,8 +86,8 @@ export function AnimatedOverlay({
     <div
       className={`fixed inset-0 ${zIndexClass} ${containerAlign} transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         visible && open
-          ? 'bg-[#111111]/50 backdrop-blur-[3px]'
-          : 'bg-[#111111]/0 backdrop-blur-none pointer-events-none'
+          ? 'bg-[#141414]/50 backdrop-blur-[3px]'
+          : 'bg-[#141414]/0 backdrop-blur-none pointer-events-none'
       }`}
       role="dialog"
       aria-modal="true"

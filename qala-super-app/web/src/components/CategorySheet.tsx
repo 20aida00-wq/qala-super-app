@@ -212,19 +212,19 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 : 'translate-x-full'
             }`}
           >
-            {/* Header (TZ Section 4) */}
-            <div className="px-4 md:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-3 border-b border-[#E5DFD7] bg-[#FAF8F5] shrink-0 space-y-2.5">
+            {/* Header */}
+            <div className="px-4 md:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-3 border-b border-[#ECE6DE] bg-[#FAF8F5]/92 backdrop-blur-xl shrink-0 space-y-2.5">
               {categorySheetSlug ? (
                 <>
                   {/* Row 1: Back arrow (left) + Search with loupe (center) + Filter button (right) */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <button
                       type="button"
                       onClick={handleClose}
-                      className="p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 shrink-0 cursor-pointer transition-opacity"
+                      className="qala-icon-btn"
                       aria-label="Back"
                     >
-                      <ArrowLeft size={21} strokeWidth={1.85} />
+                      <ArrowLeft size={18} strokeWidth={1.9} />
                     </button>
 
                     <div className="relative flex-1 flex items-center">
@@ -248,7 +248,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                               : `Поиск в «${pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}»...`
                             : t.searchPlaceholder
                         }
-                        className="w-full h-10 pl-9 pr-8 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#E5DFD7]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+                        className="w-full h-10 pl-9 pr-8 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent hover:border-[#DFD8CE] focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none transition-all"
                       />
                       {categoryQuery && (
                         <button
@@ -269,7 +269,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                       className={`px-3 h-10 rounded-[12px] text-[13px] font-semibold inline-flex items-center gap-1.5 border shrink-0 cursor-pointer transition-colors ${
                         showFilters || activeFilterCount > 0
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                          : 'bg-[#F3EFEA] text-[#141414] border-[#E5DFD7]'
+                          : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA]'
                       }`}
                     >
                       <SlidersHorizontal size={14} strokeWidth={1.7} />
@@ -286,7 +286,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                   <div className="flex items-center justify-between gap-2 pt-0.5">
                     <div className="min-w-0">
                       {activeCategory && (
-                        <h2 className="text-[16px] font-extrabold text-[#141414] leading-tight truncate">
+                        <h2 className="text-[17px] font-bold text-[#141414] leading-tight truncate">
                           {pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}
                         </h2>
                       )}
@@ -304,7 +304,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         setPendingSort(sort);
                         setIsSortOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] text-[13px] font-semibold text-[#141414] hover:border-[#141414]/30 cursor-pointer transition-colors shrink-0"
+                      className="qala-chip px-3 py-1.5 text-[13px] font-semibold shrink-0"
                     >
                       <ArrowUpDown size={13} strokeWidth={1.75} />
                       <span>{sortLabel(sort)}</span>
@@ -313,16 +313,16 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                   </div>
                 </>
               ) : (
-                <div className="relative flex items-center justify-center min-h-[36px]">
+                <div className="relative flex items-center justify-center min-h-[38px]">
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="absolute left-0 p-1.5 -ml-1.5 text-[#141414] hover:opacity-70 shrink-0 cursor-pointer"
+                    className="qala-icon-btn absolute left-0"
                     aria-label="Back"
                   >
-                    <ArrowLeft size={21} strokeWidth={1.85} />
+                    <ArrowLeft size={18} strokeWidth={1.9} />
                   </button>
-                  <h2 className="text-[19px] font-bold text-[#141414] truncate max-w-[65%] text-center">
+                  <h2 className="text-[18px] font-bold text-[#141414] truncate max-w-[65%] text-center">
                     {t.allCategories}
                   </h2>
                 </div>
@@ -330,7 +330,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
 
               {/* Collapsible Quick Filter Chips */}
               {categorySheetSlug && showFilters && (
-                <div className="pt-2 border-t border-[#E5DFD7] flex flex-wrap gap-1.5 qala-animate-in">
+                <div className="pt-2 border-t border-[#ECE6DE] flex flex-wrap gap-1.5 qala-animate-in">
                   <button
                     type="button"
                     onClick={() => setFreeDelivery((v) => !v)}
@@ -371,7 +371,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="px-3 py-1.5 rounded-[12px] text-[12px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 cursor-pointer"
+                      className="px-3 py-1.5 rounded-full text-[12px] font-semibold text-[#DC2626] hover:bg-[#DC2626]/10 cursor-pointer"
                     >
                       {t.resetFilters}
                     </button>
@@ -386,7 +386,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 loadingCats ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
                     {Array.from({ length: 8 }).map((_, i) => (
-                      <div key={i} className="h-[168px] qala-skeleton" />
+                      <div key={i} className="h-[168px] qala-skeleton !rounded-[20px]" />
                     ))}
                   </div>
                 ) : (
@@ -396,7 +396,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         key={cat.slug}
                         type="button"
                         onClick={() => setCategorySheetSlug(cat.slug)}
-                        className="group relative h-[165px] md:h-[185px] rounded-[16px] overflow-hidden border border-[#E5DFD7] hover:border-[#141414]/30 transition-all bg-[#F3EFEA] text-left flex flex-col justify-between cursor-pointer qala-press"
+                        className="group relative h-[165px] md:h-[185px] rounded-[20px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all bg-[#F3EFEA] text-left flex flex-col justify-between cursor-pointer qala-press"
                       >
                         <img
                           src={cat.image}

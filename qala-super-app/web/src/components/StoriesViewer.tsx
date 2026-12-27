@@ -300,7 +300,7 @@ export function StoriesViewer({
           transform: faceTransform,
           backfaceVisibility: 'hidden',
         }}
-        className="absolute inset-0 w-full h-full overflow-hidden bg-[#111111]"
+        className="absolute inset-0 w-full h-full overflow-hidden bg-[#141414]"
       >
         <img
           src={slide.image}

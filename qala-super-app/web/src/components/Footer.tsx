@@ -22,19 +22,19 @@ export function Footer({ lang }: { lang: Lang }) {
   }
 
   return (
-    <footer className="bg-[#FAF8F5] border-t border-[#E5DFD7] mt-8 pb-[calc(86px+env(safe-area-inset-bottom))] md:pb-8">
+    <footer className="bg-[#FAF8F5] border-t border-[#ECE6DE] mt-8 pb-[calc(86px+env(safe-area-inset-bottom))] md:pb-8">
       {/* Mobile: Minimal native-like 2-line legal & partner strip */}
       <div className="md:hidden qala-container py-5 text-center space-y-2">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-[#6F6A63]">
-          <Link href="/offer" className="hover:text-[#141414]">
+          <Link href="/offer" className="hover:text-[#141414] transition-colors">
             {t.publicOffer}
           </Link>
           <span>•</span>
-          <Link href={`/${lang}/profile?screen=privacy`} className="hover:text-[#141414]">
+          <Link href={`/${lang}/profile?screen=privacy`} className="hover:text-[#141414] transition-colors">
             {t.privacyPolicy}
           </Link>
           <span>•</span>
-          <Link href={`/${lang}/become-partner`} className="hover:text-[#141414]">
+          <Link href={`/${lang}/become-partner`} className="hover:text-[#141414] transition-colors">
             {t.becomePartner}
           </Link>
         </div>
@@ -121,7 +121,7 @@ export function Footer({ lang }: { lang: Lang }) {
           </div>
         </div>
 
-        <div className="mt-7 pt-5 border-t border-[#E5DFD7] flex items-center justify-between text-[12px] text-[#6F6A63]">
+        <div className="mt-7 pt-5 border-t border-[#ECE6DE] flex items-center justify-between text-[12px] text-[#6F6A63]">
           <span>
             {lang === 'kz'
               ? '© 2026 QALA Super App. Барлық құқықтар қорғалған.'

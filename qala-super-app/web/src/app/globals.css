@@ -8,14 +8,14 @@
   --surface-secondary: #F3EFEA;
   --text-primary: #141414;
   --text-secondary: #6F6A63;
-  --border-subtle: #E5DFD7;
+  --border-subtle: #ECE6DE;
   --accent-rating: #F59E0B;
   --status-success: #16A34A;
   --status-error: #DC2626;
   --state-disabled-bg: #E5DFD7;
   --state-disabled-text: #9C968E;
 
-  /* Radii scale — use ONLY these: 8 (badges) · 12 (buttons, inputs, chips) · 16 (cards) · 20 (large cards, photos) · 28 (sheets, modals) · full (pills, avatars) */
+  /* Radii scale — use ONLY these: 8 (badges) · 12 (buttons, inputs) · 16 (cards, primary CTAs) · 20 (large cards, photos) · 28 (sheets, modals) · full (pills, chips, avatars) */
   --radius-badge: 8px;
   --radius-card: 16px;
   --radius-control: 12px;
@@ -25,19 +25,19 @@
 
   /* Motion & depth — one spring curve and two soft shadow levels everywhere */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-soft: 0 1px 2px rgba(20, 20, 20, 0.03), 0 2px 8px -2px rgba(20, 20, 20, 0.05);
-  --shadow-lift: 0 1px 2px rgba(20, 20, 20, 0.04), 0 14px 32px -12px rgba(20, 20, 20, 0.16);
+  --shadow-soft: 0 1px 2px rgba(20, 20, 20, 0.03), 0 4px 12px -4px rgba(20, 20, 20, 0.05);
+  --shadow-lift: 0 1px 2px rgba(20, 20, 20, 0.04), 0 14px 32px -12px rgba(20, 20, 20, 0.14);
 }
 
 ::selection {
-  background: rgba(241, 70, 53, 0.18);
+  background: rgba(241, 70, 53, 0.16);
   color: #141414;
 }
 
 h1,
 h2,
 h3 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
 }
 
 @theme inline {
@@ -48,7 +48,7 @@ h3 {
   --color-qala-surface: #FAF8F5;
   --color-qala-muted: #F3EFEA;
   --color-qala-secondary: #6F6A63;
-  --color-qala-border: #E5DFD7;
+  --color-qala-border: #ECE6DE;
   --color-qala-rating: #F59E0B;
   --color-qala-success: #16A34A;
   --color-qala-error: #DC2626;
@@ -78,13 +78,13 @@ body {
   min-height: 100dvh;
 }
 
-/* Keyboard accessibility focus ring (Section 2.1: Default, Hover, Focus, Disabled) */
+/* Keyboard accessibility focus ring */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #111111;
+  outline: 2px solid #141414;
   outline-offset: 2px;
 }
 
@@ -112,6 +112,31 @@ textarea:focus-visible {
   }
 }
 
+.qala-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background-color: #FFFFFF;
+  color: #141414;
+  border: 1px solid #ECE6DE;
+  box-shadow: var(--shadow-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 200ms var(--ease-spring), border-color 200ms var(--ease-spring), transform 300ms var(--ease-spring);
+  cursor: pointer;
+}
+
+.qala-icon-btn:hover {
+  background-color: #F3EFEA;
+  border-color: #DFD8CE;
+}
+
+.qala-icon-btn:active {
+  transform: scale(0.93);
+}
+
 .qala-btn-primary {
   display: inline-flex;
   align-items: center;
@@ -119,22 +144,22 @@ textarea:focus-visible {
   gap: 8px;
   background-color: #141414;
   color: #FFFFFF;
-  border-radius: 12px;
+  border-radius: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.08), 0 8px 20px -10px rgba(20, 20, 20, 0.55);
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.08), 0 8px 20px -10px rgba(20, 20, 20, 0.5);
   transition: background-color 200ms var(--ease-spring), transform 320ms var(--ease-spring), box-shadow 320ms var(--ease-spring);
   cursor: pointer;
 }
 
 .qala-btn-primary:hover:not(:disabled) {
   background-color: #262626;
-  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.08), 0 12px 26px -10px rgba(20, 20, 20, 0.6);
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.08), 0 12px 26px -10px rgba(20, 20, 20, 0.55);
 }
 
 .qala-btn-primary:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.975);
 }
 
 .qala-btn-primary:disabled {
@@ -160,7 +185,7 @@ textarea:focus-visible {
 
 .qala-btn-secondary:hover:not(:disabled) {
   background-color: #EAE4DC;
-  border-color: rgba(20, 20, 20, 0.18);
+  border-color: rgba(20, 20, 20, 0.14);
 }
 
 .qala-btn-secondary:active:not(:disabled) {
@@ -178,28 +203,31 @@ textarea:focus-visible {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  border-radius: 12px;
-  background-color: #F3EFEA;
+  border-radius: 999px;
+  background-color: #FFFFFF;
   color: #141414;
-  border: 1px solid #E5DFD7;
+  border: 1px solid #ECE6DE;
+  box-shadow: 0 1px 2px rgba(20, 20, 20, 0.02);
   font-weight: 500;
-  transition: background-color 220ms var(--ease-spring), color 220ms var(--ease-spring), border-color 220ms var(--ease-spring), transform 320ms var(--ease-spring);
+  transition: background-color 220ms var(--ease-spring), color 220ms var(--ease-spring), border-color 220ms var(--ease-spring), transform 320ms var(--ease-spring), box-shadow 220ms var(--ease-spring);
   cursor: pointer;
 }
 
 .qala-chip:hover {
-  border-color: rgba(20, 20, 20, 0.3);
+  background-color: #F7F4EF;
+  border-color: #D8D1C7;
 }
 
 .qala-chip:active {
   transform: scale(0.96);
 }
 
-.qala-chip-active {
+.qala-chip-active,
+.qala-chip.qala-chip-active:hover {
   background-color: #141414;
   color: #FFFFFF;
   border-color: #141414;
-  box-shadow: 0 6px 14px -8px rgba(20, 20, 20, 0.6);
+  box-shadow: 0 6px 14px -8px rgba(20, 20, 20, 0.55);
 }
 
 .qala-input {
@@ -224,20 +252,20 @@ textarea:focus-visible {
 }
 
 .qala-input:hover:not(:disabled) {
-  border-color: #D5CEC4;
+  border-color: #DFD8CE;
 }
 
 .qala-input:focus {
   background-color: #FFFFFF;
   border-color: #141414;
-  box-shadow: 0 0 0 4px rgba(20, 20, 20, 0.06);
+  box-shadow: 0 0 0 4px rgba(20, 20, 20, 0.05);
   outline: none;
 }
 
 .qala-card {
   background-color: #FFFFFF;
   border: 1px solid #ECE6DE;
-  border-radius: 16px;
+  border-radius: 20px;
   box-shadow: var(--shadow-soft);
   transition: border-color 240ms var(--ease-spring), box-shadow 320ms var(--ease-spring), transform 320ms var(--ease-spring);
 }
