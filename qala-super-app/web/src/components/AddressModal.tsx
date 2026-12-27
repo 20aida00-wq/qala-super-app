@@ -354,7 +354,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
                       className={`px-2.5 py-1 rounded-full text-[12px] border transition-all cursor-pointer qala-press ${
                         !sug.inZone
                           ? 'bg-[#FFF5F5] border-[#DC2626]/30 text-[#DC2626]'
-                          : 'bg-[#F3EFEA] border-transparent hover:border-[#141414] text-[#141414]'
+                          : 'bg-[#F3EFEA] border-transparent hover:border-[#141414]/30 text-[#141414]'
                       }`}
                     >
                       {label}

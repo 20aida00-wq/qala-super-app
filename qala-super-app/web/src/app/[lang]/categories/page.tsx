@@ -83,7 +83,7 @@ export default function CategoriesHubPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/75 via-[#111111]/25 to-[#111111]/40" />
 
               <div className="relative z-10 p-4 flex items-start justify-between gap-2">
-                <span className="px-3 py-1 rounded-full bg-[#FFFFFF]/95 text-[#111111] text-[11.5px] font-semibold">
+                <span className="px-3 py-1 rounded-full bg-[#FFFFFF]/95 text-[#111111] text-[12px] font-semibold">
                   {pickText(lang, cat.badgeRu, cat.badgeKz)}
                 </span>
                 <span className="w-8 h-8 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[#FFFFFF] flex items-center justify-center group-hover:bg-[#FFFFFF] group-hover:text-[#111111] transition-colors">
@@ -95,7 +95,7 @@ export default function CategoriesHubPage() {
                 <h2 className="text-[20px] font-bold text-[#FFFFFF] leading-tight">
                   {pickText(lang, cat.nameRu, cat.nameKz)}
                 </h2>
-                <p className="text-[12.5px] text-[#FFFFFF]/85 mt-1 line-clamp-2">
+                <p className="text-[13px] text-[#FFFFFF]/85 mt-1 line-clamp-2">
                   {pickText(lang, cat.subtitleRu, cat.subtitleKz)}
                 </p>
               </div>

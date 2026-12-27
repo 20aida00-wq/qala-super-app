@@ -106,7 +106,7 @@ export default function QalaPlusPage() {
           </div>
         </div>
 
-        <div className="bg-[#FFFFFF] rounded-[22px] p-5 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-4">
+        <div className="bg-[#FFFFFF] rounded-[20px] p-5 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-4">
           <h3 className="text-[16px] font-bold text-[#141414]">
             {lang === 'kz' ? 'Жазылым артықшылықтары' : 'Что входит в подписку'}
           </h3>
@@ -119,7 +119,7 @@ export default function QalaPlusPage() {
                 <p className="text-[14px] font-bold text-[#141414]">
                   {lang === 'kz' ? '0 ₸ жеткізу' : 'Доставка за 0 ₸'}
                 </p>
-                <p className="text-[12.5px] text-[#6F6A63]">
+                <p className="text-[13px] text-[#6F6A63]">
                   {lang === 'kz'
                     ? 'Ең төменгі сомаға жетуді күтпей-ақ тегін жеткізу'
                     : 'Бесплатная доставка из всех заведений без доплаты до порога'}
@@ -134,7 +134,7 @@ export default function QalaPlusPage() {
                 <p className="text-[14px] font-bold text-[#141414]">
                   {lang === 'kz' ? 'Әр тапсырыстан 5% кэшбэк' : '5% бонусами с каждого заказа'}
                 </p>
-                <p className="text-[12.5px] text-[#6F6A63]">
+                <p className="text-[13px] text-[#6F6A63]">
                   {lang === 'kz'
                     ? 'Бонустармен тапсырыс сомасының 100%-ына дейін төлеуге болады'
                     : 'Списывайте накопленные бонусы при оформлении следующего заказа'}
@@ -149,7 +149,7 @@ export default function QalaPlusPage() {
                 <p className="text-[14px] font-bold text-[#141414]">
                   {lang === 'kz' ? 'Басымдықты қолдау' : 'Приоритетная поддержка 24/7'}
                 </p>
-                <p className="text-[12.5px] text-[#6F6A63]">
+                <p className="text-[13px] text-[#6F6A63]">
                   {lang === 'kz'
                     ? 'Кез келген сұрақ бойынша жедел көмек'
                     : 'Быстрое решение любых вопросов по заказу в WhatsApp'}
@@ -160,7 +160,7 @@ export default function QalaPlusPage() {
           <div className="pt-2 border-t border-[#F3EFEA]">
             <Link
               href={`/${lang}`}
-              className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#141414] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#141414] hover:underline"
             >
               <CheckCircle2 size={15} />
               <span>{lang === 'kz' ? 'Каталогқа өту' : 'Перейти к выбору заведений'}</span>

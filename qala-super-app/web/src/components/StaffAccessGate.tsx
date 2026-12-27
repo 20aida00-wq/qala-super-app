@@ -97,7 +97,7 @@ export function StaffAccessGate({
           <QalaLogo size="sm" />
           <Link
             href="/ru"
-            className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#6F6A63] hover:text-[#141414]"
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-[#6F6A63] hover:text-[#141414]"
           >
             <ArrowLeft size={14} />
             <span>На витрину</span>

@@ -331,7 +331,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                               ? 'border-[#141414] bg-[#F3EFEA]'
                               : shakeMissing && isMissing
                               ? 'border-[#DC2626]/55 bg-[#FFFFFF]'
-                              : 'border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414]'
+                              : 'border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414]/30'
                           }`}
                         >
                           <div className="flex items-center gap-3">
@@ -365,7 +365,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
             <div className="pt-3 border-t border-[#E5DFD7] space-y-2">
               <label
                 htmlFor="product-dish-comment"
-                className="block text-[13.5px] font-semibold text-[#141414]"
+                className="block text-[14px] font-semibold text-[#141414]"
               >
                 {lang === 'kz' ? 'Тағамға пікір' : 'Комментарий к блюду'}
               </label>
@@ -386,7 +386,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                           : preset
                       )
                     }
-                    className="px-2.5 py-1 rounded-full bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[11.5px] font-medium text-[#141414] cursor-pointer transition-colors"
+                    className="px-2.5 py-1 rounded-full bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[12px] font-medium text-[#141414] cursor-pointer transition-colors"
                   >
                     + {preset}
                   </button>
@@ -402,14 +402,14 @@ export function ProductModal({ lang }: { lang: Lang }) {
                     ? 'Мысалы: пияз қоспаңыз...'
                     : 'Например: без лука, нарезать на 8 кусков...'
                 }
-                className="qala-input text-[13.5px]"
+                className="qala-input text-[14px]"
               />
             </div>
 
             {/* Upsell Block ("С этим берут") per TZ Section 6 */}
             {upsells.length > 0 && (
               <div className="pt-3 border-t border-[#E5DFD7] space-y-2.5">
-                <h3 className="text-[14.5px] font-bold text-[#141414]">
+                <h3 className="text-[15px] font-bold text-[#141414]">
                   {lang === 'kz' ? 'Бұнымен бірге алады' : 'С этим берут'}
                 </h3>
                 <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
@@ -424,12 +424,12 @@ export function ProductModal({ lang }: { lang: Lang }) {
                           alt={pickText(lang, item.nameRu, item.nameKz)}
                           className="w-full h-[84px] rounded-[10px] object-cover"
                         />
-                        <p className="text-[12.5px] font-semibold text-[#141414] line-clamp-2 leading-tight">
+                        <p className="text-[13px] font-semibold text-[#141414] line-clamp-2 leading-tight">
                           {pickText(lang, item.nameRu, item.nameKz)}
                         </p>
                       </div>
                       <div className="flex items-center justify-between gap-1.5 pt-1">
-                        <span className="text-[12.5px] font-bold text-[#141414]">
+                        <span className="text-[13px] font-bold text-[#141414]">
                           {formatTenge(item.price)}
                         </span>
                         <button
@@ -488,7 +488,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                         toggleCheckbox(activeStepGroup.id, opt.id);
                       }
                     }}
-                    className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-[12px] font-semibold text-[#141414] whitespace-nowrap shrink-0 cursor-pointer qala-press"
+                    className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 text-[12px] font-semibold text-[#141414] whitespace-nowrap shrink-0 cursor-pointer qala-press"
                   >
                     {pickText(lang, opt.labelRu, opt.labelKz)}
                     {opt.price > 0 ? ` +${formatTenge(opt.price)}` : ''}
@@ -501,7 +501,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
           {/* Bottom Stepper (- 1 +) + Black CTA */}
           <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] md:pb-4 border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3 shrink-0">
             {canAdd && (
-              <div className="inline-flex items-center h-12 rounded-[13px] bg-[#F3EFEA] border border-[#E5DFD7] px-1.5 shrink-0">
+              <div className="inline-flex items-center h-12 rounded-[12px] bg-[#F3EFEA] border border-[#E5DFD7] px-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -539,7 +539,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 addToCart(store, product, quantity, unitPrice, modsRu, modsKz, dishComment);
                 closeProductModal();
               }}
-              className={`qala-press flex-1 h-12 px-5 text-[15px] rounded-[13px] font-semibold transition-all cursor-pointer ${
+              className={`qala-press flex-1 h-12 px-5 text-[15px] rounded-[12px] font-semibold transition-all cursor-pointer ${
                 shakeMissing ? 'qala-shake' : ''
               } ${
                 !canAdd

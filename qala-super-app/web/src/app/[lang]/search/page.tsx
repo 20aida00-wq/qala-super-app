@@ -243,13 +243,13 @@ function SearchPageInner() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[12.5px] text-[#6F6A63]">{t.sortBy}:</span>
+          <span className="text-[13px] text-[#6F6A63]">{t.sortBy}:</span>
           {(['rating', 'faster', 'cheaper'] as const).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setSort(s)}
-              className={`px-3 py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full text-[13px] font-semibold cursor-pointer ${
                 sort === s ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111]'
               }`}
             >
@@ -284,7 +284,7 @@ function SearchPageInner() {
                     className="w-16 h-16 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
                   />
                   <div className="min-w-0">
-                    <p className="text-[14.5px] font-semibold text-[#111111] line-clamp-2 leading-snug">
+                    <p className="text-[15px] font-semibold text-[#111111] line-clamp-2 leading-snug">
                       {pickText(lang, pr.nameRu, pr.nameKz)}
                     </p>
                     <p className="text-[12px] text-[#6F6A63] mt-0.5 truncate">

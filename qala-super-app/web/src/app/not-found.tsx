@@ -18,7 +18,7 @@ export default function NotFoundPage() {
       <h1 className="text-[26px] md:text-[32px] font-bold text-[#111111] mb-2">
         Страница не найдена
       </h1>
-      <p className="text-[14.5px] text-[#6F6A63] max-w-md mb-7 leading-relaxed">
+      <p className="text-[15px] text-[#6F6A63] max-w-md mb-7 leading-relaxed">
         Возможно, ссылка устарела или адрес введён с опечаткой. Вернитесь на витрину QALA для выбора блюд и товаров.
       </p>
       <Link href="/ru" className="qala-btn-primary px-7 py-3.5 text-[15px]">

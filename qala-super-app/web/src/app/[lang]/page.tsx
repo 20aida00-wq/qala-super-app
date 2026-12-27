@@ -322,7 +322,7 @@ export default function HomePage() {
         type="button"
         id="mobile-home-search-input"
         onClick={() => openSearchSheet()}
-        className="md:hidden w-full h-10 px-3 rounded-[13px] bg-[#F3EFEA] border border-[#E5DFD7]/70 flex items-center gap-2 text-left text-[14px] text-[#6F6A63] cursor-pointer qala-press"
+        className="md:hidden w-full h-10 px-3 rounded-[12px] bg-[#F3EFEA] border border-[#E5DFD7]/70 flex items-center gap-2 text-left text-[14px] text-[#6F6A63] cursor-pointer qala-press"
       >
         <Search size={17} strokeWidth={1.6} className="text-[#6F6A63] shrink-0" />
         <span className="truncate">{t.searchPlaceholder}</span>
@@ -340,7 +340,7 @@ export default function HomePage() {
             className={`relative w-9 h-9 rounded-full shrink-0 flex items-center justify-center border transition-all cursor-pointer qala-press ${
               activeFilterCount > 0
                 ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                : 'bg-[#F3EFEA] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                : 'bg-[#F3EFEA] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
             }`}
           >
             <SlidersHorizontal size={15} strokeWidth={1.9} />
@@ -359,7 +359,7 @@ export default function HomePage() {
                 key={tag.id}
                 type="button"
                 onClick={() => setActiveTag((prev) => (prev === tag.id ? '' : tag.id))}
-                className={`qala-chip px-3 py-1.5 md:px-3.5 md:py-2 text-[12.5px] md:text-[13.5px] shrink-0 inline-flex items-center gap-1.5 ${
+                className={`qala-chip px-3 py-1.5 md:px-3.5 md:py-2 text-[13px] md:text-[14px] shrink-0 inline-flex items-center gap-1.5 ${
                   active ? 'qala-chip-active' : ''
                 }`}
               >
@@ -436,7 +436,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('restaurants');
                 }}
-                className="col-span-2 relative h-[118px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="col-span-2 relative h-[118px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414]/30 transition-all qala-press"
               >
                 <img
                   src={restaurantsCat.image}
@@ -449,11 +449,11 @@ export default function HomePage() {
                     <h2 className="text-[18px] md:text-[23px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, restaurantsCat.nameRu, restaurantsCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] md:text-[11.5px] font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] md:text-[12px] font-semibold">
                       {pickText(lang, restaurantsCat.badgeRu, restaurantsCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[11.5px] md:text-[13.5px] text-[#FFFFFF]/90 font-medium max-w-[260px]">
+                  <p className="text-[12px] md:text-[14px] text-[#FFFFFF]/90 font-medium max-w-[260px]">
                     {pickText(lang, restaurantsCat.subtitleRu, restaurantsCat.subtitleKz)}
                   </p>
                 </div>
@@ -469,7 +469,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('groceries');
                 }}
-                className="col-span-1 relative h-[122px] md:h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="col-span-1 relative h-[122px] md:h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414]/30 transition-all qala-press"
               >
                 <img
                   src={groceriesCat.image}
@@ -481,7 +481,7 @@ export default function HomePage() {
                     <h2 className="text-[16px] md:text-[20px] font-bold text-[#141414] leading-tight">
                       {pickText(lang, groceriesCat.nameRu, groceriesCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2 py-0.5 md:px-2.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[10.5px] md:text-[11px] font-semibold shadow-xs">
+                    <span className="inline-block px-2 py-0.5 md:px-2.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[11px] md:text-[11px] font-semibold shadow-xs">
                       {pickText(lang, groceriesCat.badgeRu, groceriesCat.badgeKz)}
                     </span>
                   </div>
@@ -501,7 +501,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('coffee');
                 }}
-                className="col-span-1 relative h-[122px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="col-span-1 relative h-[122px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414]/30 transition-all qala-press"
               >
                 <img
                   src={coffeeCat.image}
@@ -511,10 +511,10 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/60 via-[#141414]/20 to-[#141414]/65" />
                 <div className="absolute inset-0 p-3 md:p-4 flex flex-col justify-between">
                   <div className="space-y-1 md:space-y-1.5">
-                    <h2 className="text-[15.5px] md:text-[20px] font-bold text-[#FFFFFF] leading-tight">
+                    <h2 className="text-[16px] md:text-[20px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, coffeeCat.nameRu, coffeeCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2 py-0.5 md:px-2.5 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[10.5px] md:text-[11px] font-semibold">
+                    <span className="inline-block px-2 py-0.5 md:px-2.5 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] md:text-[11px] font-semibold">
                       {pickText(lang, coffeeCat.badgeRu, coffeeCat.badgeKz)}
                     </span>
                   </div>
@@ -533,7 +533,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('pharmacy');
                 }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414]/30 transition-all qala-press"
               >
                 <img
                   src={pharmacyCat.image}
@@ -550,7 +550,7 @@ export default function HomePage() {
                       {pickText(lang, pharmacyCat.badgeRu, pharmacyCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[12.5px] text-[#FFFFFF]/90 font-medium leading-snug">
+                  <p className="text-[13px] text-[#FFFFFF]/90 font-medium leading-snug">
                     {pickText(lang, pharmacyCat.subtitleRu, pharmacyCat.subtitleKz)}
                   </p>
                 </div>
@@ -564,7 +564,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('pets');
                 }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[16px] overflow-hidden group bg-[#F3EFEA] border border-[#E5DFD7] hover:border-[#141414]/30 transition-all qala-press"
               >
                 <img
                   src={petsCat.image}
@@ -581,7 +581,7 @@ export default function HomePage() {
                       {pickText(lang, petsCat.badgeRu, petsCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[12.5px] text-[#FFFFFF]/90 font-medium leading-snug">
+                  <p className="text-[13px] text-[#FFFFFF]/90 font-medium leading-snug">
                     {pickText(lang, petsCat.subtitleRu, petsCat.subtitleKz)}
                   </p>
                 </div>
@@ -597,7 +597,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('flowers');
                 }}
-                className="col-span-2 relative h-[108px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+                className="col-span-2 relative h-[108px] md:h-[196px] rounded-[16px] overflow-hidden group border border-[#E5DFD7] hover:border-[#141414]/30 transition-all qala-press"
               >
                 <img
                   src={flowersCat.image}
@@ -610,11 +610,11 @@ export default function HomePage() {
                     <h2 className="text-[17.5px] md:text-[23px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, flowersCat.nameRu, flowersCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] md:text-[11.5px] font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FFFFFF]/90 text-[#141414] text-[11px] md:text-[12px] font-semibold">
                       {pickText(lang, flowersCat.badgeRu, flowersCat.badgeKz)}
                     </span>
                   </div>
-                  <p className="text-[11.5px] md:text-[13.5px] text-[#FFFFFF]/95 font-medium max-w-[250px]">
+                  <p className="text-[12px] md:text-[14px] text-[#FFFFFF]/95 font-medium max-w-[250px]">
                     {pickText(lang, flowersCat.subtitleRu, flowersCat.subtitleKz)}
                   </p>
                 </div>
@@ -646,7 +646,7 @@ export default function HomePage() {
                   setCopiedPromo(true);
                   setTimeout(() => setCopiedPromo(false), 2000);
                 }}
-                className="text-[11px] md:text-[13.5px] text-[#6F6A63] hover:text-[#141414] mt-0.5 md:mt-1 inline-flex items-center gap-1.5 text-left cursor-pointer"
+                className="text-[11px] md:text-[14px] text-[#6F6A63] hover:text-[#141414] mt-0.5 md:mt-1 inline-flex items-center gap-1.5 text-left cursor-pointer"
               >
                 <span>{pickText(lang, mainBanner.subtitleRu, mainBanner.subtitleKz)}</span>
                 {copiedPromo && (
@@ -660,7 +660,7 @@ export default function HomePage() {
             <Link
               href={`/${lang}${mainBanner.targetUrl || '/restaurants'}`}
               id="promo-order-cta"
-              className="relative z-10 px-3.5 py-1.5 md:px-6 md:py-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-[12.5px] md:text-[14px] font-semibold shadow-sm transition-all shrink-0"
+              className="relative z-10 px-3.5 py-1.5 md:px-6 md:py-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 text-[13px] md:text-[14px] font-semibold shadow-sm transition-all shrink-0"
             >
               {pickText(lang, mainBanner.ctaRu, mainBanner.ctaKz)}
             </Link>
@@ -679,7 +679,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setComboPopupOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF1EE] border border-[#FFD6CE] text-[#F14635] text-[11.5px] font-bold cursor-pointer hover:bg-[#FFE4DE] transition-colors qala-press"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF1EE] border border-[#FFD6CE] text-[#F14635] text-[12px] font-bold cursor-pointer hover:bg-[#FFE4DE] transition-colors qala-press"
               >
                 <Flame size={11} strokeWidth={2.5} className="fill-[#F14635]" />
                 <span>{lang === 'kz' ? 'Күн комбосы' : 'Комбо дня'}</span>
@@ -689,7 +689,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setActiveTag('')}
-                className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-medium cursor-pointer"
+                className="px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-medium cursor-pointer"
               >
                 × {quickTags.find((x) => x.id === activeTag)?.label}
               </button>
@@ -697,7 +697,7 @@ export default function HomePage() {
           </div>
           <Link
             href={`/${lang}/search`}
-            className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[#6F6A63] hover:text-[#141414]"
+            className="inline-flex items-center gap-1 text-[14px] font-medium text-[#6F6A63] hover:text-[#141414]"
           >
             <span>{t.seeAll}</span>
             <ChevronRight size={16} strokeWidth={1.5} />
@@ -725,7 +725,7 @@ export default function HomePage() {
                   }}
                   className="min-w-[242px] sm:min-w-[260px] flex items-center gap-3 shrink-0 group qala-press"
                 >
-                  <div className="relative w-[64px] h-[64px] rounded-[13px] overflow-hidden shrink-0 bg-[#F3EFEA] border border-[#E5DFD7]">
+                  <div className="relative w-[64px] h-[64px] rounded-[12px] overflow-hidden shrink-0 bg-[#F3EFEA] border border-[#E5DFD7]">
                     <img
                       src={st.image}
                       alt={name}

@@ -210,7 +210,7 @@ export function Header({ lang }: { lang: Lang }) {
               className={`hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] text-[14px] font-semibold transition-colors cursor-pointer qala-press ${
                 isCategoriesActive
                   ? 'bg-[#141414] text-[#FFFFFF]'
-                  : 'bg-[#F3EFEA] text-[#141414] hover:border hover:border-[#141414]'
+                  : 'bg-[#F3EFEA] text-[#141414] hover:border hover:border-[#141414]/30'
               }`}
             >
               <LayoutGrid size={17} strokeWidth={1.5} />
@@ -228,7 +228,7 @@ export function Header({ lang }: { lang: Lang }) {
                   setAddressModalOpen(true);
                 }
               }}
-              className="hidden md:inline-flex items-center gap-2 px-3 lg:px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414] text-[13px] font-medium text-[#141414] transition-all cursor-pointer max-w-[140px] lg:max-w-[240px]"
+              className="hidden md:inline-flex items-center gap-2 px-3 lg:px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414]/30 text-[13px] font-medium text-[#141414] transition-all cursor-pointer max-w-[140px] lg:max-w-[240px]"
             >
               <MapPin size={16} strokeWidth={1.5} className="shrink-0 text-[#141414]" />
               <span className="truncate">
@@ -284,7 +284,7 @@ export function Header({ lang }: { lang: Lang }) {
                     setAddrOpen(false);
                     setAddressModalOpen(true);
                   }}
-                  className="w-full mt-1 px-3 py-2 rounded-[12px] border border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414] text-[12.5px] font-semibold text-[#141414] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full mt-1 px-3 py-2 rounded-[12px] border border-[#E5DFD7] bg-[#FFFFFF] hover:border-[#141414]/30 text-[13px] font-semibold text-[#141414] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <MapPin size={14} strokeWidth={1.75} />
                   <span>{lang === 'kz' ? 'Картадан таңдау' : 'Выбрать на карте'}</span>
@@ -311,7 +311,7 @@ export function Header({ lang }: { lang: Lang }) {
                   setSearchOpen(true);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-11 pl-10 pr-12 rounded-[13px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none transition-all"
+                className="w-full h-11 pl-10 pr-12 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none transition-all"
               />
               <Link
                 href={`/${lang}/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`}
@@ -551,7 +551,7 @@ export function Header({ lang }: { lang: Lang }) {
               <Link
                 href={`/${lang}/profile`}
                 id="desktop-profile-btn"
-                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414] text-[13px] font-semibold text-[#141414] transition-all"
+                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414]/30 text-[13px] font-semibold text-[#141414] transition-all"
               >
                 <User size={17} strokeWidth={1.5} />
                 <span className="max-w-[100px] truncate">{user.fullName.split(' ')[0]}</span>
@@ -566,7 +566,7 @@ export function Header({ lang }: { lang: Lang }) {
                 type="button"
                 id="desktop-signin-btn"
                 onClick={() => openAuthModal()}
-                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414] text-[13px] font-semibold text-[#141414] transition-all cursor-pointer"
+                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] hover:border hover:border-[#141414]/30 text-[13px] font-semibold text-[#141414] transition-all cursor-pointer"
               >
                 <User size={17} strokeWidth={1.5} />
                 <span>{t.signIn}</span>
@@ -586,7 +586,7 @@ export function Header({ lang }: { lang: Lang }) {
                   <span>{formatTenge(totalCartAmount)}</span>
                   <span
                     key={totalCartCount}
-                    className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[11.5px] font-extrabold inline-flex items-center justify-center qala-cart-bump"
+                    className="min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[12px] font-extrabold inline-flex items-center justify-center qala-cart-bump"
                   >
                     {totalCartCount}
                   </span>

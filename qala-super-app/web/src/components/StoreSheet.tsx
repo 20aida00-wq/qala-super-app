@@ -242,7 +242,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
             {store && (
               <span
-                className={`text-[15.5px] font-bold text-[#141414] truncate max-w-[62%] text-center transition-all duration-200 ${
+                className={`text-[16px] font-bold text-[#141414] truncate max-w-[62%] text-center transition-all duration-200 ${
                   showHeaderTitle ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none'
                 }`}
               >
@@ -330,7 +330,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                       <h2 className="text-[22px] md:text-[26px] font-bold text-[#FFFFFF] leading-tight">
                         {pickText(lang, store.nameRu, store.nameKz)}
                       </h2>
-                      <p className="text-[12.5px] text-[#FFFFFF]/80 mt-0.5 line-clamp-2">
+                      <p className="text-[13px] text-[#FFFFFF]/80 mt-0.5 line-clamp-2">
                         {pickText(lang, store.descriptionRu, store.descriptionKz)}
                       </p>
                     </div>
@@ -359,7 +359,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 {!store.isOpen && (
                   <div className="rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] p-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[13.5px] font-bold text-[#141414]">
+                      <p className="text-[14px] font-bold text-[#141414]">
                         {lang === 'kz'
                           ? `Дүкен ${store.opensAt} уақытында ашылады`
                           : `Заведение откроется в ${store.opensAt}`}
@@ -374,7 +374,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                       type="button"
                       onClick={() => void handleRemindOpen(store)}
                       disabled={Boolean(remindedSlugs[store.slug])}
-                      className={`px-3.5 py-2 rounded-[11px] text-[12.5px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
+                      className={`px-3.5 py-2 rounded-[12px] text-[13px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
                         remindedSlugs[store.slug]
                           ? 'bg-[#E5DFD7] text-[#6F6A63] cursor-default'
                           : 'bg-[#141414] text-[#FFFFFF] hover:bg-[#262626]'
@@ -404,7 +404,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                     value={menuQuery}
                     onChange={(e) => setMenuQuery(e.target.value)}
                     placeholder={t.searchInsideStore}
-                    className="w-full h-10 pl-10 pr-4 rounded-[13px] bg-[#F3EFEA] text-[15px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+                    className="w-full h-10 pl-10 pr-4 rounded-[12px] bg-[#F3EFEA] text-[15px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
                   />
                 </div>
 
@@ -421,7 +421,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                             .getElementById(`sheet-sec-${sec.title}`)
                             ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className={`px-3.5 py-1.5 rounded-[11px] text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`px-3.5 py-1.5 rounded-[12px] text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                           activeSection === sec.title
                             ? 'bg-[#141414] text-[#FFFFFF]'
                             : 'bg-[#F3EFEA] text-[#6F6A63] hover:text-[#141414]'
@@ -461,7 +461,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                           return (
                             <div
                               key={product.id}
-                              className="bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
+                              className="bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
                             >
                               <button
                                 type="button"
@@ -479,7 +479,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     }`}
                                   />
                                   {product.oldPrice && product.inStock && (
-                                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10.5px] font-bold">
+                                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold">
                                       -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                                     </span>
                                   )}
@@ -491,15 +491,15 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                       {formatTenge(product.price)}
                                     </span>
                                     {product.oldPrice && (
-                                      <span className="text-[11.5px] text-[#9C968E] line-through">
+                                      <span className="text-[12px] text-[#9C968E] line-through">
                                         {formatTenge(product.oldPrice)}
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-[13.5px] font-semibold text-[#141414] line-clamp-2 leading-snug mt-0.5">
+                                  <p className="text-[14px] font-semibold text-[#141414] line-clamp-2 leading-snug mt-0.5">
                                     {pickText(lang, product.nameRu, product.nameKz)}
                                   </p>
-                                  <p className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                                  <p className="text-[12px] text-[#6F6A63] mt-0.5">
                                     {pickText(lang, product.weightRu, product.weightKz)}
                                   </p>
                                 </div>
@@ -510,7 +510,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                   <button
                                     type="button"
                                     disabled
-                                    className="w-full h-9 rounded-[11px] bg-[#E5DFD7] text-[#9C968E] text-[12px] font-semibold cursor-not-allowed"
+                                    className="w-full h-9 rounded-[12px] bg-[#E5DFD7] text-[#9C968E] text-[12px] font-semibold cursor-not-allowed"
                                   >
                                     {t.outOfStock}
                                   </button>
@@ -518,12 +518,12 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                   <button
                                     type="button"
                                     disabled
-                                    className="w-full h-9 rounded-[11px] bg-[#E5DFD7] text-[#9C968E] text-[11.5px] font-semibold cursor-not-allowed"
+                                    className="w-full h-9 rounded-[12px] bg-[#E5DFD7] text-[#9C968E] text-[12px] font-semibold cursor-not-allowed"
                                   >
                                     {t.closedBadge} {store.opensAt}
                                   </button>
                                 ) : plainItem && (!product.modifiers || product.modifiers.length === 0) ? (
-                                  <div className="w-full h-9 rounded-[11px] bg-[#141414] text-[#FFFFFF] flex items-center justify-between px-2">
+                                  <div className="w-full h-9 rounded-[12px] bg-[#141414] text-[#FFFFFF] flex items-center justify-between px-2">
                                     <button
                                       type="button"
                                       onClick={() => updateItemQuantity(store.slug, plainKey, -1)}
@@ -531,7 +531,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     >
                                       <Minus size={14} strokeWidth={2} />
                                     </button>
-                                    <AnimatedNumber value={plainItem.quantity} className="text-[13.5px] font-bold" />
+                                    <AnimatedNumber value={plainItem.quantity} className="text-[14px] font-bold" />
                                     <button
                                       type="button"
                                       onClick={() => updateItemQuantity(store.slug, plainKey, 1)}
@@ -550,7 +550,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                         addToCart(store, product, 1, product.price, [], []);
                                       }
                                     }}
-                                    className="w-full h-9 rounded-[11px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] text-[12.5px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer qala-press"
+                                    className="w-full h-9 rounded-[12px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer qala-press"
                                   >
                                     <Plus size={14} strokeWidth={1.75} />
                                     <span>
@@ -581,7 +581,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                   <Link
                     href={`/${lang}/store/${store.slug}`}
                     onClick={closeAllSheets}
-                    className="text-[12.5px] text-[#6F6A63] hover:text-[#141414] underline"
+                    className="text-[13px] text-[#6F6A63] hover:text-[#141414] underline"
                   >
                     {lang === 'kz' ? 'Толық бетте ашу' : 'Открыть на отдельной странице'}
                   </Link>
@@ -596,7 +596,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}
-                className="pointer-events-auto w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-2xl flex items-center justify-between text-[14.5px] font-semibold cursor-pointer qala-press"
+                className="pointer-events-auto w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-2xl flex items-center justify-between text-[15px] font-semibold cursor-pointer qala-press"
               >
                 <span className="flex items-center gap-2">
                   <CourierBoxIcon size={19} strokeWidth={1.7} />

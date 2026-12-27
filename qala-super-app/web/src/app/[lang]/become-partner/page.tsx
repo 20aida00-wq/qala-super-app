@@ -153,7 +153,7 @@ export default function BecomePartnerPage() {
             <h1 className="text-[22px] md:text-[28px] font-extrabold tracking-tight text-[#141414]">
               Сотрудничество с QALA
             </h1>
-            <p className="text-[13.5px] text-[#6F6A63]">
+            <p className="text-[14px] text-[#6F6A63]">
               Выберите направление, чтобы посмотреть условия и оставить заявку
             </p>
           </div>
@@ -165,7 +165,7 @@ export default function BecomePartnerPage() {
               className={`p-4 md:p-5 rounded-[18px] border-2 text-left transition-all cursor-pointer space-y-2 ${
                 role === 'partner'
                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414] shadow-md'
-                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
               }`}
             >
               <div
@@ -195,7 +195,7 @@ export default function BecomePartnerPage() {
               className={`p-4 md:p-5 rounded-[18px] border-2 text-left transition-all cursor-pointer space-y-2 ${
                 role === 'courier'
                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414] shadow-md'
-                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
               }`}
             >
               <div
@@ -235,8 +235,8 @@ export default function BecomePartnerPage() {
                     <Icon size={19} strokeWidth={1.7} />
                   </div>
                   <div className="space-y-0.5">
-                    <h3 className="text-[14.5px] font-bold text-[#141414]">{b.title}</h3>
-                    <p className="text-[12.5px] text-[#6F6A63] leading-relaxed">{b.desc}</p>
+                    <h3 className="text-[15px] font-bold text-[#141414]">{b.title}</h3>
+                    <p className="text-[13px] text-[#6F6A63] leading-relaxed">{b.desc}</p>
                   </div>
                 </div>
               );
@@ -251,7 +251,7 @@ export default function BecomePartnerPage() {
               <div className="py-5 text-center space-y-2.5">
                 <CheckCircle2 size={40} strokeWidth={1.5} className="text-[#16A34A] mx-auto" />
                 <h3 className="text-[19px] font-bold text-[#141414]">Заявка партнёра отправлена!</h3>
-                <p className="text-[13.5px] text-[#6F6A63]">
+                <p className="text-[14px] text-[#6F6A63]">
                   Менеджер по работе с партнёрами в г. Абай свяжется с вами в течение 30 минут.
                 </p>
               </div>
@@ -305,7 +305,7 @@ export default function BecomePartnerPage() {
             <div className="py-5 text-center space-y-2.5">
               <CheckCircle2 size={40} strokeWidth={1.5} className="text-[#16A34A] mx-auto" />
               <h3 className="text-[19px] font-bold text-[#141414]">Анкета курьера принята!</h3>
-              <p className="text-[13.5px] text-[#6F6A63]">
+              <p className="text-[14px] text-[#6F6A63]">
                 Координатор курьерской службы QALA свяжется с вами в WhatsApp для активации аккаунта.
               </p>
             </div>
@@ -354,14 +354,14 @@ export default function BecomePartnerPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Link
               href="/partner"
-              className="qala-card p-4 flex items-center justify-between gap-3 hover:border-[#141414] transition-colors"
+              className="qala-card p-4 flex items-center justify-between gap-3 hover:border-[#141414]/30 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-[12px] bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
                   <Store size={18} strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[14.5px] font-bold text-[#141414]">Кабинет партнёра</p>
+                  <p className="text-[15px] font-bold text-[#141414]">Кабинет партнёра</p>
                   <p className="text-[12px] text-[#6F6A63] truncate">Заказы, CRM, меню и QR</p>
                 </div>
               </div>
@@ -370,14 +370,14 @@ export default function BecomePartnerPage() {
 
             <Link
               href="/courier"
-              className="qala-card p-4 flex items-center justify-between gap-3 hover:border-[#141414] transition-colors"
+              className="qala-card p-4 flex items-center justify-between gap-3 hover:border-[#141414]/30 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-[12px] bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
                   <Bike size={18} strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[14.5px] font-bold text-[#141414]">Модуль курьера</p>
+                  <p className="text-[15px] font-bold text-[#141414]">Модуль курьера</p>
                   <p className="text-[12px] text-[#6F6A63] truncate">Доставки, маршруты и баланс</p>
                 </div>
               </div>
@@ -396,7 +396,7 @@ export default function BecomePartnerPage() {
                   <ShieldCheck size={18} strokeWidth={1.75} />
                 </div>
                 <div>
-                  <p className="text-[14.5px] font-bold">Супер-админка QALA</p>
+                  <p className="text-[15px] font-bold">Супер-админка QALA</p>
                   <p className="text-[12px] text-[#FFFFFF]/75">Города, тарифы, промокоды и заявки</p>
                 </div>
               </div>
@@ -410,7 +410,7 @@ export default function BecomePartnerPage() {
           <button
             type="button"
             onClick={() => setSecretTaps((c) => c + 1)}
-            className="text-[11.5px] text-[#9C968E] select-none cursor-default"
+            className="text-[12px] text-[#9C968E] select-none cursor-default"
           >
             QALA • г. Абай • Партнёрская программа
           </button>

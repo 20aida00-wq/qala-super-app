@@ -284,7 +284,7 @@ function ProfilePageInner() {
               className="text-[#111111] group-hover:translate-x-0.5 transition-transform"
             />
           </button>
-          <p className="text-[13.5px] text-[#6F6A63] mt-0.5 font-medium">{user.phone}</p>
+          <p className="text-[14px] text-[#6F6A63] mt-0.5 font-medium">{user.phone}</p>
         </div>
 
         {/* 2. Black QALA Plus Card */}
@@ -296,10 +296,10 @@ function ProfilePageInner() {
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-2">
               <Star size={16} className="fill-[#FFFFFF] text-[#FFFFFF] shrink-0" />
-              <span className="text-[15.5px] font-bold">QALA Plus</span>
+              <span className="text-[16px] font-bold">QALA Plus</span>
             </div>
             <div className="flex items-center gap-1.5 text-[12px] text-[#FFFFFF]/80 flex-wrap">
-              <span className="px-2 py-0.5 rounded-[7px] bg-[#FFFFFF] text-[#111111] text-[10.5px] font-bold">
+              <span className="px-2 py-0.5 rounded-[7px] bg-[#FFFFFF] text-[#111111] text-[11px] font-bold">
                 {user.qalaPlusActive
                   ? lang === 'kz'
                     ? 'Белсенді'
@@ -360,7 +360,7 @@ function ProfilePageInner() {
                   <p className="text-[15px] font-semibold text-[#111111]">
                     {lang === 'kz' ? 'Жеңілдіктер мен промокодтар' : 'Скидки и промокоды'}
                   </p>
-                  <p className="text-[12.5px] text-[#6F6A63] truncate">
+                  <p className="text-[13px] text-[#6F6A63] truncate">
                     {lang === 'kz' ? 'Промокодты енгізу немесе көшіру' : 'Ввести или скопировать промокод'}
                   </p>
                 </div>
@@ -377,7 +377,7 @@ function ProfilePageInner() {
                 <CreditCard size={21} strokeWidth={1.7} className="text-[#111111] shrink-0" />
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold text-[#111111]">{t.paymentMethods}</p>
-                  <p className="text-[12.5px] text-[#6F6A63] truncate">
+                  <p className="text-[13px] text-[#6F6A63] truncate">
                     {defaultCard ? `${defaultCard.brand} ${defaultCard.masked}` : 'Kaspi Pay'}
                   </p>
                 </div>
@@ -404,7 +404,7 @@ function ProfilePageInner() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold text-[#111111]">{t.favorites}</p>
-                  <p className="text-[12.5px] text-[#6F6A63] truncate">
+                  <p className="text-[13px] text-[#6F6A63] truncate">
                     {favoriteStores.length}{' '}
                     {lang === 'kz' ? 'таңдаулы мекеме' : 'сохранённых заведений'}
                   </p>
@@ -424,7 +424,7 @@ function ProfilePageInner() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold text-[#111111]">{t.notifications}</p>
-                  <p className="text-[12.5px] text-[#6F6A63] truncate">WhatsApp + Web</p>
+                  <p className="text-[13px] text-[#6F6A63] truncate">WhatsApp + Web</p>
                 </div>
               </div>
               <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF] shrink-0" />
@@ -512,7 +512,7 @@ function ProfilePageInner() {
                 <div className="space-y-4">
                   <div className="qala-card p-5 space-y-4">
                     <div>
-                      <label className="block text-[12.5px] font-semibold text-[#6F6A63] mb-1.5">
+                      <label className="block text-[13px] font-semibold text-[#6F6A63] mb-1.5">
                         {lang === 'kz' ? 'Аты-жөні' : 'Имя'}
                       </label>
                       <div className="flex gap-2">
@@ -525,7 +525,7 @@ function ProfilePageInner() {
                         <button
                           type="button"
                           onClick={saveName}
-                          className="qala-btn-primary px-4 text-[13.5px] shrink-0"
+                          className="qala-btn-primary px-4 text-[14px] shrink-0"
                         >
                           {nameSaved ? <Check size={16} /> : lang === 'kz' ? 'Сақтау' : 'Сохранить'}
                         </button>
@@ -533,7 +533,7 @@ function ProfilePageInner() {
                     </div>
 
                     <div>
-                      <label className="block text-[12.5px] font-semibold text-[#6F6A63] mb-1.5">
+                      <label className="block text-[13px] font-semibold text-[#6F6A63] mb-1.5">
                         {lang === 'kz' ? 'Телефон нөмірі' : 'Номер телефона'}
                       </label>
                       <input
@@ -567,7 +567,7 @@ function ProfilePageInner() {
                         <div key={ord.id} className="qala-card p-4 space-y-3">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="text-[15.5px] font-bold text-[#111111]">
+                              <p className="text-[16px] font-bold text-[#111111]">
                                 {pickText(lang, ord.storeNameRu, ord.storeNameKz)}
                               </p>
                               <p className="text-[12px] text-[#6F6A63]">{ord.orderNumber}</p>
@@ -611,7 +611,7 @@ function ProfilePageInner() {
                                   <Link
                                     href={`/${lang}/orders/${ord.id}`}
                                     onClick={closeSubScreen}
-                                    className="qala-btn-secondary px-3 py-2 text-[12.5px]"
+                                    className="qala-btn-secondary px-3 py-2 text-[13px]"
                                   >
                                     {lang === 'kz' ? 'Толығырақ' : 'Детали'}
                                   </Link>
@@ -621,7 +621,7 @@ function ProfilePageInner() {
                                       void repeatOrderToCart(ord);
                                       closeSubScreen();
                                     }}
-                                    className="qala-btn-primary px-3.5 py-2 text-[12.5px]"
+                                    className="qala-btn-primary px-3.5 py-2 text-[13px]"
                                   >
                                     <RotateCcw size={13} strokeWidth={1.75} />
                                     <span>{t.repeatOrder}</span>
@@ -645,7 +645,7 @@ function ProfilePageInner() {
                   </div>
                   <div>
                     <h3 className="text-[18px] font-bold text-[#111111]">{t.support247}</h3>
-                    <p className="text-[13.5px] text-[#6F6A63] mt-1 leading-relaxed">
+                    <p className="text-[14px] text-[#6F6A63] mt-1 leading-relaxed">
                       {lang === 'kz'
                         ? 'Абай қаласындағы QALA қолдау қызметі WhatsApp және Telegram арқылы орташа есеппен 45 секундта жауап береді.'
                         : 'Операторы службы заботы QALA в г. Абай отвечают в среднем за 45 секунд в WhatsApp и Telegram.'}
@@ -692,11 +692,11 @@ function ProfilePageInner() {
                         <MapPin size={18} strokeWidth={1.6} />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-[14.5px] font-semibold text-[#111111]">
+                        <p className="text-[15px] font-semibold text-[#111111]">
                           {a.label ? `${a.label} — ` : ''}
                           {t.cityAbay}, {a.street}
                         </p>
-                        <p className="text-[12.5px] text-[#6F6A63]">
+                        <p className="text-[13px] text-[#6F6A63]">
                           Кв. {a.apartment || '—'}, подъезд {a.entrance || '—'}, этаж {a.floor || '—'}
                         </p>
                       </div>
@@ -717,7 +717,7 @@ function ProfilePageInner() {
                   <div className="grid grid-cols-2 gap-2.5">
                     <Link
                       href="/ru/profile"
-                      className={`py-3 rounded-[13px] text-center text-[14px] font-semibold border transition-colors ${
+                      className={`py-3 rounded-[12px] text-center text-[14px] font-semibold border transition-colors ${
                         lang === 'ru'
                           ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
                           : 'bg-[#F3EFEA] text-[#111111] border-transparent'
@@ -727,7 +727,7 @@ function ProfilePageInner() {
                     </Link>
                     <Link
                       href="/kz/profile"
-                      className={`py-3 rounded-[13px] text-center text-[14px] font-semibold border transition-colors ${
+                      className={`py-3 rounded-[12px] text-center text-[14px] font-semibold border transition-colors ${
                         lang === 'kz'
                           ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
                           : 'bg-[#F3EFEA] text-[#111111] border-transparent'
@@ -743,7 +743,7 @@ function ProfilePageInner() {
               {activeScreen === 'qalaplus' && (
                 <div className="space-y-4">
                   <div className="rounded-[18px] bg-[#111111] text-[#FFFFFF] p-5 space-y-3">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[11.5px] font-bold">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[12px] font-bold">
                       <Sparkles size={13} />
                       <span>QALA PLUS • {user.qalaPlusActive ? 'АКТИВНА' : 'НЕ ПОДКЛЮЧЕНА'}</span>
                     </div>
@@ -755,7 +755,7 @@ function ProfilePageInner() {
                     <button
                       type="button"
                       onClick={() => toggleQalaPlus(true, 'monthly')}
-                      className="w-full p-4 rounded-[13px] border border-[#111111] bg-[#F3EFEA] flex items-center justify-between text-left cursor-pointer qala-press"
+                      className="w-full p-4 rounded-[12px] border border-[#111111] bg-[#F3EFEA] flex items-center justify-between text-left cursor-pointer qala-press"
                     >
                       <div>
                         <p className="text-[15px] font-bold text-[#111111]">Месячный тариф</p>
@@ -767,7 +767,7 @@ function ProfilePageInner() {
                     <button
                       type="button"
                       onClick={() => toggleQalaPlus(true, 'yearly')}
-                      className="w-full p-4 rounded-[13px] border border-[#E5DFD7] hover:border-[#111111] flex items-center justify-between text-left cursor-pointer qala-press"
+                      className="w-full p-4 rounded-[12px] border border-[#E5DFD7] hover:border-[#111111] flex items-center justify-between text-left cursor-pointer qala-press"
                     >
                       <div>
                         <p className="text-[15px] font-bold text-[#111111]">Годовой тариф (-33%)</p>
@@ -799,7 +799,7 @@ function ProfilePageInner() {
                   ].map((pr) => (
                     <div key={pr.code} className="qala-card p-4 flex items-center justify-between gap-3">
                       <div>
-                        <span className="inline-block px-3 py-1 rounded-full bg-[#111111] text-[#FFFFFF] font-mono text-[12.5px] font-bold">
+                        <span className="inline-block px-3 py-1 rounded-full bg-[#111111] text-[#FFFFFF] font-mono text-[13px] font-bold">
                           {pr.code}
                         </span>
                         <p className="text-[13px] text-[#6F6A63] mt-2">{pr.desc}</p>
@@ -811,7 +811,7 @@ function ProfilePageInner() {
                           setCopiedCode(pr.code);
                           setTimeout(() => setCopiedCode(''), 2000);
                         }}
-                        className="qala-btn-secondary px-3.5 py-2 text-[12.5px] shrink-0"
+                        className="qala-btn-secondary px-3.5 py-2 text-[13px] shrink-0"
                       >
                         {copiedCode === pr.code ? (
                           <>
@@ -835,7 +835,7 @@ function ProfilePageInner() {
                         K
                       </span>
                       <div>
-                        <p className="text-[14.5px] font-bold text-[#111111]">Kaspi Pay / Kaspi QR</p>
+                        <p className="text-[15px] font-bold text-[#111111]">Kaspi Pay / Kaspi QR</p>
                         <p className="text-[12px] text-[#6F6A63]">Быстрая оплата через Kaspi.kz</p>
                       </div>
                     </div>
@@ -848,7 +848,7 @@ function ProfilePageInner() {
                           <CreditCard size={18} strokeWidth={1.6} />
                         </span>
                         <div>
-                          <p className="text-[14.5px] font-semibold text-[#111111]">
+                          <p className="text-[15px] font-semibold text-[#111111]">
                             {c.brand} {c.masked}
                           </p>
                           <p className="text-[12px] text-[#6F6A63]">Срок {c.expiry}</p>
@@ -916,7 +916,7 @@ function ProfilePageInner() {
                       <button
                         type="button"
                         onClick={() => void requestPushPermission()}
-                        className="px-3.5 py-2 rounded-[11px] bg-[#141414] text-[#FFFFFF] text-[12.5px] font-semibold shrink-0 cursor-pointer"
+                        className="px-3.5 py-2 rounded-[12px] bg-[#141414] text-[#FFFFFF] text-[13px] font-semibold shrink-0 cursor-pointer"
                       >
                         {lang === 'kz' ? 'Қосу' : 'Включить'}
                       </button>
@@ -924,7 +924,7 @@ function ProfilePageInner() {
                   </div>
 
                   {notifications.length === 0 ? (
-                    <div className="qala-card p-6 text-center text-[13.5px] text-[#6F6A63]">
+                    <div className="qala-card p-6 text-center text-[14px] text-[#6F6A63]">
                       {lang === 'kz'
                         ? 'Хабарламалар әзірге жоқ'
                         : 'Уведомлений пока нет'}
@@ -936,11 +936,11 @@ function ProfilePageInner() {
                           <span className="font-semibold text-[#111111]">
                             {pickText(lang, n.titleRu, n.titleKz)}
                           </span>
-                          <span className="text-[10.5px] uppercase px-2 py-0.5 rounded bg-[#F3EFEA] text-[#6F6A63] shrink-0">
+                          <span className="text-[11px] uppercase px-2 py-0.5 rounded bg-[#F3EFEA] text-[#6F6A63] shrink-0">
                             {n.channel}
                           </span>
                         </div>
-                        <p className="text-[#6F6A63] text-[12.5px]">
+                        <p className="text-[#6F6A63] text-[13px]">
                           {pickText(lang, n.bodyRu, n.bodyKz)}
                         </p>
                       </div>
@@ -952,13 +952,13 @@ function ProfilePageInner() {
               {/* 11. INFO */}
               {activeScreen === 'info' && (
                 <div className="space-y-3">
-                  <div className="qala-card p-5 space-y-4 text-[13.5px] text-[#6F6A63]">
+                  <div className="qala-card p-5 space-y-4 text-[14px] text-[#6F6A63]">
                     <div className="flex items-center gap-2 text-[#141414] font-bold text-[15px]">
                       <ShieldCheck size={18} strokeWidth={1.75} />
                       <span>QALA Super App • г. Абай</span>
                     </div>
                     <p className="leading-relaxed">{t.footerDesc}</p>
-                    <div className="pt-3 border-t border-[#E5DFD7] space-y-1 text-[12.5px]">
+                    <div className="pt-3 border-t border-[#E5DFD7] space-y-1 text-[13px]">
                       <p className="font-semibold text-[#141414]">ТОО «QALA Tech Kazakhstan»</p>
                       <p>БИН: 261240018921</p>
                       <p>Республика Казахстан, Карагандинская обл., г. Абай, пр. Абая, 42</p>

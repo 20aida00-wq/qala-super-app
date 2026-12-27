@@ -194,7 +194,7 @@ export default function StoreDetailPage() {
               <h1 className="text-[22px] sm:text-[24px] md:text-[32px] font-bold text-[#FFFFFF] leading-tight">
                 {pickText(lang, store.nameRu, store.nameKz)}
               </h1>
-              <p className="text-[13px] sm:text-[13.5px] text-[#FFFFFF]/85 mt-1 max-w-2xl">
+              <p className="text-[13px] sm:text-[14px] text-[#FFFFFF]/85 mt-1 max-w-2xl">
                 {pickText(lang, store.descriptionRu, store.descriptionKz)}
               </p>
             </div>
@@ -205,13 +205,13 @@ export default function StoreDetailPage() {
                 <span>{store.rating.toFixed(1)}</span>
                 <span className="text-[#6F6A63] font-normal">({store.reviewsCount})</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[12.5px] font-medium">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[13px] font-medium">
                 <Clock size={14} strokeWidth={1.5} />
                 <span>
                   {store.etaMin}–{store.etaMax} {t.deliveryMin}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[12.5px] font-medium">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[13px] font-medium">
                 <Info size={14} strokeWidth={1.5} />
                 <span>
                   {t.minOrderFrom} {formatTenge(store.minOrder)} • {store.workingHours}
@@ -232,7 +232,7 @@ export default function StoreDetailPage() {
                 key={sec.title}
                 href={`#sec-${sec.title}`}
                 onClick={() => setActiveSection(sec.title)}
-                className={`px-3.5 py-2.5 rounded-full lg:rounded-[12px] text-[13.5px] font-semibold whitespace-nowrap transition-colors ${
+                className={`px-3.5 py-2.5 rounded-full lg:rounded-[12px] text-[14px] font-semibold whitespace-nowrap transition-colors ${
                   activeSection === sec.title
                     ? 'bg-[#141414] text-[#FFFFFF]'
                     : 'bg-[#F3EFEA] lg:bg-transparent text-[#6F6A63] hover:text-[#141414] hover:bg-[#F3EFEA]'
@@ -254,7 +254,7 @@ export default function StoreDetailPage() {
               value={menuQuery}
               onChange={(e) => setMenuQuery(e.target.value)}
               placeholder={t.searchInsideStore}
-              className="w-full h-11 pl-10 pr-4 rounded-[13px] bg-[#F3EFEA] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+              className="w-full h-11 pl-10 pr-4 rounded-[12px] bg-[#F3EFEA] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
             />
           </div>
 
@@ -284,7 +284,7 @@ export default function StoreDetailPage() {
                     return (
                       <div
                         key={product.id}
-                        className="bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
+                        className="bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
                       >
                         <button
                           type="button"
@@ -333,7 +333,7 @@ export default function StoreDetailPage() {
                             <button
                               type="button"
                               disabled
-                              className="w-full h-9 rounded-[11px] bg-[#E5DFD7] text-[#9C968E] text-[12.5px] font-semibold cursor-not-allowed"
+                              className="w-full h-9 rounded-[12px] bg-[#E5DFD7] text-[#9C968E] text-[13px] font-semibold cursor-not-allowed"
                             >
                               {t.outOfStock}
                             </button>
@@ -341,12 +341,12 @@ export default function StoreDetailPage() {
                             <button
                               type="button"
                               disabled
-                              className="w-full h-9 rounded-[11px] bg-[#E5DFD7] text-[#9C968E] text-[12px] font-semibold cursor-not-allowed"
+                              className="w-full h-9 rounded-[12px] bg-[#E5DFD7] text-[#9C968E] text-[12px] font-semibold cursor-not-allowed"
                             >
                               {t.closedBadge} {store.opensAt}
                             </button>
                           ) : plainItem && (!product.modifiers || product.modifiers.length === 0) ? (
-                            <div className="w-full h-9 rounded-[11px] bg-[#141414] text-[#FFFFFF] flex items-center justify-between px-2">
+                            <div className="w-full h-9 rounded-[12px] bg-[#141414] text-[#FFFFFF] flex items-center justify-between px-2">
                               <button
                                 type="button"
                                 onClick={() => updateItemQuantity(store.slug, plainKey, -1)}
@@ -354,7 +354,7 @@ export default function StoreDetailPage() {
                               >
                                 <Minus size={14} strokeWidth={2} />
                               </button>
-                              <span className="text-[13.5px] font-bold">{plainItem.quantity}</span>
+                              <span className="text-[14px] font-bold">{plainItem.quantity}</span>
                               <button
                                 type="button"
                                 onClick={() => updateItemQuantity(store.slug, plainKey, 1)}
@@ -374,7 +374,7 @@ export default function StoreDetailPage() {
                                   addToCart(store, product, 1, product.price, [], []);
                                 }
                               }}
-                              className="w-full h-9 rounded-[11px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                              className="w-full h-9 rounded-[12px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                             >
                               <Plus size={15} strokeWidth={1.75} />
                               <span>

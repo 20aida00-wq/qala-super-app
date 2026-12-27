@@ -215,7 +215,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                   if (e.key === 'Enter') saveRecentQuery(query);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-11 pl-10 pr-9 rounded-[13px] bg-[#F3EFEA] text-[15px] text-[#141414] placeholder-[#6F6A63] border border-[#E5DFD7]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+                className="w-full h-11 pl-10 pr-9 rounded-[12px] bg-[#F3EFEA] text-[15px] text-[#141414] placeholder-[#6F6A63] border border-[#E5DFD7]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
               />
               {query.length > 0 && (
                 <button
@@ -269,14 +269,14 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                               saveRecentQuery(query);
                               openStoreSheet(st.slug);
                             }}
-                            className="w-full p-2.5 rounded-[14px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center gap-3 text-left hover:border-[#141414] transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-[14px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
                           >
                             <img
                               src={st.image}
                               alt={pickText(lang, st.nameRu, st.nameKz)}
                               loading="lazy"
                               decoding="async"
-                              className="w-12 h-12 rounded-[11px] object-cover shrink-0"
+                              className="w-12 h-12 rounded-[12px] object-cover shrink-0"
                             />
                             <div className="min-w-0 flex-1">
                               <p className="text-[14px] font-bold text-[#141414] truncate">
@@ -316,7 +316,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                                 openStoreSheet(pr.storeSlug);
                               }
                             }}
-                            className="w-full p-2.5 rounded-[14px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-between gap-3 text-left hover:border-[#141414] transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-[14px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <img
@@ -324,7 +324,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                                 alt={pickText(lang, pr.nameRu, pr.nameKz)}
                                 loading="lazy"
                                 decoding="async"
-                                className="w-12 h-12 rounded-[11px] object-cover shrink-0"
+                                className="w-12 h-12 rounded-[12px] object-cover shrink-0"
                               />
                               <div className="min-w-0">
                                 <p className="text-[14px] font-semibold text-[#141414] truncate">
@@ -420,7 +420,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                           key={tile.id}
                           type="button"
                           onClick={() => openCategorySheet(tile.categorySlug)}
-                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] flex flex-col text-center shadow-[0_1px_2px_rgba(20,20,20,0.03)] transition-colors cursor-pointer qala-press"
+                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 flex flex-col text-center shadow-[0_1px_2px_rgba(20,20,20,0.03)] transition-colors cursor-pointer qala-press"
                         >
                           <div className="w-full h-[64%] bg-[#FAF8F5] overflow-hidden shrink-0">
                             <img

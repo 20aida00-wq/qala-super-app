@@ -12,7 +12,7 @@ export default function CustomerOfferPage() {
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link
             href="/ru"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[13px] font-bold text-[#141414] hover:border-[#141414] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[13px] font-bold text-[#141414] hover:border-[#141414]/30 whitespace-nowrap shrink-0"
           >
             <ArrowLeft size={15} />
             <span>Назад</span>
@@ -21,7 +21,7 @@ export default function CustomerOfferPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141414] text-[#FFFFFF] text-[12.5px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141414] text-[#FFFFFF] text-[13px] font-bold cursor-pointer whitespace-nowrap shrink-0"
           >
             <Printer size={14} />
             <span>Печать / PDF</span>
@@ -30,16 +30,16 @@ export default function CustomerOfferPage() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-5">
-        <div className="rounded-[22px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 sm:p-8 space-y-5 shadow-xs">
+        <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 sm:p-8 space-y-5 shadow-xs">
           <div className="space-y-2 border-b border-[#E5DFD7] pb-4">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16A34A]/10 text-[#15803D] text-[11.5px] font-bold">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16A34A]/10 text-[#15803D] text-[12px] font-bold">
               <ShieldCheck size={13} />
               <span>Законодательство Республики Казахстан · г. Абай</span>
             </div>
             <h1 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#141414]">
               Публичная оферта для пользователей (заказчиков) платформы QALA
             </h1>
-            <p className="text-[12.5px] text-[#6F6A63]">
+            <p className="text-[13px] text-[#6F6A63]">
               Редакция v1.0 от 2026 г. · Действует в отношении всех заказов, оформляемых через веб-платформу и PWA-сервис QALA
             </p>
           </div>

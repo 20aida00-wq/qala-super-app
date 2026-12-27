@@ -40,9 +40,9 @@ export function StoreCard({
       <Link
         href={`/${lang}/store/${store.slug}`}
         onClick={handleLinkClick}
-        className="flex items-center gap-3 p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] transition-all qala-press"
+        className="flex items-center gap-3 p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 transition-all qala-press"
       >
-        <div className="relative w-16 h-16 rounded-[13px] overflow-hidden shrink-0 bg-[#F3EFEA]">
+        <div className="relative w-16 h-16 rounded-[12px] overflow-hidden shrink-0 bg-[#F3EFEA]">
           <img
             src={store.image}
             alt={name}
@@ -72,7 +72,7 @@ export function StoreCard({
   }
 
   return (
-    <div className="relative bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] rounded-[18px] overflow-hidden transition-colors duration-200 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col">
+    <div className="relative bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 rounded-[18px] overflow-hidden transition-colors duration-200 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] flex flex-col">
       <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="group/link block relative aspect-[16/9] bg-[#F3EFEA] overflow-hidden">
         <img
           src={store.image}
@@ -86,7 +86,7 @@ export function StoreCard({
 
         {/* Discount badge (warm QALA beige style with tag icon) */}
         {store.isOpen && store.hasDiscount && discountLabel && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FAF8F5]/95 backdrop-blur-xs text-[#141414] border border-[#E5DFD7] shadow-sm text-[11.5px] font-semibold inline-flex items-center gap-1">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FAF8F5]/95 backdrop-blur-xs text-[#141414] border border-[#E5DFD7] shadow-sm text-[12px] font-semibold inline-flex items-center gap-1">
             <Tag size={11.5} strokeWidth={1.8} />
             <span>{discountLabel}</span>
           </span>
@@ -103,7 +103,7 @@ export function StoreCard({
 
         {/* Dark translucent delivery time pill */}
         {store.isOpen && (
-          <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-[#141414]/75 backdrop-blur-xs text-[#FFFFFF] text-[11.5px] font-semibold shadow-sm inline-flex items-center gap-1">
+          <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-[#141414]/75 backdrop-blur-xs text-[#FFFFFF] text-[12px] font-semibold shadow-sm inline-flex items-center gap-1">
             <Timer size={12} strokeWidth={1.8} />
             <span>{store.etaMin}–{store.etaMax} {t.deliveryMin}</span>
           </span>
@@ -130,7 +130,7 @@ export function StoreCard({
       <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="p-3.5 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-[15.5px] md:text-[16px] font-bold text-[#141414] line-clamp-1 leading-snug">
+            <h3 className="text-[16px] md:text-[16px] font-bold text-[#141414] line-clamp-1 leading-snug">
               {name}
             </h3>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5DFD7]/80 text-[12px] font-bold text-[#141414] shrink-0">
@@ -141,7 +141,7 @@ export function StoreCard({
               )}
             </span>
           </div>
-          <p className="text-[12.5px] text-[#6F6A63] mt-0.5 truncate">
+          <p className="text-[13px] text-[#6F6A63] mt-0.5 truncate">
             {cuisine} • {t.minOrderFrom} {formatTenge(store.minOrder)}
           </p>
         </div>

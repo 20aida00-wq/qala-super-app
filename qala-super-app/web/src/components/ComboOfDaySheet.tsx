@@ -138,7 +138,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
               <X size={16} strokeWidth={2.2} />
             </button>
 
-            <div className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.12em] uppercase text-[#FF8A7D]">
+            <div className="inline-flex items-center gap-1.5 text-[12px] font-extrabold tracking-[0.12em] uppercase text-[#FF8A7D]">
               <Zap size={13} strokeWidth={2.5} className="fill-[#FF8A7D]" />
               <span>{lang === 'kz' ? 'ФЛЕШ-САТЫЛЫМ' : 'ФЛЕШ-РАСПРОДАЖА'}</span>
             </div>
@@ -164,7 +164,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
               )}
             </div>
 
-            <p className="text-[12.5px] text-white/70 mt-2">
+            <p className="text-[13px] text-white/70 mt-2">
               {lang === 'kz'
                 ? 'акция аяқталғанша — кейін баға қайта өседі'
                 : 'до конца акции — потом цены вырастут'}
@@ -211,7 +211,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                         {lang === 'kz' ? 'мин' : 'мин'}
                       </span>
                     </div>
-                    <p className="text-[14.5px] font-bold text-[#FFFFFF] leading-snug truncate mt-0.5">
+                    <p className="text-[15px] font-bold text-[#FFFFFF] leading-snug truncate mt-0.5">
                       {pickText(lang, deal.nameRu, deal.nameKz)}
                     </p>
                     <div className="flex items-baseline gap-2 mt-1">
@@ -232,7 +232,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                         -{discountPct}%
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full bg-white/15 text-[#FFFFFF] text-[10.5px] font-bold leading-none inline-flex items-center gap-0.5">
+                      <span className="px-2 py-0.5 rounded-full bg-white/15 text-[#FFFFFF] text-[11px] font-bold leading-none inline-flex items-center gap-0.5">
                         <Sparkles size={9} /> {lang === 'kz' ? 'Хит' : 'Хит'}
                       </span>
                     )}

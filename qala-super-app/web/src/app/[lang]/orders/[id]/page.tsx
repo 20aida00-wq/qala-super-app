@@ -301,7 +301,7 @@ export default function OrderTrackingPage() {
           </h1>
 
           {order.status !== 'cancelled' && order.status !== 'delivered' && arrivalTimeLabel && (
-            <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#16A34A] shrink-0">
+            <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#16A34A] shrink-0">
               <Timer size={15} strokeWidth={2} />
               <span>
                 {order.fulfillmentType === 'pickup'
@@ -318,14 +318,14 @@ export default function OrderTrackingPage() {
 
         <div>
           {order.paymentStatus === 'refunded' ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] text-[12.5px] font-semibold shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] text-[13px] font-semibold shadow-2xs">
               <RotateCcw size={13} strokeWidth={1.85} />
               <span>
                 {lang === 'kz' ? 'Автоқайтарым' : 'Автовозврат'} {formatTenge(order.total)}
               </span>
             </span>
           ) : order.paymentStatus === 'awaiting_verification' ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[12.5px] font-semibold shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[13px] font-semibold shadow-2xs">
               <Timer size={13} strokeWidth={2} />
               <span>
                 {lang === 'kz' ? 'Төлем күтілуде' : 'Ожидает оплаты в Kaspi'}
@@ -336,7 +336,7 @@ export default function OrderTrackingPage() {
               <span className="font-medium">{fulfillmentLabel}</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] text-[12.5px] font-semibold text-[#141414] shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] text-[13px] font-semibold text-[#141414] shadow-2xs">
               <Check size={13} strokeWidth={2.4} className="text-[#16A34A]" />
               <span className="text-[#16A34A]">
                 {order.paymentMethod === 'cash'
@@ -361,10 +361,10 @@ export default function OrderTrackingPage() {
         <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-[18px] p-4 space-y-3 shadow-2xs">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[14.5px] font-bold text-[#92400E]">
+              <p className="text-[15px] font-bold text-[#92400E]">
                 {lang === 'kz' ? 'Kaspi арқылы төлем' : 'Оплатите заказ в Kaspi.kz'}
               </p>
-              <p className="text-[12.5px] text-[#B45309] mt-0.5">
+              <p className="text-[13px] text-[#B45309] mt-0.5">
                 {lang === 'kz'
                   ? `Ашылған бетте дәл соманы енгізіңіз: ${formatTenge(order.total)}. Төлем түскен соң мейрамхана тапсырысты бастайды.`
                   : `Если Kaspi попросит ввести сумму вручную — укажите ровно ${formatTenge(order.total)}. После перевода кассир сразу запустит заказ.`}
@@ -392,7 +392,7 @@ export default function OrderTrackingPage() {
               href={storeInfo.kaspiPayUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 px-4 rounded-[13px] bg-[#F14635] hover:bg-[#DC3828] text-[#FFFFFF] text-[14px] font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+              className="w-full py-3 px-4 rounded-[12px] bg-[#F14635] hover:bg-[#DC3828] text-[#FFFFFF] text-[14px] font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
             >
               <span>
                 {lang === 'kz'
@@ -511,7 +511,7 @@ export default function OrderTrackingPage() {
             <p className="text-[15px] font-bold text-[#16A34A]">
               {lang === 'kz' ? 'Тапсырыс сәтті жеткізілді' : 'Заказ успешно доставлен'}
             </p>
-            <p className="text-[12.5px] text-[#6F6A63] mt-0.5">
+            <p className="text-[13px] text-[#6F6A63] mt-0.5">
               {order.ratingStore
                 ? `Ваша оценка: Заведение ${order.ratingStore}★ • Курьер ${order.ratingCourier}★`
                 : 'Оцените качество блюд и скорость курьера QALA'}
@@ -532,18 +532,18 @@ export default function OrderTrackingPage() {
       ) : order.courierName && order.status !== 'cancelled' ? (
         <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#141414] text-[#FFFFFF] font-bold flex items-center justify-center text-[14.5px]">
+            <div className="w-10 h-10 rounded-full bg-[#141414] text-[#FFFFFF] font-bold flex items-center justify-center text-[15px]">
               {order.courierName.slice(0, 1)}
             </div>
             <div>
-              <p className="text-[14.5px] font-bold text-[#141414]">{order.courierName}</p>
+              <p className="text-[15px] font-bold text-[#141414]">{order.courierName}</p>
               <p className="text-[12px] text-[#6F6A63]">{order.courierTransport}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <a
               href={`tel:${order.courierPhone}`}
-              className="qala-btn-secondary px-3 py-2 text-[12.5px]"
+              className="qala-btn-secondary px-3 py-2 text-[13px]"
             >
               <Phone size={14} strokeWidth={1.7} />
               <span>{lang === 'kz' ? 'Қоңырау' : 'Позвонить'}</span>
@@ -552,7 +552,7 @@ export default function OrderTrackingPage() {
               href="https://wa.me/77078123456"
               target="_blank"
               rel="noreferrer"
-              className="qala-btn-primary px-3 py-2 text-[12.5px]"
+              className="qala-btn-primary px-3 py-2 text-[13px]"
             >
               <MessageCircle size={14} strokeWidth={1.7} />
               <span>{lang === 'kz' ? 'Чат' : 'Чат'}</span>
@@ -568,7 +568,7 @@ export default function OrderTrackingPage() {
           onClick={() => setItemsExpanded((v) => !v)}
           className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#FAF8F5]/60 transition-colors cursor-pointer"
         >
-          <span className="inline-flex items-center gap-2.5 text-[14.5px] font-semibold text-[#141414] min-w-0 truncate">
+          <span className="inline-flex items-center gap-2.5 text-[15px] font-semibold text-[#141414] min-w-0 truncate">
             <Receipt size={17} strokeWidth={1.8} className="text-[#141414] shrink-0" />
             <span className="truncate">
               {lang === 'kz' ? 'Тапсырыс құрамы' : 'Состав заказа'} • {totalItemsCount} {itemsWord} •{' '}
@@ -588,7 +588,7 @@ export default function OrderTrackingPage() {
           <div className="px-4 pb-4 pt-1 border-t border-[#F3EFEA] space-y-2.5 qala-animate-in">
             <div className="divide-y divide-[#F3EFEA]">
               {order.items.map((it, idx) => (
-                <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-[13.5px]">
+                <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-[14px]">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={it.image}
@@ -602,7 +602,7 @@ export default function OrderTrackingPage() {
                         {it.quantity} × {pickText(lang, it.nameRu, it.nameKz)}
                       </p>
                       {it.selectedModifiers && it.selectedModifiers.length > 0 && (
-                        <p className="text-[11.5px] text-[#6F6A63] truncate">
+                        <p className="text-[12px] text-[#6F6A63] truncate">
                           {it.selectedModifiers.join(', ')}
                         </p>
                       )}
@@ -614,7 +614,7 @@ export default function OrderTrackingPage() {
                 </div>
               ))}
             </div>
-            <div className="pt-2 border-t border-[#E5DFD7] flex items-center justify-between text-[12.5px] text-[#6F6A63]">
+            <div className="pt-2 border-t border-[#E5DFD7] flex items-center justify-between text-[13px] text-[#6F6A63]">
               <span>{lang === 'kz' ? 'Мекенжай' : 'Адрес'}</span>
               <span className="font-medium text-[#141414]">{order.address.street}</span>
             </div>
@@ -632,7 +632,7 @@ export default function OrderTrackingPage() {
           href="https://wa.me/77015550142"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#6F6A63] hover:text-[#141414] transition-colors"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6F6A63] hover:text-[#141414] transition-colors"
         >
           <Headphones size={13.5} strokeWidth={1.7} />
           <span>
@@ -661,7 +661,7 @@ export default function OrderTrackingPage() {
 
             {/* Store 5-star rating */}
             <div className="space-y-2">
-              <p className="text-[13.5px] font-semibold text-[#111111]">
+              <p className="text-[14px] font-semibold text-[#111111]">
                 {t.rateStoreLabel}: {pickText(lang, order.storeNameRu, order.storeNameKz)}
               </p>
               <div className="flex items-center gap-2">
@@ -688,7 +688,7 @@ export default function OrderTrackingPage() {
 
             {/* Courier 5-star rating */}
             <div className="space-y-2">
-              <p className="text-[13.5px] font-semibold text-[#111111]">
+              <p className="text-[14px] font-semibold text-[#111111]">
                 {t.rateCourierLabel} {order.courierName ? `(${order.courierName})` : ''}
               </p>
               <div className="flex items-center gap-2">
@@ -726,7 +726,7 @@ export default function OrderTrackingPage() {
                         prev.includes(rc) ? prev.filter((x) => x !== rc) : [...prev, rc]
                       )
                     }
-                    className={`qala-chip px-3 py-1.5 text-[12.5px] ${
+                    className={`qala-chip px-3 py-1.5 text-[13px] ${
                       active ? 'qala-chip-active' : ''
                     }`}
                   >
@@ -758,7 +758,7 @@ export default function OrderTrackingPage() {
                 id="submit-order-rating-btn"
                 disabled={ratingSubmitting}
                 onClick={handleSubmitRating}
-                className="qala-btn-primary qala-press flex-1 py-3 text-[14.5px]"
+                className="qala-btn-primary qala-press flex-1 py-3 text-[15px]"
               >
                 {t.submitRating}
               </button>

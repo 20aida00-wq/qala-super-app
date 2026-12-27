@@ -154,13 +154,13 @@ export default function CategoryStoresPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[12.5px] text-[#6F6A63]">{t.sortBy}:</span>
+          <span className="text-[13px] text-[#6F6A63]">{t.sortBy}:</span>
           {(['rating', 'faster', 'cheaper'] as const).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setSort(s)}
-              className={`px-3 py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer transition-colors ${
+              className={`px-3 py-1.5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
                 sort === s ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] hover:border-[#111111]'
               }`}
             >

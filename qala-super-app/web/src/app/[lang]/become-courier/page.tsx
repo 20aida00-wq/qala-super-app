@@ -41,7 +41,7 @@ export default function BecomeCourierPage() {
         <h1 className="text-[26px] md:text-[36px] font-bold leading-tight">
           Станьте курьером QALA со свободным графиком
         </h1>
-        <p className="text-[14.5px] text-[#FFFFFF]/80 max-w-2xl leading-relaxed">
+        <p className="text-[15px] text-[#FFFFFF]/80 max-w-2xl leading-relaxed">
           Доставляйте компактные заказы по городу Абай пешком, на велосипеде или авто. Удобное веб-приложение с навигацией 2GIS и выплатами на Kaspi Gold.
         </p>
       </div>

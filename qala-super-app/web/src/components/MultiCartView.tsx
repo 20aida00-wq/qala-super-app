@@ -114,7 +114,7 @@ function StoreBucketCard({
             className="w-11 h-11 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
           />
           <div className="min-w-0">
-            <h3 className="text-[15.5px] font-bold text-[#141414] truncate group-hover:underline">
+            <h3 className="text-[16px] font-bold text-[#141414] truncate group-hover:underline">
               {pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}
             </h3>
             <p className="text-[12px] text-[#6F6A63]">
@@ -169,23 +169,23 @@ function StoreBucketCard({
                   alt={pickText(lang, item.nameRu, item.nameKz)}
                   loading="lazy"
                   decoding="async"
-                  className="w-14 h-14 rounded-[13px] object-cover shrink-0 bg-[#F3EFEA]"
+                  className="w-14 h-14 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
                 />
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-[#141414] line-clamp-2 leading-snug">
                     {pickText(lang, item.nameRu, item.nameKz)}
                   </p>
                   {mods && mods.length > 0 && (
-                    <p className="text-[11.5px] text-[#6F6A63] leading-snug line-clamp-2 mt-0.5">
+                    <p className="text-[12px] text-[#6F6A63] leading-snug line-clamp-2 mt-0.5">
                       {mods.join(' • ')}
                     </p>
                   )}
                   {item.comment && (
-                    <p className="text-[11.5px] italic text-[#6F6A63] truncate mt-0.5">
+                    <p className="text-[12px] italic text-[#6F6A63] truncate mt-0.5">
                       «{item.comment}»
                     </p>
                   )}
-                  <p className="text-[13.5px] font-bold text-[#141414] mt-1">
+                  <p className="text-[14px] font-bold text-[#141414] mt-1">
                     <AnimatedNumber value={item.price * item.quantity} format={formatTenge} />
                   </p>
                 </div>
@@ -222,7 +222,7 @@ function StoreBucketCard({
       {/* Compact Quick Upsells */}
       {storeDetail && upsellItems.length > 0 && (
         <div className="pt-2.5 border-t border-[#F3EFEA] space-y-2">
-          <p className="text-[12.5px] font-bold text-[#141414]">
+          <p className="text-[13px] font-bold text-[#141414]">
             {lang === 'kz' ? 'Тапсырысқа қосу' : 'Добавить к заказу'}
           </p>
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
@@ -237,7 +237,7 @@ function StoreBucketCard({
                     alt={pickText(lang, item.nameRu, item.nameKz)}
                     className="w-full h-[64px] rounded-[10px] object-cover bg-[#F3EFEA]"
                   />
-                  <p className="text-[11.5px] font-semibold text-[#141414] line-clamp-2 leading-tight">
+                  <p className="text-[12px] font-semibold text-[#141414] line-clamp-2 leading-tight">
                     {pickText(lang, item.nameRu, item.nameKz)}
                   </p>
                 </div>
@@ -289,7 +289,7 @@ function StoreBucketCard({
                 value={promoInput}
                 onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                 placeholder={lang === 'kz' ? 'Промокод' : 'Промокод'}
-                className="qala-input !pl-9 py-2 text-[13.5px]"
+                className="qala-input !pl-9 py-2 text-[14px]"
               />
             </div>
             <button
@@ -320,7 +320,7 @@ function StoreBucketCard({
       {!hideCheckoutCta && (
         <div className="pt-1">
           {remainingForMinOrder > 0 ? (
-            <button type="button" disabled className="qala-btn-primary w-full py-3 text-[13.5px]">
+            <button type="button" disabled className="qala-btn-primary w-full py-3 text-[14px]">
               {t.minOrderNotice.replace('{amount}', formatTenge(remainingForMinOrder))}
             </button>
           ) : (
@@ -387,7 +387,7 @@ export function MultiCartView({
   return (
     <div className="space-y-4">
       {cartBuckets.length > 1 && (
-        <div className="p-3 rounded-[12px] bg-[#F3EFEA] text-[12.5px] text-[#6F6A63] leading-snug">
+        <div className="p-3 rounded-[12px] bg-[#F3EFEA] text-[13px] text-[#6F6A63] leading-snug">
           {t.multiCartNote}
         </div>
       )}
