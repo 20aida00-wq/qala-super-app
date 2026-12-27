@@ -229,13 +229,13 @@ function StoreBucketCard({
             {upsellItems.map((item) => (
               <div
                 key={item.id}
-                className="w-[126px] shrink-0 rounded-[14px] bg-[#FAF8F5] p-2 flex flex-col justify-between gap-1.5"
+                className="w-[126px] shrink-0 rounded-[16px] bg-[#FAF8F5] p-2 flex flex-col justify-between gap-1.5"
               >
                 <div className="space-y-1">
                   <img
                     src={item.image}
                     alt={pickText(lang, item.nameRu, item.nameKz)}
-                    className="w-full h-[64px] rounded-[10px] object-cover bg-[#F3EFEA]"
+                    className="w-full h-[64px] rounded-[12px] object-cover bg-[#F3EFEA]"
                   />
                   <p className="text-[12px] font-semibold text-[#141414] line-clamp-2 leading-tight">
                     {pickText(lang, item.nameRu, item.nameKz)}

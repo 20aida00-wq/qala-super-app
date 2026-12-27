@@ -188,9 +188,9 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                     onClose();
                     openStoreSheet(deal.storeSlug);
                   }}
-                  className="bg-white/[0.08] hover:bg-white/[0.12] border border-white/[0.08] rounded-[18px] p-2.5 flex items-center gap-3 transition-colors cursor-pointer"
+                  className="bg-white/[0.08] hover:bg-white/[0.12] border border-white/[0.08] rounded-[20px] p-2.5 flex items-center gap-3 transition-colors cursor-pointer"
                 >
-                  <div className="relative w-16 h-16 rounded-[14px] overflow-hidden bg-white/10 shrink-0">
+                  <div className="relative w-16 h-16 rounded-[16px] overflow-hidden bg-white/10 shrink-0">
                     <img
                       src={deal.image}
                       alt={pickText(lang, deal.nameRu, deal.nameKz)}
@@ -244,7 +244,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                         handleQuickAdd(deal);
                       }}
                       aria-label={lang === 'kz' ? 'Себетке қосу' : 'Добавить в корзину'}
-                      className={`h-8 px-2.5 rounded-[10px] text-[12px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer qala-press ${
+                      className={`h-8 px-2.5 rounded-[12px] text-[12px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer qala-press ${
                         isAdded
                           ? 'bg-[#16A34A] text-[#FFFFFF]'
                           : 'bg-[#FFFFFF] hover:bg-white/90 text-[#141414]'

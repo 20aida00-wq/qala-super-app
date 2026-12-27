@@ -204,7 +204,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[24px] md:rounded-[18px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[28px] md:rounded-[20px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.94] opacity-0'
@@ -337,7 +337,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                           <div className="flex items-center gap-3">
                             <span
                               className={`w-5 h-5 flex items-center justify-center border ${
-                                grp.type === 'radio' ? 'rounded-full' : 'rounded-[6px]'
+                                grp.type === 'radio' ? 'rounded-full' : 'rounded-[8px]'
                               } ${
                                 isSelected
                                   ? 'bg-[#141414] border-[#141414] text-[#FFFFFF]'
@@ -416,13 +416,13 @@ export function ProductModal({ lang }: { lang: Lang }) {
                   {upsells.map((item) => (
                     <div
                       key={item.id}
-                      className="w-[152px] shrink-0 rounded-[14px] bg-[#FFFFFF] border border-[#E5DFD7] p-2 flex flex-col justify-between gap-2"
+                      className="w-[152px] shrink-0 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] p-2 flex flex-col justify-between gap-2"
                     >
                       <div className="space-y-1.5">
                         <img
                           src={item.image}
                           alt={pickText(lang, item.nameRu, item.nameKz)}
-                          className="w-full h-[84px] rounded-[10px] object-cover"
+                          className="w-full h-[84px] rounded-[12px] object-cover"
                         />
                         <p className="text-[13px] font-semibold text-[#141414] line-clamp-2 leading-tight">
                           {pickText(lang, item.nameRu, item.nameKz)}
@@ -436,7 +436,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                           type="button"
                           disabled={!store.isOpen}
                           onClick={() => addToCart(store, item, 1, item.price, [], [])}
-                          className="w-7 h-7 rounded-[9px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer qala-press"
+                          className="w-7 h-7 rounded-[8px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer qala-press"
                           aria-label={`Add ${item.nameRu}`}
                         >
                           <Plus size={14} strokeWidth={2} />
@@ -505,7 +505,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-9 h-9 rounded-[10px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
+                  className="w-9 h-9 rounded-[12px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
                   aria-label="Decrease quantity"
                 >
                   <Minus size={16} strokeWidth={1.75} />
@@ -514,7 +514,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="w-9 h-9 rounded-[10px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
+                  className="w-9 h-9 rounded-[12px] hover:bg-[#FFFFFF] flex items-center justify-center text-[#141414] cursor-pointer"
                   aria-label="Increase quantity"
                 >
                   <Plus size={16} strokeWidth={1.75} />

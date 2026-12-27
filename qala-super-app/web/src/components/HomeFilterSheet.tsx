@@ -280,7 +280,7 @@ export function HomeFilterSheet({
                       key={item.id}
                       type="button"
                       onClick={() => toggleCuisine(item.id)}
-                      className={`w-full px-3 py-2.5 rounded-[14px] border text-[13px] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer qala-press ${
+                      className={`w-full px-3 py-2.5 rounded-[16px] border text-[13px] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer qala-press ${
                         selected
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                           : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
@@ -310,7 +310,7 @@ export function HomeFilterSheet({
                 <button
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, openNow: !p.openNow }))}
-                  className={`p-3 rounded-[14px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
+                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
                     draft.openNow
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                       : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
@@ -325,7 +325,7 @@ export function HomeFilterSheet({
                 <button
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, discount: !p.discount }))}
-                  className={`p-3 rounded-[14px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
+                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
                     draft.discount
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                       : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
@@ -340,7 +340,7 @@ export function HomeFilterSheet({
                 <button
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, pickup: !p.pickup }))}
-                  className={`p-3 rounded-[14px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
+                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
                     draft.pickup
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                       : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
@@ -355,7 +355,7 @@ export function HomeFilterSheet({
                 <button
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, rating45: !p.rating45 }))}
-                  className={`p-3 rounded-[14px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
+                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
                     draft.rating45
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                       : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
@@ -403,7 +403,7 @@ export function HomeFilterSheet({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 h-12 rounded-[14px] bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[15px] font-semibold cursor-pointer transition-colors qala-press"
+                className="flex-1 h-12 rounded-[16px] bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[15px] font-semibold cursor-pointer transition-colors qala-press"
               >
                 {lang === 'kz' ? 'Болдырмау' : 'Отменить'}
               </button>
@@ -416,7 +416,7 @@ export function HomeFilterSheet({
               }}
               className={`${
                 hasAnyDraft ? 'flex-[1.5]' : 'w-full'
-              } h-12 rounded-[14px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[15px] font-semibold cursor-pointer transition-all qala-press`}
+              } h-12 rounded-[16px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[15px] font-semibold cursor-pointer transition-all qala-press`}
             >
               {lang === 'kz' ? 'Қолдану' : 'Применить'}
             </button>

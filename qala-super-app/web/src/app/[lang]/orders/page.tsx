@@ -302,7 +302,7 @@ export default function OrdersPage() {
                     ? ['Қабылданды', 'Дайындалуда', 'Жолда', 'Есікте']
                     : ['Принят', 'Готовится', 'В пути', 'У двери'];
                   return (
-                    <div className="rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] p-3 space-y-2.5">
+                    <div className="rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] p-3 space-y-2.5">
                       <div className="flex items-center justify-between text-[12px]">
                         <span className="font-bold text-[#141414]">
                           {steps[stepIdx]}
@@ -375,7 +375,7 @@ export default function OrdersPage() {
                     <img
                       src={ord.proofPhoto}
                       alt="Фото заказа у двери"
-                      className="w-14 h-14 rounded-[10px] object-cover border border-[#E5DFD7] shrink-0"
+                      className="w-14 h-14 rounded-[12px] object-cover border border-[#E5DFD7] shrink-0"
                     />
                     <div className="min-w-0">
                       <p className="text-[13px] font-bold text-[#141414]">

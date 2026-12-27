@@ -162,7 +162,7 @@ export default function BecomePartnerPage() {
             <button
               type="button"
               onClick={() => setRole('partner')}
-              className={`p-4 md:p-5 rounded-[18px] border-2 text-left transition-all cursor-pointer space-y-2 ${
+              className={`p-4 md:p-5 rounded-[20px] border-2 text-left transition-all cursor-pointer space-y-2 ${
                 role === 'partner'
                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414] shadow-md'
                   : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
@@ -192,7 +192,7 @@ export default function BecomePartnerPage() {
             <button
               type="button"
               onClick={() => setRole('courier')}
-              className={`p-4 md:p-5 rounded-[18px] border-2 text-left transition-all cursor-pointer space-y-2 ${
+              className={`p-4 md:p-5 rounded-[20px] border-2 text-left transition-all cursor-pointer space-y-2 ${
                 role === 'courier'
                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414] shadow-md'
                   : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'

@@ -357,7 +357,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
                 {/* Closed Store Notice + "Напомнить об открытии" */}
                 {!store.isOpen && (
-                  <div className="rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] p-3.5 flex items-center justify-between gap-3">
+                  <div className="rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] p-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[14px] font-bold text-[#141414]">
                         {lang === 'kz'

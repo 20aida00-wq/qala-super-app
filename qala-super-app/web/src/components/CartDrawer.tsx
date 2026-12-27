@@ -132,7 +132,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                 </span>
               </div>
               {singleRemainingMin > 0 ? (
-                <button type="button" disabled className="qala-btn-primary w-full py-3.5 text-[14px] opacity-60 rounded-[14px]">
+                <button type="button" disabled className="qala-btn-primary w-full py-3.5 text-[14px] opacity-60 rounded-[16px]">
                   {t.minOrderNotice.replace('{amount}', formatTenge(singleRemainingMin))}
                 </button>
               ) : (
@@ -153,7 +153,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                     closeSearchSheet();
                     router.push(targetUrl);
                   }}
-                  className="qala-btn-primary w-full py-3.5 text-[15px] font-bold rounded-[14px] flex items-center justify-between px-4 cursor-pointer"
+                  className="qala-btn-primary w-full py-3.5 text-[15px] font-bold rounded-[16px] flex items-center justify-between px-4 cursor-pointer"
                 >
                   <span>{t.proceedToCheckout}</span>
                   <span>{formatTenge(singleTotal)}</span>

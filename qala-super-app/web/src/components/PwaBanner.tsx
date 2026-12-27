@@ -131,7 +131,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
       >
         {(sheetVisible) => (
           <div
-            className={`w-full md:max-w-[460px] bg-[#FAF8F5] rounded-t-[24px] border-t border-[#E5DFD7] shadow-2xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-full md:max-w-[460px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#E5DFD7] shadow-2xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               sheetVisible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >
@@ -169,8 +169,8 @@ export function PwaBanner({ lang }: { lang: Lang }) {
 
             {isInAppBrowser ? (
               <div className="space-y-2.5">
-                <div className="p-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[13px] font-bold text-[#141414]">
+                <div className="p-3.5 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[13px] font-bold text-[#141414]">
                     1
                   </span>
                   <p className="text-[14px] text-[#141414]">
@@ -179,8 +179,8 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                       : 'Нажмите «⋯» или иконку меню в углу экрана (внутри Instagram / WhatsApp)'}
                   </p>
                 </div>
-                <div className="p-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                <div className="p-3.5 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
                     <ExternalLink size={16} strokeWidth={1.8} />
                   </span>
                   <p className="text-[14px] text-[#141414]">
@@ -192,8 +192,8 @@ export function PwaBanner({ lang }: { lang: Lang }) {
               </div>
             ) : (
               <div className="space-y-2.5">
-                <div className="p-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                <div className="p-3.5 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
                     <Share size={16} strokeWidth={1.8} />
                   </span>
                   <p className="text-[14px] text-[#141414]">
@@ -202,8 +202,8 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                       : '1. Нажмите «Поделиться» в нижней панели браузера (квадрат со стрелкой вверх)'}
                   </p>
                 </div>
-                <div className="p-3.5 rounded-[14px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-[10px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                <div className="p-3.5 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
                     <PlusSquare size={16} strokeWidth={1.8} />
                   </span>
                   <p className="text-[14px] text-[#141414]">

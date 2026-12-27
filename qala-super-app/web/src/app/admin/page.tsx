@@ -597,7 +597,7 @@ function SuperAdminPageInner() {
         {data && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Оборот (GMV) with green sparkline */}
-            <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+            <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
               <span className="text-[12px] text-[#6F6A63] font-medium">Оборот (GMV)</span>
               <div className="flex items-end justify-between gap-2 mt-1.5">
                 <div>
@@ -621,7 +621,7 @@ function SuperAdminPageInner() {
             <button
               type="button"
               onClick={() => setTab('orders')}
-              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
+              className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[12px] text-[#6F6A63] font-medium">Заказы (Live)</span>
@@ -639,7 +639,7 @@ function SuperAdminPageInner() {
             <button
               type="button"
               onClick={() => setTab('stores')}
-              className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
+              className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[12px] text-[#6F6A63] font-medium truncate">Заведения в сети</span>
@@ -659,7 +659,7 @@ function SuperAdminPageInner() {
             <button
               type="button"
               onClick={() => setTab('leads')}
-              className="rounded-[18px] bg-[#FEF2F2] border border-[#FECACA] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#DC2626] transition-colors"
+              className="rounded-[20px] bg-[#FEF2F2] border border-[#FECACA] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#DC2626] transition-colors"
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[12px] text-[#6F6A63] font-medium truncate">Заявки и тикеты</span>
@@ -876,10 +876,10 @@ function SuperAdminPageInner() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {data.pendingProducts?.map((prod) => (
-                    <div key={prod.id} className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-between gap-3">
+                    <div key={prod.id} className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={prod.image} alt={prod.nameRu} className="w-12 h-12 rounded-[10px] object-cover shrink-0" />
+                        <img src={prod.image} alt={prod.nameRu} className="w-12 h-12 rounded-[12px] object-cover shrink-0" />
                         <div className="min-w-0">
                           <p className="text-[14px] font-bold text-[#141414] truncate">{prod.nameRu}</p>
                           <p className="text-[12px] text-[#6F6A63] truncate">
@@ -973,14 +973,14 @@ function SuperAdminPageInner() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-3 items-center pt-1">
-                    <div className="aspect-video w-full rounded-[14px] overflow-hidden bg-[#F3EFEA] border border-[#E5DFD7] relative">
+                    <div className="aspect-video w-full rounded-[16px] overflow-hidden bg-[#F3EFEA] border border-[#E5DFD7] relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={newStoreImage || '/images/food-pizza.jpg'}
                         alt="Предпросмотр обложки 16:9"
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-[#141414]/75 text-[#FFFFFF] text-[10px] font-bold">
+                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-[8px] bg-[#141414]/75 text-[#FFFFFF] text-[10px] font-bold">
                         16:9 Витрина
                       </span>
                     </div>
@@ -1071,7 +1071,7 @@ function SuperAdminPageInner() {
                           key={st.slug}
                           type="button"
                           onClick={() => setSelectedStore(st)}
-                          className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3 flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
+                          className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3 flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1095,7 +1095,7 @@ function SuperAdminPageInner() {
                                 )}
                               </div>
                               <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-[#6F6A63]">
-                                <span className="px-2 py-0.5 rounded-md bg-[#F3EFEA] text-[#141414] font-semibold">
+                                <span className="px-2 py-0.5 rounded-[8px] bg-[#F3EFEA] text-[#141414] font-semibold">
                                   {catLabel}
                                 </span>
                                 <span className="inline-flex items-center gap-0.5 font-bold text-[#141414]">
@@ -1215,7 +1215,7 @@ function SuperAdminPageInner() {
                           )}
                           {l.comment && l.comment.startsWith('data:image') && (
                             /* eslint-disable-next-line @next/next/no-img-element */
-                            <img src={l.comment} alt="Сторис" className="w-20 h-20 rounded-[10px] object-cover mt-1" />
+                            <img src={l.comment} alt="Сторис" className="w-20 h-20 rounded-[12px] object-cover mt-1" />
                           )}
                           {l.phone && l.phone !== 'partner-cabinet' && (
                             <a
@@ -1514,7 +1514,7 @@ function SuperAdminPageInner() {
             <div className="p-5 bg-[#FAF8F5] border-b border-[#E5DFD7] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={selectedStore.image} alt={selectedStore.nameRu} className="w-11 h-11 rounded-[10px] object-cover" />
+                <img src={selectedStore.image} alt={selectedStore.nameRu} className="w-11 h-11 rounded-[12px] object-cover" />
                 <div className="min-w-0">
                   <h3 className="text-[17px] font-extrabold text-[#141414] truncate">{selectedStore.nameRu}</h3>
                   <p className="text-[12px] text-[#6F6A63]">
@@ -1533,7 +1533,7 @@ function SuperAdminPageInner() {
 
             <div className="p-5 space-y-3 text-[14px] max-h-[80vh] overflow-y-auto">
               {/* Обложка заведения (16:9) — прямой контроль Супер-админа */}
-              <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5">
+              <div className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-extrabold text-[#141414] flex items-center gap-1.5">
                     <Camera size={14} />
@@ -1582,7 +1582,7 @@ function SuperAdminPageInner() {
                     <p className="text-[12px] font-bold text-[#B45309]">
                       ⏳ Владелец отправил новую обложку на модерацию:
                     </p>
-                    <div className="aspect-video w-full rounded-[10px] overflow-hidden border-2 border-[#F59E0B]">
+                    <div className="aspect-video w-full rounded-[12px] overflow-hidden border-2 border-[#F59E0B]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={selectedStore.legalInfo.pendingImage}
@@ -1610,7 +1610,7 @@ function SuperAdminPageInner() {
                 )}
               </div>
 
-              <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2">
+              <div className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2">
                 <div className="flex justify-between gap-2">
                   <span className="text-[#6F6A63]">ИП / ТОО:</span>
                   <span className="font-bold text-[#141414] text-right">
@@ -1683,7 +1683,7 @@ function SuperAdminPageInner() {
                 <X size={15} />
               </button>
             </div>
-            <pre className="p-4 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] whitespace-pre-wrap font-sans leading-relaxed">
+            <pre className="p-4 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] whitespace-pre-wrap font-sans leading-relaxed">
               {dailyTelegramReport}
             </pre>
             <button
@@ -1704,7 +1704,7 @@ function SuperAdminPageInner() {
       {/* MODAL 3: Mobile "Ещё" Sheet (Budget 0₸, Summary 22:00, CSV Export, Cities, WhatsApp) */}
       {moreMenuOpen && (
         <div className="fixed inset-0 z-50 bg-[#141414]/50 backdrop-blur-xs flex items-end justify-center md:hidden">
-          <div className="w-full rounded-t-[24px] bg-[#FFFFFF] border-t border-[#E5DFD7] p-5 space-y-4">
+          <div className="w-full rounded-t-[28px] bg-[#FFFFFF] border-t border-[#E5DFD7] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#141414]">Управление HQ</h3>
               <button

@@ -321,7 +321,7 @@ function CourierModulePageInner() {
         {/* 2x2 KPI Grid matching Partner & Admin HQ */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {/* Dark Featured Earnings Card */}
-          <div className="rounded-[18px] bg-[#141414] text-[#FFFFFF] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+          <div className="rounded-[20px] bg-[#141414] text-[#FFFFFF] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
             <span className="text-[12px] text-[#FFFFFF]/70 font-medium">Заработок за смену</span>
             <div className="flex items-end justify-between gap-2 mt-1.5">
               <div>
@@ -343,7 +343,7 @@ function CourierModulePageInner() {
             </div>
           </div>
 
-          <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
             <div className="flex items-center justify-between">
               <span className="text-[12px] text-[#6F6A63] font-medium">Доставки</span>
               <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E]" />
@@ -356,7 +356,7 @@ function CourierModulePageInner() {
             </div>
           </div>
 
-          <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
             <span className="text-[12px] text-[#6F6A63] font-medium">Рейтинг курьера</span>
             <div className="mt-1.5">
               <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] leading-tight inline-flex items-center gap-1">
@@ -370,7 +370,7 @@ function CourierModulePageInner() {
           <button
             type="button"
             onClick={() => setOnShift((v) => !v)}
-            className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
+            className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
           >
             <span className="text-[12px] text-[#6F6A63] font-medium">Режим работы</span>
             <div className="mt-1.5">
@@ -411,7 +411,7 @@ function CourierModulePageInner() {
         </div>
 
         {gpsSentToast && (
-          <div className="p-3 rounded-[14px] bg-[#16A34A]/15 text-[#15803D] text-[13px] font-bold text-center">
+          <div className="p-3 rounded-[16px] bg-[#16A34A]/15 text-[#15803D] text-[13px] font-bold text-center">
             Координаты GPS отправлены на карту клиента ✓
           </div>
         )}
@@ -443,7 +443,7 @@ function CourierModulePageInner() {
                           {ord.orderNumber} • {ord.storeNameRu}
                         </span>
                         <div className="flex flex-wrap items-center gap-2 mt-1">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E5DFD7] text-[12px] font-bold text-[#141414]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[8px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12px] font-bold text-[#141414]">
                             <Clock size={12} />
                             ~{minsLeft} мин
                           </span>
@@ -481,7 +481,7 @@ function CourierModulePageInner() {
 
                     {/* 2-Step Privacy-Safe Route & Address Card */}
                     {!isPickedUp ? (
-                      <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2 text-[13px]">
+                      <div className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2 text-[13px]">
                         <p className="font-bold text-[#141414]">
                           Шаг 1: Заберите пакет в «{ord.storeNameRu}»
                         </p>
@@ -497,7 +497,7 @@ function CourierModulePageInner() {
                         </div>
                       </div>
                     ) : (
-                      <div className="p-3.5 rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1.5 text-[13px]">
+                      <div className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1.5 text-[13px]">
                         <p className="font-bold text-[#141414] flex items-center gap-1.5">
                           <MapPin size={15} strokeWidth={1.8} />
                           <span>
@@ -657,7 +657,7 @@ function CourierModulePageInner() {
                 );
               })}
               {activeCount === 0 && (
-                <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
+                <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
                   Нет активной доставки. Возьмите заказ из списка ниже.
                 </div>
               )}
@@ -669,7 +669,7 @@ function CourierModulePageInner() {
                 Доступные заказы в г. Абай ({availableCount})
               </h2>
               {summary?.available.map((ord) => (
-                <div key={ord.id} className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-4 space-y-3">
+                <div key={ord.id} className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[15px] font-bold text-[#141414] truncate">
@@ -697,7 +697,7 @@ function CourierModulePageInner() {
                 </div>
               ))}
               {availableCount === 0 && (
-                <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
+                <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
                   Новые заказы появятся автоматически сразу после оформления клиентом.
                 </div>
               )}
@@ -708,7 +708,7 @@ function CourierModulePageInner() {
         {/* TAB: INCOME */}
         {tab === 'income' && (
           <div className="space-y-3">
-            <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-4 space-y-2">
+            <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-4 space-y-2">
               <h2 className="text-[16px] font-extrabold text-[#141414]">Выполненные доставки за смену</h2>
               <p className="text-[13px] text-[#6F6A63]">
                 Всего выполнено: <strong className="text-[#141414]">{summary?.completedCount || 0}</strong> • Начислено:{' '}
@@ -716,7 +716,7 @@ function CourierModulePageInner() {
               </p>
             </div>
             {(summary?.completed || []).length === 0 ? (
-              <div className="rounded-[18px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
+              <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
                 Завершённые доставки за сегодня появятся здесь.
               </div>
             ) : (
@@ -754,7 +754,7 @@ function CourierModulePageInner() {
               </div>
             </div>
 
-            <div className="rounded-[14px] bg-[#FAF8F5] border border-[#E5DFD7] p-3.5 space-y-2 text-[13px]">
+            <div className="rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] p-3.5 space-y-2 text-[13px]">
               <div className="flex justify-between">
                 <span className="text-[#6F6A63]">Телефон</span>
                 <span className="font-bold text-[#141414]">{summary?.courierProfile.phone || '+7 700 000 00 00'}</span>

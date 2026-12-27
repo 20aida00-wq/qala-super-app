@@ -291,7 +291,7 @@ function ProfilePageInner() {
         <button
           type="button"
           onClick={() => openSubScreen('qalaplus')}
-          className="w-full rounded-[18px] bg-[#111111] hover:bg-[#1C1C1C] text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer qala-press"
+          className="w-full rounded-[20px] bg-[#111111] hover:bg-[#1C1C1C] text-[#FFFFFF] px-4 py-3.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer qala-press"
         >
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-2">
@@ -299,7 +299,7 @@ function ProfilePageInner() {
               <span className="text-[16px] font-bold">QALA Plus</span>
             </div>
             <div className="flex items-center gap-1.5 text-[12px] text-[#FFFFFF]/80 flex-wrap">
-              <span className="px-2 py-0.5 rounded-[7px] bg-[#FFFFFF] text-[#111111] text-[11px] font-bold">
+              <span className="px-2 py-0.5 rounded-[8px] bg-[#FFFFFF] text-[#111111] text-[11px] font-bold">
                 {user.qalaPlusActive
                   ? lang === 'kz'
                     ? 'Белсенді'
@@ -348,7 +348,7 @@ function ProfilePageInner() {
         {/* 4. Grouped Menu Cards */}
         <div className="space-y-3">
           {/* Group 1: Promos & Payment Methods */}
-          <div className="rounded-[18px] bg-[#F3EFEA] overflow-hidden divide-y divide-[#E5DFD7]">
+          <div className="rounded-[20px] bg-[#F3EFEA] overflow-hidden divide-y divide-[#E5DFD7]">
             <button
               type="button"
               onClick={() => openSubScreen('promos')}
@@ -383,7 +383,7 @@ function ProfilePageInner() {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="px-2 py-0.5 rounded-[7px] bg-[#16A34A]/15 text-[#16A34A] text-[11px] font-bold">
+                <span className="px-2 py-0.5 rounded-[8px] bg-[#16A34A]/15 text-[#16A34A] text-[11px] font-bold">
                   Kaspi
                 </span>
                 <ChevronRight size={18} strokeWidth={1.75} className="text-[#9CA3AF]" />
@@ -392,7 +392,7 @@ function ProfilePageInner() {
           </div>
 
           {/* Group 2: Favorites & Notifications */}
-          <div className="rounded-[18px] bg-[#F3EFEA]/85 border border-[#E5DFD7]/80 overflow-hidden divide-y divide-[#E5DFD7]">
+          <div className="rounded-[20px] bg-[#F3EFEA]/85 border border-[#E5DFD7]/80 overflow-hidden divide-y divide-[#E5DFD7]">
             <button
               type="button"
               onClick={() => openSubScreen('favorites')}
@@ -432,7 +432,7 @@ function ProfilePageInner() {
           </div>
 
           {/* Group 3: Info & Sign Out */}
-          <div className="rounded-[18px] bg-[#F3EFEA]/85 border border-[#E5DFD7]/80 overflow-hidden divide-y divide-[#E5DFD7]">
+          <div className="rounded-[20px] bg-[#F3EFEA]/85 border border-[#E5DFD7]/80 overflow-hidden divide-y divide-[#E5DFD7]">
             <button
               type="button"
               onClick={() => openSubScreen('info')}
@@ -742,7 +742,7 @@ function ProfilePageInner() {
               {/* 6. QALA PLUS & BONUSES */}
               {activeScreen === 'qalaplus' && (
                 <div className="space-y-4">
-                  <div className="rounded-[18px] bg-[#111111] text-[#FFFFFF] p-5 space-y-3">
+                  <div className="rounded-[20px] bg-[#111111] text-[#FFFFFF] p-5 space-y-3">
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[12px] font-bold">
                       <Sparkles size={13} />
                       <span>QALA PLUS • {user.qalaPlusActive ? 'АКТИВНА' : 'НЕ ПОДКЛЮЧЕНА'}</span>

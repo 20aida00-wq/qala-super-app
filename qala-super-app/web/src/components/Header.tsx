@@ -317,7 +317,7 @@ export function Header({ lang }: { lang: Lang }) {
                 href={`/${lang}/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`}
                 onClick={() => setSearchOpen(false)}
                 aria-label={t.filters}
-                className="absolute right-2 w-8 h-8 rounded-[10px] flex items-center justify-center text-[#141414] hover:bg-[#E5DFD7] transition-colors"
+                className="absolute right-2 w-8 h-8 rounded-[12px] flex items-center justify-center text-[#141414] hover:bg-[#E5DFD7] transition-colors"
               >
                 <SlidersHorizontal size={16} strokeWidth={1.5} />
               </Link>
@@ -401,7 +401,7 @@ export function Header({ lang }: { lang: Lang }) {
                               <img
                                 src={st.image}
                                 alt={pickText(lang, st.nameRu, st.nameKz)}
-                                className="w-11 h-11 rounded-[10px] object-cover shrink-0"
+                                className="w-11 h-11 rounded-[12px] object-cover shrink-0"
                               />
                               <div className="min-w-0 flex-1">
                                 <p className="text-[14px] font-semibold text-[#141414] truncate">
@@ -451,7 +451,7 @@ export function Header({ lang }: { lang: Lang }) {
                                 <img
                                   src={pr.image}
                                   alt={pickText(lang, pr.nameRu, pr.nameKz)}
-                                  className="w-11 h-11 rounded-[10px] object-cover shrink-0"
+                                  className="w-11 h-11 rounded-[12px] object-cover shrink-0"
                                 />
                                 <div className="min-w-0">
                                   <p className="text-[14px] font-medium text-[#141414] truncate">

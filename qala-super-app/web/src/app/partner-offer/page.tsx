@@ -30,7 +30,7 @@ export default function PartnerOfferPage() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 pt-6">
-        <div className="bg-white rounded-3xl border border-[#E5DFD7] p-6 sm:p-8 shadow-sm">
+        <div className="bg-white rounded-[28px] border border-[#E5DFD7] p-6 sm:p-8 shadow-sm">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 w-fit px-3 py-1 rounded-full mb-4">
             <ShieldCheck className="w-3.5 h-3.5" />
             Официальная оферта РК • {PARTNER_OFFER_VERSION}

@@ -358,7 +358,7 @@ export default function OrderTrackingPage() {
 
       {/* Direct Kaspi Pay Card while awaiting payment verification */}
       {order.paymentStatus === 'awaiting_verification' && order.status !== 'cancelled' && (
-        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-[18px] p-4 space-y-3 shadow-2xs">
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-[20px] p-4 space-y-3 shadow-2xs">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-[15px] font-bold text-[#92400E]">
@@ -381,7 +381,7 @@ export default function OrderTrackingPage() {
                   // ignore
                 }
               }}
-              className="px-2.5 py-1.5 rounded-[10px] bg-[#FFFFFF] border border-[#FDE68A] text-[#92400E] text-[12px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer hover:bg-[#FEF3C7]"
+              className="px-2.5 py-1.5 rounded-[12px] bg-[#FFFFFF] border border-[#FDE68A] text-[#92400E] text-[12px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer hover:bg-[#FEF3C7]"
             >
               {copiedAmount ? <Check size={13} strokeWidth={2.4} /> : <Copy size={13} strokeWidth={1.8} />}
               <span>{copiedAmount ? (lang === 'kz' ? 'Көшірілді' : 'Скопировано') : String(order.total)}</span>
@@ -461,7 +461,7 @@ export default function OrderTrackingPage() {
 
       {/* Contextual Action Card: Kitchen / Cancel OR Courier OR Delivered Rating */}
       {order.status === 'created' ? (
-        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] p-4 space-y-3 shadow-2xs">
+        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[20px] p-4 space-y-3 shadow-2xs">
           <div>
             <p className="text-[15px] font-bold text-[#141414]">
               {lang === 'kz' ? 'Тапсырыс ас үйде' : 'Заказ на кухне'}
@@ -506,7 +506,7 @@ export default function OrderTrackingPage() {
           )}
         </div>
       ) : order.status === 'delivered' ? (
-        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
           <div>
             <p className="text-[15px] font-bold text-[#16A34A]">
               {lang === 'kz' ? 'Тапсырыс сәтті жеткізілді' : 'Заказ успешно доставлен'}
@@ -530,7 +530,7 @@ export default function OrderTrackingPage() {
           )}
         </div>
       ) : order.courierName && order.status !== 'cancelled' ? (
-        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[20px] p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#141414] text-[#FFFFFF] font-bold flex items-center justify-center text-[15px]">
               {order.courierName.slice(0, 1)}
@@ -562,7 +562,7 @@ export default function OrderTrackingPage() {
       ) : null}
 
       {/* Collapsible Order Composition Accordion */}
-      <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[18px] overflow-hidden shadow-2xs">
+      <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[20px] overflow-hidden shadow-2xs">
         <button
           type="button"
           onClick={() => setItemsExpanded((v) => !v)}
@@ -595,7 +595,7 @@ export default function OrderTrackingPage() {
                       alt={pickText(lang, it.nameRu, it.nameKz)}
                       loading="lazy"
                       decoding="async"
-                      className="w-10 h-10 rounded-[10px] object-cover bg-[#F3EFEA] shrink-0"
+                      className="w-10 h-10 rounded-[12px] object-cover bg-[#F3EFEA] shrink-0"
                     />
                     <div className="min-w-0">
                       <p className="font-medium text-[#141414] truncate">
