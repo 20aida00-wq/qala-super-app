@@ -322,7 +322,7 @@ export default function HomePage() {
         type="button"
         id="mobile-home-search-input"
         onClick={() => openSearchSheet()}
-        className="md:hidden w-full h-11 px-3.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center gap-2.5 text-left text-[14px] text-[#6F6A63] cursor-pointer qala-press"
+        className="md:hidden w-full h-11 px-4 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center gap-2.5 text-left text-[14px] text-[#6F6A63] cursor-pointer qala-press"
       >
         <Search size={17} strokeWidth={1.7} className="text-[#6F6A63] shrink-0" />
         <span className="truncate">{t.searchPlaceholder}</span>
@@ -398,8 +398,8 @@ export default function HomePage() {
                     className="w-full h-full rounded-full object-cover"
                   />
                   {story.hasPercentBadge && (
-                    <span className="absolute top-0 left-0 sm:top-0.5 sm:left-0.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shadow-xs ring-2 ring-[#FAF8F5]">
-                      <Percent size={10} strokeWidth={2.2} />
+                    <span className="absolute top-0 left-0 sm:top-0.5 sm:left-0.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#FACC15] text-[#141414] flex items-center justify-center shadow-xs ring-2 ring-[#FAF8F5]">
+                      <Percent size={10} strokeWidth={2.4} />
                     </span>
                   )}
                 </div>
@@ -449,7 +449,7 @@ export default function HomePage() {
                     <h2 className="text-[18px] md:text-[22px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, restaurantsCat.nameRu, restaurantsCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FFFFFF]/92 backdrop-blur-xs text-[#141414] text-[11px] md:text-[12px] font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FACC15] text-[#141414] text-[11px] md:text-[12px] font-bold">
                       {pickText(lang, restaurantsCat.badgeRu, restaurantsCat.badgeKz)}
                     </span>
                   </div>
@@ -627,13 +627,13 @@ export default function HomePage() {
       {/* HORIZONTAL PROMO BANNER */}
       {mainBanner && (
         <section aria-label="Promo">
-          <div className="relative rounded-[20px] bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden flex items-center justify-between px-4 py-3 md:px-7 md:py-5 min-h-[72px] md:min-h-[116px]">
+          <div className="relative rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden flex items-center justify-between px-4 py-3.5 md:px-7 md:py-5 min-h-[76px] md:min-h-[116px]">
             <img
               src={mainBanner.image}
               alt="QALA Express Delivery"
               className="absolute right-0 top-0 h-full w-[52%] md:w-[42%] object-cover object-top opacity-90 pointer-events-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#F3EFEA] via-[#F3EFEA]/95 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#FFFFFF] via-[#FFFFFF]/95 to-transparent pointer-events-none" />
 
             <div className="relative z-10 max-w-[66%] sm:max-w-[68%]">
               <h2 className="text-[14px] md:text-[20px] font-bold text-[#141414] leading-snug">
@@ -660,7 +660,7 @@ export default function HomePage() {
             <Link
               href={`/${lang}${mainBanner.targetUrl || '/restaurants'}`}
               id="promo-order-cta"
-              className="relative z-10 px-4 py-2 md:px-6 md:py-2.5 rounded-full bg-[#FFFFFF] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] border border-[#ECE6DE] text-[13px] md:text-[14px] font-semibold shadow-[var(--shadow-soft)] transition-all shrink-0 qala-press"
+              className="relative z-10 px-4 py-2 md:px-6 md:py-2.5 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#141414] text-[13px] md:text-[14px] font-bold shadow-[var(--shadow-soft)] transition-all shrink-0 qala-press"
             >
               {pickText(lang, mainBanner.ctaRu, mainBanner.ctaKz)}
             </Link>
@@ -679,9 +679,9 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setComboPopupOpen(true)}
-                className="qala-chip px-3 py-1 text-[12px] font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] border border-[#EAB308]/50 text-[#141414] hover:bg-[#FEF08A] px-3 py-1 text-[12px] font-bold transition-colors cursor-pointer qala-press"
               >
-                <Percent size={12} strokeWidth={2} className="text-[#141414]" />
+                <Percent size={12} strokeWidth={2.2} className="text-[#A16207]" />
                 <span>{lang === 'kz' ? 'Күн комбосы' : 'Комбо дня'}</span>
               </button>
             )}
@@ -707,7 +707,7 @@ export default function HomePage() {
         {loading ? (
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="min-w-[258px] h-[82px] qala-skeleton !rounded-[16px] shrink-0" />
+              <div key={i} className="min-w-[258px] h-[82px] qala-skeleton !rounded-[18px] shrink-0" />
             ))}
           </div>
         ) : loadError ? null : (
@@ -723,7 +723,7 @@ export default function HomePage() {
                     e.preventDefault();
                     openStoreSheet(st.slug);
                   }}
-                  className="min-w-[258px] sm:min-w-[276px] p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] hover:shadow-[var(--shadow-lift)] flex items-center gap-3 shrink-0 group transition-all qala-press"
+                  className="min-w-[258px] sm:min-w-[276px] p-2.5 rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] hover:shadow-[var(--shadow-lift)] flex items-center gap-3 shrink-0 group transition-all qala-press"
                 >
                   <div className="relative w-[62px] h-[62px] rounded-[12px] overflow-hidden shrink-0 bg-[#F3EFEA]">
                     <img
