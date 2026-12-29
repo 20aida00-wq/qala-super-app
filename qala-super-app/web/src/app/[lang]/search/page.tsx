@@ -275,7 +275,7 @@ function SearchPageInner() {
                     openProductModal(pr, st);
                   }
                 }}
-                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#141414] text-left transition-all cursor-pointer"
+                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#141414] text-left cursor-pointer qala-press"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img
@@ -340,7 +340,7 @@ function SearchPageInner() {
       >
         {(visible) => (
           <div
-            className={`md:hidden bg-[#FFFFFF] w-full rounded-t-[20px] p-5 space-y-5 transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            className={`md:hidden bg-[#FAF8F5] w-full rounded-t-[28px] border-t border-[#ECE6DE] p-5 pb-[calc(24px+env(safe-area-inset-bottom))] space-y-5 will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               visible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >

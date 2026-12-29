@@ -273,7 +273,7 @@ export default function StoreDetailPage() {
                     return (
                       <div
                         key={product.id}
-                        className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[22px] overflow-hidden flex flex-col justify-between transition-all"
+                        className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[22px] overflow-hidden flex flex-col justify-between qala-press"
                       >
                         <button
                           type="button"

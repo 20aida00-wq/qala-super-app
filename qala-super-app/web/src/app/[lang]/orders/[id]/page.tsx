@@ -424,7 +424,7 @@ export default function OrderTrackingPage() {
             {/* Connecting Line */}
             <div className="absolute top-[11px] left-[12.5%] right-[12.5%] h-[2px] bg-[#ECE6DE] z-0">
               <div
-                className="h-full bg-[#EAB308] transition-all duration-500"
+                className="h-full bg-[#EAB308] transition-[width] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
                 style={{
                   width: `${Math.min(100, Math.max(0, (currentStepIdx / 3) * 100))}%`,
                 }}
@@ -437,7 +437,7 @@ export default function OrderTrackingPage() {
               return (
                 <div key={st.key} className="relative z-10 flex flex-col items-center text-center gap-1.5">
                   <div
-                    className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all ${
+                    className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-[background-color,color,box-shadow] duration-[300ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
                       active
                         ? 'bg-[#EAB308] text-[#FFFFFF] ring-4 ring-[#FEF9C3] shadow-xs'
                         : done

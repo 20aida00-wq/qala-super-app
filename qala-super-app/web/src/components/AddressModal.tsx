@@ -243,14 +243,14 @@ export function AddressModal({ lang }: { lang: Lang }) {
           </div>
 
           <div ref={scrollRef} className="p-5 overflow-y-auto space-y-4">
-            {/* Real Interactive Monochrome Street Map of Abay (shrinks smoothly when keyboard is open) */}
-            <div className="transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
+            {/* Real Interactive Monochrome Street Map of Abay (compact when keyboard is open without layout reflow thrashing) */}
+            <div>
               <QalaRealMap
                 mode="picker"
                 centerLat={coords.lat}
                 centerLng={coords.lng}
                 zoom={15}
-                heightClass={isInputFocused ? 'h-[112px] transition-all duration-300' : 'h-[235px] transition-all duration-300'}
+                heightClass={isInputFocused ? 'h-[120px]' : 'h-[235px]'}
                 inZone={inZone}
                 pinLabel={
                   resolvingAddress
@@ -351,7 +351,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
                         setEta(sug.eta);
                         setInZone(sug.inZone);
                       }}
-                      className={`px-2.5 py-1 rounded-full text-[12px] border transition-all cursor-pointer qala-press ${
+                      className={`px-2.5 py-1 rounded-full text-[12px] border cursor-pointer qala-press ${
                         !sug.inZone
                           ? 'bg-[#FFF5F5] border-[#DC2626]/30 text-[#DC2626]'
                           : 'bg-[#F3EFEA] border-transparent hover:border-[#141414]/30 text-[#141414]'

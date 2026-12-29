@@ -239,10 +239,10 @@ function ProfilePageInner() {
 
   return (
     <>
-      {/* Main Profile View (scales back slightly when a right-to-left sub-screen opens) */}
+      {/* Main Profile View (scales back smoothly when a right-to-left sub-screen opens) */}
       <div
-        className={`qala-container pt-[max(12px,env(safe-area-inset-top))] pb-3 md:py-7 max-w-[560px] space-y-3.5 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-          activeScreen ? 'scale-[0.97] brightness-95' : 'scale-100'
+        className={`qala-container pt-[max(12px,env(safe-area-inset-top))] pb-3 md:py-7 max-w-[560px] space-y-3.5 will-change-transform transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          activeScreen ? 'scale-[0.97] opacity-85' : 'scale-100 opacity-100'
         }`}
       >
         {/* Unified Top Navigation Bar */}
@@ -292,7 +292,7 @@ function ProfilePageInner() {
         <button
           type="button"
           onClick={() => openSubScreen('qalaplus')}
-          className="w-full rounded-[22px] bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] px-4 py-4 shadow-[var(--shadow-lift)] flex items-center justify-between gap-3 text-left transition-all cursor-pointer qala-press"
+          className="w-full rounded-[22px] bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] px-4 py-4 shadow-[var(--shadow-lift)] flex items-center justify-between gap-3 text-left cursor-pointer qala-press"
         >
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-2">
@@ -335,7 +335,7 @@ function ProfilePageInner() {
                 key={btn.id}
                 type="button"
                 onClick={() => openSubScreen(btn.id)}
-                className="rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#FAF8F5] py-3.5 px-1.5 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer qala-press"
+                className="rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#FAF8F5] py-3.5 px-1.5 flex flex-col items-center justify-center gap-2 cursor-pointer qala-press"
               >
                 <Icon size={20} strokeWidth={1.75} className="text-[#141414]" />
                 <span className="text-[12px] font-medium text-[#141414] truncate max-w-full">

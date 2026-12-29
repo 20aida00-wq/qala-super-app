@@ -204,14 +204,21 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 ? { transform: `translateX(${dragX}px)`, transition: swiping ? 'none' : undefined }
                 : undefined
             }
-            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,filter,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            className={`relative bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               visible
                 ? storeSheetSlug
-                  ? '-translate-x-3 scale-[0.94] rounded-[24px] brightness-90'
+                  ? '-translate-x-3 scale-[0.94] rounded-[24px]'
                   : 'translate-x-0 scale-100 rounded-none'
                 : 'translate-x-full'
             }`}
           >
+            {/* Pure GPU dim scrim when StoreSheet overlays this sheet */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 z-50 bg-[#141414] transition-opacity duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+                visible && storeSheetSlug ? 'opacity-[0.09]' : 'opacity-0'
+              }`}
+            />
             {/* Header */}
             <div className="px-4 md:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-3 border-b border-[#ECE6DE] bg-[#FAF8F5]/92 backdrop-blur-xl shrink-0 space-y-2.5">
               {categorySheetSlug ? (
@@ -248,7 +255,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                               : `Поиск в «${pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}»...`
                             : t.searchPlaceholder
                         }
-                        className="w-full h-10 pl-9 pr-8 rounded-full bg-[#FFFFFF] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] focus:border-[#141414] focus:outline-none transition-all"
+                        className="w-full h-10 pl-9 pr-8 rounded-full bg-[#FFFFFF] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] focus:border-[#141414] focus:outline-none transition-colors duration-200"
                       />
                       {categoryQuery && (
                         <button
@@ -403,7 +410,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         key={cat.slug}
                         type="button"
                         onClick={() => setCategorySheetSlug(cat.slug)}
-                        className="group relative h-[165px] md:h-[185px] rounded-[22px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all bg-[#EFEAE3] text-left flex flex-col justify-between cursor-pointer qala-press"
+                        className="group relative h-[165px] md:h-[185px] rounded-[22px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] bg-[#EFEAE3] text-left flex flex-col justify-between cursor-pointer qala-press"
                       >
                         <img
                           src={cat.image}
@@ -455,8 +462,8 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                   {visibleStores.map((st, idx) => (
                     <div
                       key={st.slug}
-                      className="qala-animate-in transition-transform duration-150 active:scale-[0.98]"
-                      style={{ animationDelay: `${Math.min(idx * 35, 220)}ms`, animationFillMode: 'both' }}
+                      className="qala-animate-in transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.985]"
+                      style={{ animationDelay: `${Math.min(idx * 30, 180)}ms`, animationFillMode: 'both' }}
                     >
                       <StoreCard
                         store={st}
@@ -533,7 +540,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     key={option}
                     type="button"
                     onClick={() => setPendingSort(option)}
-                    className={`w-full px-4 py-3 rounded-[16px] border flex items-center justify-between text-[15px] font-semibold transition-all cursor-pointer ${
+                    className={`w-full px-4 py-3 rounded-[16px] border flex items-center justify-between text-[15px] font-semibold transition-colors duration-200 cursor-pointer qala-press ${
                       active
                         ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                         : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'

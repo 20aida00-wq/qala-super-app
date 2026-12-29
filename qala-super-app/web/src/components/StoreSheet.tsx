@@ -238,14 +238,21 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col overflow-hidden will-change-transform transition-[transform,filter,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col overflow-hidden will-change-transform transition-[transform,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
               ? productModal || isCartDrawerOpen
-                ? 'translate-x-0 scale-[0.96] rounded-[24px] brightness-95'
+                ? 'translate-x-0 scale-[0.96] rounded-[24px]'
                 : 'translate-x-0 scale-100 rounded-none'
               : 'translate-x-full'
           }`}
         >
+          {/* Pure GPU dim scrim when ProductModal or CartDrawer overlays StoreSheet */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-50 bg-[#141414] transition-opacity duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+              visible && (productModal || isCartDrawerOpen) ? 'opacity-[0.06]' : 'opacity-0'
+            }`}
+          />
           {/* Floating / Sticky Top Bar */}
           <div
             className={`absolute top-0 left-0 right-0 z-30 px-4 py-2.5 pt-[max(10px,env(safe-area-inset-top))] flex items-center justify-center min-h-[54px] transition-colors duration-200 ${
@@ -269,7 +276,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
             {store && (
               <span
-                className={`text-[16px] font-bold text-[#141414] truncate max-w-[60%] text-center transition-all duration-200 ${
+                className={`text-[16px] font-bold text-[#141414] truncate max-w-[60%] text-center transition-[opacity,transform] duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
                   showHeaderTitle ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none'
                 }`}
               >
@@ -504,7 +511,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                           return (
                             <div
                               key={product.id}
-                              className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all active:scale-[0.98]"
+                              className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[16px] overflow-hidden flex flex-col justify-between qala-press"
                             >
                               <button
                                 type="button"

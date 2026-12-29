@@ -513,7 +513,7 @@ function CheckoutInner() {
               <button
                 type="button"
                 onClick={() => setFulfillmentType('delivery')}
-                className={`py-2 rounded-full text-[13px] font-bold transition-all cursor-pointer ${
+                className={`py-2 rounded-full text-[13px] font-bold transition-colors duration-200 cursor-pointer ${
                   fulfillmentType === 'delivery'
                     ? 'bg-[#FFFFFF] text-[#141414] shadow-xs'
                     : 'text-[#6F6A63] hover:text-[#141414]'
@@ -524,7 +524,7 @@ function CheckoutInner() {
               <button
                 type="button"
                 onClick={() => setFulfillmentType('pickup')}
-                className={`py-2 rounded-full text-[13px] font-bold transition-all cursor-pointer ${
+                className={`py-2 rounded-full text-[13px] font-bold transition-colors duration-200 cursor-pointer ${
                   fulfillmentType === 'pickup'
                     ? 'bg-[#FFFFFF] text-[#141414] shadow-xs'
                     : 'text-[#6F6A63] hover:text-[#141414]'
@@ -819,7 +819,7 @@ function CheckoutInner() {
                   </div>
                 </div>
                 <span
-                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
                     paymentMethod === 'kaspi'
                       ? 'bg-[#141414] ring-4 ring-[#141414]/10'
                       : 'border-2 border-[#D7D0C6] group-hover:border-[#141414]/30'
@@ -850,7 +850,7 @@ function CheckoutInner() {
                   </div>
                 </div>
                 <span
-                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
                     paymentMethod === 'card'
                       ? 'bg-[#141414] ring-4 ring-[#141414]/10'
                       : 'border-2 border-[#D7D0C6] group-hover:border-[#141414]/30'
@@ -892,7 +892,7 @@ function CheckoutInner() {
                   </div>
                 </div>
                 <span
-                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
                     paymentMethod === 'cash'
                       ? 'bg-[#141414] ring-4 ring-[#141414]/10'
                       : 'border-2 border-[#D7D0C6]'

@@ -279,7 +279,7 @@ export default function OrdersPage() {
                 {[0, 1, 2, 3].map((idx) => (
                   <div
                     key={idx}
-                    className={`h-1 rounded-full transition-all ${
+                    className={`h-1 rounded-full transition-colors duration-300 ${
                       idx <= stepIdx ? 'bg-[#141414]' : 'bg-[#EFEAE3]'
                     }`}
                   />

@@ -175,7 +175,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                     onClose();
                     openStoreSheet(deal.storeSlug);
                   }}
-                  className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] rounded-[16px] p-2.5 flex items-center gap-3 transition-all cursor-pointer"
+                  className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] rounded-[16px] p-2.5 flex items-center gap-3 cursor-pointer qala-press"
                 >
                   <div className="relative w-16 h-16 rounded-[12px] overflow-hidden bg-[#F3EFEA] shrink-0">
                     <img
@@ -223,7 +223,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                       handleQuickAdd(deal);
                     }}
                     aria-label={lang === 'kz' ? 'Себетке қосу' : 'Добавить в корзину'}
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer qala-press ${
+                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer qala-press ${
                       isAdded
                         ? 'bg-[#EAB308] text-[#FFFFFF]'
                         : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
@@ -246,7 +246,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
             </div>
             <div className="h-1 w-full rounded-full bg-[#EFEAE3] overflow-hidden mb-3">
               <div
-                className="h-full rounded-full bg-[#141414] transition-all duration-500"
+                className="h-full rounded-full bg-[#141414] transition-[width] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
                 style={{ width: `${soldPct}%` }}
               />
             </div>

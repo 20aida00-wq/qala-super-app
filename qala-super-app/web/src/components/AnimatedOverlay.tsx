@@ -99,7 +99,7 @@ export function AnimatedOverlay({
         }
       }}
     >
-      {children(visible)}
+      {children(visible && open)}
     </div>
   );
 }

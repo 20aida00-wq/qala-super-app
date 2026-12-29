@@ -40,7 +40,7 @@ export function StoreCard({
       <Link
         href={`/${lang}/store/${store.slug}`}
         onClick={handleLinkClick}
-        className="flex items-center gap-3 p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+        className="flex items-center gap-3 p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] hover:shadow-[var(--shadow-lift)] qala-press"
       >
         <div className="relative w-16 h-16 rounded-[12px] overflow-hidden shrink-0 bg-[#F3EFEA]">
           <img
@@ -72,7 +72,7 @@ export function StoreCard({
   }
 
   return (
-    <div className="relative bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] rounded-[22px] overflow-hidden shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] md:hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col">
+    <div className="relative bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] rounded-[22px] overflow-hidden shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] md:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col">
       <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="group/link block relative aspect-[16/9] bg-[#F3EFEA] overflow-hidden">
         <img
           src={store.image}

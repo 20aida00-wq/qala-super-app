@@ -246,7 +246,7 @@ export function HomeFilterSheet({
                       key={opt.id}
                       type="button"
                       onClick={() => setDraft((prev) => ({ ...prev, maxEta: opt.id }))}
-                      className={`py-2.5 px-1.5 rounded-[12px] text-[12px] font-semibold border text-center transition-all cursor-pointer qala-press ${
+                      className={`py-2.5 px-1.5 rounded-[12px] text-[12px] font-semibold border text-center cursor-pointer qala-press ${
                         active
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                           : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
@@ -280,7 +280,7 @@ export function HomeFilterSheet({
                       key={item.id}
                       type="button"
                       onClick={() => toggleCuisine(item.id)}
-                      className={`w-full px-3 py-2.5 rounded-[16px] border text-[13px] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer qala-press ${
+                      className={`w-full px-3 py-2.5 rounded-[16px] border text-[13px] font-medium flex items-center justify-between gap-2 cursor-pointer qala-press ${
                         selected
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                           : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
@@ -293,7 +293,7 @@ export function HomeFilterSheet({
                       <Check
                         size={13}
                         strokeWidth={2.5}
-                        className={`shrink-0 transition-opacity ${selected ? 'opacity-100' : 'opacity-0'}`}
+                        className={`shrink-0 transition-opacity duration-200 ${selected ? 'opacity-100' : 'opacity-0'}`}
                       />
                     </button>
                   );
@@ -310,7 +310,7 @@ export function HomeFilterSheet({
                 <button
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, openNow: !p.openNow }))}
-                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
+                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 cursor-pointer qala-press ${
                     draft.openNow
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                       : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
@@ -325,7 +325,7 @@ export function HomeFilterSheet({
                 <button
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, discount: !p.discount }))}
-                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
+                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 cursor-pointer qala-press ${
                     draft.discount
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                       : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
@@ -340,7 +340,7 @@ export function HomeFilterSheet({
                 <button
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, pickup: !p.pickup }))}
-                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
+                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 cursor-pointer qala-press ${
                     draft.pickup
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                       : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
@@ -355,7 +355,7 @@ export function HomeFilterSheet({
                 <button
                   type="button"
                   onClick={() => setDraft((p) => ({ ...p, rating45: !p.rating45 }))}
-                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
+                  className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 cursor-pointer qala-press ${
                     draft.rating45
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                       : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
@@ -384,7 +384,7 @@ export function HomeFilterSheet({
                     key={s.id}
                     type="button"
                     onClick={() => setDraft((p) => ({ ...p, sort: s.id }))}
-                    className={`px-3.5 py-2 rounded-full border text-[13px] font-medium cursor-pointer transition-colors ${
+                    className={`px-3.5 py-2 rounded-full border text-[13px] font-medium cursor-pointer transition-colors duration-200 ${
                       draft.sort === s.id
                         ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                         : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
@@ -403,7 +403,7 @@ export function HomeFilterSheet({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 h-12 rounded-[16px] bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[15px] font-semibold cursor-pointer transition-colors qala-press"
+                className="flex-1 h-12 rounded-[16px] bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[15px] font-semibold cursor-pointer qala-press"
               >
                 {lang === 'kz' ? 'Болдырмау' : 'Отменить'}
               </button>
@@ -416,7 +416,7 @@ export function HomeFilterSheet({
               }}
               className={`${
                 hasAnyDraft ? 'flex-[1.5]' : 'w-full'
-              } h-12 rounded-[16px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[15px] font-semibold cursor-pointer transition-all qala-press`}
+              } h-12 rounded-[16px] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[15px] font-semibold cursor-pointer qala-press`}
             >
               {lang === 'kz' ? 'Қолдану' : 'Применить'}
             </button>
