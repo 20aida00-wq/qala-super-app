@@ -204,7 +204,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 ? { transform: `translateX(${dragX}px)`, transition: swiping ? 'none' : undefined }
                 : undefined
             }
-            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible
                 ? storeSheetSlug
                   ? 'translate-x-0 scale-[0.97] brightness-95'
@@ -492,7 +492,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
       >
         {(visible) => (
           <div
-            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-2xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-2xl flex flex-col will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >

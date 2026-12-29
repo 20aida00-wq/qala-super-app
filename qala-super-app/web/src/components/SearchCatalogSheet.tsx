@@ -197,7 +197,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <div
-          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
