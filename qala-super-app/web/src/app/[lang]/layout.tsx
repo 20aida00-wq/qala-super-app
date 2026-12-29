@@ -48,14 +48,6 @@ export default async function LocalizedLayout({
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#FAF8F5]">
-      {/* Easter egg hidden behind iPhone Dynamic Island in standalone PWA mode (revealed on screenshots) */}
-      <div
-        aria-hidden="true"
-        className="hidden [@media(display-mode:standalone)]:flex md:!hidden fixed top-[15px] left-1/2 -translate-x-1/2 z-[88] pointer-events-none select-none items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#141414]/90 text-[#FACC15] border border-[#FACC15]/30 text-[10px] font-bold tracking-tight whitespace-nowrap shadow-sm"
-      >
-        <span>👀</span>
-        <span>Скринишь? · QALA</span>
-      </div>
       <Header lang={lang} />
       <PwaBanner lang={lang} />
       <main className="flex-1">
