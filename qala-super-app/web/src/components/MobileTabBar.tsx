@@ -150,7 +150,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               replace={isOrders || isProfile}
               id="tab-orders"
               onClick={(e) => {
-                if (isOrders) e.preventDefault();
+                if (isOrders && !isTrackingPage) e.preventDefault();
                 closeAllSheets();
               }}
               className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full relative transition-colors ${
