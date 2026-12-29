@@ -246,26 +246,26 @@ function ProfilePageInner() {
         }`}
       >
         {/* Unified Top Navigation Bar */}
-        <div className="relative flex items-center justify-center h-11">
+        <div className="flex items-center gap-3 h-11">
           <button
             type="button"
             onClick={() => router.back()}
-            className="qala-icon-btn absolute left-0"
+            className="qala-icon-btn shrink-0"
             aria-label="Back"
           >
             <ArrowLeft size={18} strokeWidth={1.9} />
           </button>
-          <span className="text-[18px] font-bold text-[#141414]">{t.profile}</span>
+          <span className="text-[20px] font-bold text-[#141414] tracking-[-0.02em]">{t.profile}</span>
         </div>
 
-        {/* 1. Top User Card (Avatar + PLUS badge + Name → + Phone) */}
-        <div className="rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] px-5 py-6 flex flex-col items-center text-center">
+        {/* 1. Top User Card (Avatar + yellow PLUS badge + Name → + Phone) */}
+        <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] px-5 py-6 flex flex-col items-center text-center">
           <div className="relative">
-            <div className="w-[76px] h-[76px] rounded-full bg-[#141414] text-[#FFFFFF] text-[24px] font-bold flex items-center justify-center shadow-sm">
+            <div className="w-[74px] h-[74px] rounded-full bg-[#141414] text-[#FFFFFF] text-[24px] font-bold flex items-center justify-center shadow-sm">
               {initials || <User size={32} strokeWidth={1.5} />}
             </div>
             {user.qalaPlusActive && (
-              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#141414] border-2 border-[#FFFFFF] text-[#FFFFFF] text-[10px] font-extrabold tracking-wide whitespace-nowrap">
+              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#FACC15] border-2 border-[#FFFFFF] text-[#141414] text-[10px] font-extrabold tracking-wide whitespace-nowrap">
                 PLUS
               </span>
             )}
@@ -288,19 +288,19 @@ function ProfilePageInner() {
           <p className="text-[14px] text-[#6F6A63] mt-0.5 font-medium qala-nums">{user.phone}</p>
         </div>
 
-        {/* 2. Black QALA Plus Card */}
+        {/* 2. Black QALA Plus Card with Yellow Accent */}
         <button
           type="button"
           onClick={() => openSubScreen('qalaplus')}
-          className="w-full rounded-[20px] bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] px-4 py-4 shadow-[var(--shadow-lift)] flex items-center justify-between gap-3 text-left transition-all cursor-pointer qala-press"
+          className="w-full rounded-[22px] bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] px-4 py-4 shadow-[var(--shadow-lift)] flex items-center justify-between gap-3 text-left transition-all cursor-pointer qala-press"
         >
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-2">
-              <Star size={16} className="fill-[#FFFFFF] text-[#FFFFFF] shrink-0" />
+              <Star size={16} className="fill-[#FACC15] text-[#FACC15] shrink-0" />
               <span className="text-[16px] font-bold">QALA Plus</span>
             </div>
             <div className="flex items-center gap-1.5 text-[12px] text-[#FFFFFF]/80 flex-wrap">
-              <span className="px-2 py-0.5 rounded-[8px] bg-[#FFFFFF] text-[#141414] text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold">
                 {user.qalaPlusActive
                   ? lang === 'kz'
                     ? 'Белсенді'
@@ -316,12 +316,12 @@ function ProfilePageInner() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0 qala-nums">
-            <span className="text-[15px] font-bold">{formatTenge(user.bonusBalance)}</span>
+            <span className="text-[15px] font-bold text-[#FACC15]">{formatTenge(user.bonusBalance)}</span>
             <ChevronRight size={17} strokeWidth={1.85} className="text-[#FFFFFF]/75" />
           </div>
         </button>
 
-        {/* 3. 4 Square Quick Action Tiles */}
+        {/* 3. 4 Quick Action Tiles (18px radius matching StoreSheet metric cards) */}
         <div className="grid grid-cols-4 gap-2.5">
           {[
             { id: 'orders' as const, label: lang === 'kz' ? 'Тапсырыстар' : 'Заказы', icon: Clock },
@@ -335,9 +335,9 @@ function ProfilePageInner() {
                 key={btn.id}
                 type="button"
                 onClick={() => openSubScreen(btn.id)}
-                className="rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA] py-3.5 px-1.5 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer qala-press"
+                className="rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#FAF8F5] py-3.5 px-1.5 flex flex-col items-center justify-center gap-2 transition-all cursor-pointer qala-press"
               >
-                <Icon size={21} strokeWidth={1.7} className="text-[#141414]" />
+                <Icon size={20} strokeWidth={1.75} className="text-[#141414]" />
                 <span className="text-[12px] font-medium text-[#141414] truncate max-w-full">
                   {btn.label}
                 </span>
@@ -346,17 +346,17 @@ function ProfilePageInner() {
           })}
         </div>
 
-        {/* 4. Grouped Menu Cards (Unified White Surface + Soft Hairline + Sand Icon Circles) */}
+        {/* 4. Grouped Menu Cards (22px radius + Soft Hairline + Cream Icon Circles) */}
         <div className="space-y-3">
           {/* Group 1: Promos & Payment Methods */}
-          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
+          <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
             <button
               type="button"
               onClick={() => openSubScreen('promos')}
               className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] flex items-center justify-center shrink-0">
                   <Gift size={17} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
@@ -377,7 +377,7 @@ function ProfilePageInner() {
               className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] flex items-center justify-center shrink-0">
                   <CreditCard size={17} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
@@ -388,7 +388,7 @@ function ProfilePageInner() {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="px-2 py-0.5 rounded-[8px] bg-[#F3EFEA] text-[#141414] text-[11px] font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] text-[11px] font-semibold">
                   Kaspi
                 </span>
                 <ChevronRight size={18} strokeWidth={1.75} className="text-[#9C968E]" />
@@ -397,14 +397,14 @@ function ProfilePageInner() {
           </div>
 
           {/* Group 2: Favorites & Notifications */}
-          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
+          <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
             <button
               type="button"
               onClick={() => openSubScreen('favorites')}
               className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] flex items-center justify-center shrink-0">
                   <Heart size={17} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
@@ -424,7 +424,7 @@ function ProfilePageInner() {
               className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] flex items-center justify-center shrink-0">
                   <Bell size={17} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
@@ -437,14 +437,14 @@ function ProfilePageInner() {
           </div>
 
           {/* Group 3: Info & Sign Out */}
-          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
+          <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden divide-y divide-[#F3EFEA]">
             <button
               type="button"
               onClick={() => openSubScreen('info')}
               className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors text-left cursor-pointer"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="w-9 h-9 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] flex items-center justify-center shrink-0">
                   <Info size={17} strokeWidth={1.75} />
                 </span>
                 <p className="text-[15px] font-semibold text-[#141414]">

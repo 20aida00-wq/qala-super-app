@@ -135,19 +135,250 @@ export default function OrdersPage() {
     { id: 'archive', label: lang === 'kz' ? 'Мұрағат' : 'Архив' },
   ];
 
+  const activeOrders = useMemo(
+    () =>
+      filteredOrders.filter((o) =>
+        ['created', 'cooking', 'on_the_way', 'at_door'].includes(o.status)
+      ),
+    [filteredOrders]
+  );
+
+  const pastOrders = useMemo(
+    () =>
+      filteredOrders.filter(
+        (o) => !['created', 'cooking', 'on_the_way', 'at_door'].includes(o.status)
+      ),
+    [filteredOrders]
+  );
+
+  const renderOrderCard = (ord: Order) => {
+    const isActive = ['created', 'cooking', 'on_the_way', 'at_door'].includes(ord.status);
+    const thumbImg = ord.items.find((i) => Boolean(i.image))?.image || storeImageMap[ord.storeSlug];
+    const dateStr = formatOrderDate(ord.createdAt, lang);
+    const itemsSummary =
+      ord.items.length === 1
+        ? pickText(lang, ord.items[0].nameRu, ord.items[0].nameKz)
+        : ord.items.length === 2
+        ? `${pickText(lang, ord.items[0].nameRu, ord.items[0].nameKz)}, ${pickText(
+            lang,
+            ord.items[1].nameRu,
+            ord.items[1].nameKz
+          )}`
+        : `${pickText(lang, ord.items[0]?.nameRu || '', ord.items[0]?.nameKz || '')}, ${
+            ord.items.length
+          } ${lang === 'kz' ? 'позиция' : 'позиции'}`;
+
+    const stepIdx =
+      ord.status === 'at_door'
+        ? 3
+        : ord.status === 'on_the_way'
+        ? 2
+        : ord.status === 'cooking'
+        ? 1
+        : 0;
+    const statusLabel =
+      ord.fulfillmentType === 'pickup'
+        ? ord.status === 'at_door'
+          ? lang === 'kz'
+            ? 'Алуға дайын'
+            : 'Готов к выдаче'
+          : lang === 'kz'
+          ? 'Дайындалуда'
+          : 'Готовится'
+        : ord.status === 'on_the_way'
+        ? lang === 'kz'
+          ? 'Жолда'
+          : 'В пути'
+        : ord.status === 'cooking'
+        ? lang === 'kz'
+          ? 'Дайындалуда'
+          : 'Готовится'
+        : ord.status === 'at_door'
+        ? lang === 'kz'
+          ? 'Есікте'
+          : 'У двери'
+        : lang === 'kz'
+        ? 'Қабылданды'
+        : 'Принят';
+
+    if (isActive) {
+      return (
+        <div
+          key={ord.id}
+          className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 space-y-3.5 shadow-[var(--shadow-soft)]"
+        >
+          {/* Top row: Yellow status pill + Store name */}
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="px-3 py-1 rounded-full bg-[#FACC15] text-[#141414] text-[12px] font-bold shrink-0 qala-nums">
+              {statusLabel} • {ord.etaMinutes || 15} {lang === 'kz' ? 'мин' : 'мин'}
+            </span>
+            <Link
+              href={`/${lang}/orders/${ord.id}`}
+              className="text-[16px] font-bold text-[#141414] truncate hover:underline"
+            >
+              {pickText(lang, ord.storeNameRu, ord.storeNameKz)}
+            </Link>
+          </div>
+
+          {/* Middle row: Square photo + summary/price + 4-step progress */}
+          <Link href={`/${lang}/orders/${ord.id}`} className="flex items-center gap-3.5 group">
+            <div className="w-14 h-14 rounded-[14px] border border-[#ECE6DE] bg-[#FAF8F5] overflow-hidden shrink-0 flex items-center justify-center">
+              {thumbImg ? (
+                <img
+                  src={thumbImg}
+                  alt={pickText(lang, ord.storeNameRu, ord.storeNameKz)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Package size={20} strokeWidth={1.6} className="text-[#6F6A63]" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0 space-y-2.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-[14px] font-medium text-[#141414] truncate">{itemsSummary}</p>
+                <span className="text-[15px] font-bold text-[#141414] shrink-0 qala-nums">
+                  {formatTenge(ord.total)}
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5 items-center">
+                {[0, 1, 2, 3].map((idx) => (
+                  <div
+                    key={idx}
+                    className={`h-1 rounded-full transition-all ${
+                      idx <= stepIdx ? 'bg-[#141414]' : 'bg-[#EFEAE3]'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </Link>
+
+          {/* Full-width Black Pill CTA */}
+          <Link
+            href={`/${lang}/orders/${ord.id}`}
+            className="w-full h-11 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[14px] font-semibold flex items-center justify-center transition-colors qala-press"
+          >
+            {t.trackOrder}
+          </Link>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        key={ord.id}
+        className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 space-y-3 shadow-[var(--shadow-soft)]"
+      >
+        {/* Top row: Store name + Status pill & short date */}
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            href={`/${lang}/orders/${ord.id}`}
+            className="text-[16px] font-bold text-[#141414] truncate hover:underline"
+          >
+            {pickText(lang, ord.storeNameRu, ord.storeNameKz)}
+          </Link>
+          <div className="flex items-center gap-1.5 shrink-0 text-[12px]">
+            <span
+              className={`px-2.5 py-0.5 rounded-full font-semibold ${
+                ord.status === 'delivered'
+                  ? 'bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414]'
+                  : 'bg-[#F3EFEA] text-[#6F6A63]'
+              }`}
+            >
+              {ord.status === 'delivered'
+                ? ord.fulfillmentType === 'pickup'
+                  ? lang === 'kz'
+                    ? 'Берілді'
+                    : 'Выдан'
+                  : t.orderStatusDelivered
+                : t.orderStatusCancelled}
+            </span>
+            {dateStr && <span className="text-[#6F6A63] qala-nums">• {dateStr.split(',')[0]}</span>}
+          </div>
+        </div>
+
+        {/* Middle row: Square photo + summary/price + Повторить pill */}
+        <div className="flex items-center gap-3.5">
+          <Link
+            href={`/${lang}/orders/${ord.id}`}
+            className="w-14 h-14 rounded-[14px] border border-[#ECE6DE] bg-[#FAF8F5] overflow-hidden shrink-0 flex items-center justify-center"
+          >
+            {thumbImg ? (
+              <img
+                src={thumbImg}
+                alt={pickText(lang, ord.storeNameRu, ord.storeNameKz)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <Package size={20} strokeWidth={1.6} className="text-[#6F6A63]" />
+            )}
+          </Link>
+
+          <div className="flex-1 min-w-0 space-y-2">
+            <Link href={`/${lang}/orders/${ord.id}`} className="flex items-baseline justify-between gap-2">
+              <p className="text-[14px] font-medium text-[#141414] truncate">{itemsSummary}</p>
+              <span className="text-[15px] font-bold text-[#141414] shrink-0 qala-nums">
+                {formatTenge(ord.total)}
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                void repeatOrderToCart(ord);
+              }}
+              className="w-full h-9 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] hover:bg-[#141414] hover:text-[#FFFFFF] hover:border-[#141414] text-[#141414] text-[13px] font-semibold transition-colors cursor-pointer qala-press"
+            >
+              {lang === 'kz' ? 'Қайталау' : 'Повторить'}
+            </button>
+          </div>
+        </div>
+
+        {/* Compact 1-tap rating only when delivered and not yet rated */}
+        {ord.status === 'delivered' && !ord.ratingStore && (
+          <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-[14px] bg-[#FAF8F5] border border-[#ECE6DE]">
+            <span className="text-[12.5px] font-medium text-[#6F6A63]">
+              {lang === 'kz' ? 'Тапсырысты бағалаңыз:' : 'Оцените заказ:'}
+            </span>
+            <div className="flex items-center gap-0.5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  disabled={ratingLoadingId === ord.id}
+                  onClick={() => void rateOrderQuick(ord.id, star)}
+                  aria-label={`${star} stars`}
+                  className="p-1 rounded-full hover:bg-[#EFEAE3] transition-transform active:scale-125 cursor-pointer"
+                >
+                  <Star
+                    size={16}
+                    strokeWidth={1.6}
+                    className="text-[#9C968E] hover:text-[#EAB308] hover:fill-[#FACC15] transition-colors"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="qala-container pt-[max(12px,env(safe-area-inset-top))] md:pt-6 max-w-[760px] mx-auto pb-[calc(94px+env(safe-area-inset-bottom))] space-y-4">
       {/* Unified Top Bar */}
-      <div className="relative flex items-center justify-center h-11">
+      <div className="flex items-center gap-3 h-11">
         <button
           type="button"
           onClick={() => router.back()}
           aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
-          className="qala-icon-btn absolute left-0"
+          className="qala-icon-btn shrink-0"
         >
           <ArrowLeft size={18} strokeWidth={1.9} />
         </button>
-        <h1 className="text-[18px] md:text-[20px] font-bold text-[#141414]">{t.myOrders}</h1>
+        <h1 className="text-[20px] md:text-[22px] font-bold text-[#141414] tracking-[-0.02em]">
+          {t.myOrders}
+        </h1>
       </div>
 
       {/* Filter Pills: Все / Активные / Завершённые / Архив */}
@@ -215,254 +446,23 @@ export default function OrdersPage() {
           ctaHref={`/${lang}`}
         />
       ) : (
-        <div className="space-y-3.5 qala-animate-in">
-          {filteredOrders.map((ord) => {
-            const isActive = ['created', 'cooking', 'on_the_way', 'at_door'].includes(ord.status);
-            const storeImg = storeImageMap[ord.storeSlug];
-            const dateStr = formatOrderDate(ord.createdAt, lang);
-            const showItemRows = ord.items.length <= 2 && ord.items.some((i) => Boolean(i.image));
+        <div className="space-y-4 qala-animate-in">
+          {activeOrders.length > 0 && (
+            <div className="space-y-3">
+              {activeOrders.map(renderOrderCard)}
+            </div>
+          )}
 
-            return (
-              <div
-                key={ord.id}
-                className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 space-y-3.5 shadow-[var(--shadow-soft)]"
-              >
-                {/* Header: Store logo + Name + Order # & Date + Status Badge */}
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-[14px] border border-[#ECE6DE] bg-[#FAF8F5] overflow-hidden shrink-0 flex items-center justify-center">
-                      {storeImg ? (
-                        <img
-                          src={storeImg}
-                          alt={pickText(lang, ord.storeNameRu, ord.storeNameKz)}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <Package size={20} strokeWidth={1.6} className="text-[#6F6A63]" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[16px] font-bold text-[#141414] leading-tight truncate">
-                        {pickText(lang, ord.storeNameRu, ord.storeNameKz)}
-                      </p>
-                      <p className="text-[12px] text-[#6F6A63] mt-0.5 qala-nums leading-snug">
-                        {ord.orderNumber}
-                        {dateStr ? ` • ${dateStr}` : ''}
-                        {ord.fulfillmentType === 'pickup' ? (lang === 'kz' ? ' • 🏃 Өзі алып кету' : ' • 🏃 Самовывоз') : ''}
-                      </p>
-                    </div>
-                  </div>
-
-                  {isActive ? (
-                    <span className="px-2.5 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-semibold shrink-0">
-                      {ord.fulfillmentType === 'pickup'
-                        ? ord.status === 'at_door'
-                          ? lang === 'kz'
-                            ? 'Алуға дайын'
-                            : 'Готов к выдаче'
-                          : lang === 'kz'
-                          ? 'Дайындалуда'
-                          : 'Готовится'
-                        : t.activeOrderInWay}
-                    </span>
-                  ) : ord.status === 'delivered' ? (
-                    <span className="px-2.5 py-1 rounded-full bg-[#E8F7EE] text-[#16A34A] text-[12px] font-semibold inline-flex items-center gap-1 shrink-0">
-                      <Check size={12} strokeWidth={2.5} />
-                      {ord.fulfillmentType === 'pickup'
-                        ? lang === 'kz'
-                          ? 'Берілді'
-                          : 'Выдан'
-                        : t.orderStatusDelivered}
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-1 rounded-full bg-[#F3EFEA] text-[#6F6A63] text-[12px] font-semibold shrink-0">
-                      {t.orderStatusCancelled}
-                    </span>
-                  )}
-                </div>
-
-                {/* Live 4-Step Tracking Timeline for Active Orders */}
-                {isActive && (() => {
-                  const isPickup = ord.fulfillmentType === 'pickup';
-                  const stepIdx =
-                    ord.status === 'at_door'
-                      ? 3
-                      : ord.status === 'on_the_way'
-                      ? 2
-                      : ord.status === 'cooking'
-                      ? 1
-                      : 0;
-                  const steps = isPickup
-                    ? lang === 'kz'
-                      ? ['Қабылданды', 'Дайындалуда', 'Жиналды', 'Алуға дайын']
-                      : ['Принят', 'Готовится', 'Собран', 'Готов к выдаче']
-                    : lang === 'kz'
-                    ? ['Қабылданды', 'Дайындалуда', 'Жолда', 'Есікте']
-                    : ['Принят', 'Готовится', 'В пути', 'У двери'];
-                  return (
-                    <div className="rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] p-3 space-y-2.5">
-                      <div className="flex items-center justify-between text-[12px]">
-                        <span className="font-bold text-[#141414] inline-flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-[#EAB308]" />
-                          {steps[stepIdx]}
-                          {ord.courierName ? ` • ${ord.courierName}` : ''}
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold">
-                          ~{ord.etaMinutes || 20} {lang === 'kz' ? 'мин' : 'мин'}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {steps.map((label, idx) => {
-                          const done = idx <= stepIdx;
-                          const current = idx === stepIdx;
-                          return (
-                            <div key={label} className="space-y-1">
-                              <div
-                                className={`h-1.5 rounded-full transition-all ${
-                                  done ? 'bg-[#FACC15]' : 'bg-[#E5DFD7]'
-                                } ${current ? 'animate-pulse' : ''}`}
-                              />
-                              <p
-                                className={`text-[10px] truncate ${
-                                  done ? 'font-bold text-[#141414]' : 'font-medium text-[#9A948C]'
-                                }`}
-                              >
-                                {label}
-                              </p>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {/* Items: either thumbnail rows (1-2 items) or compact line (3+ items) */}
-                {showItemRows ? (
-                  <div className="space-y-2">
-                    {ord.items.map((item, idx) => (
-                      <div key={`${item.productId}-${idx}`} className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-[8px] border border-[#E5DFD7]/70 bg-[#FAF8F5] overflow-hidden shrink-0 flex items-center justify-center">
-                          {item.image ? (
-                            <img
-                              src={item.image}
-                              alt={pickText(lang, item.nameRu, item.nameKz)}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <Package size={14} className="text-[#6F6A63]" />
-                          )}
-                        </div>
-                        <span className="text-[14px] text-[#141414] truncate">
-                          {item.quantity}× {pickText(lang, item.nameRu, item.nameKz)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-[14px] text-[#141414] leading-snug">
-                    {ord.items
-                      .map((i) => `${i.quantity}× ${pickText(lang, i.nameRu, i.nameKz)}`)
-                      .join(', ')}
-                  </p>
-                )}
-
-                {/* Proof of Delivery Photo from Courier */}
-                {ord.proofPhoto && (
-                  <div className="p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] flex items-center gap-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={ord.proofPhoto}
-                      alt="Фото заказа у двери"
-                      className="w-14 h-14 rounded-[12px] object-cover border border-[#E5DFD7] shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-bold text-[#141414]">
-                        {lang === 'kz' ? 'Курьер тапсырысты фотоға түсірді' : 'Фотоотчёт курьера у двери'}
-                      </p>
-                      <p className="text-[11px] text-[#6F6A63]">
-                        {lang === 'kz' ? 'Тапсырыс жеткізілді' : 'Заказ оставлен по адресу'}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {/* 1-Tap 5-Star Rating for Delivered Orders */}
-                {ord.status === 'delivered' && (
-                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[14px] bg-[#FAF8F5] border border-[#ECE6DE]">
-                    {ord.ratingStore ? (
-                      <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#141414]">
-                        <Star size={14} className="fill-[#FACC15] text-[#EAB308]" />
-                        <span>
-                          {lang === 'kz'
-                            ? `Бағаланды: ${ord.ratingStore}/5`
-                            : `Ваша оценка: ${ord.ratingStore}/5`}
-                        </span>
-                      </div>
-                    ) : (
-                      <>
-                        <span className="text-[13px] font-medium text-[#6F6A63]">
-                          {lang === 'kz' ? 'Тапсырысты бағалаңыз:' : 'Оцените заказ:'}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              type="button"
-                              disabled={ratingLoadingId === ord.id}
-                              onClick={() => void rateOrderQuick(ord.id, star)}
-                              aria-label={`${star} stars`}
-                              className="p-1 rounded-full hover:bg-[#F3EFEA] transition-transform active:scale-125 cursor-pointer"
-                            >
-                              <Star
-                                size={18}
-                                strokeWidth={1.6}
-                                className="text-[#9C968E] hover:text-[#EAB308] hover:fill-[#FACC15] transition-colors"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {/* Footer: Total + Детали + Повторить заказ / Отследить */}
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-[17px] font-bold text-[#141414] qala-nums">
-                    {formatTenge(ord.total)}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/${lang}/orders/${ord.id}`}
-                      className="px-4 py-2 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] hover:bg-[#FAF8F5] text-[#141414] text-[13px] font-semibold transition-colors"
-                    >
-                      {lang === 'kz' ? 'Толығырақ' : 'Детали'}
-                    </Link>
-                    {isActive ? (
-                      <Link
-                        href={`/${lang}/orders/${ord.id}`}
-                        className="px-4 py-2 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#141414] text-[13px] font-semibold transition-colors"
-                      >
-                        {t.trackOrder} →
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void repeatOrderToCart(ord);
-                        }}
-                        className="px-4 py-2 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <RotateCcw size={13.5} strokeWidth={1.8} />
-                        {t.repeatOrder}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {pastOrders.length > 0 && (
+            <div className="space-y-3">
+              {activeOrders.length > 0 && (
+                <h2 className="text-[18px] font-bold text-[#141414] pt-1">
+                  {lang === 'kz' ? 'Өткен тапсырыстар' : 'Прошлые заказы'}
+                </h2>
+              )}
+              {pastOrders.map(renderOrderCard)}
+            </div>
+          )}
         </div>
       )}
     </div>
