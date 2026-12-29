@@ -481,7 +481,7 @@ export default function OrdersPage() {
           ctaHref={`/${lang}`}
         />
       ) : (
-        <div className="space-y-4 qala-animate-in">
+        <div key={filter} className="space-y-4 qala-animate-in">
           {activeOrders.length > 0 && (
             <div className="space-y-3">
               {activeOrders.map(renderOrderCard)}
