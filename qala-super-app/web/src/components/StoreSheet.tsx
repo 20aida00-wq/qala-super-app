@@ -52,11 +52,14 @@ export function StoreSheet({ lang }: { lang: Lang }) {
   const [remindedSlugs, setRemindedSlugs] = useState<Record<string, boolean>>({});
   const [showHeaderTitle, setShowHeaderTitle] = useState(false);
 
-  // Left-edge swipe right-to-dismiss state
+  // Left-edge swipe right & top pull-down-to-dismiss state
   const [dragX, setDragX] = useState(0);
+  const [dragY, setDragY] = useState(0);
   const [swiping, setSwiping] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
+  const swipeMode = useRef<'x' | 'y' | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const loading = Boolean(storeSheetSlug) && storeData.slug !== storeSheetSlug;
   const store = storeData.slug === storeSheetSlug ? storeData.detail : null;
@@ -64,10 +67,12 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
   const handleClose = () => {
     setDragX(0);
+    setDragY(0);
     setSwiping(false);
     setShowHeaderTitle(false);
     touchStartX.current = null;
     touchStartY.current = null;
+    swipeMode.current = null;
     setMenuQuery('');
     setSelectedSection('');
     closeStoreSheet();
@@ -168,31 +173,52 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
+    touchStartX.current = touch.clientX;
+    touchStartY.current = touch.clientY;
     if (touch.clientX <= 40) {
-      touchStartX.current = touch.clientX;
-      touchStartY.current = touch.clientY;
-      setSwiping(true);
+      swipeMode.current = 'x';
+    } else if ((scrollContainerRef.current?.scrollTop ?? 0) <= 1) {
+      swipeMode.current = 'y';
+    } else {
+      swipeMode.current = null;
     }
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const dx = e.touches[0].clientX - touchStartX.current;
-    const dy = Math.abs(e.touches[0].clientY - touchStartY.current);
-    if (dx > 0 && dx > dy) {
-      setDragX(dx);
+    if (touchStartX.current === null || touchStartY.current === null || !swipeMode.current) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - touchStartX.current;
+    const dy = touch.clientY - touchStartY.current;
+
+    if (swipeMode.current === 'x') {
+      if (dx > 8 && dx > Math.abs(dy)) {
+        setSwiping(true);
+        setDragX(dx);
+      }
+    } else if (swipeMode.current === 'y') {
+      if (dy < 0) {
+        // User is scrolling up to read the menu — release swipe mode immediately
+        swipeMode.current = null;
+        return;
+      }
+      if ((scrollContainerRef.current?.scrollTop ?? 0) <= 1 && dy > 10 && dy > Math.abs(dx)) {
+        setSwiping(true);
+        setDragY(dy * 0.85);
+      }
     }
   };
 
   const handleTouchEnd = () => {
     setSwiping(false);
-    if (dragX > 100) {
+    if (dragX > 100 || dragY > 110) {
       handleClose();
     } else {
       setDragX(0);
+      setDragY(0);
     }
     touchStartX.current = null;
     touchStartY.current = null;
+    swipeMode.current = null;
   };
 
   const isFav = Boolean(store && user?.favorites.includes(store.slug));
@@ -218,14 +244,17 @@ export function StoreSheet({ lang }: { lang: Lang }) {
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
           style={
-            visible && dragX > 0
+            visible && (dragX > 0 || dragY > 0)
               ? {
-                  transform: `translateX(${dragX}px)`,
+                  transform:
+                    dragX > 0
+                      ? `translateX(${dragX}px)`
+                      : `translateY(${dragY}px)`,
                   transition: swiping ? 'none' : undefined,
                 }
               : undefined
           }
-          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
@@ -283,6 +312,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
           {/* Scrollable Store Content with Scroll-Spy */}
           <div
+            ref={scrollContainerRef}
             onScroll={(e) => {
               const scrollTop = e.currentTarget.scrollTop;
               setShowHeaderTitle(scrollTop > 145);
@@ -299,86 +329,91 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 setSelectedSection(current);
               }
             }}
-            className={`flex-1 overflow-y-auto px-4 md:px-6 ${
+            style={{ WebkitOverflowScrolling: 'touch' }}
+            className={`flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y ${
               storeBucketCount > 0
                 ? 'pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-24'
                 : 'pb-[calc(32px+env(safe-area-inset-bottom))] md:pb-8'
-            } space-y-3.5 bg-[#FAF8F5]`}
+            } bg-[#FAF8F5]`}
           >
             {loading ? (
-              <div className="pt-0 md:pt-3 space-y-4">
-                <div className="-mx-4 md:mx-0 h-[252px] md:h-[248px] qala-skeleton !rounded-none !rounded-b-[24px] md:!rounded-[20px]" />
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
+              <div className="space-y-4">
+                <div className="w-full h-[252px] md:h-[280px] qala-skeleton !rounded-none" />
+                <div className="px-4 md:px-6 grid grid-cols-2 md:grid-cols-3 gap-3.5">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div key={i} className="h-[230px] qala-skeleton" />
                   ))}
                 </div>
               </div>
             ) : notFoundErr || !store ? (
-              <EmptyState
-                icon={Search}
-                title="Заведение не найдено"
-                description="Выберите другое заведение из каталога QALA."
-                ctaLabel={lang === 'kz' ? 'Артқа' : 'Назад'}
-                onAction={handleClose}
-              />
+              <div className="px-4 md:px-6 pt-16">
+                <EmptyState
+                  icon={Search}
+                  title="Заведение не найдено"
+                  description="Выберите другое заведение из каталога QALA."
+                  ctaLabel={lang === 'kz' ? 'Артқа' : 'Назад'}
+                  onAction={handleClose}
+                />
+              </div>
             ) : (
               <>
-                {/* Store Hero Photo — Clean full-bleed edge-to-edge on mobile */}
-                <div className="-mx-4 md:-mx-6 mt-0 relative bg-[#141414] h-[245px] md:h-[280px] overflow-hidden">
-                  <img
-                    src={store.image}
-                    alt={pickText(lang, store.nameRu, store.nameKz)}
-                    className={`w-full h-full object-cover ${
-                      !store.isOpen ? 'grayscale opacity-55' : ''
-                    }`}
-                  />
-                  <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 via-black/10 to-transparent" />
-                </div>
-
-                {/* Overlapping Rounded Sheet Info Card */}
-                <div className="-mx-4 md:-mx-6 -mt-7 relative z-10 rounded-t-[28px] bg-[#FAF8F5] px-4 md:px-6 pt-5 pb-1 space-y-3.5">
-                  <div>
-                    {!store.isOpen && (
-                      <span className="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[11px] font-bold">
-                        {t.closedBadge} {store.opensAt}
-                      </span>
-                    )}
-                    <h2 className="text-[26px] md:text-[30px] font-bold text-[#141414] tracking-[-0.025em] leading-tight">
-                      {pickText(lang, store.nameRu, store.nameKz)}
-                    </h2>
-                    <p className="text-[13.5px] text-[#6F6A63] mt-1 line-clamp-1">
-                      {pickText(lang, store.descriptionRu, store.descriptionKz)} · ★ {store.rating.toFixed(1)} ({store.reviewsCount})
-                    </p>
+                {/* Store Hero Photo + Overlapping Sheet Info Card (full-bleed edge-to-edge) */}
+                <div className="relative w-full">
+                  <div className="w-full relative bg-[#141414] h-[250px] md:h-[285px] overflow-hidden">
+                    <img
+                      src={store.image}
+                      alt={pickText(lang, store.nameRu, store.nameKz)}
+                      className={`w-full h-full object-cover ${
+                        !store.isOpen ? 'grayscale opacity-55' : ''
+                      }`}
+                    />
+                    <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 via-black/10 to-transparent" />
                   </div>
 
-                  {/* 3 Metric Pill Cards */}
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
-                      <div className="text-[15px] font-bold text-[#141414] leading-tight qala-nums">
-                        {store.etaMin}–{store.etaMax}
-                      </div>
-                      <div className="text-[11.5px] text-[#6F6A63] mt-0.5">
-                        {lang === 'kz' ? 'минут' : 'минут'}
-                      </div>
+                  {/* Overlapping Rounded Sheet Info Card */}
+                  <div className="w-full -mt-7 relative z-10 rounded-t-[28px] bg-[#FAF8F5] px-4 md:px-6 pt-5 pb-3 space-y-3.5">
+                    <div>
+                      {!store.isOpen && (
+                        <span className="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[11px] font-bold">
+                          {t.closedBadge} {store.opensAt}
+                        </span>
+                      )}
+                      <h2 className="text-[26px] md:text-[30px] font-bold text-[#141414] tracking-[-0.025em] leading-tight">
+                        {pickText(lang, store.nameRu, store.nameKz)}
+                      </h2>
+                      <p className="text-[13.5px] text-[#6F6A63] mt-1 leading-relaxed">
+                        {pickText(lang, store.descriptionRu, store.descriptionKz)} · ★ {store.rating.toFixed(1)} ({store.reviewsCount} {lang === 'kz' ? 'тапсырыс' : 'заказов'})
+                      </p>
                     </div>
 
-                    <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
-                      <div className="text-[15px] font-bold text-[#141414] leading-tight qala-nums">
-                        {store.deliveryFee === 0 ? '0 ₸' : formatTenge(store.deliveryFee)}
+                    {/* 3 Metric Pill Cards */}
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
+                        <div className="text-[15px] font-bold text-[#141414] leading-tight qala-nums">
+                          {store.etaMin}–{store.etaMax}
+                        </div>
+                        <div className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                          {lang === 'kz' ? 'минут' : 'минут'}
+                        </div>
                       </div>
-                      <div className="text-[11.5px] text-[#6F6A63] mt-0.5 qala-nums truncate">
-                        {t.minOrderFrom} {formatTenge(store.minOrder)}
-                      </div>
-                    </div>
 
-                    <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
-                      <div className="text-[15px] font-bold text-[#141414] leading-tight inline-flex items-center justify-center gap-1 qala-nums">
-                        <Star size={13} className="fill-[#141414] text-[#141414]" />
-                        <span>{store.rating.toFixed(1)}</span>
+                      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
+                        <div className="text-[15px] font-bold text-[#141414] leading-tight qala-nums">
+                          {store.deliveryFee === 0 ? '0 ₸' : formatTenge(store.deliveryFee)}
+                        </div>
+                        <div className="text-[11.5px] text-[#6F6A63] mt-0.5 qala-nums truncate">
+                          {t.minOrderFrom} {formatTenge(store.minOrder)}
+                        </div>
                       </div>
-                      <div className="text-[11.5px] text-[#6F6A63] mt-0.5">
-                        {lang === 'kz' ? 'рейтинг' : 'рейтинг'}
+
+                      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
+                        <div className="text-[15px] font-bold text-[#141414] leading-tight inline-flex items-center justify-center gap-1 qala-nums">
+                          <Star size={13} className="fill-[#141414] text-[#141414]" />
+                          <span>{store.rating.toFixed(1)}</span>
+                        </div>
+                        <div className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                          {lang === 'kz' ? 'рейтинг' : 'рейтинг'}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -386,7 +421,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
                 {/* Closed Store Notice + "Напомнить об открытии" */}
                 {!store.isOpen && (
-                  <div className="rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-3.5 flex items-center justify-between gap-3">
+                  <div className="mx-4 md:mx-6 mb-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[14px] font-bold text-[#141414]">
                         {lang === 'kz'
@@ -424,7 +459,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                   </div>
                 )}
 
-                <div className={`space-y-3 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
+                <div className={`px-4 md:px-6 space-y-3 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
                 {/* Sticky Section Pill Tabs with right fade-out */}
                 <div className="!mt-0 sticky top-[calc(52px+env(safe-area-inset-top))] z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1 pb-2 bg-[#FAF8F5]/94 backdrop-blur-xl">
                   <div className="relative">
