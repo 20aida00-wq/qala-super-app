@@ -204,11 +204,11 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 ? { transform: `translateX(${dragX}px)`, transition: swiping ? 'none' : undefined }
                 : undefined
             }
-            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,filter,border-radius] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible
                 ? storeSheetSlug
-                  ? 'translate-x-0 scale-[0.97] brightness-95'
-                  : 'translate-x-0 scale-100'
+                  ? '-translate-x-3 scale-[0.94] rounded-[24px] brightness-90'
+                  : 'translate-x-0 scale-100 rounded-none'
                 : 'translate-x-full'
             }`}
           >
@@ -450,15 +450,20 @@ export function CategorySheet({ lang }: { lang: Lang }) {
               ) : (
                 <div
                   key={categorySheetSlug}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 qala-animate-in"
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
                 >
-                  {visibleStores.map((st) => (
-                    <StoreCard
+                  {visibleStores.map((st, idx) => (
+                    <div
                       key={st.slug}
-                      store={st}
-                      lang={lang}
-                      onSelect={(selected) => openStoreSheet(selected.slug)}
-                    />
+                      className="qala-animate-in transition-transform duration-150 active:scale-[0.98]"
+                      style={{ animationDelay: `${Math.min(idx * 35, 220)}ms`, animationFillMode: 'both' }}
+                    >
+                      <StoreCard
+                        store={st}
+                        lang={lang}
+                        onSelect={(selected) => openStoreSheet(selected.slug)}
+                      />
+                    </div>
                   ))}
                 </div>
               )}
