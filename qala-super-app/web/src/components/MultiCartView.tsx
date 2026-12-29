@@ -328,7 +328,7 @@ function StoreBucketCard({
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                   placeholder={lang === 'kz' ? 'Промокод енгізіңіз' : 'Введите промокод'}
-                  className="qala-input !pl-9 py-2 text-[14px]"
+                  className="qala-input !pl-9 py-2 text-[16px] md:text-[14px]"
                 />
               </div>
               <button

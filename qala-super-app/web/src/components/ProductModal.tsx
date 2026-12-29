@@ -204,7 +204,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col will-change-transform transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.94] opacity-0'
@@ -216,7 +216,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
               e.stopPropagation();
               handleTouchStart(e, true);
             }}
-            className="relative h-[220px] sm:h-[250px] bg-[#F3EFEA] shrink-0"
+            className="relative h-[220px] sm:h-[250px] bg-[#EFEAE3] shrink-0"
           >
             <span
               aria-hidden="true"
@@ -407,7 +407,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                     ? 'Мысалы: пияз қоспаңыз...'
                     : 'Например: без лука, нарезать на 8 кусков...'
                 }
-                className="qala-input text-[14px]"
+                className="qala-input text-[16px] md:text-[14px]"
               />
             </div>
 

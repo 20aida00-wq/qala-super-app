@@ -1030,7 +1030,7 @@ function CheckoutInner() {
                   </div>
                   {promoErr && <p className="text-[12px] text-[#DC2626] font-medium">{promoErr}</p>}
                   {(promoMsg || bucket.promoCode) && !promoErr && (
-                    <p className="text-[12px] text-[#16A34A] font-medium flex items-center gap-1">
+                    <p className="text-[12px] text-[#B45309] font-semibold flex items-center gap-1">
                       <CheckCircle2 size={13} strokeWidth={2} />
                       <span>{promoMsg || `Промокод ${bucket.promoCode} активен`}</span>
                     </p>
@@ -1046,13 +1046,13 @@ function CheckoutInner() {
                 <span className="text-[#141414] font-medium">{formatTenge(subtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[#16A34A]">
+                <div className="flex justify-between text-[#B45309]">
                   <span>{t.discountLabel}</span>
                   <span className="font-semibold">−{formatTenge(discount)}</span>
                 </div>
               )}
               {bonusUsed > 0 && (
-                <div className="flex justify-between text-[#16A34A]">
+                <div className="flex justify-between text-[#B45309]">
                   <span>{t.bonusesDeducted}</span>
                   <span className="font-semibold">−{formatTenge(bonusUsed)}</span>
                 </div>
@@ -1065,7 +1065,7 @@ function CheckoutInner() {
               </div>
               <div className="flex justify-between text-[#6F6A63]">
                 <span>{t.serviceFee}</span>
-                <span className={serviceFee === 0 ? 'text-[#16A34A] font-semibold' : 'text-[#141414] font-medium'}>
+                <span className={serviceFee === 0 ? 'text-[#B45309] font-semibold' : 'text-[#141414] font-medium'}>
                   {serviceFee === 0 ? '0 ₸' : formatTenge(serviceFee)}
                 </span>
               </div>
