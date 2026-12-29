@@ -42,8 +42,10 @@ export function Header({ lang }: { lang: Lang }) {
     markAllNotificationsRead,
     openCategorySheet,
     isCategorySheetOpen,
+    showToast,
   } = useQala();
 
+  const logoTapRef = useRef<{ count: number; last: number }>({ count: 0, last: 0 });
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchResults, setSearchResults] = useState<{ stores: Store[]; products: Product[] }>({
@@ -170,6 +172,21 @@ export function Header({ lang }: { lang: Lang }) {
             <Link
               href={`/${lang}`}
               id="header-logo-link"
+              onClick={() => {
+                const now = Date.now();
+                const prev = logoTapRef.current;
+                const nextCount = now - prev.last < 1500 ? prev.count + 1 : 1;
+                logoTapRef.current = { count: nextCount, last: now };
+                if (nextCount >= 5) {
+                  logoTapRef.current = { count: 0, last: 0 };
+                  navigator.clipboard?.writeText('QALAVIP').catch(() => {});
+                  showToast(
+                    lang === 'kz'
+                      ? '🤫 Құпия промокод: QALAVIP (көшірілді!)'
+                      : '🤫 Секретный промокод: QALAVIP (скопирован!)'
+                  );
+                }
+              }}
               className="shrink-0 flex items-center"
               aria-label="QALA Home"
             >
