@@ -221,7 +221,7 @@ function CourierModulePageInner() {
   return (
     <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden pb-24 md:pb-8">
       {/* Top Bar matching Partner & Super Admin HQ */}
-      <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/95 backdrop-blur-xl border-b border-[#ECE6DE]">
         <div className="qala-container h-[60px] flex items-center justify-between gap-2">
           <QalaLogo size="sm" subtitle="Модуль курьера" />
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -246,8 +246,8 @@ function CourierModulePageInner() {
               }}
               className={`relative w-9 h-9 rounded-full inline-flex items-center justify-center border cursor-pointer ${
                 soundEnabled
-                  ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
-                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
+                  ? 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
+                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#ECE6DE]'
               }`}
               title={soundEnabled ? 'Звук уведомлений включён' : 'Звук уведомлений выключен'}
             >
@@ -261,7 +261,7 @@ function CourierModulePageInner() {
 
             <Link
               href="/ru"
-              className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 hover:bg-[#F3EFEA] whitespace-nowrap"
+              className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 hover:bg-[#F3EFEA] whitespace-nowrap"
             >
               <span>На витрину</span>
               <span aria-hidden>→</span>
@@ -272,7 +272,7 @@ function CourierModulePageInner() {
 
       <div className="qala-container max-w-3xl mx-auto py-4 sm:py-6 space-y-4 sm:space-y-5">
         {/* Store-Bound Courier Bar (all couriers belong to stores) */}
-        <div className="rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div className="text-[13px]">
             <span className="text-[#6F6A63]">Заведение: </span>
             <strong className="text-[#141414]">
@@ -301,9 +301,9 @@ function CourierModulePageInner() {
           )}
         </div>
         {availableCount > 0 && onShift && (
-          <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse">
+          <div className="rounded-[18px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse">
             <div className="flex items-center gap-2.5">
-              <BellRing size={18} className="text-[#F59E0B] shrink-0" />
+              <BellRing size={18} className="text-[#EAB308] shrink-0" />
               <span className="text-[14px] font-bold">
                 Новые заказы рядом ({availableCount})! Можно забирать
               </span>
@@ -311,7 +311,7 @@ function CourierModulePageInner() {
             <button
               type="button"
               onClick={() => setTab('orders')}
-              className="px-3.5 py-1.5 rounded-full bg-[#F59E0B] text-[#141414] text-[12px] font-bold shrink-0 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-[#FACC15] text-[#141414] text-[12px] font-bold shrink-0 cursor-pointer"
             >
               Смотреть
             </button>
@@ -321,7 +321,7 @@ function CourierModulePageInner() {
         {/* 2x2 KPI Grid matching Partner & Admin HQ */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {/* Dark Featured Earnings Card */}
-          <div className="rounded-[20px] bg-[#141414] text-[#FFFFFF] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+          <div className="rounded-[22px] bg-[#141414] text-[#FFFFFF] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
             <span className="text-[12px] text-[#FFFFFF]/70 font-medium">Заработок за смену</span>
             <div className="flex items-end justify-between gap-2 mt-1.5">
               <div>
@@ -343,7 +343,7 @@ function CourierModulePageInner() {
             </div>
           </div>
 
-          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+          <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
             <div className="flex items-center justify-between">
               <span className="text-[12px] text-[#6F6A63] font-medium">Доставки</span>
               <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E]" />
@@ -356,12 +356,12 @@ function CourierModulePageInner() {
             </div>
           </div>
 
-          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+          <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
             <span className="text-[12px] text-[#6F6A63] font-medium">Рейтинг курьера</span>
             <div className="mt-1.5">
               <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] leading-tight inline-flex items-center gap-1">
                 <span>{summary?.courierProfile.rating?.toFixed(2) || '4.96'}</span>
-                <Star size={16} className="fill-[#F59E0B] text-[#F59E0B]" />
+                <Star size={16} className="fill-[#F59E0B] text-[#EAB308]" />
               </p>
               <p className="text-[11px] text-[#6F6A63] mt-1">{summary?.courierProfile.city || 'г. Абай'}</p>
             </div>
@@ -370,7 +370,7 @@ function CourierModulePageInner() {
           <button
             type="button"
             onClick={() => setOnShift((v) => !v)}
-            className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
+            className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
           >
             <span className="text-[12px] text-[#6F6A63] font-medium">Режим работы</span>
             <div className="mt-1.5">
@@ -411,7 +411,7 @@ function CourierModulePageInner() {
         </div>
 
         {gpsSentToast && (
-          <div className="p-3 rounded-[16px] bg-[#16A34A]/15 text-[#15803D] text-[13px] font-bold text-center">
+          <div className="p-3 rounded-[18px] bg-[#16A34A]/15 text-[#15803D] text-[13px] font-bold text-center">
             Координаты GPS отправлены на карту клиента ✓
           </div>
         )}
@@ -436,14 +436,14 @@ function CourierModulePageInner() {
                 const minsLeft = Math.max(1, (ord.etaMinutes || 25) - elapsedMin);
 
                 return (
-                  <div key={ord.id} className="rounded-[20px] bg-[#FFFFFF] border-2 border-[#141414] p-4 space-y-3.5 shadow-sm">
+                  <div key={ord.id} className="rounded-[22px] bg-[#FFFFFF] border-2 border-[#141414] p-4 space-y-3.5 shadow-sm">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span className="text-[16px] font-extrabold text-[#141414]">
                           {ord.orderNumber} • {ord.storeNameRu}
                         </span>
                         <div className="flex flex-wrap items-center gap-2 mt-1">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[8px] bg-[#FAF8F5] border border-[#E5DFD7] text-[12px] font-bold text-[#141414]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[8px] bg-[#FAF8F5] border border-[#ECE6DE] text-[12px] font-bold text-[#141414]">
                             <Clock size={12} />
                             ~{minsLeft} мин
                           </span>
@@ -456,7 +456,7 @@ function CourierModulePageInner() {
                         className={`px-3 py-1 rounded-full text-[12px] font-bold shrink-0 ${
                           isPickedUp
                             ? 'bg-[#141414] text-[#FFFFFF]'
-                            : 'bg-[#F59E0B]/15 text-[#B45309] border border-[#FDE68A]'
+                            : 'bg-[#FACC15]/15 text-[#A16207] border border-[#FDE68A]'
                         }`}
                       >
                         {ord.status === 'at_door'
@@ -481,7 +481,7 @@ function CourierModulePageInner() {
 
                     {/* 2-Step Privacy-Safe Route & Address Card */}
                     {!isPickedUp ? (
-                      <div className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2 text-[13px]">
+                      <div className="p-3.5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-2 text-[13px]">
                         <p className="font-bold text-[#141414]">
                           Шаг 1: Заберите пакет в «{ord.storeNameRu}»
                         </p>
@@ -491,13 +491,13 @@ function CourierModulePageInner() {
                         <p className="text-[12px] text-[#6F6A63]">
                           Направление: {ord.address.street || 'г. Абай'}
                         </p>
-                        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-semibold text-[#6F6A63]">
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#ECE6DE] text-[12px] font-semibold text-[#6F6A63]">
                           <Lock size={13} className="shrink-0 text-[#141414]" />
                           <span>Телефон и точная квартира клиента откроются после получения пакета</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1.5 text-[13px]">
+                      <div className="p-3.5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-1.5 text-[13px]">
                         <p className="font-bold text-[#141414] flex items-center gap-1.5">
                           <MapPin size={15} strokeWidth={1.8} />
                           <span>
@@ -542,14 +542,14 @@ function CourierModulePageInner() {
 
                     {/* Proof Photo at Door (unlocked after pickup) */}
                     {isPickedUp && (
-                      <div className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]">
+                      <div className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#ECE6DE]">
                         {ord.proofPhoto ? (
                           <div className="flex items-center gap-2.5 min-w-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={ord.proofPhoto}
                               alt="Фото у двери"
-                              className="w-10 h-10 rounded-lg object-cover border border-[#E5DFD7]"
+                              className="w-10 h-10 rounded-lg object-cover border border-[#ECE6DE]"
                             />
                             <span className="text-[12px] font-bold text-[#15803D] truncate">
                               Фото у двери прикреплено ✓
@@ -558,7 +558,7 @@ function CourierModulePageInner() {
                         ) : (
                           <span className="text-[12px] text-[#6F6A63]">Фотоотчёт у двери (по желанию)</span>
                         )}
-                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] cursor-pointer shrink-0">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#ECE6DE] text-[12px] font-bold text-[#141414] cursor-pointer shrink-0">
                           <Camera size={14} />
                           <span>{proofUploadingId === ord.id ? 'Загрузка...' : 'Фото у двери'}</span>
                           <input
@@ -617,7 +617,7 @@ function CourierModulePageInner() {
                     )}
 
                     {/* 1-Tap SOS / Issue */}
-                    <div className="pt-1 border-t border-[#E5DFD7]/70">
+                    <div className="pt-1 border-t border-[#ECE6DE]/70">
                       {sosSentId === ord.id ? (
                         <p className="text-[12px] font-bold text-[#DC2626] text-center py-1">
                           🚨 Сигнал отправлен диспетчеру QALA! Ожидайте звонка
@@ -657,7 +657,7 @@ function CourierModulePageInner() {
                 );
               })}
               {activeCount === 0 && (
-                <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
+                <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-6 text-center text-[13px] text-[#6F6A63]">
                   Нет активной доставки. Возьмите заказ из списка ниже.
                 </div>
               )}
@@ -669,7 +669,7 @@ function CourierModulePageInner() {
                 Доступные заказы в г. Абай ({availableCount})
               </h2>
               {summary?.available.map((ord) => (
-                <div key={ord.id} className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-4 space-y-3">
+                <div key={ord.id} className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[15px] font-bold text-[#141414] truncate">
@@ -697,7 +697,7 @@ function CourierModulePageInner() {
                 </div>
               ))}
               {availableCount === 0 && (
-                <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
+                <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-6 text-center text-[13px] text-[#6F6A63]">
                   Новые заказы появятся автоматически сразу после оформления клиентом.
                 </div>
               )}
@@ -708,7 +708,7 @@ function CourierModulePageInner() {
         {/* TAB: INCOME */}
         {tab === 'income' && (
           <div className="space-y-3">
-            <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-4 space-y-2">
+            <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-4 space-y-2">
               <h2 className="text-[16px] font-extrabold text-[#141414]">Выполненные доставки за смену</h2>
               <p className="text-[13px] text-[#6F6A63]">
                 Всего выполнено: <strong className="text-[#141414]">{summary?.completedCount || 0}</strong> • Начислено:{' '}
@@ -716,12 +716,12 @@ function CourierModulePageInner() {
               </p>
             </div>
             {(summary?.completed || []).length === 0 ? (
-              <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-6 text-center text-[13px] text-[#6F6A63]">
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-6 text-center text-[13px] text-[#6F6A63]">
                 Завершённые доставки за сегодня появятся здесь.
               </div>
             ) : (
               summary?.completed.map((ord) => (
-                <div key={ord.id} className="rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 flex items-center justify-between gap-3">
+                <div key={ord.id} className="rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] p-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[14px] font-bold text-[#141414] truncate">
                       {ord.orderNumber} • {ord.storeNameRu}
@@ -739,7 +739,7 @@ function CourierModulePageInner() {
 
         {/* TAB: PROFILE */}
         {tab === 'profile' && (
-          <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4">
+          <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-5 space-y-4">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-[#141414] text-white flex items-center justify-center shrink-0">
                 <Bike size={22} />
@@ -754,7 +754,7 @@ function CourierModulePageInner() {
               </div>
             </div>
 
-            <div className="rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] p-3.5 space-y-2 text-[13px]">
+            <div className="rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] p-3.5 space-y-2 text-[13px]">
               <div className="flex justify-between">
                 <span className="text-[#6F6A63]">Телефон</span>
                 <span className="font-bold text-[#141414]">{summary?.courierProfile.phone || '+7 700 000 00 00'}</span>
@@ -775,7 +775,7 @@ function CourierModulePageInner() {
       </div>
 
       {/* Mobile Bottom Tab Bar (Заказы • Доход • Профиль) */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-4 pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#ECE6DE] px-4 pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-3 h-15">
           <button
             type="button"
