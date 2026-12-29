@@ -189,7 +189,7 @@ export function HomeFilterSheet({
               ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
               : undefined
           }
-          className={`bg-[#FAF8F5] w-full md:max-w-[540px] max-h-[92dvh] md:max-h-[86dvh] rounded-t-[28px] md:rounded-[22px] border-t md:border border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[540px] max-h-[92dvh] md:max-h-[86dvh] rounded-t-[28px] md:rounded-[22px] border-t md:border border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.95] opacity-0'
