@@ -113,6 +113,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
     isSearchSheetOpen,
     closeSearchSheet,
     openCategorySheet,
+    storeSheetSlug,
     openStoreSheet,
     openProductModal,
     fetchStoreDetailCached,
@@ -197,8 +198,12 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <div
-          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            visible ? 'translate-x-0' : 'translate-x-full'
+          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col will-change-transform transition-[transform,filter,border-radius] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            visible
+              ? storeSheetSlug
+                ? '-translate-x-3 scale-[0.94] rounded-[24px] brightness-90'
+                : 'translate-x-0 scale-100 rounded-none'
+              : 'translate-x-full'
           }`}
         >
           {/* Top Bar: Search Input + "Отмена" button on the right (TZ Section 3) */}
@@ -269,7 +274,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                               saveRecentQuery(query);
                               openStoreSheet(st.slug);
                             }}
-                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-all cursor-pointer qala-animate-in active:scale-[0.98]"
                           >
                             <img
                               src={st.image}
@@ -316,7 +321,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                                 openStoreSheet(pr.storeSlug);
                               }
                             }}
-                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-all cursor-pointer qala-animate-in active:scale-[0.98]"
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <img

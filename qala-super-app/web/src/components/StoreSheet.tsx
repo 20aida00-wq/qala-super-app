@@ -32,6 +32,8 @@ export function StoreSheet({ lang }: { lang: Lang }) {
     addToCart,
     updateItemQuantity,
     openProductModal,
+    productModal,
+    isCartDrawerOpen,
     setCartDrawerOpen,
     storeSheetSlug,
     closeStoreSheet,
@@ -236,8 +238,12 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col overflow-hidden will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            visible ? 'translate-x-0' : 'translate-x-full'
+          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col overflow-hidden will-change-transform transition-[transform,filter,border-radius] duration-[340ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            visible
+              ? productModal || isCartDrawerOpen
+                ? 'translate-x-0 scale-[0.96] rounded-[24px] brightness-95'
+                : 'translate-x-0 scale-100 rounded-none'
+              : 'translate-x-full'
           }`}
         >
           {/* Floating / Sticky Top Bar */}
@@ -498,7 +504,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                           return (
                             <div
                               key={product.id}
-                              className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
+                              className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all active:scale-[0.98]"
                             >
                               <button
                                 type="button"
