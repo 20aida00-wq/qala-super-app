@@ -86,6 +86,10 @@ function PartnerCabinetPageInner() {
   const [qrCopied, setQrCopied] = useState(false);
   const [qrFormat, setQrFormat] = useState<'a4' | 'a5' | 'sticker' | 'qr-only'>('a5');
   const [crmPeriod, setCrmPeriod] = useState<'today' | '7d' | '30d' | 'all'>('all');
+  const [crmOrderSearch, setCrmOrderSearch] = useState('');
+  const [crmOrderStatusFilter, setCrmOrderStatusFilter] = useState<'all' | 'completed' | 'cancelled'>('all');
+  const [clientSegmentFilter, setClientSegmentFilter] = useState<'all' | 'vip' | 'regular' | 'new' | 'sleeping'>('all');
+  const [campaignToast, setCampaignToast] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const prevCreatedIdsRef = useRef<Set<string> | null>(null);
 
@@ -641,6 +645,7 @@ function PartnerCabinetPageInner() {
       kaspi: { count: 0, total: 0 },
       card: { count: 0, total: 0 },
       apple_pay: { count: 0, total: 0 },
+      cash: { count: 0, total: 0 },
     };
     for (const ord of crmCompletedOrders) {
       const m = ord.paymentMethod || 'kaspi';
@@ -649,6 +654,42 @@ function PartnerCabinetPageInner() {
       map[m].total += ord.subtotal;
     }
     return map;
+  }, [crmCompletedOrders]);
+
+  // Previous-period comparison delta (%)
+  const crmRevenueDeltaPct = useMemo(() => {
+    if (crmPeriod === 'all') return null;
+    const windowMs = crmPeriod === 'today' ? 86400000 : crmPeriod === '7d' ? 7 * 86400000 : 30 * 86400000;
+    const prevOrders = orders.filter((o) => {
+      if (o.status === 'cancelled') return false;
+      const ts = new Date(o.createdAt).getTime();
+      if (!Number.isFinite(ts)) return false;
+      const age = nowTs - ts;
+      return age > windowMs && age <= windowMs * 2;
+    });
+    const prevSales = prevOrders.reduce((s, o) => s + o.subtotal, 0);
+    if (prevSales <= 0) return crmGrossSales > 0 ? 100 : 0;
+    return Math.round(((crmGrossSales - prevSales) / prevSales) * 100);
+  }, [orders, crmPeriod, nowTs, crmGrossSales]);
+
+  // Delivery vs Pickup split + Average items per order
+  const crmFulfillmentSplit = useMemo(() => {
+    let delivery = 0;
+    let pickup = 0;
+    let totalItems = 0;
+    for (const ord of crmCompletedOrders) {
+      if (ord.fulfillmentType === 'pickup') pickup += 1;
+      else delivery += 1;
+      for (const it of ord.items || []) totalItems += it.quantity;
+    }
+    const total = delivery + pickup;
+    return {
+      delivery,
+      pickup,
+      deliveryPct: total > 0 ? Math.round((delivery / total) * 100) : 100,
+      pickupPct: total > 0 ? Math.round((pickup / total) * 100) : 0,
+      avgItems: total > 0 ? (totalItems / total).toFixed(1) : '0',
+    };
   }, [crmCompletedOrders]);
 
   // 7-day revenue chart
@@ -692,6 +733,80 @@ function PartnerCabinetPageInner() {
     }
     return buckets;
   }, [crmCompletedOrders]);
+
+  // Anonymous RFM guest cohorts (strictly anonymized via clientHash — zero phone/name PII)
+  const anonymousGuests = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        id: string;
+        ordersCount: number;
+        totalSpent: number;
+        lastOrderTs: number;
+        dishCounts: Record<string, number>;
+      }
+    >();
+    for (const ord of completedOrders) {
+      const key = ord.clientHash || `anon-${ord.id}`;
+      const ts = new Date(ord.createdAt).getTime() || nowTs;
+      const cur = map.get(key) || {
+        id: key,
+        ordersCount: 0,
+        totalSpent: 0,
+        lastOrderTs: 0,
+        dishCounts: {},
+      };
+      cur.ordersCount += 1;
+      cur.totalSpent += ord.subtotal;
+      if (ts > cur.lastOrderTs) cur.lastOrderTs = ts;
+      for (const it of ord.items || []) {
+        const dName = it.nameRu || it.productId;
+        cur.dishCounts[dName] = (cur.dishCounts[dName] || 0) + it.quantity;
+      }
+      map.set(key, cur);
+    }
+
+    const FOURTEEN_DAYS = 14 * 86400000;
+    return Array.from(map.values())
+      .sort((a, b) => b.totalSpent - a.totalSpent)
+      .map((g, idx) => {
+        const daysSince = Math.max(0, Math.floor((nowTs - g.lastOrderTs) / 86400000));
+        const segment: 'vip' | 'regular' | 'new' | 'sleeping' =
+          nowTs - g.lastOrderTs > FOURTEEN_DAYS
+            ? 'sleeping'
+            : g.ordersCount >= 5
+            ? 'vip'
+            : g.ordersCount >= 2
+            ? 'regular'
+            : 'new';
+        const favDish =
+          Object.entries(g.dishCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+        return {
+          anonLabel: `Гость #${String(idx + 1).padStart(2, '0')}`,
+          ordersCount: g.ordersCount,
+          totalSpent: g.totalSpent,
+          avgCheck: Math.round(g.totalSpent / Math.max(1, g.ordersCount)),
+          daysSince,
+          segment,
+          favDish,
+        };
+      });
+  }, [completedOrders, nowTs]);
+
+  const guestSegmentsSummary = useMemo(() => {
+    const counts = { vip: 0, regular: 0, new: 0, sleeping: 0 };
+    for (const g of anonymousGuests) counts[g.segment] += 1;
+    const totalGuests = anonymousGuests.length;
+    const avgLtv =
+      totalGuests > 0
+        ? Math.round(anonymousGuests.reduce((s, g) => s + g.totalSpent, 0) / totalGuests)
+        : 0;
+    const avgOrdersPerGuest =
+      totalGuests > 0
+        ? (anonymousGuests.reduce((s, g) => s + g.ordersCount, 0) / totalGuests).toFixed(1)
+        : '0';
+    return { ...counts, totalGuests, avgLtv, avgOrdersPerGuest };
+  }, [anonymousGuests]);
 
   // Anonymous retention calculation (only aggregate %, no customer list/PII)
   const crmRetentionPct = useMemo(() => {
@@ -1661,128 +1776,136 @@ function PartnerCabinetPageInner() {
               </div>
             </div>
 
-            {/* Period KPI Strip (Green = Good, Red = Needs Attention) */}
+            {/* Period KPI Strip — Editorial QALA Style */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-              <div
-                className={`qala-card p-4 border ${
-                  crmGrossSales > 0
-                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
-                    : '!bg-[#FFFFFF] !border-[#ECE6DE]'
-                }`}
-              >
-                <span className="text-[12px] text-[#6F6A63]">Выручка за период</span>
-                <p
-                  className={`text-[20px] font-extrabold mt-1 ${
-                    crmGrossSales > 0 ? 'text-[#15803D]' : 'text-[#141414]'
-                  }`}
-                >
-                  {formatTenge(crmGrossSales)}
-                </p>
-                <p className="text-[12px] text-[#6F6A63] mt-0.5">{crmCompletedOrders.length} заказов</p>
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[12px] font-medium text-[#6F6A63]">Выручка</span>
+                  {crmRevenueDeltaPct !== null && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold qala-nums ${
+                        crmRevenueDeltaPct >= 0
+                          ? 'bg-[#E8F7EE] text-[#15803D]'
+                          : 'bg-[#FEF2F2] text-[#DC2626]'
+                      }`}
+                    >
+                      {crmRevenueDeltaPct >= 0 ? `+${crmRevenueDeltaPct}%` : `${crmRevenueDeltaPct}%`}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <p className="text-[20px] font-extrabold text-[#141414] qala-nums">
+                    {formatTenge(crmGrossSales)}
+                  </p>
+                  <p className="text-[11.5px] text-[#6F6A63] mt-0.5">{crmCompletedOrders.length} заказов</p>
+                </div>
               </div>
-              <div
-                className={`qala-card p-4 border ${
-                  crmCompletedOrders.length === 0
-                    ? '!bg-[#FFFFFF] !border-[#ECE6DE]'
-                    : crmAvgCheck >= 2500
-                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
-                    : '!bg-[#FEF2F2] !border-[#FECACA]'
-                }`}
-              >
-                <span className="text-[12px] text-[#6F6A63]">Средний чек</span>
-                <p
-                  className={`text-[20px] font-extrabold mt-1 ${
-                    crmCompletedOrders.length === 0
-                      ? 'text-[#141414]'
-                      : crmAvgCheck >= 2500
-                      ? 'text-[#15803D]'
-                      : 'text-[#DC2626]'
-                  }`}
-                >
-                  {formatTenge(crmAvgCheck)}
-                </p>
-                <p className="text-[12px] text-[#6F6A63] mt-0.5">
-                  {crmCompletedOrders.length === 0 ? 'Нет данных' : crmAvgCheck >= 2500 ? 'Хороший чек ✓' : 'Ниже цели'}
-                </p>
+
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[12px] font-medium text-[#6F6A63]">Средний чек</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] text-[10.5px] font-bold qala-nums">
+                    ~{crmFulfillmentSplit.avgItems} шт
+                  </span>
+                </div>
+                <div>
+                  <p className="text-[20px] font-extrabold text-[#141414] qala-nums">
+                    {formatTenge(crmAvgCheck)}
+                  </p>
+                  <p className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                    {crmCompletedOrders.length === 0 ? 'Нет данных' : crmAvgCheck >= 2500 ? 'Хороший чек ✓' : 'Можно допродавать'}
+                  </p>
+                </div>
               </div>
-              <div
-                className={`qala-card p-4 border ${
-                  crmCompletedOrders.length === 0
-                    ? '!bg-[#FFFFFF] !border-[#ECE6DE]'
-                    : crmRetentionPct >= 20
-                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
-                    : '!bg-[#FEF2F2] !border-[#FECACA]'
-                }`}
-              >
-                <span className="text-[12px] text-[#6F6A63]">Повторные заказы</span>
-                <p
-                  className={`text-[20px] font-extrabold mt-1 ${
-                    crmCompletedOrders.length === 0
-                      ? 'text-[#141414]'
-                      : crmRetentionPct >= 20
-                      ? 'text-[#15803D]'
-                      : 'text-[#DC2626]'
-                  }`}
-                >
-                  {crmRetentionPct}%
-                </p>
-                <p className="text-[12px] text-[#6F6A63] mt-0.5">
-                  {crmRetentionPct >= 20 ? 'Высокая лояльность ✓' : 'Нужен возврат'}
-                </p>
+
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[12px] font-medium text-[#6F6A63]">Повторные</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
+                      crmRetentionPct >= 20
+                        ? 'bg-[#FEF9C3] text-[#A16207]'
+                        : 'bg-[#FAF8F5] text-[#6F6A63]'
+                    }`}
+                  >
+                    Retention
+                  </span>
+                </div>
+                <div>
+                  <p className="text-[20px] font-extrabold text-[#141414] qala-nums">
+                    {crmRetentionPct}%
+                  </p>
+                  <p className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                    {crmRetentionPct >= 20 ? 'Лояльные гости ✓' : 'Запустите акцию'}
+                  </p>
+                </div>
               </div>
-              <div
-                className={`qala-card p-4 border ${
-                  crmRatedOrders.length === 0
-                    ? '!bg-[#FFFFFF] !border-[#ECE6DE]'
-                    : Number(crmAvgRating || 0) >= 4.5
-                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
-                    : '!bg-[#FEF2F2] !border-[#FECACA]'
-                }`}
-              >
-                <span className="text-[12px] text-[#6F6A63]">Средняя оценка</span>
-                <p
-                  className={`text-[20px] font-extrabold mt-1 flex items-center gap-1 ${
-                    crmRatedOrders.length === 0
-                      ? 'text-[#141414]'
-                      : Number(crmAvgRating || 0) >= 4.5
-                      ? 'text-[#15803D]'
-                      : 'text-[#DC2626]'
-                  }`}
-                >
-                  <Star
-                    size={17}
-                    className={
-                      crmRatedOrders.length === 0
-                        ? 'fill-[#141414] text-[#141414]'
-                        : Number(crmAvgRating || 0) >= 4.5
-                        ? 'fill-[#16A34A] text-[#16A34A]'
-                        : 'fill-[#DC2626] text-[#DC2626]'
-                    }
-                  />
-                  <span>{crmAvgRating || '—'}</span>
-                </p>
-                <p className="text-[12px] text-[#6F6A63] mt-0.5">{crmRatedOrders.length} отзывов</p>
+
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4 flex flex-col justify-between gap-2">
+                <span className="text-[12px] font-medium text-[#6F6A63]">Средняя оценка</span>
+                <div>
+                  <p className="text-[20px] font-extrabold text-[#141414] flex items-center gap-1.5 qala-nums">
+                    <Star size={17} className="fill-[#FACC15] text-[#EAB308]" />
+                    <span>{crmAvgRating || '—'}</span>
+                  </p>
+                  <p className="text-[11.5px] text-[#6F6A63] mt-0.5">{crmRatedOrders.length} отзывов</p>
+                </div>
               </div>
-              <div
-                className={`qala-card p-4 border ${
-                  crmCancelRate <= 3
-                    ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
-                    : '!bg-[#FEF2F2] !border-[#FECACA]'
-                }`}
-              >
-                <span className="text-[12px] text-[#6F6A63]">Отмены</span>
-                <p
-                  className={`text-[20px] font-extrabold mt-1 ${
-                    crmCancelRate <= 3 ? 'text-[#15803D]' : 'text-[#DC2626]'
-                  }`}
-                >
-                  {crmCancelRate}%
-                </p>
-                <p className="text-[12px] text-[#6F6A63] mt-0.5">
-                  {crmCancelRate <= 3 ? `${crmCancelledCount} отмен (норма ✓)` : `${crmCancelledCount} отмен (много!)`}
-                </p>
+
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4 flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[12px] font-medium text-[#6F6A63]">Отмены</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
+                      crmCancelRate <= 3
+                        ? 'bg-[#E8F7EE] text-[#15803D]'
+                        : 'bg-[#FEF2F2] text-[#DC2626]'
+                    }`}
+                  >
+                    {crmCancelRate <= 3 ? 'Норма' : 'Высокие'}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-[20px] font-extrabold text-[#141414] qala-nums">
+                    {crmCancelRate}%
+                  </p>
+                  <p className="text-[11.5px] text-[#6F6A63] mt-0.5">{crmCancelledCount} отмен</p>
+                </div>
               </div>
             </div>
+
+            {/* Smart Insights Bar for Owner */}
+            {(() => {
+              const peakSlot = [...hourlyLoad].sort((a, b) => b.count - a.count)[0];
+              const orderedIds = new Set(crmCompletedOrders.flatMap((o) => o.items.map((i) => i.productId)));
+              const deadCount = (storeDetail?.products || []).filter((p) => p.inStock && !orderedIds.has(p.id)).length;
+              return (
+                <div className="rounded-[22px] bg-[#141414] text-[#FFFFFF] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold">
+                      <span>⚡ Рекомендации CRM</span>
+                    </div>
+                    <p className="text-[13.5px] text-[#FFFFFF]/90 leading-snug pt-0.5">
+                      {peakSlot && peakSlot.count > 0
+                        ? `Пик заказов приходится на ${peakSlot.label} (${peakSlot.count} зак.) — держите кухню готовой. `
+                        : 'Накопите первые заказы для прогноза пиковых часов. '}
+                      {deadCount > 0
+                        ? `В меню ${deadCount} блюд без заказов — добавьте на них скидку или комбо.`
+                        : 'Все активные блюда стабильно продаются!'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setTab('clients')}
+                      className="px-3.5 py-2 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#141414] text-[12.5px] font-bold cursor-pointer whitespace-nowrap transition-colors"
+                    >
+                      Сегменты гостей →
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Charts Row: 7-day Revenue & Peak Hours */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -1800,6 +1923,7 @@ function PartnerCabinetPageInner() {
                     <div className="grid grid-cols-7 gap-2 items-end h-[150px] pt-4">
                       {dailyRevenue.map((d) => {
                         const hPct = d.revenue > 0 ? Math.max(12, Math.round((d.revenue / maxRev) * 100)) : 4;
+                        const isMax = d.revenue > 0 && d.revenue === maxRev;
                         return (
                           <div key={d.dateKey} className="flex flex-col items-center gap-1.5 h-full justify-end">
                             <span className="text-[11px] font-semibold text-[#6F6A63] tabular-nums">
@@ -1809,7 +1933,11 @@ function PartnerCabinetPageInner() {
                               <div
                                 title={`${d.label}: ${formatTenge(d.revenue)} (${d.count} зак.)`}
                                 className={`w-full rounded-t-[8px] transition-all ${
-                                  d.revenue > 0 ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
+                                  isMax
+                                    ? 'bg-[#FACC15]'
+                                    : d.revenue > 0
+                                    ? 'bg-[#141414]'
+                                    : 'bg-[#ECE6DE]'
                                 }`}
                                 style={{ height: `${hPct}%` }}
                               />
@@ -1849,10 +1977,10 @@ function PartnerCabinetPageInner() {
                                 title={`${b.label}: ${b.count} заказов`}
                                 className={`w-full rounded-t-[8px] transition-all ${
                                   isPeak
-                                    ? 'bg-[#141414]'
+                                    ? 'bg-[#FACC15]'
                                     : b.count > 0
-                                    ? 'bg-[#141414]/65'
-                                    : 'bg-[#E5DFD7]'
+                                    ? 'bg-[#141414]/80'
+                                    : 'bg-[#ECE6DE]'
                                 }`}
                                 style={{ height: `${hPct}%` }}
                               />
@@ -1879,20 +2007,23 @@ function PartnerCabinetPageInner() {
                   <p className="text-[13px] text-[#6F6A63]">Пока нет завершённых продаж за выбранный период.</p>
                 ) : (
                   <div className="space-y-2.5">
-                    {crmTopDishes.map((d) => {
+                    {crmTopDishes.map((d, idx) => {
                       const pct = crmGrossSales > 0 ? Math.max(8, Math.round((d.revenue / crmGrossSales) * 100)) : 0;
                       return (
                         <div key={d.name} className="space-y-1">
                           <div className="flex items-center justify-between text-[13px]">
                             <span className="font-semibold text-[#141414] truncate pr-2">
-                              {d.name} ({d.qty} шт.)
+                              {idx + 1}. {d.name} ({d.qty} шт.)
                             </span>
-                            <span className="font-bold text-[#141414] shrink-0">
+                            <span className="font-bold text-[#141414] shrink-0 qala-nums">
                               {formatTenge(d.revenue)}
                             </span>
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-[#F3EFEA] overflow-hidden">
-                            <div className="h-full bg-[#141414] rounded-full" style={{ width: `${pct}%` }} />
+                            <div
+                              className={`h-full rounded-full ${idx === 0 ? 'bg-[#FACC15]' : 'bg-[#141414]'}`}
+                              style={{ width: `${pct}%` }}
+                            />
                           </div>
                         </div>
                       );
@@ -1901,24 +2032,43 @@ function PartnerCabinetPageInner() {
                 )}
               </div>
 
-              {/* Payment Methods Breakdown */}
-              <div className="qala-card p-5 space-y-3.5">
-                <h3 className="text-[16px] font-bold text-[#141414]">Продажи по способам оплаты</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Payment Methods + Delivery vs Pickup */}
+              <div className="qala-card p-5 space-y-4">
+                <h3 className="text-[16px] font-bold text-[#141414]">Оплата и каналы получения</h3>
+                <div className="grid grid-cols-2 gap-2.5">
                   {[
                     { key: 'kaspi', label: 'Kaspi Pay / QR' },
-                    { key: 'card', label: 'Банковская карта' },
+                    { key: 'card', label: 'Карта' },
                     { key: 'apple_pay', label: 'Apple / Google Pay' },
+                    { key: 'cash', label: 'Наличные' },
                   ].map((pm) => {
                     const stat = crmPaymentBreakdown[pm.key] || { count: 0, total: 0 };
                     return (
-                      <div key={pm.key} className="p-3.5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-1">
-                        <p className="text-[12px] text-[#6F6A63] font-medium">{pm.label}</p>
-                        <p className="text-[17px] font-extrabold text-[#141414]">{formatTenge(stat.total)}</p>
-                        <p className="text-[12px] text-[#6F6A63]">{stat.count} заказов</p>
+                      <div key={pm.key} className="p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-0.5">
+                        <p className="text-[11.5px] text-[#6F6A63] font-medium">{pm.label}</p>
+                        <p className="text-[16px] font-extrabold text-[#141414] qala-nums">{formatTenge(stat.total)}</p>
+                        <p className="text-[11.5px] text-[#6F6A63]">{stat.count} зак.</p>
                       </div>
                     );
                   })}
+                </div>
+
+                {/* Delivery vs Pickup bar */}
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex items-center justify-between text-[12px] font-semibold">
+                    <span className="text-[#141414]">🛵 Доставка: {crmFulfillmentSplit.delivery} ({crmFulfillmentSplit.deliveryPct}%)</span>
+                    <span className="text-[#6F6A63]">🏃 Самовывоз: {crmFulfillmentSplit.pickup} ({crmFulfillmentSplit.pickupPct}%)</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-[#EFEAE3] overflow-hidden flex">
+                    <div
+                      className="h-full bg-[#141414]"
+                      style={{ width: `${crmFulfillmentSplit.deliveryPct}%` }}
+                    />
+                    <div
+                      className="h-full bg-[#FACC15]"
+                      style={{ width: `${crmFulfillmentSplit.pickupPct}%` }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -1946,7 +2096,7 @@ function PartnerCabinetPageInner() {
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-[#F3EFEA] overflow-hidden">
                   <div
-                    className="h-full bg-[#16A34A] rounded-full transition-all"
+                    className="h-full bg-[#FACC15] rounded-full transition-all"
                     style={{ width: `${monthlyGoal > 0 ? Math.min(100, Math.round((grossSales / monthlyGoal) * 100)) : 0}%` }}
                   />
                 </div>
@@ -1986,6 +2136,130 @@ function PartnerCabinetPageInner() {
               </div>
             </div>
 
+            {/* Searchable Orders Journal for Period */}
+            <div className="qala-card p-5 space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <h3 className="text-[16px] font-bold text-[#141414]">
+                  Журнал заказов за период ({crmOrders.length})
+                </h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={crmOrderSearch}
+                    onChange={(e) => setCrmOrderSearch(e.target.value)}
+                    placeholder="Поиск по № или блюду..."
+                    className="h-9 px-3.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[13px] text-[#141414] placeholder-[#6F6A63] focus:border-[#141414] focus:outline-none w-[190px]"
+                  />
+                  <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE]">
+                    {(
+                      [
+                        { id: 'all', label: 'Все' },
+                        { id: 'completed', label: 'Успешные' },
+                        { id: 'cancelled', label: 'Отмены' },
+                      ] as const
+                    ).map((st) => (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => setCrmOrderStatusFilter(st.id)}
+                        className={`px-2.5 py-1 rounded-full text-[11.5px] font-bold cursor-pointer transition-colors ${
+                          crmOrderStatusFilter === st.id
+                            ? 'bg-[#141414] text-[#FFFFFF]'
+                            : 'text-[#6F6A63] hover:text-[#141414]'
+                        }`}
+                      >
+                        {st.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {(() => {
+                const q = crmOrderSearch.trim().toLowerCase();
+                const rows = crmOrders
+                  .filter((o) => {
+                    if (crmOrderStatusFilter === 'completed' && o.status === 'cancelled') return false;
+                    if (crmOrderStatusFilter === 'cancelled' && o.status !== 'cancelled') return false;
+                    if (!q) return true;
+                    return (
+                      o.orderNumber.toLowerCase().includes(q) ||
+                      (o.items || []).some((i) => (i.nameRu || '').toLowerCase().includes(q))
+                    );
+                  })
+                  .slice(0, 20);
+
+                if (rows.length === 0) {
+                  return <p className="text-[13px] text-[#6F6A63]">Заказы по фильтру не найдены.</p>;
+                }
+
+                return (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-[13px]">
+                      <thead>
+                        <tr className="border-b border-[#ECE6DE] text-[11.5px] text-[#6F6A63]">
+                          <th className="py-2 pr-3 font-semibold">Заказ</th>
+                          <th className="py-2 pr-3 font-semibold">Состав</th>
+                          <th className="py-2 pr-3 font-semibold">Оплата</th>
+                          <th className="py-2 pr-3 font-semibold">Статус</th>
+                          <th className="py-2 text-right font-semibold">Выручка</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#F3EFEA]">
+                        {rows.map((o) => (
+                          <tr key={o.id} className="hover:bg-[#FAF8F5]">
+                            <td className="py-2.5 pr-3 font-bold text-[#141414] whitespace-nowrap qala-nums">
+                              {o.orderNumber}
+                              <div className="text-[11px] font-normal text-[#6F6A63]">
+                                {new Date(o.createdAt).toLocaleDateString('ru-RU', {
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </div>
+                            </td>
+                            <td className="py-2.5 pr-3 text-[#141414] max-w-[240px] truncate">
+                              {(o.items || []).map((i) => `${i.quantity}× ${i.nameRu}`).join(', ')}
+                            </td>
+                            <td className="py-2.5 pr-3 text-[#6F6A63] whitespace-nowrap">
+                              {o.paymentMethod === 'cash'
+                                ? 'Наличные'
+                                : o.paymentMethod === 'card'
+                                ? 'Карта'
+                                : o.paymentMethod === 'apple_pay'
+                                ? 'Apple/Google Pay'
+                                : 'Kaspi'}
+                            </td>
+                            <td className="py-2.5 pr-3 whitespace-nowrap">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                  o.status === 'cancelled'
+                                    ? 'bg-[#FEF2F2] text-[#DC2626]'
+                                    : o.status === 'delivered'
+                                    ? 'bg-[#E8F7EE] text-[#15803D]'
+                                    : 'bg-[#FEF9C3] text-[#A16207]'
+                                }`}
+                              >
+                                {o.status === 'cancelled'
+                                  ? 'Отменён'
+                                  : o.status === 'delivered'
+                                  ? 'Доставлен'
+                                  : 'В работе'}
+                              </span>
+                            </td>
+                            <td className="py-2.5 text-right font-bold text-[#141414] whitespace-nowrap qala-nums">
+                              {formatTenge(o.subtotal)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
+            </div>
+
             {/* Anonymous Delayed Customer Reviews (48h+) */}
             <div className="qala-card p-5 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2017,7 +2291,7 @@ function PartnerCabinetPageInner() {
                           Анонимный отзыв
                         </span>
                         <span className="inline-flex items-center gap-1 text-[13px] font-extrabold text-[#141414]">
-                          <Star size={13} className="fill-[#141414] text-[#141414]" />
+                          <Star size={13} className="fill-[#FACC15] text-[#EAB308]" />
                           {ord.ratingStore}
                         </span>
                       </div>
@@ -3189,71 +3463,262 @@ function PartnerCabinetPageInner() {
         {/* TAB: ANONYMOUS CLIENTS ANALYTICS (NO PII per KZ Law & QALA Privacy Policy) */}
         {tab === 'clients' && staffRole === 'owner' && (
           <div className="space-y-4">
-            <div className="rounded-[22px] bg-[#141414] text-white p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-[22px] bg-[#141414] text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <ShieldCheck size={20} className="text-[#22C55E] shrink-0" />
+                <ShieldCheck size={20} className="text-[#FACC15] shrink-0" />
                 <div>
-                  <p className="text-[14px] font-bold">Анонимная аналитика гостей (без базы телефонов)</p>
+                  <p className="text-[14px] font-bold">Анонимная RFM-сегментация гостей</p>
                   <p className="text-[12px] text-white/70">
-                    В соответствии с политикой QALA и Законом РК № 94-V номера телефонов и имена клиентов скрыты от заведений.
+                    Номера телефонов и имена скрыты по Закону РК № 94-V. Вы видите сегменты, LTV и любимые блюда и можете запускать акции на сегмент через QALA.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="qala-card p-4">
-                <p className="text-[12px] text-[#6F6A63]">Повторные гости (Retention)</p>
-                <p className="text-[24px] font-extrabold text-[#141414] mt-1">{crmRetentionPct}%</p>
-                <p className="text-[12px] text-[#15803D] font-semibold mt-0.5">Возвращаются повторно</p>
+            {campaignToast && (
+              <div className="rounded-[18px] bg-[#FEF9C3] border border-[#EAB308]/40 px-4 py-3 text-[13px] font-semibold text-[#141414] flex items-center justify-between gap-2">
+                <span>{campaignToast}</span>
+                <button
+                  type="button"
+                  onClick={() => setCampaignToast('')}
+                  className="text-[12px] font-bold underline cursor-pointer"
+                >
+                  Скрыть
+                </button>
               </div>
-              <div className="qala-card p-4">
-                <p className="text-[12px] text-[#6F6A63]">Средний чек гостя</p>
-                <p className="text-[24px] font-extrabold text-[#141414] mt-1">{formatTenge(crmAvgCheck)}</p>
-                <p className="text-[12px] text-[#6F6A63] mt-0.5">За период ({crmCompletedOrders.length} зак.)</p>
+            )}
+
+            {/* 4 Key Guest Metrics */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4">
+                <p className="text-[12px] text-[#6F6A63]">Уникальных гостей</p>
+                <p className="text-[22px] font-extrabold text-[#141414] mt-1 qala-nums">
+                  {guestSegmentsSummary.totalGuests}
+                </p>
+                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">За всё время</p>
               </div>
-              <div className="qala-card p-4">
-                <p className="text-[12px] text-[#6F6A63]">Успешных доставок</p>
-                <p className="text-[24px] font-extrabold text-[#141414] mt-1">{100 - crmCancelRate}%</p>
-                <p className="text-[12px] text-[#6F6A63] mt-0.5">Отмен: {crmCancelledCount}</p>
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4">
+                <p className="text-[12px] text-[#6F6A63]">Средний LTV гостя</p>
+                <p className="text-[22px] font-extrabold text-[#141414] mt-1 qala-nums">
+                  {formatTenge(guestSegmentsSummary.avgLtv)}
+                </p>
+                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">Выручка с 1 гостя</p>
+              </div>
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4">
+                <p className="text-[12px] text-[#6F6A63]">Повторные гости</p>
+                <p className="text-[22px] font-extrabold text-[#141414] mt-1 qala-nums">
+                  {crmRetentionPct}%
+                </p>
+                <p className="text-[11.5px] text-[#15803D] font-semibold mt-0.5">Retention Rate</p>
+              </div>
+              <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] p-4">
+                <p className="text-[12px] text-[#6F6A63]">Заказов на гостя</p>
+                <p className="text-[22px] font-extrabold text-[#141414] mt-1 qala-nums">
+                  {guestSegmentsSummary.avgOrdersPerGuest}
+                </p>
+                <p className="text-[11.5px] text-[#6F6A63] mt-0.5">Средняя частота</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="qala-card p-5 space-y-3">
-                <h3 className="text-[15px] font-bold text-[#141414]">Пиковые часы заказов</h3>
-                <div className="space-y-2">
-                  {hourlyLoad.map((b) => {
-                    const max = Math.max(1, ...hourlyLoad.map((x) => x.count));
-                    const w = Math.round((b.count / max) * 100);
-                    return (
-                      <div key={b.label} className="flex items-center gap-3 text-[13px]">
-                        <span className="w-12 font-semibold text-[#6F6A63]">{b.label}</span>
-                        <div className="flex-1 h-2.5 rounded-full bg-[#F3EFEA] overflow-hidden">
-                          <div className="h-full bg-[#141414] rounded-full" style={{ width: `${w}%` }} />
-                        </div>
-                        <span className="w-8 text-right font-bold text-[#141414]">{b.count}</span>
-                      </div>
-                    );
-                  })}
+            {/* RFM Segment Filter Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {(
+                [
+                  {
+                    id: 'vip',
+                    title: 'VIP-гости (5+)',
+                    count: guestSegmentsSummary.vip,
+                    desc: 'Самые лояльные',
+                    badge: 'bg-[#FACC15] text-[#141414]',
+                  },
+                  {
+                    id: 'regular',
+                    title: 'Постоянные (2–4)',
+                    count: guestSegmentsSummary.regular,
+                    desc: 'Регулярные заказы',
+                    badge: 'bg-[#E8F7EE] text-[#15803D]',
+                  },
+                  {
+                    id: 'new',
+                    title: 'Новые (1 заказ)',
+                    count: guestSegmentsSummary.new,
+                    desc: 'Нужен 2-й заказ',
+                    badge: 'bg-[#FAF8F5] text-[#141414] border border-[#ECE6DE]',
+                  },
+                  {
+                    id: 'sleeping',
+                    title: 'Спящие (>14 дн.)',
+                    count: guestSegmentsSummary.sleeping,
+                    desc: 'Пора вернуть скидкой',
+                    badge: 'bg-[#FEF2F2] text-[#DC2626]',
+                  },
+                ] as const
+              ).map((seg) => {
+                const active = clientSegmentFilter === seg.id;
+                return (
+                  <button
+                    key={seg.id}
+                    type="button"
+                    onClick={() =>
+                      setClientSegmentFilter((prev) => (prev === seg.id ? 'all' : seg.id))
+                    }
+                    className={`rounded-[22px] p-4 text-left border transition-all cursor-pointer qala-press ${
+                      active
+                        ? 'bg-[#141414] text-[#FFFFFF] border-[#141414] shadow-[var(--shadow-lift)]'
+                        : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#141414]/30'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[13px] font-bold">{seg.title}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold qala-nums ${
+                          active ? 'bg-[#FACC15] text-[#141414]' : seg.badge
+                        }`}
+                      >
+                        {seg.count}
+                      </span>
+                    </div>
+                    <p
+                      className={`text-[11.5px] mt-1.5 ${
+                        active ? 'text-[#FFFFFF]/75' : 'text-[#6F6A63]'
+                      }`}
+                    >
+                      {seg.desc}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 1-Click Anonymous Retention Campaigns via QALA */}
+            <div className="qala-card p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-[16px] font-bold text-[#141414]">
+                    Анонимные акции по сегментам (Push через QALA)
+                  </h3>
+                  <p className="text-[12px] text-[#6F6A63]">
+                    Отправьте заявку на рассылку выбранному сегменту — QALA разошлёт уведомление без раскрытия данных.
+                  </p>
                 </div>
               </div>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  {
+                    label: `Вернуть спящих (−15%) · ${guestSegmentsSummary.sleeping} чел.`,
+                    text: `Заявка на Push-акцию QALA (${selectedSlug}): сегмент «Спящие >14д» (${guestSegmentsSummary.sleeping} гостей) — скидка −15% на возврат.`,
+                  },
+                  {
+                    label: `Подарок VIP-гостям · ${guestSegmentsSummary.vip} чел.`,
+                    text: `Заявка на Push-акцию QALA (${selectedSlug}): сегмент «VIP 5+ заказов» (${guestSegmentsSummary.vip} гостей) — бесплатная доставка / комплимент от шефа.`,
+                  },
+                  {
+                    label: `Скидка новым на 2-й заказ (−10%) · ${guestSegmentsSummary.new} чел.`,
+                    text: `Заявка на Push-акцию QALA (${selectedSlug}): сегмент «Новые» (${guestSegmentsSummary.new} гостей) — −10% на повторный заказ.`,
+                  },
+                ].map((camp) => (
+                  <button
+                    key={camp.label}
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(camp.text).catch(() => {});
+                      addStaffLog(camp.text, 'owner');
+                      setCampaignToast(`Заявка на кампанию скопирована и добавлена в журнал: ${camp.label}`);
+                    }}
+                    className="px-3.5 py-2 rounded-full bg-[#FAF8F5] hover:bg-[#FACC15] border border-[#ECE6DE] hover:border-[#EAB308] text-[#141414] text-[12.5px] font-semibold transition-colors cursor-pointer qala-press"
+                  >
+                    {camp.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-              <div className="qala-card p-5 space-y-3">
-                <h3 className="text-[15px] font-bold text-[#141414]">Топ блюд у гостей</h3>
-                {crmTopDishes.length === 0 ? (
-                  <p className="text-[13px] text-[#6F6A63]">Пока недостаточно заказов.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {crmTopDishes.slice(0, 5).map((d) => (
-                      <div key={d.name} className="flex items-center justify-between gap-2 text-[13px] py-1 border-b border-[#F3EFEA] last:border-0">
-                        <span className="font-semibold text-[#141414] truncate">{d.name}</span>
-                        <span className="text-[#6F6A63] shrink-0">{d.qty} шт • {formatTenge(d.revenue)}</span>
+            {/* Anonymized Guest List */}
+            <div className="qala-card p-5 space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[16px] font-bold text-[#141414]">
+                  Анонимные профили гостей (
+                  {
+                    anonymousGuests.filter((g) =>
+                      clientSegmentFilter === 'all' ? true : g.segment === clientSegmentFilter
+                    ).length
+                  }
+                  )
+                </h3>
+                {clientSegmentFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setClientSegmentFilter('all')}
+                    className="text-[12px] font-bold text-[#141414] underline cursor-pointer"
+                  >
+                    Показать всех
+                  </button>
+                )}
+              </div>
+
+              {(() => {
+                const visibleGuests = anonymousGuests
+                  .filter((g) =>
+                    clientSegmentFilter === 'all' ? true : g.segment === clientSegmentFilter
+                  )
+                  .slice(0, 20);
+                if (visibleGuests.length === 0) {
+                  return (
+                    <p className="text-[13px] text-[#6F6A63]">
+                      В выбранном сегменте пока нет гостей.
+                    </p>
+                  );
+                }
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {visibleGuests.map((g) => (
+                      <div
+                        key={g.anonLabel}
+                        className="p-3.5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[14px] font-bold text-[#141414]">
+                              {g.anonLabel}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
+                                g.segment === 'vip'
+                                  ? 'bg-[#FACC15] text-[#141414]'
+                                  : g.segment === 'regular'
+                                  ? 'bg-[#E8F7EE] text-[#15803D]'
+                                  : g.segment === 'sleeping'
+                                  ? 'bg-[#FEF2F2] text-[#DC2626]'
+                                  : 'bg-[#FFFFFF] border border-[#ECE6DE] text-[#6F6A63]'
+                              }`}
+                            >
+                              {g.segment === 'vip'
+                                ? 'VIP'
+                                : g.segment === 'regular'
+                                ? 'Постоянный'
+                                : g.segment === 'sleeping'
+                                ? `Спящий (${g.daysSince}д)`
+                                : 'Новый'}
+                            </span>
+                          </div>
+                          <p className="text-[12px] text-[#6F6A63] truncate">
+                            Любимое: <span className="text-[#141414] font-medium">{g.favDish}</span>
+                          </p>
+                        </div>
+
+                        <div className="text-right shrink-0 qala-nums">
+                          <p className="text-[15px] font-extrabold text-[#141414]">
+                            {formatTenge(g.totalSpent)}
+                          </p>
+                          <p className="text-[11.5px] text-[#6F6A63]">
+                            {g.ordersCount} зак. • ср. {formatTenge(g.avgCheck)}
+                          </p>
+                        </div>
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
+                );
+              })()}
             </div>
           </div>
         )}
