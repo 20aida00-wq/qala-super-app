@@ -307,17 +307,17 @@ export default function StoreDetailPage() {
                         </button>
 
                         {/* Bottom row: price + inline oldPrice on left, circular + or pill stepper on right */}
-                        <div className="px-3 pb-3 pt-2 flex items-center justify-between gap-2">
+                        <div className="px-3 pb-3 pt-2 flex items-center justify-between gap-1.5">
                           <button
                             type="button"
                             onClick={() => openProductModal(product, store)}
-                            className="text-left min-w-0 cursor-pointer qala-nums flex items-baseline gap-1.5 flex-wrap"
+                            className="text-left min-w-0 cursor-pointer qala-nums flex items-baseline gap-1 whitespace-nowrap"
                           >
-                            <span className="text-[16px] font-bold text-[#141414] leading-tight">
+                            <span className="text-[15px] font-bold text-[#141414] leading-tight">
                               {formatTenge(product.price)}
                             </span>
                             {product.oldPrice && product.oldPrice > product.price && (
-                              <span className="text-[11.5px] text-[#9C968E] line-through leading-tight">
+                              <span className="text-[10.5px] text-[#9C968E] line-through leading-tight">
                                 {formatTenge(product.oldPrice)}
                               </span>
                             )}
@@ -332,23 +332,23 @@ export default function StoreDetailPage() {
                               {t.closedBadge}
                             </span>
                           ) : plainItem && (!product.modifiers || product.modifiers.length === 0) ? (
-                            <div className="h-9 rounded-full bg-[#141414] text-[#FFFFFF] inline-flex items-center px-1 shrink-0 shadow-2xs">
+                            <div className="h-8 sm:h-9 rounded-full bg-[#141414] text-[#FFFFFF] inline-flex items-center px-1 shrink-0 shadow-2xs">
                               <button
                                 type="button"
                                 onClick={() => updateItemQuantity(store.slug, plainKey, -1)}
-                                className="w-7 h-7 rounded-full hover:bg-[#262626] flex items-center justify-center cursor-pointer transition-colors"
+                                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-[#262626] flex items-center justify-center cursor-pointer transition-colors"
                                 aria-label="−"
                               >
-                                <Minus size={14} strokeWidth={2} />
+                                <Minus size={13} strokeWidth={2} />
                               </button>
-                              <span className="w-5 text-center text-[13px] font-bold qala-nums">{plainItem.quantity}</span>
+                              <span className="w-4 sm:w-5 text-center text-[12.5px] font-bold qala-nums">{plainItem.quantity}</span>
                               <button
                                 type="button"
                                 onClick={() => updateItemQuantity(store.slug, plainKey, 1)}
-                                className="w-7 h-7 rounded-full hover:bg-[#262626] flex items-center justify-center cursor-pointer transition-colors"
+                                className="w-6 h-6 sm:w-7 sm:h-7 rounded-full hover:bg-[#262626] flex items-center justify-center cursor-pointer transition-colors"
                                 aria-label="+"
                               >
-                                <Plus size={14} strokeWidth={2} />
+                                <Plus size={13} strokeWidth={2} />
                               </button>
                             </div>
                           ) : (
@@ -363,7 +363,7 @@ export default function StoreDetailPage() {
                                   addToCart(store, product, 1, product.price, [], []);
                                 }
                               }}
-                              className="relative w-9 h-9 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-2xs transition-colors cursor-pointer qala-press"
+                              className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-2xs transition-colors cursor-pointer qala-press"
                             >
                               <Plus size={18} strokeWidth={2} />
                               {totalQtyOfProduct > 0 && (
