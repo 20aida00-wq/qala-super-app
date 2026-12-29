@@ -244,19 +244,8 @@ export default function StoreDetailPage() {
           </div>
         </aside>
 
-        {/* Center Column: Search inside store + 3–4 desktop / 2 mobile Product Grid */}
-        <div className={`flex-1 w-full space-y-7 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
-          <div className="relative flex items-center">
-            <Search size={18} strokeWidth={1.5} className="absolute left-3.5 text-[#6F6A63]" />
-            <input
-              id="in-store-search-input"
-              type="text"
-              value={menuQuery}
-              onChange={(e) => setMenuQuery(e.target.value)}
-              placeholder={t.searchInsideStore}
-              className="w-full h-11 pl-10 pr-4 rounded-[12px] bg-[#F3EFEA] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
-            />
-          </div>
+        {/* Center Column: 3–4 desktop / 2 mobile Product Grid */}
+        <div className={`flex-1 w-full space-y-5 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
 
           {sections.length === 0 ? (
             <EmptyState
@@ -301,7 +290,7 @@ export default function StoreDetailPage() {
                               }`}
                             />
                             {product.oldPrice && product.oldPrice > product.price && product.inStock && (
-                              <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#F14635] text-[#FFFFFF] text-[11px] font-bold shadow-2xs qala-nums">
+                              <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold shadow-2xs qala-nums">
                                 −{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                               </span>
                             )}
@@ -378,7 +367,7 @@ export default function StoreDetailPage() {
                             >
                               <Plus size={18} strokeWidth={2} />
                               {totalQtyOfProduct > 0 && (
-                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F14635] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
+                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FACC15] text-[#141414] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
                                   {totalQtyOfProduct}
                                 </span>
                               )}
