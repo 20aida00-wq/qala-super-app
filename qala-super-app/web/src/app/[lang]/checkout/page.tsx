@@ -228,7 +228,7 @@ function CheckoutInner() {
   if (orderSuccessAnim) {
     return (
       <div className="fixed inset-0 z-[120] bg-[#FAF8F5] flex items-center justify-center p-4 qala-animate-in">
-        <div className="bg-[#FFFFFF] border border-[#E5DFD7] rounded-[28px] p-8 max-w-xs w-full text-center shadow-2xl space-y-4">
+        <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[28px] p-8 max-w-xs w-full text-center shadow-2xl space-y-4">
           <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
             <span className="absolute inset-0 rounded-full bg-[#16A34A]/20 animate-ping" />
             <div className="relative w-16 h-16 rounded-full bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center qala-cart-bump shadow-lg">
@@ -253,12 +253,12 @@ function CheckoutInner() {
   if (!bucket) {
     return (
       <div className="min-h-dvh bg-[#FAF8F5]">
-        <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
+        <div className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/95 backdrop-blur-xl border-b border-[#ECE6DE]">
           <div className="qala-container h-14 flex items-center gap-3">
             <button
               type="button"
               onClick={handleSmartBack}
-              className="w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center text-[#141414] hover:border-[#141414]/30 cursor-pointer shrink-0 qala-press"
+              className="qala-icon-btn shrink-0"
               aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
             >
               <ChevronLeft size={20} strokeWidth={2} />
@@ -462,13 +462,13 @@ function CheckoutInner() {
 
   return (
     <div className="min-h-dvh bg-[#FAF8F5]">
-      <div className="sticky top-0 z-30 bg-[#FAF8F5]/92 backdrop-blur-xl border-b border-[#ECE6DE]">
+      <div className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/92 backdrop-blur-xl border-b border-[#ECE6DE]">
         <div className="qala-container h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={handleSmartBack}
-              className="qala-icon-btn"
+              className="qala-icon-btn shrink-0"
               aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
             >
               <ChevronLeft size={19} strokeWidth={2} />
@@ -508,7 +508,7 @@ function CheckoutInner() {
         {/* LEFT COLUMN (7 cols): Delivery Params & Payment Methods */}
         <div className="lg:col-span-7 space-y-3.5">
           {/* 1. Delivery / Pickup & Address Parameters */}
-          <section className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-3">
+          <section className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 shadow-[var(--shadow-soft)] space-y-3">
             <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-[#F3EFEA]">
               <button
                 type="button"
@@ -535,7 +535,7 @@ function CheckoutInner() {
             </div>
 
             {fulfillmentType === 'pickup' ? (
-              <div className="p-3.5 rounded-[16px] bg-[#F0FDF4] space-y-1">
+              <div className="p-3.5 rounded-[18px] bg-[#F0FDF4] space-y-1">
                 <p className="text-[14px] font-bold text-[#15803D]">
                   {lang === 'kz'
                     ? `«${pickText(lang, bucket.storeNameRu, bucket.storeNameKz)}»`
@@ -550,7 +550,7 @@ function CheckoutInner() {
               <div className="divide-y divide-[#F3EFEA]">
                 {!address.inZone && (
                   <div className="pb-3">
-                    <div className="p-3 rounded-[16px] bg-[#FEF2F2] flex items-center gap-2.5 text-[13px] text-[#DC2626]">
+                    <div className="p-3 rounded-[18px] bg-[#FEF2F2] flex items-center gap-2.5 text-[13px] text-[#DC2626]">
                       <AlertTriangle size={16} strokeWidth={1.75} className="shrink-0" />
                       <span>{t.outOfZoneWarning}</span>
                     </div>
@@ -715,7 +715,7 @@ function CheckoutInner() {
 
             {/* Gift / Order for another person — Flowers only */}
             {isFlowerStore && (
-              <div className="rounded-[16px] bg-[#FAF8F5] p-3.5 space-y-3">
+              <div className="rounded-[18px] bg-[#FAF8F5] p-3.5 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
@@ -750,7 +750,7 @@ function CheckoutInner() {
                 </div>
 
                 {forAnotherPerson && (
-                  <div className="space-y-2.5 pt-1 border-t border-[#E5DFD7]/80">
+                  <div className="space-y-2.5 pt-1 border-t border-[#ECE6DE]/80">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                       <input
                         value={recipientName}
@@ -796,7 +796,7 @@ function CheckoutInner() {
           </section>
 
           {/* 2. Linear Payment Methods */}
-          <section className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-2.5">
+          <section className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 shadow-[var(--shadow-soft)] space-y-2.5">
             <h2 className="text-[16px] font-bold text-[#141414]">{t.paymentMethod}</h2>
 
             <div className="divide-y divide-[#F3EFEA]">
@@ -909,7 +909,7 @@ function CheckoutInner() {
 
             {/* Desktop Kaspi QR or Store direct Kaspi Pay link */}
             {paymentMethod === 'kaspi' && (
-              <div className={`${storeKaspiPayUrl ? 'block' : 'hidden md:block'} p-3 rounded-[16px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-2`}>
+              <div className={`${storeKaspiPayUrl ? 'block' : 'hidden md:block'} p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-2`}>
                 <div className="hidden md:flex items-center gap-3.5">
                   <div className="w-[72px] h-[72px] rounded-[12px] bg-[#FFFFFF] border border-[#ECE6DE] p-1.5 shrink-0 flex items-center justify-center">
                     <svg viewBox="0 0 100 100" className="w-full h-full">
@@ -954,7 +954,7 @@ function CheckoutInner() {
 
         {/* RIGHT COLUMN (5 cols): Compact Order Summary Card */}
         <aside className="lg:col-span-5 lg:sticky lg:top-[76px]">
-          <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-3">
+          <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 shadow-[var(--shadow-soft)] space-y-3">
             {/* Collapsible Order Items Summary */}
             <button
               type="button"
@@ -1111,13 +1111,13 @@ function CheckoutInner() {
               </label>
             </div>
 
-            <div className="sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[#FFFFFF]/95 backdrop-blur border-t border-[#F3EFEA] lg:static lg:mx-0 lg:p-0 lg:border-0 lg:bg-transparent">
+            <div className="sticky bottom-0 z-20 -mx-4 px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] bg-[#FFFFFF]/95 backdrop-blur border-t border-[#ECE6DE] lg:static lg:mx-0 lg:p-0 lg:border-0 lg:bg-transparent">
               <button
                 type="button"
                 id="checkout-pay-submit-btn"
                 disabled={submitting || orderSuccessAnim}
                 onClick={handlePlaceOrder}
-                className="qala-btn-primary w-full py-3.5 rounded-[16px] text-[15px] font-bold flex items-center justify-between px-5 disabled:opacity-50 cursor-pointer"
+                className="qala-btn-primary w-full py-3.5 !rounded-full text-[15px] font-bold flex items-center justify-between px-5 disabled:opacity-50 cursor-pointer"
               >
                 <span>
                   {submitting
