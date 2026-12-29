@@ -8,11 +8,11 @@ import { QalaLogo } from '@/components/QalaLogo';
 export default function CustomerOfferPage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#141414]">
-      <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E5DFD7] print:hidden">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/95 backdrop-blur-xl border-b border-[#ECE6DE] print:hidden">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link
             href="/ru"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[13px] font-bold text-[#141414] hover:border-[#141414]/30 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] text-[13px] font-bold text-[#141414] hover:bg-[#F3EFEA] whitespace-nowrap shrink-0"
           >
             <ArrowLeft size={15} />
             <span>Назад</span>
@@ -21,7 +21,7 @@ export default function CustomerOfferPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#141414] text-[#FFFFFF] text-[13px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#141414] text-[#FFFFFF] text-[13px] font-bold cursor-pointer whitespace-nowrap shrink-0"
           >
             <Printer size={14} />
             <span>Печать / PDF</span>
@@ -30,8 +30,8 @@ export default function CustomerOfferPage() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-5">
-        <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 sm:p-8 space-y-5 shadow-xs">
-          <div className="space-y-2 border-b border-[#E5DFD7] pb-4">
+        <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-5 sm:p-8 space-y-5 shadow-[var(--shadow-soft)]">
+          <div className="space-y-2 border-b border-[#ECE6DE] pb-4">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#16A34A]/10 text-[#15803D] text-[12px] font-bold">
               <ShieldCheck size={13} />
               <span>Законодательство Республики Казахстан · г. Абай</span>
@@ -96,7 +96,7 @@ export default function CustomerOfferPage() {
             </p>
           </section>
 
-          <section className="space-y-2 text-[14px] leading-relaxed text-[#141414] pt-2 border-t border-[#E5DFD7]">
+          <section className="space-y-2 text-[14px] leading-relaxed text-[#141414] pt-2 border-t border-[#ECE6DE]">
             <h2 className="text-[15px] font-extrabold">5. Заключительные положения</h2>
             <p className="text-[#3F3B36]">
               5.1. Все споры и разногласия разрешаются путём переговоров через службу поддержки QALA, а при недостижении согласия — в соответствии с действующим законодательством Республики Казахстан по месту нахождения оператора платформы (г. Абай, РК).

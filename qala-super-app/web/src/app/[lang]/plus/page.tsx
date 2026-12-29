@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { CheckCircle2, ChevronLeft, Crown, Sparkles, Truck, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Crown, Sparkles, Truck, Zap } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { userFetch } from '@/lib/authHeaders';
 import { formatTenge, normalizeLang } from '@/lib/format';
@@ -49,28 +49,28 @@ export default function QalaPlusPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#FAF8F5] pb-24 md:pb-12">
-      <div className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#EFEAE3]">
+    <div className="min-h-dvh bg-[#FAF8F5] pb-[calc(94px+env(safe-area-inset-bottom))] md:pb-12">
+      <div className="sticky top-0 z-30 pt-[max(10px,env(safe-area-inset-top))] bg-[#FAF8F5]/95 backdrop-blur-xl border-b border-[#ECE6DE]">
         <div className="qala-container h-14 flex items-center gap-3">
           <button
             type="button"
             onClick={() => router.back()}
-            className="w-9 h-9 rounded-full bg-[#FFFFFF] shadow-xs flex items-center justify-center text-[#141414] hover:bg-[#F3EFEA] cursor-pointer shrink-0"
+            className="qala-icon-btn shrink-0"
             aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
           >
-            <ChevronLeft size={20} strokeWidth={2.1} />
+            <ArrowLeft size={18} strokeWidth={1.9} />
           </button>
-          <h1 className="text-[18px] font-bold text-[#141414]">QALA Plus</h1>
+          <h1 className="text-[20px] font-bold text-[#141414] tracking-[-0.02em]">QALA Plus</h1>
         </div>
       </div>
 
-      <div className="qala-container py-6 max-w-2xl space-y-5">
-        <div className="bg-[#141414] text-[#FFFFFF] rounded-[28px] p-6 space-y-4 shadow-lg">
+      <div className="qala-container py-6 max-w-2xl space-y-5 qala-animate-in">
+        <div className="bg-[#141414] text-[#FFFFFF] rounded-[22px] p-6 space-y-4 shadow-[var(--shadow-lift)]">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[12px] font-bold">
             <Crown size={14} className="text-[#F59E0B]" />
             <span>{lang === 'kz' ? 'Премиум жазылым' : 'Премиум-подписка'}</span>
           </div>
-          <h2 className="text-[26px] sm:text-[30px] font-bold leading-tight">
+          <h2 className="text-[24px] sm:text-[28px] font-bold leading-tight">
             {lang === 'kz'
               ? 'Тегін жеткізу және 5% кэшбэк'
               : 'Бесплатная доставка и 5% кешбэк'}
@@ -82,9 +82,9 @@ export default function QalaPlusPage() {
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[22px] font-extrabold">{formatTenge(990)} / {lang === 'kz' ? 'ай' : 'мес'}</p>
+              <p className="text-[22px] font-extrabold qala-nums">{formatTenge(990)} / {lang === 'kz' ? 'ай' : 'мес'}</p>
               {user && (
-                <p className="text-[12px] text-[#FFFFFF]/70">
+                <p className="text-[12px] text-[#FFFFFF]/70 qala-nums">
                   {lang === 'kz' ? 'Сіздің бонустарыңыз:' : 'Ваш баланс бонусов:'} {formatTenge(user.bonusBalance)}
                 </p>
               )}
@@ -93,7 +93,11 @@ export default function QalaPlusPage() {
               type="button"
               disabled={submitting}
               onClick={handleTogglePlus}
-              className="px-5 py-3 rounded-full bg-[#FFFFFF] text-[#141414] text-[14px] font-bold hover:bg-[#F3EFEA] cursor-pointer transition-colors disabled:opacity-60"
+              className={`px-5 py-3 rounded-full text-[14px] font-bold cursor-pointer transition-colors disabled:opacity-60 qala-press ${
+                isPlus
+                  ? 'bg-[#FFFFFF] text-[#141414] hover:bg-[#F3EFEA]'
+                  : 'bg-[#EAB308] hover:bg-[#CA8A04] text-[#FFFFFF]'
+              }`}
             >
               {isPlus
                 ? lang === 'kz'
@@ -106,7 +110,7 @@ export default function QalaPlusPage() {
           </div>
         </div>
 
-        <div className="bg-[#FFFFFF] rounded-[20px] p-5 shadow-[0_2px_14px_rgba(20,20,20,0.04)] space-y-4">
+        <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-5 shadow-[var(--shadow-soft)] space-y-4">
           <h3 className="text-[16px] font-bold text-[#141414]">
             {lang === 'kz' ? 'Жазылым артықшылықтары' : 'Что входит в подписку'}
           </h3>

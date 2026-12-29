@@ -129,13 +129,13 @@ function SearchPageInner() {
           onChange={(e) => setQuery(e.target.value)}
           onBlur={() => rememberQuery(query)}
           placeholder={t.searchPlaceholder}
-          className="w-full h-12 pl-11 pr-10 rounded-[16px] bg-[#F3EFEA] text-[15px] text-[#141414] placeholder-[#6F6A63] border border-transparent focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+          className="w-full h-12 pl-11 pr-10 rounded-full bg-[#FFFFFF] text-[16px] md:text-[15px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE] shadow-[var(--shadow-soft)] focus:border-[#141414] focus:outline-none transition-colors"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="absolute right-3 w-7 h-7 rounded-full hover:bg-[#E5DFD7] flex items-center justify-center text-[#6F6A63] cursor-pointer"
+            className="absolute right-3 w-7 h-7 rounded-full hover:bg-[#EFEAE3] flex items-center justify-center text-[#6F6A63] cursor-pointer"
           >
             <X size={15} strokeWidth={1.5} />
           </button>
@@ -275,7 +275,7 @@ function SearchPageInner() {
                     openProductModal(pr, st);
                   }
                 }}
-                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414] text-left transition-all cursor-pointer"
+                className="flex items-center justify-between gap-3 p-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#141414] text-left transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img

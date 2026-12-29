@@ -137,6 +137,8 @@ export function Header({ lang }: { lang: Lang }) {
     pathname?.includes('/profile') ||
     pathname?.includes('/orders') ||
     pathname?.includes('/checkout') ||
+    pathname?.includes('/plus') ||
+    pathname?.includes('/categories') ||
     pathname?.includes('/become-partner') ||
     pathname?.includes('/become-courier')
   ) {

@@ -127,15 +127,15 @@ export default function BecomePartnerPage() {
   return (
     <div className="min-h-dvh bg-[#FAF8F5] flex flex-col">
       {/* Minimal Header: Back chevron on left, QALA Logo strictly centered, no address or bell */}
-      <header className="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
+      <header className="sticky top-0 z-30 pt-[max(8px,env(safe-area-inset-top))] bg-[#FAF8F5]/95 backdrop-blur-xl border-b border-[#ECE6DE]">
         <div className="qala-container h-[60px] grid grid-cols-[40px_1fr_40px] items-center">
           <button
             type="button"
             onClick={() => router.back()}
             aria-label="Назад"
-            className="w-10 h-10 flex items-center justify-start text-[#141414] cursor-pointer"
+            className="qala-icon-btn"
           >
-            <ChevronLeft size={24} strokeWidth={1.8} />
+            <ChevronLeft size={20} strokeWidth={1.9} />
           </button>
           <div className="flex justify-center">
             <Link href={`/${lang}`} aria-label="QALA">
@@ -162,10 +162,10 @@ export default function BecomePartnerPage() {
             <button
               type="button"
               onClick={() => setRole('partner')}
-              className={`p-4 md:p-5 rounded-[20px] border-2 text-left transition-all cursor-pointer space-y-2 ${
+              className={`p-4 md:p-5 rounded-[22px] border-2 text-left transition-all cursor-pointer space-y-2 ${
                 role === 'partner'
                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414] shadow-md'
-                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
               }`}
             >
               <div
@@ -192,10 +192,10 @@ export default function BecomePartnerPage() {
             <button
               type="button"
               onClick={() => setRole('courier')}
-              className={`p-4 md:p-5 rounded-[20px] border-2 text-left transition-all cursor-pointer space-y-2 ${
+              className={`p-4 md:p-5 rounded-[22px] border-2 text-left transition-all cursor-pointer space-y-2 ${
                 role === 'courier'
                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414] shadow-md'
-                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
               }`}
             >
               <div
@@ -231,7 +231,7 @@ export default function BecomePartnerPage() {
               const Icon = b.icon;
               return (
                 <div key={b.title} className="qala-card p-4.5 flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                  <div className="w-10 h-10 rounded-[12px] bg-[#FAF8F5] border border-[#ECE6DE] flex items-center justify-center shrink-0 text-[#141414]">
                     <Icon size={19} strokeWidth={1.7} />
                   </div>
                   <div className="space-y-0.5">

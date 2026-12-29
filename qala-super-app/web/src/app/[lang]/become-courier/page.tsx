@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useParams } from 'next/navigation';
-import { Bike, Calendar, CheckCircle2, Wallet } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { ArrowLeft, Bike, Calendar, CheckCircle2, Wallet } from 'lucide-react';
 import { formatKzPhoneInput, normalizeLang } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 
 export default function BecomeCourierPage() {
   const params = useParams<{ lang: string }>();
+  const router = useRouter();
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
 
@@ -33,9 +34,21 @@ export default function BecomeCourierPage() {
   };
 
   return (
-    <div className="qala-container py-8 md:py-12 max-w-4xl space-y-8">
-      <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] p-7 md:p-10 space-y-4">
-        <span className="inline-block px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[12px] font-semibold">
+    <div className="qala-container pt-[max(12px,env(safe-area-inset-top))] pb-[calc(94px+env(safe-area-inset-bottom))] md:py-10 max-w-4xl space-y-6">
+      <div className="flex items-center gap-3 h-11">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
+          className="qala-icon-btn shrink-0"
+        >
+          <ArrowLeft size={18} strokeWidth={1.9} />
+        </button>
+        <span className="text-[18px] font-bold text-[#141414]">QALA Fleet</span>
+      </div>
+
+      <div className="rounded-[22px] bg-[#141414] text-[#FFFFFF] p-7 md:p-10 space-y-4 shadow-[var(--shadow-lift)]">
+        <span className="inline-block px-3 py-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[12px] font-bold">
           QALA Fleet • {t.cityAbay}
         </span>
         <h1 className="text-[26px] md:text-[36px] font-bold leading-tight">

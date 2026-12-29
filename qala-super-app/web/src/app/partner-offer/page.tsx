@@ -9,11 +9,11 @@ export default function PartnerOfferPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#141414] pb-16">
-      <header className="sticky top-0 z-20 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7] print:hidden">
+      <header className="sticky top-0 z-20 pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#ECE6DE] print:hidden">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
             href="/partner"
-            className="inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-xl bg-white border border-[#E5DFD7] hover:bg-[#F3EFEA]"
+            className="inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-[#ECE6DE] hover:bg-[#F3EFEA]"
           >
             <ArrowLeft className="w-4 h-4" />
             В кабинет партнёра
@@ -21,7 +21,7 @@ export default function PartnerOfferPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-[#141414] text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-full bg-[#141414] text-white"
           >
             <Printer className="w-3.5 h-3.5" />
             Печать / PDF
@@ -30,7 +30,7 @@ export default function PartnerOfferPage() {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 pt-6">
-        <div className="bg-white rounded-[28px] border border-[#E5DFD7] p-6 sm:p-8 shadow-sm">
+        <div className="bg-white rounded-[28px] border border-[#ECE6DE] p-6 sm:p-8 shadow-sm">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 w-fit px-3 py-1 rounded-full mb-4">
             <ShieldCheck className="w-3.5 h-3.5" />
             Официальная оферта РК • {PARTNER_OFFER_VERSION}
