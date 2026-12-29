@@ -248,7 +248,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                               : `Поиск в «${pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}»...`
                             : t.searchPlaceholder
                         }
-                        className="w-full h-10 pl-9 pr-8 rounded-full bg-[#FFFFFF] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] focus:border-[#141414] focus:outline-none transition-all"
+                        className="w-full h-10 pl-9 pr-8 rounded-full bg-[#FFFFFF] text-[16px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] focus:border-[#141414] focus:outline-none transition-all"
                       />
                       {categoryQuery && (
                         <button
@@ -320,16 +320,16 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                   </div>
                 </>
               ) : (
-                <div className="relative flex items-center justify-center min-h-[38px]">
+                <div className="flex items-center gap-3 h-11">
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="qala-icon-btn absolute left-0"
-                    aria-label="Back"
+                    className="qala-icon-btn shrink-0"
+                    aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
                   >
                     <ArrowLeft size={18} strokeWidth={1.9} />
                   </button>
-                  <h2 className="text-[18px] font-bold text-[#141414] truncate max-w-[65%] text-center">
+                  <h2 className="text-[20px] font-bold text-[#141414] tracking-[-0.02em] truncate">
                     {t.allCategories}
                   </h2>
                 </div>
@@ -403,21 +403,21 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         key={cat.slug}
                         type="button"
                         onClick={() => setCategorySheetSlug(cat.slug)}
-                        className="group relative h-[165px] md:h-[185px] rounded-[22px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all bg-[#F3EFEA] text-left flex flex-col justify-between cursor-pointer qala-press"
+                        className="group relative h-[165px] md:h-[185px] rounded-[22px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all bg-[#EFEAE3] text-left flex flex-col justify-between cursor-pointer qala-press"
                       >
                         <img
                           src={cat.image}
                           alt={pickText(lang, cat.nameRu, cat.nameKz)}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/80 via-[#141414]/25 to-[#141414]/35" />
 
                         <div className="relative z-10 p-3 flex items-start justify-between gap-2 w-full">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/95 text-[#141414] text-[11px] font-semibold truncate max-w-[75%]">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/92 backdrop-blur-xs text-[#141414] text-[11px] font-semibold truncate max-w-[75%]">
                             {pickText(lang, cat.badgeRu, cat.badgeKz)}
                           </span>
-                          <span className="w-7 h-7 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[#FFFFFF] flex items-center justify-center group-hover:bg-[#FFFFFF] group-hover:text-[#141414] transition-colors shrink-0">
-                            <ArrowRight size={13} strokeWidth={1.75} />
+                          <span className="w-7 h-7 rounded-full bg-[#FFFFFF]/20 backdrop-blur-xs text-[#FFFFFF] flex items-center justify-center group-hover:bg-[#EAB308] group-hover:text-[#FFFFFF] transition-colors shrink-0">
+                            <ArrowRight size={13} strokeWidth={1.85} />
                           </span>
                         </div>
 
