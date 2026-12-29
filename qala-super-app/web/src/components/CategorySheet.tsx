@@ -275,7 +275,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                       <SlidersHorizontal size={14} strokeWidth={1.7} />
                       <span>{lang === 'kz' ? 'Сүзгі' : 'Фильтр'}</span>
                       {activeFilterCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold leading-none">
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[11px] font-bold leading-none">
                           {activeFilterCount}
                         </span>
                       )}
@@ -315,7 +315,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     >
                       <ArrowUpDown size={13} strokeWidth={1.75} />
                       <span>{sortLabel(sort)}</span>
-                      <span className="text-[10px] text-[#6F6A63]">▾</span>
+                      <span className="text-[11px] text-[#6F6A63]">▾</span>
                     </button>
                   </div>
                 </>

@@ -541,7 +541,7 @@ export function QalaRealMap({
                 >
                   {m.label && <p className="text-[12px] font-bold">{m.label}</p>}
                   {m.sublabel && (
-                    <p className="text-[10px] font-medium text-[#6F6A63] mt-0.5">{m.sublabel}</p>
+                    <p className="text-[11px] font-medium text-[#6F6A63] mt-0.5">{m.sublabel}</p>
                   )}
                 </div>
               )}

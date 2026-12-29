@@ -95,7 +95,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               size={20}
               strokeWidth={isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 2.1 : 1.65}
             />
-            <span className={`text-[10.5px] truncate max-w-full ${isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'font-semibold' : 'font-medium'}`}>
+            <span className={`text-[11px] truncate max-w-full ${isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'font-semibold' : 'font-medium'}`}>
               {t.home}
             </span>
           </Link>
@@ -113,7 +113,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             }`}
           >
             <LayoutGrid size={20} strokeWidth={isCategories ? 2.1 : 1.65} />
-            <span className={`text-[10.5px] truncate max-w-full ${isCategories ? 'font-semibold' : 'font-medium'}`}>
+            <span className={`text-[11px] truncate max-w-full ${isCategories ? 'font-semibold' : 'font-medium'}`}>
               {t.categories}
             </span>
           </button>
@@ -133,12 +133,12 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             <span className="relative inline-flex items-center justify-center">
               <ShoppingCart size={20} strokeWidth={1.85} />
               {totalCartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10.5px] font-bold flex items-center justify-center ring-2 ring-[#141414] qala-nums">
+                <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#141414] qala-nums">
                   <AnimatedNumber value={totalCartCount} />
                 </span>
               )}
             </span>
-            <span className="text-[10.5px] font-semibold truncate max-w-full text-[#FFFFFF]">
+            <span className="text-[11px] font-semibold truncate max-w-full text-[#FFFFFF]">
               {t.cart}
             </span>
           </button>
@@ -168,7 +168,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
                 )}
               </span>
               <span
-                className={`text-[10.5px] whitespace-nowrap truncate max-w-full ${
+                className={`text-[11px] whitespace-nowrap truncate max-w-full ${
                   isOrders ? 'font-semibold text-[#141414]' : 'font-medium'
                 }`}
               >
@@ -193,7 +193,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
                 className={isOrders ? 'text-[#141414]' : ''}
               />
               <span
-                className={`text-[10.5px] whitespace-nowrap truncate max-w-full ${
+                className={`text-[11px] whitespace-nowrap truncate max-w-full ${
                   isOrders ? 'font-semibold text-[#141414]' : 'font-medium'
                 }`}
               >
@@ -217,7 +217,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               }`}
             >
               <User size={20} strokeWidth={isProfile ? 2.1 : 1.65} />
-              <span className={`text-[10.5px] truncate max-w-full ${isProfile ? 'font-semibold' : 'font-medium'}`}>
+              <span className={`text-[11px] truncate max-w-full ${isProfile ? 'font-semibold' : 'font-medium'}`}>
                 {t.profile}
               </span>
             </Link>
@@ -229,7 +229,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[#8C867E] cursor-pointer transition-colors"
             >
               <User size={20} strokeWidth={1.65} />
-              <span className="text-[10.5px] font-medium truncate max-w-full">{t.profile}</span>
+              <span className="text-[11px] font-medium truncate max-w-full">{t.profile}</span>
             </button>
           )}
         </div>
