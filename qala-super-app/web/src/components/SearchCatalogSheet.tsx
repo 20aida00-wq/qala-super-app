@@ -183,10 +183,28 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
     }
   };
 
+  const [storePushed, setStorePushed] = useState(false);
+  useEffect(() => {
+    if (!storeSheetSlug) {
+      queueMicrotask(() => setStorePushed(false));
+      return;
+    }
+    let innerRaf = 0;
+    const raf1 = requestAnimationFrame(() => {
+      innerRaf = requestAnimationFrame(() => setStorePushed(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (innerRaf) cancelAnimationFrame(innerRaf);
+    };
+  }, [storeSheetSlug]);
+
   const handleCancel = () => {
     setQuery('');
     closeSearchSheet();
   };
+
+  const isPushedBack = Boolean(storeSheetSlug && storePushed);
 
   return (
     <AnimatedOverlay
@@ -198,19 +216,19 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <div
-          className={`relative bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] overflow-hidden flex flex-col will-change-transform transition-[transform,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`relative bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] overflow-hidden flex flex-col will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
-              ? storeSheetSlug
-                ? '-translate-x-3 scale-[0.94] rounded-[24px]'
-                : 'translate-x-0 scale-100 rounded-none'
+              ? isPushedBack
+                ? '-translate-x-7'
+                : 'translate-x-0'
               : 'translate-x-full'
           }`}
         >
-          {/* Pure GPU dim scrim when StoreSheet overlays search */}
+          {/* Pure GPU dim scrim synchronized with StoreSheet slide-in */}
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 z-50 bg-[#141414] transition-opacity duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
-              visible && storeSheetSlug ? 'opacity-[0.09]' : 'opacity-0'
+              visible && isPushedBack ? 'opacity-[0.12]' : 'opacity-0'
             }`}
           />
           {/* Top Bar: Search Input + "Отмена" button on the right (TZ Section 3) */}
@@ -279,7 +297,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                             type="button"
                             onClick={() => {
                               saveRecentQuery(query);
-                              openStoreSheet(st.slug);
+                              openStoreSheet(st.slug, st);
                             }}
                             className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-transform duration-150 cursor-pointer qala-animate-in active:scale-[0.98]"
                           >

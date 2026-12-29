@@ -17,7 +17,7 @@ function SearchPageInner() {
   const searchParams = useSearchParams();
   const lang = normalizeLang(params?.lang);
   const t = getDict(lang);
-  const { openProductModal } = useQala();
+  const { openProductModal, openStoreSheet } = useQala();
 
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [tag, setTag] = useState(searchParams.get('tag') || '');
@@ -326,7 +326,12 @@ function SearchPageInner() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
             {stores.map((st) => (
-              <StoreCard key={st.slug} store={st} lang={lang} />
+              <StoreCard
+                key={st.slug}
+                store={st}
+                lang={lang}
+                onSelect={(selected) => openStoreSheet(selected.slug, selected)}
+              />
             ))}
           </div>
         )}
