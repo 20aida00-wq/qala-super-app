@@ -340,7 +340,7 @@ function SearchPageInner() {
       >
         {(visible) => (
           <div
-            className={`md:hidden bg-[#FFFFFF] w-full rounded-t-[20px] p-5 space-y-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`md:hidden bg-[#FFFFFF] w-full rounded-t-[20px] p-5 space-y-5 transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               visible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >

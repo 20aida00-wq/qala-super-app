@@ -441,7 +441,7 @@ export default function HomePage() {
                 <img
                   src={restaurantsCat.image}
                   alt={pickText(lang, restaurantsCat.nameRu, restaurantsCat.nameKz)}
-                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/75 via-[#141414]/30 to-transparent" />
                 <div className="absolute inset-0 p-3.5 md:p-5 flex flex-col justify-between">
@@ -474,7 +474,7 @@ export default function HomePage() {
                 <img
                   src={groceriesCat.image}
                   alt={pickText(lang, groceriesCat.nameRu, groceriesCat.nameKz)}
-                  className="w-full h-full object-cover object-right-bottom transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                  className="w-full h-full object-cover object-right-bottom transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 p-3 md:p-4 flex flex-col justify-between">
                   <div className="space-y-1 md:space-y-1.5">
@@ -506,7 +506,7 @@ export default function HomePage() {
                 <img
                   src={coffeeCat.image}
                   alt={pickText(lang, coffeeCat.nameRu, coffeeCat.nameKz)}
-                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/60 via-[#141414]/20 to-[#141414]/65" />
                 <div className="absolute inset-0 p-3 md:p-4 flex flex-col justify-between">
@@ -538,7 +538,7 @@ export default function HomePage() {
                 <img
                   src={pharmacyCat.image}
                   alt={pickText(lang, pharmacyCat.nameRu, pharmacyCat.nameKz)}
-                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/65 via-transparent to-[#141414]/35" />
                 <div className="absolute inset-0 p-4 flex flex-col justify-between">
@@ -569,7 +569,7 @@ export default function HomePage() {
                 <img
                   src={petsCat.image}
                   alt={pickText(lang, petsCat.nameRu, petsCat.nameKz)}
-                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/60 via-transparent to-[#141414]/30" />
                 <div className="absolute inset-0 p-4 flex flex-col justify-between">
@@ -602,7 +602,7 @@ export default function HomePage() {
                 <img
                   src={flowersCat.image}
                   alt={pickText(lang, flowersCat.nameRu, flowersCat.nameKz)}
-                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#141414]/65 via-[#141414]/25 to-transparent" />
                 <div className="absolute inset-0 p-3.5 md:p-5 flex flex-col justify-between">

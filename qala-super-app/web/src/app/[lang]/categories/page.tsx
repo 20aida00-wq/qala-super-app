@@ -90,7 +90,7 @@ export default function CategoriesHubPage() {
               <img
                 src={cat.image}
                 alt={pickText(lang, cat.nameRu, cat.nameKz)}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/80 via-[#141414]/25 to-[#141414]/35" />
 
