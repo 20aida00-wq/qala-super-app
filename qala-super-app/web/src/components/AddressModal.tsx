@@ -205,7 +205,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
               ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
               : undefined
           }
-          className={`bg-[#FAF8F5] w-full md:max-w-[600px] rounded-t-[28px] md:rounded-[20px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[600px] rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.94] opacity-0'
@@ -405,7 +405,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="p-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] border-t border-[#E5DFD7]">
+          <div className="p-5 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] border-t border-[#ECE6DE]">
             <button
               type="button"
               id="confirm-address-btn"

@@ -104,7 +104,7 @@ function StoreBucketCard({
   return (
     <div className="space-y-3">
       {/* 1. Store & Items Card */}
-      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-3.5">
+      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 shadow-[var(--shadow-soft)] space-y-3.5">
         {/* Store Header */}
         <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b border-[#F3EFEA]">
           <Link
@@ -125,7 +125,7 @@ function StoreBucketCard({
           <div className="flex items-center gap-1.5 shrink-0">
             {storeDetail?.rating && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF9C3] text-[#A16207] text-[12px] font-bold qala-nums">
-                <Star size={11} className="fill-[#EAB308] text-[#EAB308]" />
+                <Star size={11} className="fill-[#F59E0B] text-[#F59E0B]" />
                 <span>{storeDetail.rating.toFixed(1)}</span>
               </span>
             )}
@@ -267,7 +267,7 @@ function StoreBucketCard({
       </div>
 
       {/* 2. Separate Promocode Card */}
-      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-2.5">
+      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 shadow-[var(--shadow-soft)] space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <h4 className="text-[15px] font-bold text-[#141414]">
             {lang === 'kz' ? 'Промокод' : 'Промокод'}
@@ -286,7 +286,7 @@ function StoreBucketCard({
         {bucket.promoCode ? (
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2.5 py-1 rounded-[8px] bg-[#FACC15] text-[#FFFFFF] text-[12px] font-bold tracking-wide">
+              <span className="px-2.5 py-1 rounded-[8px] bg-[#EAB308] text-[#FFFFFF] text-[12px] font-bold tracking-wide">
                 {bucket.promoCode}
               </span>
               <span className="text-[12px] text-[#16A34A] font-medium flex items-center gap-1 truncate">
@@ -360,7 +360,7 @@ function StoreBucketCard({
       </div>
 
       {/* 3. Separate Totals Breakdown Card */}
-      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 shadow-[var(--shadow-soft)] space-y-2 text-[14px] qala-nums">
+      <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 shadow-[var(--shadow-soft)] space-y-2 text-[14px] qala-nums">
         <div className="flex items-center justify-between text-[#141414]">
           <span className="text-[#6F6A63]">
             {lang === 'kz' ? `Тауарлар (${totalCount})` : `Товары (${totalCount})`}

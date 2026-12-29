@@ -189,7 +189,7 @@ export function HomeFilterSheet({
               ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
               : undefined
           }
-          className={`bg-[#FAF8F5] w-full md:max-w-[540px] max-h-[92dvh] md:max-h-[86dvh] rounded-t-[28px] md:rounded-[20px] border-t md:border border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[540px] max-h-[92dvh] md:max-h-[86dvh] rounded-t-[28px] md:rounded-[22px] border-t md:border border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.95] opacity-0'
@@ -249,7 +249,7 @@ export function HomeFilterSheet({
                       className={`py-2.5 px-1.5 rounded-[12px] text-[12px] font-semibold border text-center transition-all cursor-pointer qala-press ${
                         active
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                          : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                          : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
                       }`}
                     >
                       {opt.label}
@@ -283,7 +283,7 @@ export function HomeFilterSheet({
                       className={`w-full px-3 py-2.5 rounded-[16px] border text-[13px] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer qala-press ${
                         selected
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                          : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                          : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
@@ -313,7 +313,7 @@ export function HomeFilterSheet({
                   className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
                     draft.openNow
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                      : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                      : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
                   }`}
                 >
                   <CheckCircle2 size={15} strokeWidth={2} className="shrink-0" />
@@ -328,7 +328,7 @@ export function HomeFilterSheet({
                   className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
                     draft.discount
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                      : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                      : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
                   }`}
                 >
                   <Percent size={15} strokeWidth={2} className="shrink-0" />
@@ -343,7 +343,7 @@ export function HomeFilterSheet({
                   className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
                     draft.pickup
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                      : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                      : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
                   }`}
                 >
                   <StoreIcon size={15} strokeWidth={1.8} className="shrink-0" />
@@ -358,7 +358,7 @@ export function HomeFilterSheet({
                   className={`p-3 rounded-[16px] border text-left flex items-center gap-2.5 transition-all cursor-pointer qala-press ${
                     draft.rating45
                       ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                      : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                      : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
                   }`}
                 >
                   <Star size={15} className="fill-[#F59E0B] text-[#F59E0B] shrink-0" />
@@ -387,7 +387,7 @@ export function HomeFilterSheet({
                     className={`px-3.5 py-2 rounded-full border text-[13px] font-medium cursor-pointer transition-colors ${
                       draft.sort === s.id
                         ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                        : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                        : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
                     }`}
                   >
                     {s.label}
@@ -398,7 +398,7 @@ export function HomeFilterSheet({
           </div>
 
           {/* Fixed Bottom Bar: full-width Apply when empty, Cancel + Apply once any option is chosen */}
-          <div className="shrink-0 px-4 pt-3.5 pb-[max(24px,env(safe-area-inset-bottom))] border-t border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-3">
+          <div className="shrink-0 px-4 pt-3.5 pb-[max(24px,env(safe-area-inset-bottom))] border-t border-[#ECE6DE] bg-[#FAF8F5] flex items-center gap-3">
             {hasAnyDraft && (
               <button
                 type="button"

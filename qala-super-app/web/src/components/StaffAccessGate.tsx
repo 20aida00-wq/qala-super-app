@@ -92,7 +92,7 @@ export function StaffAccessGate({
 
   return (
     <div className="min-h-dvh bg-[#FAF8F5] flex items-center justify-center p-4">
-      <div className="w-full max-w-[400px] bg-[#FFFFFF] border border-[#E5DFD7] rounded-[20px] p-6 shadow-xl space-y-5">
+      <div className="w-full max-w-[400px] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-6 shadow-xl space-y-5">
         <div className="flex items-center justify-between">
           <QalaLogo size="sm" />
           <Link

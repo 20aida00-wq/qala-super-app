@@ -16,7 +16,7 @@ export function ErrorRetryState({
   description?: string;
 }) {
   return (
-    <div className="bg-[#FFFFFF] rounded-[20px] p-6 sm:p-8 shadow-[0_2px_14px_rgba(20,20,20,0.04)] text-center space-y-3 max-w-md mx-auto my-4">
+    <div className="bg-[#FFFFFF] rounded-[22px] p-6 sm:p-8 shadow-[0_2px_14px_rgba(20,20,20,0.04)] text-center space-y-3 max-w-md mx-auto my-4">
       <div className="w-12 h-12 rounded-full bg-[#F3EFEA] text-[#141414] flex items-center justify-center mx-auto">
         <WifiOff size={22} strokeWidth={1.75} />
       </div>

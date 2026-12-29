@@ -54,7 +54,7 @@ export function StoreCard({
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-semibold text-[#141414] line-clamp-1">{name}</h3>
           <p className="text-[12px] text-[#141414] flex items-center gap-1 mt-0.5 flex-wrap">
-            <Star size={12} className="fill-[#141414] text-[#141414] shrink-0" />
+            <Star size={12} className="fill-[#F59E0B] text-[#F59E0B] shrink-0" />
             <span className="font-semibold">{store.rating.toFixed(1)}</span>
             <span className="text-[#6F6A63]">
               • {store.etaMin} {t.deliveryMin} •{' '}
@@ -72,7 +72,7 @@ export function StoreCard({
   }
 
   return (
-    <div className="relative bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] rounded-[20px] overflow-hidden shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] md:hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col">
+    <div className="relative bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] rounded-[22px] overflow-hidden shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] md:hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col">
       <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="group/link block relative aspect-[16/9] bg-[#F3EFEA] overflow-hidden">
         <img
           src={store.image}
@@ -86,7 +86,7 @@ export function StoreCard({
 
         {/* Yellow discount badge */}
         {store.isOpen && store.hasDiscount && discountLabel && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FACC15] text-[#FFFFFF] shadow-2xs text-[11.5px] font-bold inline-flex items-center gap-1">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#EAB308] text-[#FFFFFF] shadow-2xs text-[11.5px] font-bold inline-flex items-center gap-1">
             <Tag size={11.5} strokeWidth={2} />
             <span>{discountLabel}</span>
           </span>
@@ -130,7 +130,7 @@ export function StoreCard({
               {name}
             </h3>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[12px] font-bold text-[#141414] shrink-0">
-              <Star size={11.5} className="fill-[#141414] text-[#141414]" />
+              <Star size={11.5} className="fill-[#F59E0B] text-[#F59E0B]" />
               <span>{store.rating.toFixed(1)}</span>
               {store.reviewsCount > 0 && (
                 <span className="text-[11px] font-medium text-[#6F6A63]">({store.reviewsCount})</span>

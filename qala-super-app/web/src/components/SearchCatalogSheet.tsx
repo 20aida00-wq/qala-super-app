@@ -197,12 +197,12 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <div
-          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           {/* Top Bar: Search Input + "Отмена" button on the right (TZ Section 3) */}
-          <div className="px-4 pt-[max(14px,env(safe-area-inset-top))] pb-3 border-b border-[#E5DFD7] bg-[#FAF8F5] flex items-center gap-2.5 shrink-0">
+          <div className="px-4 pt-[max(14px,env(safe-area-inset-top))] pb-3 border-b border-[#ECE6DE] bg-[#FAF8F5] flex items-center gap-2.5 shrink-0">
             <div className="relative flex-1 flex items-center">
               <Search size={17} strokeWidth={1.65} className="absolute left-3.5 text-[#6F6A63] pointer-events-none" />
               <input
@@ -215,7 +215,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                   if (e.key === 'Enter') saveRecentQuery(query);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-11 pl-10 pr-9 rounded-[12px] bg-[#F3EFEA] text-[15px] text-[#141414] placeholder-[#6F6A63] border border-[#E5DFD7]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+                className="w-full h-11 pl-10 pr-9 rounded-[12px] bg-[#F3EFEA] text-[15px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
               />
               {query.length > 0 && (
                 <button
@@ -269,7 +269,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                               saveRecentQuery(query);
                               openStoreSheet(st.slug);
                             }}
-                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
                           >
                             <img
                               src={st.image}
@@ -316,7 +316,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                                 openStoreSheet(pr.storeSlug);
                               }
                             }}
-                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
+                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <img

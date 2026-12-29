@@ -204,7 +204,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[28px] md:rounded-[20px] border border-[#E5DFD7] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[540px] rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.94] opacity-0'
@@ -235,7 +235,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 e.stopPropagation();
                 toggleFavoriteProduct(product.id);
               }}
-              className="absolute top-3.5 right-14 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#E5DFD7]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer z-10"
+              className="absolute top-3.5 right-14 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#ECE6DE]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer z-10"
               aria-label={t.favorites}
             >
               <AnimatedHeart
@@ -247,7 +247,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
             <button
               type="button"
               onClick={closeProductModal}
-              className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#E5DFD7]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer transition-transform active:scale-90"
+              className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FAF8F5]/92 backdrop-blur-sm border border-[#ECE6DE]/80 shadow-md flex items-center justify-center text-[#141414] hover:bg-[#FFFFFF] cursor-pointer transition-transform active:scale-90"
               aria-label="Close"
             >
               <X size={19} strokeWidth={2} />
@@ -285,7 +285,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                   className={`pt-3 border-t transition-colors ${
                     shakeMissing && isMissing
                       ? 'border-[#DC2626] qala-shake'
-                      : 'border-[#E5DFD7]'
+                      : 'border-[#ECE6DE]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2.5">
@@ -367,7 +367,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
             })}
 
             {/* Dish Comment ("Без лука", "Поострее", "Меньше льда") */}
-            <div className="pt-3 border-t border-[#E5DFD7] space-y-2">
+            <div className="pt-3 border-t border-[#ECE6DE] space-y-2">
               <label
                 htmlFor="product-dish-comment"
                 className="block text-[14px] font-semibold text-[#141414]"
@@ -413,7 +413,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
 
             {/* Upsell Block ("С этим берут") per TZ Section 6 */}
             {upsells.length > 0 && (
-              <div className="pt-3 border-t border-[#E5DFD7] space-y-2.5">
+              <div className="pt-3 border-t border-[#ECE6DE] space-y-2.5">
                 <h3 className="text-[15px] font-bold text-[#141414]">
                   {lang === 'kz' ? 'Бұнымен бірге алады' : 'С этим берут'}
                 </h3>
@@ -421,7 +421,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                   {upsells.map((item) => (
                     <div
                       key={item.id}
-                      className="w-[152px] shrink-0 rounded-[16px] bg-[#FFFFFF] border border-[#E5DFD7] p-2 flex flex-col justify-between gap-2"
+                      className="w-[152px] shrink-0 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] p-2 flex flex-col justify-between gap-2"
                     >
                       <div className="space-y-1.5">
                         <img
@@ -456,7 +456,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
 
           {/* Step-by-Step Bottom Sheet Bar (slides up as soon as user starts choosing or taps Add with missing required options) */}
           {canAdd && requiredGroups.length > 0 && activeStepGroup && (hasStartedChoosing || shakeMissing) && (
-            <div className="px-4 py-2.5 bg-[#F3EFEA] border-t border-[#E5DFD7] space-y-2 shrink-0 qala-animate-in">
+            <div className="px-4 py-2.5 bg-[#F3EFEA] border-t border-[#ECE6DE] space-y-2 shrink-0 qala-animate-in">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-bold text-[#141414] truncate">
                   {lang === 'kz'
@@ -469,7 +469,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                       key={g.id}
                       className={`h-1.5 rounded-full transition-all ${
                         i < completedRequiredCount
-                          ? 'w-4 bg-[#16A34A]'
+                          ? 'w-4 bg-[#EAB308]'
                           : i === completedRequiredCount
                           ? 'w-5 bg-[#141414]'
                           : 'w-2 bg-[#CFC7BC]'
@@ -493,7 +493,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                         toggleCheckbox(activeStepGroup.id, opt.id);
                       }
                     }}
-                    className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 text-[12px] font-semibold text-[#141414] whitespace-nowrap shrink-0 cursor-pointer qala-press"
+                    className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#141414]/30 text-[12px] font-semibold text-[#141414] whitespace-nowrap shrink-0 cursor-pointer qala-press"
                   >
                     {pickText(lang, opt.labelRu, opt.labelKz)}
                     {opt.price > 0 ? ` +${formatTenge(opt.price)}` : ''}
@@ -550,8 +550,8 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 !canAdd
                   ? 'bg-[#E5DFD7] text-[#9C968E] cursor-not-allowed'
                   : !allRequiredSelected
-                  ? 'bg-[#FACC15]/85 text-[#FFFFFF]'
-                  : 'bg-[#FACC15] hover:bg-[#EAB308] text-[#FFFFFF] shadow-[0_8px_20px_-8px_rgba(234,179,8,0.45)]'
+                  ? 'bg-[#EAB308]/85 text-[#FFFFFF]'
+                  : 'bg-[#EAB308] hover:bg-[#CA8A04] text-[#FFFFFF] shadow-[0_8px_20px_-8px_rgba(234,179,8,0.45)]'
               }`}
             >
               {!product.inStock ? (

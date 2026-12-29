@@ -301,7 +301,7 @@ export default function OrderTrackingPage() {
           </h1>
 
           {order.status !== 'cancelled' && order.status !== 'delivered' && arrivalTimeLabel && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[12.5px] font-bold shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[12.5px] font-bold shrink-0">
               <Timer size={14} strokeWidth={2.2} />
               <span>
                 {order.fulfillmentType === 'pickup'
@@ -424,7 +424,7 @@ export default function OrderTrackingPage() {
             {/* Connecting Line */}
             <div className="absolute top-[11px] left-[12.5%] right-[12.5%] h-[2px] bg-[#ECE6DE] z-0">
               <div
-                className="h-full bg-[#FACC15] transition-all duration-500"
+                className="h-full bg-[#EAB308] transition-all duration-500"
                 style={{
                   width: `${Math.min(100, Math.max(0, (currentStepIdx / 3) * 100))}%`,
                 }}
@@ -439,7 +439,7 @@ export default function OrderTrackingPage() {
                   <div
                     className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all ${
                       active
-                        ? 'bg-[#FACC15] text-[#FFFFFF] ring-4 ring-[#FEF9C3] shadow-xs'
+                        ? 'bg-[#EAB308] text-[#FFFFFF] ring-4 ring-[#FEF9C3] shadow-xs'
                         : done
                         ? 'bg-[#141414] text-[#FFFFFF] shadow-xs'
                         : 'bg-[#FAF8F5] border-2 border-[#D7D0C6]'
@@ -526,7 +526,7 @@ export default function OrderTrackingPage() {
               onClick={() => setRatingModalOpen(true)}
               className="qala-btn-primary px-4 py-2 text-[13px]"
             >
-              <Star size={14} className="fill-[#FACC15] text-[#EAB308]" />
+              <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
               <span>{t.rateOrderTitle}</span>
             </button>
           )}
@@ -679,7 +679,7 @@ export default function OrderTrackingPage() {
                       strokeWidth={1.5}
                       className={
                         star <= ratingStore
-                          ? 'fill-[#FACC15] text-[#EAB308]'
+                          ? 'fill-[#F59E0B] text-[#F59E0B]'
                           : 'text-[#D7D0C6]'
                       }
                     />
@@ -706,7 +706,7 @@ export default function OrderTrackingPage() {
                       strokeWidth={1.5}
                       className={
                         star <= ratingCourier
-                          ? 'fill-[#FACC15] text-[#EAB308]'
+                          ? 'fill-[#F59E0B] text-[#F59E0B]'
                           : 'text-[#D7D0C6]'
                       }
                     />

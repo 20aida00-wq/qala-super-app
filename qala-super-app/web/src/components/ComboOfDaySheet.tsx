@@ -112,7 +112,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
     >
       {(visible) => (
         <div
-          className={`w-full md:max-w-[440px] md:mb-6 bg-[#FAF8F5] text-[#141414] rounded-t-[28px] md:rounded-[20px] shadow-2xl border-t md:border border-[#ECE6DE] overflow-hidden flex flex-col max-h-[88dvh] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full md:max-w-[440px] md:mb-6 bg-[#FAF8F5] text-[#141414] rounded-t-[28px] md:rounded-[22px] shadow-2xl border-t md:border border-[#ECE6DE] overflow-hidden flex flex-col max-h-[88dvh] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible ? 'translate-y-0' : 'translate-y-full md:translate-y-8'
           }`}
         >
@@ -186,7 +186,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                       className="w-full h-full object-cover"
                     />
                     {discountPct > 0 ? (
-                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10px] font-bold leading-none qala-nums">
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold leading-none qala-nums">
                         −{discountPct}%
                       </span>
                     ) : (
@@ -225,7 +225,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                     aria-label={lang === 'kz' ? 'Себетке қосу' : 'Добавить в корзину'}
                     className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer qala-press ${
                       isAdded
-                        ? 'bg-[#16A34A] text-[#FFFFFF]'
+                        ? 'bg-[#EAB308] text-[#FFFFFF]'
                         : 'bg-[#141414] hover:bg-[#262626] text-[#FFFFFF]'
                     }`}
                   >

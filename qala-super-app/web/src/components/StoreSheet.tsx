@@ -236,7 +236,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col overflow-hidden will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col overflow-hidden will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
@@ -392,7 +392,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
                       <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
                         <div className="text-[15px] font-bold text-[#141414] leading-tight inline-flex items-center justify-center gap-1 qala-nums">
-                          <Star size={13} className="fill-[#141414] text-[#141414]" />
+                          <Star size={13} className="fill-[#F59E0B] text-[#F59E0B]" />
                           <span>{store.rating.toFixed(1)}</span>
                         </div>
                         <div className="text-[11.5px] text-[#6F6A63] mt-0.5">
@@ -516,7 +516,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     }`}
                                   />
                                   {product.oldPrice && product.oldPrice > product.price && product.inStock && (
-                                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10.5px] font-bold shadow-2xs qala-nums">
+                                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10.5px] font-bold shadow-2xs qala-nums">
                                       −{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                                     </span>
                                   )}
@@ -591,7 +591,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                   >
                                     <Plus size={18} strokeWidth={2} />
                                     {totalQtyOfProduct > 0 && (
-                                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
+                                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
                                         <AnimatedNumber value={totalQtyOfProduct} />
                                       </span>
                                     )}
