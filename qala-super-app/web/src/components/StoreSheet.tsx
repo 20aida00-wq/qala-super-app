@@ -324,48 +324,62 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               />
             ) : (
               <>
-                {/* Store Hero Banner — Full-bleed edge-to-edge on mobile */}
-                <div className="-mx-4 md:mx-0 mt-0 md:mt-3 relative rounded-none rounded-b-[24px] md:rounded-[20px] overflow-hidden border-0 md:border md:border-[#ECE6DE] shadow-[var(--shadow-soft)] bg-[#141414] h-[252px] md:h-[248px]">
+                {/* Store Hero Photo — Clean full-bleed edge-to-edge on mobile */}
+                <div className="-mx-4 md:-mx-6 mt-0 relative bg-[#141414] h-[245px] md:h-[280px] overflow-hidden">
                   <img
                     src={store.image}
                     alt={pickText(lang, store.nameRu, store.nameKz)}
                     className={`w-full h-full object-cover ${
-                      !store.isOpen ? 'grayscale opacity-50' : 'opacity-80'
+                      !store.isOpen ? 'grayscale opacity-55' : ''
                     }`}
                   />
-                  <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 via-black/15 to-transparent" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/45 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 flex flex-col md:flex-row md:items-end justify-between gap-2.5">
-                    <div>
-                      {!store.isOpen && (
-                        <span className="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[11px] font-bold">
-                          {t.closedBadge} {store.opensAt}
-                        </span>
-                      )}
-                      <h2 className="text-[22px] md:text-[26px] font-bold text-[#FFFFFF] leading-tight">
-                        {pickText(lang, store.nameRu, store.nameKz)}
-                      </h2>
-                      <p className="text-[13px] text-[#FFFFFF]/80 mt-0.5 line-clamp-2">
-                        {pickText(lang, store.descriptionRu, store.descriptionKz)}
-                      </p>
+                  <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 via-black/10 to-transparent" />
+                </div>
+
+                {/* Overlapping Rounded Sheet Info Card */}
+                <div className="-mx-4 md:-mx-6 -mt-7 relative z-10 rounded-t-[28px] bg-[#FAF8F5] px-4 md:px-6 pt-5 pb-1 space-y-3.5">
+                  <div>
+                    {!store.isOpen && (
+                      <span className="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[11px] font-bold">
+                        {t.closedBadge} {store.opensAt}
+                      </span>
+                    )}
+                    <h2 className="text-[26px] md:text-[30px] font-bold text-[#141414] tracking-[-0.025em] leading-tight">
+                      {pickText(lang, store.nameRu, store.nameKz)}
+                    </h2>
+                    <p className="text-[13.5px] text-[#6F6A63] mt-1 line-clamp-1">
+                      {pickText(lang, store.descriptionRu, store.descriptionKz)} · ★ {store.rating.toFixed(1)} ({store.reviewsCount})
+                    </p>
+                  </div>
+
+                  {/* 3 Metric Pill Cards */}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
+                      <div className="text-[15px] font-bold text-[#141414] leading-tight qala-nums">
+                        {store.etaMin}–{store.etaMax}
+                      </div>
+                      <div className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                        {lang === 'kz' ? 'минут' : 'минут'}
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] text-[#141414] text-[12px] font-bold">
-                        <Star size={13} className="fill-[#F59E0B] text-[#F59E0B]" />
+
+                    <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
+                      <div className="text-[15px] font-bold text-[#141414] leading-tight qala-nums">
+                        {store.deliveryFee === 0 ? '0 ₸' : formatTenge(store.deliveryFee)}
+                      </div>
+                      <div className="text-[11.5px] text-[#6F6A63] mt-0.5 qala-nums truncate">
+                        {t.minOrderFrom} {formatTenge(store.minOrder)}
+                      </div>
+                    </div>
+
+                    <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[18px] py-3 px-2 text-center shadow-[var(--shadow-soft)]">
+                      <div className="text-[15px] font-bold text-[#141414] leading-tight inline-flex items-center justify-center gap-1 qala-nums">
+                        <Star size={13} className="fill-[#141414] text-[#141414]" />
                         <span>{store.rating.toFixed(1)}</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[12px] font-medium">
-                        <Clock size={13} strokeWidth={1.5} />
-                        <span>
-                          {store.etaMin}–{store.etaMax} {t.deliveryMin}
-                        </span>
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[12px] font-medium">
-                        <Info size={13} strokeWidth={1.5} />
-                        <span>
-                          {t.minOrderFrom} {formatTenge(store.minOrder)}
-                        </span>
-                      </span>
+                      </div>
+                      <div className="text-[11.5px] text-[#6F6A63] mt-0.5">
+                        {lang === 'kz' ? 'рейтинг' : 'рейтинг'}
+                      </div>
                     </div>
                   </div>
                 </div>
