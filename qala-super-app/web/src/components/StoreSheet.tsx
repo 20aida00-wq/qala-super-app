@@ -62,6 +62,16 @@ export function StoreSheet({ lang }: { lang: Lang }) {
   const loading = Boolean(storeSheetSlug) && storeData.slug !== storeSheetSlug;
   const store = storeData.slug === storeSheetSlug ? storeData.detail : null;
   const notFoundErr = storeData.slug === storeSheetSlug && storeData.notFound;
+  const [showSkeleton, setShowSkeleton] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      queueMicrotask(() => setShowSkeleton(false));
+      return;
+    }
+    const timer = setTimeout(() => setShowSkeleton(true), 140);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   const handleClose = () => {
     setDragX(0);
@@ -226,7 +236,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#E5DFD7] flex flex-col overflow-hidden will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
@@ -309,14 +319,16 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             } bg-[#FAF8F5]`}
           >
             {loading ? (
-              <div className="space-y-4">
-                <div className="w-full h-[252px] md:h-[280px] qala-skeleton !rounded-none" />
-                <div className="px-4 md:px-6 grid grid-cols-2 md:grid-cols-3 gap-3.5">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="h-[230px] qala-skeleton" />
-                  ))}
+              showSkeleton ? (
+                <div className="space-y-4">
+                  <div className="w-full h-[252px] md:h-[280px] qala-skeleton !rounded-none" />
+                  <div className="px-4 md:px-6 grid grid-cols-2 md:grid-cols-3 gap-3.5">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <div key={i} className="h-[230px] qala-skeleton" />
+                    ))}
+                  </div>
                 </div>
-              </div>
+              ) : null
             ) : notFoundErr || !store ? (
               <div className="px-4 md:px-6 pt-16">
                 <EmptyState
@@ -328,10 +340,10 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 />
               </div>
             ) : (
-              <>
+              <div className="qala-animate-in">
                 {/* Store Hero Photo + Overlapping Sheet Info Card (full-bleed edge-to-edge) */}
                 <div className="relative w-full">
-                  <div className="w-full relative bg-[#141414] h-[250px] md:h-[285px] overflow-hidden">
+                  <div className={`w-full relative h-[250px] md:h-[285px] overflow-hidden ${!store.isOpen ? 'bg-[#141414]' : 'bg-[#EFEAE3]'}`}>
                     <img
                       src={store.image}
                       alt={pickText(lang, store.nameRu, store.nameKz)}
@@ -604,7 +616,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                     {lang === 'kz' ? 'Толық бетте ашу' : 'Открыть на отдельной странице'}
                   </Link>
                 </div>
-              </>
+              </div>
             )}
           </div>
 
