@@ -1825,7 +1825,7 @@ function SuperAdminPageInner() {
             <div className="relative">
               <StoreIcon size={19} strokeWidth={tab === 'stores' ? 2.2 : 1.7} />
               {(data?.pendingProducts?.length || 0) > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10px] font-extrabold flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-extrabold flex items-center justify-center">
                   {data?.pendingProducts?.length}
                 </span>
               )}

@@ -239,7 +239,7 @@ export default function OrdersPage() {
         >
           {/* Top row: Yellow status pill with live countdown + Store name */}
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[12px] font-bold shrink-0 qala-nums">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[12px] font-bold shrink-0 qala-nums">
               <Timer size={12.5} strokeWidth={2.3} />
               <span>
                 {ord.status === 'at_door'

@@ -355,7 +355,7 @@ export function QalaRealMap({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onWheel={handleWheel}
-      className={`relative w-full ${heightClass} rounded-[16px] bg-[#ECEEF1] border border-[#E5DFD7] overflow-hidden select-none touch-none ${
+      className={`relative w-full ${heightClass} rounded-[16px] bg-[#ECEEF1] border border-[#ECE6DE] overflow-hidden select-none touch-none ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
@@ -536,7 +536,7 @@ export function QalaRealMap({
                   className={`px-2.5 py-1 rounded-[12px] shadow-md mb-1.5 text-center whitespace-nowrap leading-tight ${
                     isCourier
                       ? 'bg-[#141414] text-[#FFFFFF]'
-                      : 'bg-[#FFFFFF]/95 backdrop-blur-xs border border-[#E5DFD7] text-[#141414]'
+                      : 'bg-[#FFFFFF]/95 backdrop-blur-xs border border-[#ECE6DE] text-[#141414]'
                   }`}
                 >
                   {m.label && <p className="text-[12px] font-bold">{m.label}</p>}
@@ -556,7 +556,7 @@ export function QalaRealMap({
                       ? 'bg-[#141414] text-[#FFFFFF] ring-4 ring-[#16A34A]/45'
                       : isClient
                       ? 'bg-[#141414] text-[#FFFFFF] ring-4 ring-[#FFFFFF]'
-                      : 'bg-[#FFFFFF] text-[#141414] ring-2 ring-[#FFFFFF] border border-[#E5DFD7]'
+                      : 'bg-[#FFFFFF] text-[#141414] ring-2 ring-[#FFFFFF] border border-[#ECE6DE]'
                   }`}
                 >
                   {isCourier ? (
@@ -590,7 +590,7 @@ export function QalaRealMap({
         return (
           <div
             style={{ left: `${midX}px`, top: `${midY}px` }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/95 border border-[#E5DFD7] shadow-sm text-[11px] font-semibold text-[#141414] whitespace-nowrap"
+            className="absolute -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none px-2.5 py-0.5 rounded-full bg-[#FFFFFF]/95 border border-[#ECE6DE] shadow-sm text-[11px] font-semibold text-[#141414] whitespace-nowrap"
           >
             {routeBadge}
           </div>
@@ -602,7 +602,7 @@ export function QalaRealMap({
         <button
           type="button"
           onClick={handleRecenter}
-          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5DFD7] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
+          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
           aria-label="Center map"
         >
           <LocateFixed size={15} strokeWidth={1.9} />
@@ -610,7 +610,7 @@ export function QalaRealMap({
         <button
           type="button"
           onClick={() => setZoom((z) => Math.min(17, z + 1))}
-          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5DFD7] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
+          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
           aria-label="Zoom in"
         >
           <Plus size={16} strokeWidth={2} />
@@ -618,7 +618,7 @@ export function QalaRealMap({
         <button
           type="button"
           onClick={() => setZoom((z) => Math.max(12, z - 1))}
-          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#E5DFD7] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
+          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
           aria-label="Zoom out"
         >
           <Minus size={16} strokeWidth={2} />
@@ -628,7 +628,7 @@ export function QalaRealMap({
       {/* Subtle QALA Maps Attribution */}
       <div
         title={usingCarto ? 'QALA Maps • OpenStreetMap / CARTO' : 'QALA Maps • OpenStreetMap'}
-        className="absolute left-3 bottom-2.5 z-20 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs border border-[#E5DFD7] text-[11px] font-semibold text-[#6F6A63] pointer-events-none shadow-xs"
+        className="absolute left-3 bottom-2.5 z-20 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs border border-[#ECE6DE] text-[11px] font-semibold text-[#6F6A63] pointer-events-none shadow-xs"
       >
         г. Абай • QALA Maps
       </div>

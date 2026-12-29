@@ -290,7 +290,7 @@ export default function StoreDetailPage() {
                               }`}
                             />
                             {product.oldPrice && product.oldPrice > product.price && product.inStock && (
-                              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10.5px] font-bold shadow-2xs qala-nums">
+                              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10.5px] font-bold shadow-2xs qala-nums">
                                 −{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                               </span>
                             )}
@@ -367,7 +367,7 @@ export default function StoreDetailPage() {
                             >
                               <Plus size={18} strokeWidth={2} />
                               {totalQtyOfProduct > 0 && (
-                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
+                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
                                   {totalQtyOfProduct}
                                 </span>
                               )}

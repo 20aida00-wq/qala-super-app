@@ -265,7 +265,7 @@ function ProfilePageInner() {
               {initials || <User size={32} strokeWidth={1.5} />}
             </div>
             {user.qalaPlusActive && (
-              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#FACC15] border-2 border-[#FFFFFF] text-[#FFFFFF] text-[10px] font-extrabold tracking-wide whitespace-nowrap">
+              <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#EAB308] border-2 border-[#FFFFFF] text-[#FFFFFF] text-[10px] font-extrabold tracking-wide whitespace-nowrap">
                 PLUS
               </span>
             )}
@@ -296,11 +296,11 @@ function ProfilePageInner() {
         >
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-2">
-              <Star size={16} className="fill-[#FACC15] text-[#FACC15] shrink-0" />
+              <Star size={16} className="fill-[#F59E0B] text-[#F59E0B] shrink-0" />
               <span className="text-[16px] font-bold">QALA Plus</span>
             </div>
             <div className="flex items-center gap-1.5 text-[12px] text-[#FFFFFF]/80 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[11px] font-bold">
                 {user.qalaPlusActive
                   ? lang === 'kz'
                     ? 'Белсенді'

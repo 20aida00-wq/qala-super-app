@@ -24,7 +24,7 @@ export function EmptyState({
   onAction,
 }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-14 px-6 bg-[#FFFFFF] border border-[#E5DFD7] rounded-[16px]">
+    <div className="flex flex-col items-center justify-center text-center py-14 px-6 bg-[#FFFFFF] border border-[#ECE6DE] rounded-[16px]">
       <div className="w-16 h-16 rounded-full bg-[#F3EFEA] flex items-center justify-center mb-4">
         <Icon size={48} strokeWidth={1.5} className="text-[#6F6A63] p-1.5" />
       </div>

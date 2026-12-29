@@ -204,7 +204,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 ? { transform: `translateX(${dragX}px)`, transition: swiping ? 'none' : undefined }
                 : undefined
             }
-            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#E5DFD7] shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible
                 ? storeSheetSlug
                   ? 'translate-x-0 scale-[0.97] brightness-95'
@@ -275,7 +275,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                       <SlidersHorizontal size={14} strokeWidth={1.7} />
                       <span>{lang === 'kz' ? 'Сүзгі' : 'Фильтр'}</span>
                       {activeFilterCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10px] font-bold leading-none">
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold leading-none">
                           {activeFilterCount}
                         </span>
                       )}
@@ -393,7 +393,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 loadingCats ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
                     {Array.from({ length: 8 }).map((_, i) => (
-                      <div key={i} className="h-[168px] qala-skeleton !rounded-[20px]" />
+                      <div key={i} className="h-[168px] qala-skeleton !rounded-[22px]" />
                     ))}
                   </div>
                 ) : (
@@ -403,7 +403,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         key={cat.slug}
                         type="button"
                         onClick={() => setCategorySheetSlug(cat.slug)}
-                        className="group relative h-[165px] md:h-[185px] rounded-[20px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all bg-[#F3EFEA] text-left flex flex-col justify-between cursor-pointer qala-press"
+                        className="group relative h-[165px] md:h-[185px] rounded-[22px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all bg-[#F3EFEA] text-left flex flex-col justify-between cursor-pointer qala-press"
                       >
                         <img
                           src={cat.image}
@@ -492,12 +492,12 @@ export function CategorySheet({ lang }: { lang: Lang }) {
       >
         {(visible) => (
           <div
-            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#E5DFD7] shadow-2xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-2xl flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >
             {/* Header: Закрыть (left) | Порядок (center) | Выбрать (right) */}
-            <div className="px-5 h-[56px] border-b border-[#E5DFD7] flex items-center justify-between shrink-0">
+            <div className="px-5 h-[56px] border-b border-[#ECE6DE] flex items-center justify-between shrink-0">
               <button
                 type="button"
                 onClick={() => setIsSortOpen(false)}
@@ -531,7 +531,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                     className={`w-full px-4 py-3 rounded-[16px] border flex items-center justify-between text-[15px] font-semibold transition-all cursor-pointer ${
                       active
                         ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                        : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                        : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
                     }`}
                   >
                     <span>{sortLabel(option)}</span>
