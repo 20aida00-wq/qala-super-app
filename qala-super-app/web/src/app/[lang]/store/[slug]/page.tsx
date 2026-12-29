@@ -149,24 +149,24 @@ export default function StoreDetailPage() {
     : 0;
 
   return (
-    <div className="qala-container pt-5 pb-32 md:py-7 space-y-6">
-      {/* Top Store Hero Banner (Section 5.4: H1, #F59E0B rating, ETA, min order, working hours, Favorite button) */}
-      <div className="relative rounded-[16px] overflow-hidden border border-[#E5DFD7] bg-[#141414]">
-        <div className="relative min-h-[230px] md:min-h-[260px] flex flex-col justify-between gap-6 p-4 md:p-6">
+    <div className="qala-container pt-4 pb-32 md:py-7 space-y-6">
+      {/* Store Hero Photo + Overlapping White Info Card (matches StoreSheet aesthetic) */}
+      <div className="relative w-full">
+        <div className={`relative h-[220px] md:h-[270px] rounded-[22px] overflow-hidden border border-[#ECE6DE] ${!store.isOpen ? 'bg-[#141414]' : 'bg-[#EFEAE3]'}`}>
           <img
             src={store.image}
             alt={pickText(lang, store.nameRu, store.nameKz)}
-            className={`absolute inset-0 w-full h-full object-cover ${!store.isOpen ? 'grayscale opacity-50' : 'opacity-70'}`}
+            className={`w-full h-full object-cover ${!store.isOpen ? 'grayscale opacity-55' : ''}`}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/55 to-[#141414]/20" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/30 via-transparent to-transparent pointer-events-none" />
 
           {/* Top Navigation & Favorite */}
-          <div className="relative z-10 flex items-center justify-between gap-2">
+          <div className="absolute top-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2">
             <Link
               href={`/${lang}/${store.categorySlug}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#141414] text-[13px] font-semibold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 backdrop-blur-md border border-white/40 shadow-[0_4px_14px_rgba(20,20,20,0.12)] hover:bg-[#FFFFFF] text-[#141414] text-[13px] font-semibold"
             >
-              <ArrowLeft size={15} strokeWidth={1.75} />
+              <ArrowLeft size={15} strokeWidth={1.85} />
               <span>{t.categories}</span>
             </Link>
 
@@ -176,48 +176,48 @@ export default function StoreDetailPage() {
                 e.stopPropagation();
                 toggleFavoriteStore(store.slug);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#141414] text-[13px] font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFFFFF]/90 backdrop-blur-md border border-white/40 shadow-[0_4px_14px_rgba(20,20,20,0.12)] hover:bg-[#FFFFFF] text-[#141414] text-[13px] font-semibold cursor-pointer"
             >
-              <AnimatedHeart active={isFav} size={15} strokeWidth={1.75} />
+              <AnimatedHeart active={isFav} size={15} strokeWidth={1.85} />
               <span className="hidden sm:inline">{t.favorites}</span>
             </button>
           </div>
+        </div>
 
-          {/* Bottom Store Info */}
-          <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-3">
-            <div>
-              {!store.isOpen && (
-                <span className="inline-block mb-2 px-3 py-1 rounded-full bg-[#DC2626] text-[#FFFFFF] text-[12px] font-bold">
-                  {t.closedBadge} {store.opensAt}
-                </span>
-              )}
-              <h1 className="text-[22px] sm:text-[24px] md:text-[32px] font-bold text-[#FFFFFF] leading-tight">
-                {pickText(lang, store.nameRu, store.nameKz)}
-              </h1>
-              <p className="text-[13px] sm:text-[14px] text-[#FFFFFF]/85 mt-1 max-w-2xl">
-                {pickText(lang, store.descriptionRu, store.descriptionKz)}
-              </p>
-            </div>
+        {/* Overlapping White Info Card */}
+        <div className="relative -mt-6 mx-2 sm:mx-4 bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 sm:p-5 shadow-[var(--shadow-soft)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            {!store.isOpen && (
+              <span className="inline-block mb-1 px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11.5px] font-bold">
+                {t.closedBadge} {store.opensAt}
+              </span>
+            )}
+            <h1 className="text-[21px] sm:text-[24px] md:text-[28px] font-extrabold text-[#141414] leading-tight tracking-[-0.02em]">
+              {pickText(lang, store.nameRu, store.nameKz)}
+            </h1>
+            <p className="text-[13px] sm:text-[14px] text-[#6F6A63] max-w-2xl leading-snug">
+              {pickText(lang, store.descriptionRu, store.descriptionKz)}
+            </p>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[13px] font-bold">
-                <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
-                <span>{store.rating.toFixed(1)}</span>
-                <span className="text-[#6F6A63] font-normal">({store.reviewsCount})</span>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] text-[13px] font-bold qala-nums">
+              <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
+              <span>{store.rating.toFixed(1)}</span>
+              <span className="text-[#6F6A63] font-normal">({store.reviewsCount})</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#141414] text-[13px] font-medium qala-nums">
+              <Clock size={14} strokeWidth={1.6} className="text-[#6F6A63]" />
+              <span>
+                {store.etaMin}–{store.etaMax} {t.deliveryMin}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[13px] font-medium">
-                <Clock size={14} strokeWidth={1.5} />
-                <span>
-                  {store.etaMin}–{store.etaMax} {t.deliveryMin}
-                </span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[#6F6A63] text-[13px] font-medium qala-nums">
+              <Info size={14} strokeWidth={1.6} />
+              <span>
+                {t.minOrderFrom} {formatTenge(store.minOrder)} • {store.workingHours}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFFFF]/15 backdrop-blur-xs text-[#FFFFFF] text-[13px] font-medium">
-                <Info size={14} strokeWidth={1.5} />
-                <span>
-                  {t.minOrderFrom} {formatTenge(store.minOrder)} • {store.workingHours}
-                </span>
-              </span>
-            </div>
+            </span>
           </div>
         </div>
       </div>
@@ -273,7 +273,7 @@ export default function StoreDetailPage() {
                     return (
                       <div
                         key={product.id}
-                        className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[16px] overflow-hidden flex flex-col justify-between transition-all"
+                        className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[22px] overflow-hidden flex flex-col justify-between transition-all"
                       >
                         <button
                           type="button"
@@ -290,7 +290,7 @@ export default function StoreDetailPage() {
                               }`}
                             />
                             {product.oldPrice && product.oldPrice > product.price && product.inStock && (
-                              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10.5px] font-bold shadow-2xs qala-nums">
+                              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[11px] font-bold shadow-2xs qala-nums">
                                 −{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                               </span>
                             )}
@@ -317,7 +317,7 @@ export default function StoreDetailPage() {
                               {formatTenge(product.price)}
                             </span>
                             {product.oldPrice && product.oldPrice > product.price && (
-                              <span className="text-[10.5px] text-[#9C968E] line-through leading-tight">
+                              <span className="text-[11px] text-[#9C968E] line-through leading-tight">
                                 {formatTenge(product.oldPrice)}
                               </span>
                             )}
@@ -367,7 +367,7 @@ export default function StoreDetailPage() {
                             >
                               <Plus size={18} strokeWidth={2} />
                               {totalQtyOfProduct > 0 && (
-                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
+                                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
                                   {totalQtyOfProduct}
                                 </span>
                               )}
@@ -402,7 +402,7 @@ export default function StoreDetailPage() {
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
-            className="pointer-events-auto md:hidden w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-[0_14px_32px_-8px_rgba(20,20,20,0.45)] border border-white/10 flex items-center justify-between text-[15px] font-semibold cursor-pointer qala-press"
+            className="pointer-events-auto md:hidden w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-full px-5 py-3.5 shadow-[0_14px_32px_-8px_rgba(20,20,20,0.45)] border border-white/10 flex items-center justify-between text-[15px] font-semibold cursor-pointer qala-press"
           >
             <span className="flex items-center gap-2.5">
               <ShoppingBag size={18} strokeWidth={1.75} />

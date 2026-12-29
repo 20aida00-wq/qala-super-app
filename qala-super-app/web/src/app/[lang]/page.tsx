@@ -345,7 +345,7 @@ export default function HomePage() {
           >
             <SlidersHorizontal size={15} strokeWidth={1.85} />
             {activeFilterCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FAF8F5]">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#FAF8F5]">
                 {activeFilterCount}
               </span>
             )}
@@ -416,12 +416,12 @@ export default function HomePage() {
       <section aria-label={t.categories}>
         {loading ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-4">
-            <div className="col-span-2 h-[120px] md:h-[196px] qala-skeleton !rounded-[20px]" />
-            <div className="col-span-1 h-[124px] md:h-[196px] qala-skeleton !rounded-[20px]" />
-            <div className="col-span-1 h-[124px] md:h-[196px] qala-skeleton !rounded-[20px]" />
-            <div className="hidden md:block col-span-1 h-[196px] qala-skeleton !rounded-[20px]" />
-            <div className="hidden md:block col-span-1 h-[196px] qala-skeleton !rounded-[20px]" />
-            <div className="col-span-2 h-[112px] md:h-[196px] qala-skeleton !rounded-[20px]" />
+            <div className="col-span-2 h-[120px] md:h-[196px] qala-skeleton !rounded-[22px]" />
+            <div className="col-span-1 h-[124px] md:h-[196px] qala-skeleton !rounded-[22px]" />
+            <div className="col-span-1 h-[124px] md:h-[196px] qala-skeleton !rounded-[22px]" />
+            <div className="hidden md:block col-span-1 h-[196px] qala-skeleton !rounded-[22px]" />
+            <div className="hidden md:block col-span-1 h-[196px] qala-skeleton !rounded-[22px]" />
+            <div className="col-span-2 h-[112px] md:h-[196px] qala-skeleton !rounded-[22px]" />
           </div>
         ) : loadError ? (
           <ErrorRetryState lang={lang} onRetry={() => setReloadKey((k) => k + 1)} />
@@ -436,7 +436,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('restaurants');
                 }}
-                className="col-span-2 relative h-[120px] md:h-[196px] rounded-[20px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="col-span-2 relative h-[120px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
               >
                 <img
                   src={restaurantsCat.image}
@@ -469,7 +469,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('groceries');
                 }}
-                className="col-span-1 relative h-[124px] md:h-[196px] rounded-[20px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="col-span-1 relative h-[124px] md:h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
               >
                 <img
                   src={groceriesCat.image}
@@ -501,7 +501,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('coffee');
                 }}
-                className="col-span-1 relative h-[124px] md:h-[196px] rounded-[20px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="col-span-1 relative h-[124px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
               >
                 <img
                   src={coffeeCat.image}
@@ -533,7 +533,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('pharmacy');
                 }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[20px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
               >
                 <img
                   src={pharmacyCat.image}
@@ -564,7 +564,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('pets');
                 }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[20px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
               >
                 <img
                   src={petsCat.image}
@@ -597,7 +597,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('flowers');
                 }}
-                className="col-span-2 relative h-[112px] md:h-[196px] rounded-[20px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="col-span-2 relative h-[112px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
               >
                 <img
                   src={flowersCat.image}
@@ -627,7 +627,7 @@ export default function HomePage() {
       {/* HORIZONTAL PROMO BANNER */}
       {mainBanner && (
         <section aria-label="Promo">
-          <div className="relative rounded-[20px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden flex items-center justify-between px-4 py-3.5 md:px-7 md:py-5 min-h-[76px] md:min-h-[116px]">
+          <div className="relative rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] overflow-hidden flex items-center justify-between px-4 py-3.5 md:px-7 md:py-5 min-h-[76px] md:min-h-[116px]">
             <img
               src={mainBanner.image}
               alt="QALA Express Delivery"
