@@ -248,7 +248,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                               : `Поиск в «${pickText(lang, activeCategory.nameRu, activeCategory.nameKz)}»...`
                             : t.searchPlaceholder
                         }
-                        className="w-full h-10 pl-9 pr-8 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent hover:border-[#DFD8CE] focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none transition-all"
+                        className="w-full h-10 pl-9 pr-8 rounded-full bg-[#FFFFFF] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] focus:border-[#141414] focus:outline-none transition-all"
                       />
                       {categoryQuery && (
                         <button
@@ -266,7 +266,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                       type="button"
                       id="category-filter-btn"
                       onClick={() => setShowFilters((v) => !v)}
-                      className={`px-3 h-10 rounded-[12px] text-[13px] font-semibold inline-flex items-center gap-1.5 border shrink-0 cursor-pointer transition-colors ${
+                      className={`px-3.5 h-10 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 border shrink-0 cursor-pointer transition-colors ${
                         showFilters || activeFilterCount > 0
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                           : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA]'
@@ -275,7 +275,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                       <SlidersHorizontal size={14} strokeWidth={1.7} />
                       <span>{lang === 'kz' ? 'Сүзгі' : 'Фильтр'}</span>
                       {activeFilterCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#FFFFFF] text-[#141414] text-[10px] font-bold leading-none">
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[10px] font-bold leading-none">
                           {activeFilterCount}
                         </span>
                       )}
@@ -293,7 +293,14 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                       <p className="text-[12px] text-[#6F6A63]">
                         {lang === 'kz'
                           ? `${visibleStores.length} мекеме`
-                          : `${visibleStores.length} заведений`}
+                          : (() => {
+                              const n = visibleStores.length;
+                              const mod10 = n % 10;
+                              const mod100 = n % 100;
+                              if (mod10 === 1 && mod100 !== 11) return `${n} заведение`;
+                              if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} заведения`;
+                              return `${n} заведений`;
+                            })()}
                       </p>
                     </div>
 
