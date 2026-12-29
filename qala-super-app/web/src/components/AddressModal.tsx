@@ -205,7 +205,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
               ? { transform: `translateY(${dragY}px)`, transition: dragging ? 'none' : undefined }
               : undefined
           }
-          className={`bg-[#FAF8F5] w-full md:max-w-[600px] rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col will-change-transform transition-[transform,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[600px] rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col will-change-transform transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-6 md:scale-[0.94] opacity-0'
@@ -244,7 +244,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
 
           <div ref={scrollRef} className="p-5 overflow-y-auto space-y-4">
             {/* Real Interactive Monochrome Street Map of Abay (shrinks smoothly when keyboard is open) */}
-            <div className="transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+            <div className="transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
               <QalaRealMap
                 mode="picker"
                 centerLat={coords.lat}

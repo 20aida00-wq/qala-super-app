@@ -496,7 +496,7 @@ export function QalaRealMap({
           </div>
 
           <div
-            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-xl ring-4 ring-[#FFFFFF] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-xl ring-4 ring-[#FFFFFF] transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
               inZone ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
             } ${dragging ? '-translate-y-3 scale-110' : 'translate-y-0 scale-100'}`}
           >

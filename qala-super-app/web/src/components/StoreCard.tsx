@@ -72,14 +72,14 @@ export function StoreCard({
   }
 
   return (
-    <div className="relative bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] rounded-[22px] overflow-hidden shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] md:hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col">
+    <div className="relative bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] rounded-[22px] overflow-hidden shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] md:hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col">
       <Link href={`/${lang}/store/${store.slug}`} onClick={handleLinkClick} className="group/link block relative aspect-[16/9] bg-[#F3EFEA] overflow-hidden">
         <img
           src={store.image}
           alt={name}
           loading="lazy"
           decoding="async"
-          className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover/link:scale-[1.03] ${
+          className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] md:group-hover/link:scale-[1.03] ${
             !store.isOpen ? 'grayscale contrast-75 opacity-65' : ''
           }`}
         />

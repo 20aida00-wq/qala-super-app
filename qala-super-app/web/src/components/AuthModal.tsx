@@ -106,7 +106,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
     <AnimatedOverlay open={isAuthModalOpen} onClose={closeAuthModal} variant="modal" zIndexClass="z-[95]">
       {(visible) => (
         <div
-          className={`bg-[#FAF8F5] w-full md:max-w-[440px] max-h-[90dvh] overflow-y-auto rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl p-6 pt-3 md:pt-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 will-change-transform transition-[transform,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[440px] max-h-[90dvh] overflow-y-auto rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl p-6 pt-3 md:pt-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 will-change-transform transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
               : 'translate-y-full md:translate-y-4 md:scale-[0.95] opacity-0'

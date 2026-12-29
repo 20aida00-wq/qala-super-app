@@ -131,7 +131,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
       >
         {(sheetVisible) => (
           <div
-            className={`w-full md:max-w-[460px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-2xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] space-y-4 will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-full md:max-w-[460px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-2xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] space-y-4 will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               sheetVisible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >

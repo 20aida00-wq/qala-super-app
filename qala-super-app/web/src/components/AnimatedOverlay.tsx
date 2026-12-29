@@ -15,7 +15,7 @@ interface AnimatedOverlayProps {
 let activeOverlayCount = 0;
 
 /**
- * Zero-dependency mount/unmount animator with spring easing (cubic-bezier(0.22, 1, 0.36, 1)).
+ * Zero-dependency mount/unmount animator with spring easing (cubic-bezier(0.32, 0.72, 0, 1)).
  * Keeps DOM mounted during exit animation so closing modals, sheets, and drawers never snap abruptly.
  */
 export function AnimatedOverlay({
@@ -45,7 +45,7 @@ export function AnimatedOverlay({
       };
     } else {
       queueMicrotask(() => setVisible(false));
-      const timer = setTimeout(() => setRendered(false), 390);
+      const timer = setTimeout(() => setRendered(false), 450);
       return () => clearTimeout(timer);
     }
   }, [open]);
@@ -84,7 +84,7 @@ export function AnimatedOverlay({
 
   return (
     <div
-      className={`fixed inset-0 ${zIndexClass} ${containerAlign} transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 ${zIndexClass} ${containerAlign} transition-colors duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
         visible && open
           ? 'bg-[#141414]/45'
           : 'bg-[#141414]/0 pointer-events-none'

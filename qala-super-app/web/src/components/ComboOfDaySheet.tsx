@@ -112,7 +112,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
     >
       {(visible) => (
         <div
-          className={`w-full md:max-w-[440px] md:mb-6 bg-[#FAF8F5] text-[#141414] rounded-t-[28px] md:rounded-[22px] shadow-2xl border-t md:border border-[#ECE6DE] overflow-hidden flex flex-col max-h-[88dvh] will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full md:max-w-[440px] md:mb-6 bg-[#FAF8F5] text-[#141414] rounded-t-[28px] md:rounded-[22px] shadow-2xl border-t md:border border-[#ECE6DE] overflow-hidden flex flex-col max-h-[88dvh] will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible ? 'translate-y-0' : 'translate-y-full md:translate-y-8'
           }`}
         >

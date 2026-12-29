@@ -204,7 +204,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                 ? { transform: `translateX(${dragX}px)`, transition: swiping ? 'none' : undefined }
                 : undefined
             }
-            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,filter,border-radius] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,filter,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               visible
                 ? storeSheetSlug
                   ? '-translate-x-3 scale-[0.94] rounded-[24px] brightness-90'
@@ -408,7 +408,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                         <img
                           src={cat.image}
                           alt={pickText(lang, cat.nameRu, cat.nameKz)}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04]"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/80 via-[#141414]/25 to-[#141414]/35" />
 
@@ -497,7 +497,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
       >
         {(visible) => (
           <div
-            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-2xl flex flex-col will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-full md:max-w-[460px] h-[36dvh] min-h-[250px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-2xl flex flex-col will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               visible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >
