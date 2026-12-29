@@ -81,12 +81,12 @@ export function PwaBanner({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <div className="qala-container pt-3">
-        <div className="bg-[#F3EFEA] border border-[#E5DFD7] rounded-[16px] px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="qala-container pt-2.5">
+        <div className="bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] rounded-[16px] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <QalaLogo size="sm" showWordmark={false} />
             <div className="min-w-0">
-              <p className="text-[13px] sm:text-[14px] font-bold text-[#141414] leading-tight">
+              <p className="text-[13px] sm:text-[14px] font-semibold text-[#141414] leading-tight truncate">
                 {t.pwaBannerTitle}
               </p>
               <p className="text-[11px] sm:text-[12px] text-[#6F6A63] leading-snug sm:line-clamp-1">
@@ -96,14 +96,14 @@ export function PwaBanner({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               id="pwa-install-btn"
               onClick={handleInstall}
-              className="bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] px-3 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-semibold rounded-full inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+              className="bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] px-3 py-1.5 text-[12px] font-semibold rounded-full inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors qala-press"
             >
-              <Download size={14} strokeWidth={1.75} />
+              <Download size={13} strokeWidth={1.8} />
               <span>{t.pwaInstallBtn}</span>
             </button>
             <button
@@ -113,9 +113,9 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                 setVisible(false);
                 localStorage.setItem('qala_pwa_dismissed', '1');
               }}
-              className="w-7 h-7 rounded-full hover:bg-[#E5DFD7]/60 flex items-center justify-center text-[#6F6A63] cursor-pointer"
+              className="w-7 h-7 rounded-full hover:bg-[#F3EFEA] flex items-center justify-center text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
             >
-              <X size={15} strokeWidth={1.6} />
+              <X size={15} strokeWidth={1.7} />
             </button>
           </div>
         </div>
@@ -131,7 +131,7 @@ export function PwaBanner({ lang }: { lang: Lang }) {
       >
         {(sheetVisible) => (
           <div
-            className={`w-full md:max-w-[460px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#E5DFD7] shadow-2xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`w-full md:max-w-[460px] bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-2xl p-5 pb-[calc(24px+env(safe-area-inset-bottom))] space-y-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               sheetVisible ? 'translate-y-0' : 'translate-y-full'
             }`}
           >
@@ -160,17 +160,17 @@ export function PwaBanner({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => setShowGuideSheet(false)}
-                className="p-1.5 text-[#141414] hover:opacity-70 cursor-pointer"
+                className="qala-icon-btn"
                 aria-label="Close"
               >
-                <X size={20} strokeWidth={1.85} />
+                <X size={18} strokeWidth={1.9} />
               </button>
             </div>
 
             {isInAppBrowser ? (
               <div className="space-y-2.5">
-                <div className="p-3.5 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[13px] font-bold text-[#141414]">
+                <div className="p-3.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[12px] bg-[#F3EFEA] flex items-center justify-center shrink-0 text-[13px] font-bold text-[#141414]">
                     1
                   </span>
                   <p className="text-[14px] text-[#141414]">
@@ -179,8 +179,8 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                       : 'Нажмите «⋯» или иконку меню в углу экрана (внутри Instagram / WhatsApp)'}
                   </p>
                 </div>
-                <div className="p-3.5 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                <div className="p-3.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[12px] bg-[#F3EFEA] flex items-center justify-center shrink-0 text-[#141414]">
                     <ExternalLink size={16} strokeWidth={1.8} />
                   </span>
                   <p className="text-[14px] text-[#141414]">
@@ -192,8 +192,8 @@ export function PwaBanner({ lang }: { lang: Lang }) {
               </div>
             ) : (
               <div className="space-y-2.5">
-                <div className="p-3.5 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                <div className="p-3.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[12px] bg-[#F3EFEA] flex items-center justify-center shrink-0 text-[#141414]">
                     <Share size={16} strokeWidth={1.8} />
                   </span>
                   <p className="text-[14px] text-[#141414]">
@@ -202,8 +202,8 @@ export function PwaBanner({ lang }: { lang: Lang }) {
                       : '1. Нажмите «Поделиться» в нижней панели браузера (квадрат со стрелкой вверх)'}
                   </p>
                 </div>
-                <div className="p-3.5 rounded-[16px] bg-[#F3EFEA] border border-[#E5DFD7] flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-[12px] bg-[#FFFFFF] border border-[#E5DFD7] flex items-center justify-center shrink-0 text-[#141414]">
+                <div className="p-3.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-[12px] bg-[#F3EFEA] flex items-center justify-center shrink-0 text-[#141414]">
                     <PlusSquare size={16} strokeWidth={1.8} />
                   </span>
                   <p className="text-[14px] text-[#141414]">

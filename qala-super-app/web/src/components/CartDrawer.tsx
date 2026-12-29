@@ -20,6 +20,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     setCartDrawerOpen,
     cartBuckets,
     totalCartCount,
+    clearAllCarts,
     closeAllSheets,
     closeStoreSheet,
     closeCategorySheet,
@@ -71,35 +72,37 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <aside
-          className={`w-full h-dvh rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl md:border-l border-[#E5DFD7] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full h-dvh rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl md:border-l border-[#ECE6DE] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:translate-x-0'
               : 'translate-y-full md:translate-y-0 md:translate-x-full'
           }`}
         >
-          {/* Clean header */}
-          <div className="pt-[env(safe-area-inset-top)] bg-[#FAF8F5] border-b border-[#ECE6DE] shrink-0">
-            <div className="h-[58px] md:h-[64px] px-4 flex items-center gap-3">
+          {/* Centered header: Back button (left) • Корзина (center) • Очистить (right) */}
+          <div className="pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/95 backdrop-blur-xl shrink-0">
+            <div className="h-[58px] md:h-[62px] px-4 relative flex items-center justify-center">
               <button
                 type="button"
                 onClick={handleClose}
-                className="qala-icon-btn"
+                className="qala-icon-btn absolute left-4"
                 aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
               >
                 <ChevronLeft size={19} strokeWidth={2} />
               </button>
-              <div className="flex items-center gap-2 min-w-0">
-                <h2 className="text-[19px] font-bold text-[#141414] tracking-tight">{t.cart}</h2>
-                {totalCartCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold qala-nums">
-                    {totalCartCount}
-                  </span>
-                )}
-              </div>
+              <h2 className="text-[19px] font-bold text-[#141414] tracking-tight">{t.cart}</h2>
+              {totalCartCount > 0 && (
+                <button
+                  type="button"
+                  onClick={clearAllCarts}
+                  className="absolute right-4 text-[13px] font-medium text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
+                >
+                  {lang === 'kz' ? 'Тазарту' : 'Очистить'}
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-4 pb-4 pt-1 bg-[#FAF8F5]">
+          <div className="flex-1 overflow-y-auto px-4 pb-5 pt-1 bg-[#FAF8F5]">
             <MultiCartView
               lang={lang}
               hideSingleCheckoutCta
@@ -119,18 +122,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
 
           {/* Pinned Bottom Checkout CTA for Single Store */}
           {singleBucket && (
-            <div className="shrink-0 bg-[#FFFFFF] border-t border-[#EEE8E0] px-4 pt-2.5 pb-[max(14px,env(safe-area-inset-bottom))] space-y-2 shadow-[0_-6px_20px_rgba(20,20,20,0.04)]">
-              <div className="flex items-center justify-between text-[12px] text-[#6F6A63] px-0.5">
-                <span>
-                  {t.itemsTotal}: <strong className="text-[#141414]">{formatTenge(singleSubtotal)}</strong>
-                </span>
-                <span>
-                  {t.deliveryCost}:{' '}
-                  <strong className={singleDeliveryFee === 0 ? 'text-[#16A34A]' : 'text-[#141414]'}>
-                    {singleDeliveryFee === 0 ? '0 ₸' : formatTenge(singleDeliveryFee)}
-                  </strong>
-                </span>
-              </div>
+            <div className="shrink-0 bg-[#FAF8F5]/95 backdrop-blur-xl border-t border-[#ECE6DE] px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] space-y-2">
               {singleRemainingMin > 0 ? (
                 <button type="button" disabled className="qala-btn-primary w-full py-3.5 text-[14px] opacity-60 rounded-[16px]">
                   {t.minOrderNotice.replace('{amount}', formatTenge(singleRemainingMin))}
@@ -153,10 +145,14 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                     closeSearchSheet();
                     router.push(targetUrl);
                   }}
-                  className="qala-btn-primary w-full py-3.5 text-[15px] font-bold rounded-[16px] flex items-center justify-between px-4 cursor-pointer"
+                  className="qala-btn-primary w-full py-3 px-4 rounded-[16px] flex flex-col items-center justify-center gap-0.5 cursor-pointer"
                 >
-                  <span>{t.proceedToCheckout}</span>
-                  <span>{formatTenge(singleTotal)}</span>
+                  <span className="text-[15px] font-bold leading-tight qala-nums">
+                    {lang === 'kz' ? 'Тапсырыс беру' : 'Оформить заказ'} • {formatTenge(singleTotal)}
+                  </span>
+                  <span className="text-[12px] font-normal text-[#FFFFFF]/65 leading-tight">
+                    {lang === 'kz' ? 'Жеткізу' : 'Доставка'} {singleBucket.etaMin}–{singleBucket.etaMax} {t.deliveryMin}
+                  </span>
                 </button>
               )}
               <p className="text-[11px] text-[#6F6A63] text-center leading-snug">
