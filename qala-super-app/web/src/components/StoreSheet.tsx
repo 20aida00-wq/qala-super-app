@@ -333,7 +333,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                       !store.isOpen ? 'grayscale opacity-50' : 'opacity-80'
                     }`}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-transparent" />
+                  <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 via-black/15 to-transparent" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#141414] via-[#141414]/45 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 flex flex-col md:flex-row md:items-end justify-between gap-2.5">
                     <div>
