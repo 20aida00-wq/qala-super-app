@@ -229,12 +229,22 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             visible ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
-          {/* Sticky Top Bar */}
-          <div className="relative px-4 py-2.5 pt-[max(10px,env(safe-area-inset-top))] border-b border-[#ECE6DE] bg-[#FAF8F5]/92 backdrop-blur-xl flex items-center justify-center min-h-[54px] shrink-0">
+          {/* Floating / Sticky Top Bar */}
+          <div
+            className={`absolute top-0 left-0 right-0 z-30 px-4 py-2.5 pt-[max(10px,env(safe-area-inset-top))] flex items-center justify-center min-h-[54px] transition-all duration-200 ${
+              showHeaderTitle
+                ? 'border-b border-[#ECE6DE] bg-[#FAF8F5]/94 backdrop-blur-xl pointer-events-auto'
+                : 'border-b border-transparent bg-transparent pointer-events-none'
+            }`}
+          >
             <button
               type="button"
               onClick={handleClose}
-              className="qala-icon-btn absolute left-4"
+              className={`qala-icon-btn absolute left-4 pointer-events-auto ${
+                showHeaderTitle
+                  ? ''
+                  : '!bg-[#FFFFFF]/88 backdrop-blur-md !border-white/40 shadow-[0_4px_14px_rgba(20,20,20,0.12)]'
+              }`}
               aria-label="Back"
             >
               <ArrowLeft size={18} strokeWidth={1.9} />
@@ -250,7 +260,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               </span>
             )}
 
-            <div className="absolute right-4 flex items-center shrink-0">
+            <div className="absolute right-4 flex items-center shrink-0 pointer-events-auto">
               {store && (
                 <button
                   type="button"
@@ -258,7 +268,11 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                     e.stopPropagation();
                     toggleFavoriteStore(store.slug);
                   }}
-                  className="qala-icon-btn"
+                  className={`qala-icon-btn ${
+                    showHeaderTitle
+                      ? ''
+                      : '!bg-[#FFFFFF]/88 backdrop-blur-md !border-white/40 shadow-[0_4px_14px_rgba(20,20,20,0.12)]'
+                  }`}
                   aria-label={t.favorites}
                 >
                   <AnimatedHeart active={isFav} size={17} strokeWidth={1.8} />
@@ -271,13 +285,13 @@ export function StoreSheet({ lang }: { lang: Lang }) {
           <div
             onScroll={(e) => {
               const scrollTop = e.currentTarget.scrollTop;
-              setShowHeaderTitle(scrollTop > 135);
+              setShowHeaderTitle(scrollTop > 145);
               if (sections.length === 0) return;
               const containerTop = e.currentTarget.getBoundingClientRect().top;
               let current = sections[0].title;
               for (const sec of sections) {
                 const el = document.getElementById(`sheet-sec-${sec.title}`);
-                if (el && el.getBoundingClientRect().top - containerTop <= 96) {
+                if (el && el.getBoundingClientRect().top - containerTop <= 130) {
                   current = sec.title;
                 }
               }
@@ -292,8 +306,8 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             } space-y-3.5 bg-[#FAF8F5]`}
           >
             {loading ? (
-              <div className="pt-2.5 md:pt-3 space-y-4">
-                <div className="h-[190px] qala-skeleton" />
+              <div className="pt-[max(12px,env(safe-area-inset-top))] space-y-4">
+                <div className="h-[220px] qala-skeleton" />
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div key={i} className="h-[230px] qala-skeleton" />
@@ -311,7 +325,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             ) : (
               <>
                 {/* Store Hero Banner */}
-                <div className="mt-2 md:mt-3 relative rounded-[20px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] bg-[#141414] h-[184px] md:h-[216px]">
+                <div className="mt-[max(10px,env(safe-area-inset-top))] md:mt-3 relative rounded-[20px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] bg-[#141414] h-[220px] md:h-[248px]">
                   <img
                     src={store.image}
                     alt={pickText(lang, store.nameRu, store.nameKz)}
@@ -396,26 +410,29 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 )}
 
                 <div className={`space-y-3 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
-                {/* Sticky Section Pill Tabs */}
-                <div className="!mt-0 sticky top-0 z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1 pb-2 bg-[#FAF8F5]/94 backdrop-blur-xl">
-                  <div className="flex gap-2 overflow-x-auto no-scrollbar">
-                    {sections.map((sec) => (
-                      <button
-                        key={sec.title}
-                        type="button"
-                        onClick={() => {
-                          setSelectedSection(sec.title);
-                          document
-                            .getElementById(`sheet-sec-${sec.title}`)
-                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }}
-                        className={`qala-chip px-3.5 py-1.5 text-[13px] font-semibold ${
-                          activeSection === sec.title ? 'qala-chip-active' : ''
-                        }`}
-                      >
-                        {sec.title}
-                      </button>
-                    ))}
+                {/* Sticky Section Pill Tabs with right fade-out */}
+                <div className="!mt-0 sticky top-[calc(52px+env(safe-area-inset-top))] z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1 pb-2 bg-[#FAF8F5]/94 backdrop-blur-xl">
+                  <div className="relative">
+                    <div className="flex gap-2 overflow-x-auto no-scrollbar pr-8">
+                      {sections.map((sec) => (
+                        <button
+                          key={sec.title}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSection(sec.title);
+                            document
+                              .getElementById(`sheet-sec-${sec.title}`)
+                              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
+                          className={`qala-chip px-3 py-1.5 text-[13px] font-semibold ${
+                            activeSection === sec.title ? 'qala-chip-active' : ''
+                          }`}
+                        >
+                          {sec.title}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[#FAF8F5] to-transparent" />
                   </div>
                 </div>
 
@@ -465,7 +482,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     }`}
                                   />
                                   {product.oldPrice && product.oldPrice > product.price && product.inStock && (
-                                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold shadow-2xs qala-nums">
+                                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[10.5px] font-bold shadow-2xs qala-nums">
                                       −{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                                     </span>
                                   )}
@@ -481,19 +498,19 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                 </div>
                               </button>
 
-                              <div className="px-3 pb-3 pt-2 flex items-end justify-between gap-2">
+                              <div className="px-3 pb-3 pt-2 flex items-center justify-between gap-2">
                                 <button
                                   type="button"
                                   onClick={() => openProductModal(product, store)}
-                                  className="text-left min-w-0 cursor-pointer qala-nums"
+                                  className="text-left min-w-0 cursor-pointer qala-nums flex items-baseline gap-1.5 flex-wrap"
                                 >
-                                  <div className="text-[16px] font-bold text-[#141414] leading-tight">
+                                  <span className="text-[16px] font-bold text-[#141414] leading-tight">
                                     {formatTenge(product.price)}
-                                  </div>
+                                  </span>
                                   {product.oldPrice && product.oldPrice > product.price && (
-                                    <div className="text-[12px] text-[#9C968E] line-through leading-tight mt-0.5">
+                                    <span className="text-[11.5px] text-[#9C968E] line-through leading-tight">
                                       {formatTenge(product.oldPrice)}
-                                    </div>
+                                    </span>
                                   )}
                                 </button>
 
