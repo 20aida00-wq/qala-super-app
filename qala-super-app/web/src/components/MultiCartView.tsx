@@ -124,8 +124,8 @@ function StoreBucketCard({
           </Link>
           <div className="flex items-center gap-1.5 shrink-0">
             {storeDetail?.rating && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FDF2EC] text-[#D46B43] text-[12px] font-bold qala-nums">
-                <Star size={11} className="fill-[#D46B43] text-[#D46B43]" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF9C3] text-[#A16207] text-[12px] font-bold qala-nums">
+                <Star size={11} className="fill-[#EAB308] text-[#EAB308]" />
                 <span>{storeDetail.rating.toFixed(1)}</span>
               </span>
             )}
@@ -212,7 +212,7 @@ function StoreBucketCard({
         {remainingForFree > 0 && !qalaPlusActive && (
           <div className="pt-2.5 border-t border-[#F3EFEA] space-y-1.5">
             <div className="flex items-center gap-2 text-[12px] font-medium text-[#6F6A63]">
-              <Gift size={13} strokeWidth={1.7} className="shrink-0 text-[#D46B43]" />
+              <Gift size={13} strokeWidth={1.7} className="shrink-0 text-[#EAB308]" />
               <span>{t.addMoreForFreeDelivery.replace('{amount}', formatTenge(remainingForFree))}</span>
             </div>
             <div className="h-1 w-full rounded-full bg-[#EFEAE3] overflow-hidden">
@@ -276,7 +276,7 @@ function StoreBucketCard({
             <button
               type="button"
               onClick={() => setPromoExpanded(true)}
-              className="text-[13px] font-semibold text-[#D46B43] hover:underline cursor-pointer"
+              className="text-[13px] font-semibold text-[#A16207] hover:underline cursor-pointer"
             >
               {lang === 'kz' ? '+ Енгізу' : '+ Ввести'}
             </button>
@@ -286,7 +286,7 @@ function StoreBucketCard({
         {bucket.promoCode ? (
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2.5 py-1 rounded-[8px] bg-[#D46B43] text-[#FFFFFF] text-[12px] font-bold tracking-wide">
+              <span className="px-2.5 py-1 rounded-[8px] bg-[#FACC15] text-[#141414] text-[12px] font-bold tracking-wide">
                 {bucket.promoCode}
               </span>
               <span className="text-[12px] text-[#16A34A] font-medium flex items-center gap-1 truncate">
@@ -296,7 +296,7 @@ function StoreBucketCard({
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {discount > 0 && (
-                <span className="text-[13px] font-bold text-[#D46B43] qala-nums">
+                <span className="text-[13px] font-bold text-[#A16207] qala-nums">
                   −{formatTenge(discount)}
                 </span>
               )}
@@ -371,9 +371,9 @@ function StoreBucketCard({
           <div className="flex items-center justify-between">
             <span className="text-[#6F6A63]">
               {lang === 'kz' ? 'Промокод жеңілдігі' : 'Скидка по промокоду'}{' '}
-              {bucket.promoCode && <span className="text-[#D46B43] font-semibold">{bucket.promoCode}</span>}
+              {bucket.promoCode && <span className="text-[#A16207] font-semibold">{bucket.promoCode}</span>}
             </span>
-            <span className="font-semibold text-[#D46B43]">−{formatTenge(discount)}</span>
+            <span className="font-semibold text-[#A16207]">−{formatTenge(discount)}</span>
           </div>
         )}
         <div className="flex items-center justify-between text-[#141414]">
@@ -463,7 +463,7 @@ export function MultiCartView({
         onClick={() => setAddressModalOpen(true)}
         className="w-full bg-[#FFFFFF] border border-[#ECE6DE] rounded-[16px] px-3.5 py-2.5 shadow-[var(--shadow-soft)] flex items-center gap-2.5 text-left hover:bg-[#FAF8F5] transition-colors cursor-pointer qala-press"
       >
-        <MapPin size={16} strokeWidth={2} className="text-[#D46B43] shrink-0" />
+        <MapPin size={16} strokeWidth={2} className="text-[#EAB308] shrink-0" />
         <span className="text-[13px] font-medium text-[#141414] truncate">
           {lang === 'kz' ? 'Жеткізу' : 'Доставка'}: {address.street} • {address.eta || '15–25'} {t.deliveryMin}
         </span>

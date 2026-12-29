@@ -79,8 +79,14 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           {/* 1. Home */}
           <Link
             href={`/${lang}`}
+            replace={isOrders || isProfile}
             id="tab-home"
-            onClick={closeAllSheets}
+            onClick={(e) => {
+              if (isHome && !isCategorySheetOpen && !isSearchSheetOpen) {
+                e.preventDefault();
+              }
+              closeAllSheets();
+            }}
             className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full transition-colors ${
               isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'text-[#141414]' : 'text-[#8C867E]'
             }`}
@@ -112,7 +118,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             </span>
           </button>
 
-          {/* 3. Cart — Central dark oval pill with terracotta count badge */}
+          {/* 3. Cart — Central dark oval pill with yellow count badge */}
           <button
             type="button"
             id="tab-cart-center"
@@ -127,7 +133,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             <span className="relative inline-flex items-center justify-center">
               <ShoppingCart size={20} strokeWidth={1.85} />
               {totalCartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D46B43] text-[#FFFFFF] text-[10.5px] font-bold flex items-center justify-center ring-2 ring-[#141414] qala-nums">
+                <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FACC15] text-[#141414] text-[10.5px] font-bold flex items-center justify-center ring-2 ring-[#141414] qala-nums">
                   <AnimatedNumber value={totalCartCount} />
                 </span>
               )}
@@ -141,8 +147,12 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           {user ? (
             <Link
               href={`/${lang}/orders`}
+              replace={isOrders || isProfile}
               id="tab-orders"
-              onClick={closeAllSheets}
+              onClick={(e) => {
+                if (isOrders) e.preventDefault();
+                closeAllSheets();
+              }}
               className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full relative transition-colors ${
                 isOrders ? 'text-[#141414]' : 'text-[#8C867E]'
               }`}
@@ -196,8 +206,12 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           {user ? (
             <Link
               href={`/${lang}/profile`}
+              replace={isOrders || isProfile}
               id="tab-profile"
-              onClick={closeAllSheets}
+              onClick={(e) => {
+                if (isProfile) e.preventDefault();
+                closeAllSheets();
+              }}
               className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full transition-colors ${
                 isProfile ? 'text-[#141414]' : 'text-[#8C867E]'
               }`}
