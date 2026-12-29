@@ -55,9 +55,14 @@ export function StoriesViewer({
   const gestureLock = useRef<'x' | 'y' | null>(null);
   const cubeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafRef = useRef<number | null>(null);
+  const pendingTargetIdxRef = useRef<number | null>(null);
   const pushedStoryRef = useRef(false);
   const ignoringStoryPopRef = useRef(false);
   const handlingStoryPopRef = useRef(false);
+  const onViewedRef = useRef(onViewed);
+  useEffect(() => {
+    onViewedRef.current = onViewed;
+  }, [onViewed]);
 
   const isOpen = initialIndex !== null && initialIndex >= 0 && initialIndex < stories.length;
   const currentCat = isOpen ? stories[catIndex] : null;
@@ -69,6 +74,22 @@ export function StoriesViewer({
     window.addEventListener('resize', updateWidth);
     return () => window.removeEventListener('resize', updateWidth);
   }, []);
+
+  // Preload all story slide images so switching slides or stories never flashes black
+  useEffect(() => {
+    if (!isOpen) return;
+    const urls = new Set<string>();
+    for (const st of stories) {
+      for (const sl of st.slides) {
+        if (sl.image) urls.add(sl.image);
+      }
+    }
+    urls.forEach((src) => {
+      const img = new window.Image();
+      img.decoding = 'async';
+      img.src = src;
+    });
+  }, [isOpen, stories]);
 
   useEffect(() => {
     if (isOpen && !pushedStoryRef.current) {
@@ -102,10 +123,10 @@ export function StoriesViewer({
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (isOpen && currentCat && onViewed) {
-      onViewed(currentCat.id);
+    if (isOpen && currentCat && onViewedRef.current) {
+      onViewedRef.current(currentCat.id);
     }
-  }, [isOpen, currentCat, onViewed]);
+  }, [isOpen, currentCat]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -123,6 +144,21 @@ export function StoriesViewer({
     };
   }, []);
 
+  const finishCubeRotation = useCallback(() => {
+    const targetIdx = pendingTargetIdxRef.current;
+    if (targetIdx === null) return;
+    pendingTargetIdxRef.current = null;
+    if (cubeTimerRef.current) {
+      clearTimeout(cubeTimerRef.current);
+      cubeTimerRef.current = null;
+    }
+    setCubeAnimating(false);
+    setCubeAngle(0);
+    setCatIndex(targetIdx);
+    setSlideIndex(0);
+    setProgress(0);
+  }, []);
+
   const rotateToCategory = useCallback(
     (direction: 'next' | 'prev') => {
       if (cubeAnimating || stories.length <= 1) return;
@@ -132,8 +168,17 @@ export function StoriesViewer({
           : (catIndex - 1 + stories.length) % stories.length;
       const targetAngle = direction === 'next' ? -90 : 90;
 
+      pendingTargetIdxRef.current = targetIdx;
       setSnapBack(false);
       setCubeAnimating(true);
+
+      const armFallbackTimer = () => {
+        if (cubeTimerRef.current) clearTimeout(cubeTimerRef.current);
+        // Safety fallback in case transitionend is skipped (e.g. reduced motion or background tab)
+        cubeTimerRef.current = setTimeout(() => {
+          finishCubeRotation();
+        }, 460);
+      };
 
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       if (cubeAngle === 0) {
@@ -141,22 +186,15 @@ export function StoriesViewer({
         rafRef.current = requestAnimationFrame(() => {
           rafRef.current = requestAnimationFrame(() => {
             setCubeAngle(targetAngle);
+            armFallbackTimer();
           });
         });
       } else {
         setCubeAngle(targetAngle);
+        armFallbackTimer();
       }
-
-      if (cubeTimerRef.current) clearTimeout(cubeTimerRef.current);
-      cubeTimerRef.current = setTimeout(() => {
-        setCubeAnimating(false);
-        setCubeAngle(0);
-        setCatIndex(targetIdx);
-        setSlideIndex(0);
-        setProgress(0);
-      }, 370);
     },
-    [cubeAnimating, cubeAngle, catIndex, stories.length]
+    [cubeAnimating, cubeAngle, catIndex, stories.length, finishCubeRotation]
   );
 
   // 10-second auto-advance per slide (50ms * 200 = 10s)
@@ -282,32 +320,41 @@ export function StoriesViewer({
   const halfW = viewportWidth / 2;
   const nextCat = stories.length > 1 ? stories[(catIndex + 1) % stories.length] : null;
   const prevCat =
-    stories.length > 1 ? stories[(catIndex - 1 + stories.length) % stories.length] : null;
+    stories.length > 2 ? stories[(catIndex - 1 + stories.length) % stories.length] : null;
 
   const renderFace = (
     cat: StoryItem,
     slideIdx: number,
     isCurrent: boolean,
-    faceTransform: string,
-    keySuffix: string
+    faceTransform: string
   ) => {
-    const slide = cat.slides[slideIdx] || cat.slides[0];
+    const activeIdx = Math.min(Math.max(0, slideIdx), Math.max(0, cat.slides.length - 1));
+    const slide = cat.slides[activeIdx] || cat.slides[0];
     if (!slide) return null;
     return (
       <div
-        key={`${cat.id}-${keySuffix}`}
+        key={cat.id}
         style={{
           transform: faceTransform,
           backfaceVisibility: 'hidden',
+          WebkitBackfaceVisibility: 'hidden',
         }}
         className="absolute inset-0 w-full h-full overflow-hidden bg-[#141414]"
       >
-        <img
-          src={slide.image}
-          alt={cat.label}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#000000]/45 to-transparent pointer-events-none" />
+        {/* Keep all slides mounted & pre-decoded inside the face so slide-to-slide switches never blink */}
+        {cat.slides.map((sl, idx) => (
+          <img
+            key={sl.id}
+            src={sl.image}
+            alt={cat.label}
+            loading="eager"
+            decoding="sync"
+            className={`absolute inset-0 w-full h-full object-cover ${
+              idx === activeIdx ? 'opacity-100 z-[1]' : 'opacity-0 z-0 pointer-events-none'
+            }`}
+          />
+        ))}
+        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#000000]/45 to-transparent pointer-events-none z-[2]" />
 
         {/* Progress bars ONLY for this category's slides */}
         <div className="relative z-20 px-3.5 pt-[max(14px,env(safe-area-inset-top))] space-y-2.5">
@@ -352,21 +399,23 @@ export function StoriesViewer({
           </div>
         </div>
 
-        {/* Bottom Story CTA */}
-        {isCurrent && (
-          <div className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] left-4 right-4 z-20 flex justify-center pointer-events-none">
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onAction(slide);
-              }}
-              className="pointer-events-auto px-5 py-3 rounded-full bg-[#FFFFFF] text-[#141414] text-[14px] font-bold shadow-lg cursor-pointer hover:bg-[#F3EFEA] transition-colors"
-            >
-              {cat.label} →
-            </button>
-          </div>
-        )}
+        {/* Bottom Story CTA (rendered on all cube faces so it rotates smoothly without popping in) */}
+        <div className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] left-4 right-4 z-20 flex justify-center pointer-events-none">
+          <button
+            type="button"
+            tabIndex={isCurrent ? 0 : -1}
+            onClick={() => {
+              if (!isCurrent) return;
+              onClose();
+              onAction(slide);
+            }}
+            className={`${
+              isCurrent ? 'pointer-events-auto' : 'pointer-events-none'
+            } px-5 py-3 rounded-full bg-[#FFFFFF] text-[#141414] text-[14px] font-bold shadow-lg cursor-pointer hover:bg-[#F3EFEA] transition-colors`}
+          >
+            {cat.label} →
+          </button>
+        </div>
 
         {/* Tap Zones (only on active face) */}
         {isCurrent && (
@@ -407,7 +456,7 @@ export function StoriesViewer({
   return createPortal(
     <div
       className="fixed inset-0 z-[100] bg-[#000000] overflow-hidden select-none"
-      style={{ perspective: '1200px' }}
+      style={{ perspective: '1200px', WebkitPerspective: '1200px' }}
       role="dialog"
       aria-modal="true"
       aria-label={currentCat.label}
@@ -416,30 +465,61 @@ export function StoriesViewer({
       onTouchEnd={handleTouchEnd}
     >
       <div
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget && e.propertyName === 'transform' && cubeAnimating) {
+            finishCubeRotation();
+          }
+        }}
         style={{
           transformStyle: 'preserve-3d',
+          WebkitTransformStyle: 'preserve-3d',
+          willChange: 'transform',
           transform:
             dragY > 0
-              ? `translateY(${dragY}px) translateZ(-${halfW}px)`
+              ? `translate3d(0, ${dragY}px, -${halfW}px)`
               : `translateZ(-${halfW}px) rotateY(${cubeAngle}deg)`,
           transition: cubeAnimating
-            ? 'transform 360ms cubic-bezier(0.32, 0.72, 0, 1)'
+            ? 'transform 380ms cubic-bezier(0.32, 0.72, 0, 1)'
             : snapBack
-            ? 'transform 220ms ease-out'
+            ? 'transform 240ms cubic-bezier(0.32, 0.72, 0, 1)'
             : 'none',
         }}
         className="relative w-full h-[100dvh]"
       >
-        {/* Current Category Face */}
-        {renderFace(currentCat, slideIndex, true, `rotateY(0deg) translateZ(${halfW}px)`, 'cur')}
-
-        {/* Next Category Face (right side of 3D cube, pre-mounted for zero-flicker rotation) */}
-        {nextCat &&
-          renderFace(nextCat, 0, false, `rotateY(90deg) translateZ(${halfW}px)`, 'next')}
-
-        {/* Previous Category Face (left side of 3D cube, pre-mounted for zero-flicker rotation) */}
-        {prevCat &&
-          renderFace(prevCat, 0, false, `rotateY(-90deg) translateZ(${halfW}px)`, 'prev')}
+        {/* Render active faces in stable story-index order so the visible face is never unmounted OR reordered (insertBefore) on Safari/Chrome */}
+        {[
+          {
+            idx: catIndex,
+            cat: currentCat,
+            slideIdx: slideIndex,
+            isCurrent: true,
+            transform: `rotateY(0deg) translateZ(${halfW}px)`,
+          },
+          ...(nextCat
+            ? [
+                {
+                  idx: (catIndex + 1) % stories.length,
+                  cat: nextCat,
+                  slideIdx: 0,
+                  isCurrent: false,
+                  transform: `rotateY(${stories.length === 2 && cubeAngle > 0 ? -90 : 90}deg) translateZ(${halfW}px)`,
+                },
+              ]
+            : []),
+          ...(prevCat
+            ? [
+                {
+                  idx: (catIndex - 1 + stories.length) % stories.length,
+                  cat: prevCat,
+                  slideIdx: 0,
+                  isCurrent: false,
+                  transform: `rotateY(-90deg) translateZ(${halfW}px)`,
+                },
+              ]
+            : []),
+        ]
+          .sort((a, b) => a.idx - b.idx)
+          .map((face) => renderFace(face.cat, face.slideIdx, face.isCurrent, face.transform))}
       </div>
     </div>,
     document.body
