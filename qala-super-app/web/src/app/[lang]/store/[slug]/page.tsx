@@ -290,7 +290,7 @@ export default function StoreDetailPage() {
                               }`}
                             />
                             {product.oldPrice && product.oldPrice > product.price && product.inStock && (
-                              <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold shadow-2xs qala-nums">
+                              <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[10.5px] font-bold shadow-2xs qala-nums">
                                 −{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                               </span>
                             )}
@@ -306,20 +306,20 @@ export default function StoreDetailPage() {
                           </div>
                         </button>
 
-                        {/* Bottom row: price + oldPrice on left, circular + or pill stepper on right */}
-                        <div className="px-3 pb-3 pt-2 flex items-end justify-between gap-2">
+                        {/* Bottom row: price + inline oldPrice on left, circular + or pill stepper on right */}
+                        <div className="px-3 pb-3 pt-2 flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => openProductModal(product, store)}
-                            className="text-left min-w-0 cursor-pointer qala-nums"
+                            className="text-left min-w-0 cursor-pointer qala-nums flex items-baseline gap-1.5 flex-wrap"
                           >
-                            <div className="text-[16px] font-bold text-[#141414] leading-tight">
+                            <span className="text-[16px] font-bold text-[#141414] leading-tight">
                               {formatTenge(product.price)}
-                            </div>
+                            </span>
                             {product.oldPrice && product.oldPrice > product.price && (
-                              <div className="text-[12px] text-[#9C968E] line-through leading-tight mt-0.5">
+                              <span className="text-[11.5px] text-[#9C968E] line-through leading-tight">
                                 {formatTenge(product.oldPrice)}
-                              </div>
+                              </span>
                             )}
                           </button>
 
