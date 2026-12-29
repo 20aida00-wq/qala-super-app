@@ -411,7 +411,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                           <span className="text-[11px] sm:text-[12px] font-bold text-[#FAF8F5] leading-tight px-0.5 line-clamp-2">
                             Додо Пицца
                           </span>
-                          <span className="inline-flex items-center justify-center px-2 py-[3px] rounded-full bg-[#FAF8F5] text-[#141414] text-[10px] font-semibold leading-none whitespace-nowrap mb-0.5">
+                          <span className="inline-flex items-center justify-center px-2 py-[3px] rounded-full bg-[#FAF8F5] text-[#141414] text-[11px] font-semibold leading-none whitespace-nowrap mb-0.5">
                             {lang === 'kz' ? 'Ұсыныс' : 'Промо'}
                           </span>
                         </button>

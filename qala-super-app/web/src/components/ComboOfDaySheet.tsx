@@ -186,11 +186,11 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                       className="w-full h-full object-cover"
                     />
                     {discountPct > 0 ? (
-                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold leading-none qala-nums">
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[11px] font-bold leading-none qala-nums">
                         −{discountPct}%
                       </span>
                     ) : (
-                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-semibold leading-none inline-flex items-center gap-0.5">
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-semibold leading-none inline-flex items-center gap-0.5">
                         <Sparkles size={9} /> {lang === 'kz' ? 'Хит' : 'Хит'}
                       </span>
                     )}

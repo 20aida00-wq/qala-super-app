@@ -373,7 +373,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
                 onBlur={handleFieldBlur}
                 onChange={(e) => setApartment(e.target.value)}
                 placeholder={t.apartment}
-                className="qala-input text-[13px]"
+                className="qala-input text-[16px] md:text-[13px]"
               />
               <input
                 type="text"
@@ -382,7 +382,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
                 onBlur={handleFieldBlur}
                 onChange={(e) => setEntrance(e.target.value)}
                 placeholder={t.entrance}
-                className="qala-input text-[13px]"
+                className="qala-input text-[16px] md:text-[13px]"
               />
               <input
                 type="text"
@@ -391,7 +391,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
                 onBlur={handleFieldBlur}
                 onChange={(e) => setFloor(e.target.value)}
                 placeholder={t.floor}
-                className="qala-input text-[13px]"
+                className="qala-input text-[16px] md:text-[13px]"
               />
               <input
                 type="text"
@@ -400,7 +400,7 @@ export function AddressModal({ lang }: { lang: Lang }) {
                 onBlur={handleFieldBlur}
                 onChange={(e) => setIntercom(e.target.value)}
                 placeholder={t.intercom}
-                className="qala-input text-[13px]"
+                className="qala-input text-[16px] md:text-[13px]"
               />
             </div>
           </div>

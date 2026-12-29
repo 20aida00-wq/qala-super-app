@@ -511,7 +511,7 @@ export function Header({ lang }: { lang: Lang }) {
               >
                 <Bell size={21} strokeWidth={1.5} className="text-[#141414]" />
                 {unreadNotificationsCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold flex items-center justify-center">
                     {unreadNotificationsCount}
                   </span>
                 )}
@@ -573,7 +573,7 @@ export function Header({ lang }: { lang: Lang }) {
                 <User size={17} strokeWidth={1.6} />
                 <span className="max-w-[100px] truncate">{user.fullName.split(' ')[0]}</span>
                 {user.qalaPlusActive && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[10px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold">
                     PLUS
                   </span>
                 )}
