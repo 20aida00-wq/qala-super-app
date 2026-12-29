@@ -464,7 +464,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                               <button
                                 type="button"
                                 onClick={() => openProductModal(product, store)}
-                                className="text-left block w-full cursor-pointer"
+                                className="text-left block w-full cursor-pointer group"
                               >
                                 <div className="relative aspect-[4/3] bg-[#F3EFEA] overflow-hidden">
                                   <img
@@ -472,68 +472,67 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     alt={pickText(lang, product.nameRu, product.nameKz)}
                                     loading="lazy"
                                     decoding="async"
-                                    className={`w-full h-full object-cover transition-transform duration-300 hover:scale-[1.04] ${
+                                    className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${
                                       !product.inStock ? 'grayscale opacity-55' : ''
                                     }`}
                                   />
-                                  {product.oldPrice && product.inStock && (
-                                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold">
-                                      -{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
+                                  {product.oldPrice && product.oldPrice > product.price && product.inStock && (
+                                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#F14635] text-[#FFFFFF] text-[11px] font-bold shadow-2xs qala-nums">
+                                      −{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                                     </span>
                                   )}
                                 </div>
 
-                                <div className="p-2.5 pb-1.5">
-                                  <div className="flex items-baseline gap-1.5">
-                                    <span className="text-[15px] font-bold text-[#141414]">
-                                      {formatTenge(product.price)}
-                                    </span>
-                                    {product.oldPrice && (
-                                      <span className="text-[12px] text-[#9C968E] line-through">
-                                        {formatTenge(product.oldPrice)}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-[14px] font-semibold text-[#141414] line-clamp-2 leading-snug mt-0.5">
+                                <div className="px-3 pt-2.5 pb-1">
+                                  <p className="text-[14px] md:text-[15px] font-semibold text-[#141414] line-clamp-2 leading-snug">
                                     {pickText(lang, product.nameRu, product.nameKz)}
                                   </p>
-                                  <p className="text-[12px] text-[#6F6A63] mt-0.5">
+                                  <p className="text-[12px] text-[#6F6A63] mt-1">
                                     {pickText(lang, product.weightRu, product.weightKz)}
                                   </p>
                                 </div>
                               </button>
 
-                              <div className="p-2.5 pt-1">
+                              <div className="px-3 pb-3 pt-2 flex items-end justify-between gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => openProductModal(product, store)}
+                                  className="text-left min-w-0 cursor-pointer qala-nums"
+                                >
+                                  <div className="text-[16px] font-bold text-[#141414] leading-tight">
+                                    {formatTenge(product.price)}
+                                  </div>
+                                  {product.oldPrice && product.oldPrice > product.price && (
+                                    <div className="text-[12px] text-[#9C968E] line-through leading-tight mt-0.5">
+                                      {formatTenge(product.oldPrice)}
+                                    </div>
+                                  )}
+                                </button>
+
                                 {!product.inStock ? (
-                                  <button
-                                    type="button"
-                                    disabled
-                                    className="w-full h-9 rounded-[12px] bg-[#E5DFD7] text-[#9C968E] text-[12px] font-semibold cursor-not-allowed"
-                                  >
+                                  <span className="px-2.5 h-8 rounded-full bg-[#F3EFEA] text-[#9C968E] text-[11px] font-semibold inline-flex items-center shrink-0">
                                     {t.outOfStock}
-                                  </button>
+                                  </span>
                                 ) : !store.isOpen ? (
-                                  <button
-                                    type="button"
-                                    disabled
-                                    className="w-full h-9 rounded-[12px] bg-[#E5DFD7] text-[#9C968E] text-[12px] font-semibold cursor-not-allowed"
-                                  >
-                                    {t.closedBadge} {store.opensAt}
-                                  </button>
+                                  <span className="px-2.5 h-8 rounded-full bg-[#F3EFEA] text-[#9C968E] text-[11px] font-semibold inline-flex items-center shrink-0">
+                                    {t.closedBadge}
+                                  </span>
                                 ) : plainItem && (!product.modifiers || product.modifiers.length === 0) ? (
-                                  <div className="w-full h-9 rounded-[12px] bg-[#141414] text-[#FFFFFF] flex items-center justify-between px-2">
+                                  <div className="h-9 rounded-full bg-[#141414] text-[#FFFFFF] inline-flex items-center px-1 shrink-0 shadow-2xs">
                                     <button
                                       type="button"
                                       onClick={() => updateItemQuantity(store.slug, plainKey, -1)}
-                                      className="w-7 h-7 rounded-[8px] hover:bg-[#262626] flex items-center justify-center cursor-pointer"
+                                      className="w-7 h-7 rounded-full hover:bg-[#262626] flex items-center justify-center cursor-pointer transition-colors"
+                                      aria-label="−"
                                     >
                                       <Minus size={14} strokeWidth={2} />
                                     </button>
-                                    <AnimatedNumber value={plainItem.quantity} className="text-[14px] font-bold" />
+                                    <AnimatedNumber value={plainItem.quantity} className="w-5 text-center text-[13px] font-bold qala-nums" />
                                     <button
                                       type="button"
                                       onClick={() => updateItemQuantity(store.slug, plainKey, 1)}
-                                      className="w-7 h-7 rounded-[8px] hover:bg-[#262626] flex items-center justify-center cursor-pointer"
+                                      className="w-7 h-7 rounded-full hover:bg-[#262626] flex items-center justify-center cursor-pointer transition-colors"
+                                      aria-label="+"
                                     >
                                       <Plus size={14} strokeWidth={2} />
                                     </button>
@@ -541,6 +540,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                 ) : (
                                   <button
                                     type="button"
+                                    aria-label={t.addToCart}
                                     onClick={() => {
                                       if (product.modifiers && product.modifiers.length > 0) {
                                         openProductModal(product, store);
@@ -548,21 +548,14 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                         addToCart(store, product, 1, product.price, [], []);
                                       }
                                     }}
-                                    className="w-full h-9 rounded-[12px] bg-[#F3EFEA] hover:bg-[#141414] text-[#141414] hover:text-[#FFFFFF] text-[13px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer qala-press"
+                                    className="relative w-9 h-9 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] flex items-center justify-center shrink-0 shadow-2xs transition-colors cursor-pointer qala-press"
                                   >
-                                    <Plus size={14} strokeWidth={1.75} />
-                                    <span>
-                                      {t.addToCart}
-                                      {totalQtyOfProduct > 0 ? (
-                                        <>
-                                          {' ('}
-                                          <AnimatedNumber value={totalQtyOfProduct} />
-                                          {')'}
-                                        </>
-                                      ) : (
-                                        ''
-                                      )}
-                                    </span>
+                                    <Plus size={18} strokeWidth={2} />
+                                    {totalQtyOfProduct > 0 && (
+                                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F14635] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
+                                        <AnimatedNumber value={totalQtyOfProduct} />
+                                      </span>
+                                    )}
                                   </button>
                                 )}
                               </div>
@@ -588,22 +581,20 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             )}
           </div>
 
-          {/* Floating Bottom Cart Pill inside StoreSheet (pinned to bottom edge) */}
+          {/* Floating Bottom Checkout Pill inside StoreSheet */}
           {store && storeBucketCount > 0 && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[max(14px,env(safe-area-inset-bottom))] md:pb-5 pt-2 bg-transparent">
               <button
                 type="button"
                 onClick={() => setCartDrawerOpen(true)}
-                className="pointer-events-auto w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-2xl flex items-center justify-between text-[15px] font-semibold cursor-pointer qala-press"
+                className="pointer-events-auto w-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-[0_14px_32px_-8px_rgba(20,20,20,0.45)] border border-white/10 flex items-center justify-between text-[15px] font-semibold cursor-pointer qala-press"
               >
-                <span className="flex items-center gap-2">
-                  <CourierBoxIcon size={19} strokeWidth={1.7} />
-                  <span>
-                    {t.cart} (<AnimatedNumber value={storeBucketCount} />)
-                  </span>
+                <span className="flex items-center gap-2.5">
+                  <CourierBoxIcon size={19} strokeWidth={1.75} />
+                  <span>{lang === 'kz' ? 'Тапсырыс беру' : 'Оформить заказ'}</span>
                 </span>
-                <span>
-                  <AnimatedNumber value={storeBucketTotal} format={formatTenge} /> →
+                <span className="font-bold qala-nums">
+                  <AnimatedNumber value={storeBucketTotal} format={formatTenge} />
                 </span>
               </button>
             </div>

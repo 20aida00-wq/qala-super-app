@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, LayoutGrid, Package, ShoppingBag, User } from 'lucide-react';
+import { Home, LayoutGrid, ReceiptText, ShoppingCart, User } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedNumber } from './AnimatedNumber';
 import { getDict } from '@/lib/i18n';
@@ -52,7 +52,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
 
   return (
     <>
-      {/* Persistent Floating Cart Pill when outside StoreSheet (e.g. on Home / Categories) */}
+      {/* Persistent Floating Checkout Pill when outside StoreSheet (e.g. on Home / Categories) */}
       {totalCartCount > 0 && !storeSheetSlug && !isCartDrawerOpen && !isCheckoutPage && !isTrackingPage && (
         <button
           type="button"
@@ -60,38 +60,36 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           onClick={() => setCartDrawerOpen(true)}
           className="md:hidden fixed z-[74] left-4 right-4 bottom-[calc(86px+env(safe-area-inset-bottom))] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-[0_14px_32px_-8px_rgba(20,20,20,0.45)] border border-white/10 flex items-center justify-between gap-3 cursor-pointer transition-all qala-press"
         >
-          <span className="flex items-center gap-2.5 text-[14px] font-semibold">
-            <ShoppingBag size={18} strokeWidth={1.85} />
-            <span>
-              {t.cart} • <AnimatedNumber value={totalCartCount} />
-            </span>
+          <span className="flex items-center gap-2.5 text-[15px] font-semibold">
+            <ShoppingCart size={18} strokeWidth={1.85} />
+            <span>{lang === 'kz' ? 'Тапсырыс беру' : 'Оформить заказ'}</span>
           </span>
-          <span className="text-[14px] font-bold qala-nums">
-            <AnimatedNumber value={totalCartAmount} format={formatTenge} /> →
+          <span className="text-[15px] font-bold qala-nums">
+            <AnimatedNumber value={totalCartAmount} format={formatTenge} />
           </span>
         </button>
       )}
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Tab Bar — Floating Pill Dock */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-[75] bg-[#FAF8F5]/92 backdrop-blur-xl border-t border-[#ECE6DE] shadow-[0_-4px_20px_rgba(20,20,20,0.03)] pb-[max(12px,env(safe-area-inset-bottom))]"
+        className="md:hidden fixed left-3 right-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-[75] rounded-full bg-[#FFFFFF]/95 backdrop-blur-xl border border-[#ECE6DE] shadow-[0_8px_28px_rgba(20,20,20,0.08)] px-2 py-1.5"
       >
-        <div className="h-[62px] grid grid-cols-5 items-center px-2 pt-1">
+        <div className="grid grid-cols-5 items-center gap-0.5">
           {/* 1. Home */}
           <Link
             href={`/${lang}`}
             id="tab-home"
             onClick={closeAllSheets}
-            className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-              isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'text-[#141414]' : 'text-[#6F6A63]'
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full transition-colors ${
+              isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'text-[#141414]' : 'text-[#8C867E]'
             }`}
           >
             <Home
-              size={21}
-              strokeWidth={isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 2.1 : 1.6}
+              size={20}
+              strokeWidth={isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 2.1 : 1.65}
             />
-            <span className={`text-[11px] truncate max-w-full ${isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'font-semibold' : 'font-medium'}`}>
+            <span className={`text-[10.5px] truncate max-w-full ${isHome && !isCategorySheetOpen && !isSearchSheetOpen ? 'font-semibold' : 'font-medium'}`}>
               {t.home}
             </span>
           </Link>
@@ -104,17 +102,17 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               closeAllSheets();
               openCategorySheet(null);
             }}
-            className={`flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors ${
-              isCategories ? 'text-[#141414]' : 'text-[#6F6A63]'
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-colors ${
+              isCategories ? 'text-[#141414]' : 'text-[#8C867E]'
             }`}
           >
-            <LayoutGrid size={21} strokeWidth={isCategories ? 2.1 : 1.6} />
-            <span className={`text-[11px] truncate max-w-full ${isCategories ? 'font-semibold' : 'font-medium'}`}>
+            <LayoutGrid size={20} strokeWidth={isCategories ? 2.1 : 1.65} />
+            <span className={`text-[10.5px] truncate max-w-full ${isCategories ? 'font-semibold' : 'font-medium'}`}>
               {t.categories}
             </span>
           </button>
 
-          {/* 3. Cart — Central raised button with live animated count */}
+          {/* 3. Cart — Central dark oval pill with terracotta count badge */}
           <button
             type="button"
             id="tab-cart-center"
@@ -122,21 +120,19 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               closeAllSheets();
               setCartDrawerOpen(true);
             }}
-            className="flex flex-col items-center justify-center cursor-pointer"
+            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-full bg-[#141414] text-[#FFFFFF] shadow-[0_6px_16px_-4px_rgba(20,20,20,0.4)] cursor-pointer transition-transform duration-200 active:scale-95 ${
+              isCartDrawerOpen ? 'scale-[1.03]' : ''
+            }`}
           >
-            <span
-              className={`relative w-[48px] h-[48px] rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center -translate-y-2.5 shadow-[0_10px_22px_-6px_rgba(20,20,20,0.45)] ring-4 ring-[#FAF8F5] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-92 ${
-                isCartDrawerOpen ? 'scale-105' : ''
-              }`}
-            >
-              <ShoppingBag size={20} strokeWidth={1.85} />
+            <span className="relative inline-flex items-center justify-center">
+              <ShoppingCart size={20} strokeWidth={1.85} />
               {totalCartCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-[#F14635] text-[#FFFFFF] text-[11px] font-bold flex items-center justify-center ring-2 ring-[#FAF8F5] qala-nums">
+                <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D46B43] text-[#FFFFFF] text-[10.5px] font-bold flex items-center justify-center ring-2 ring-[#141414] qala-nums">
                   <AnimatedNumber value={totalCartCount} />
                 </span>
               )}
             </span>
-            <span className="text-[11px] font-semibold -mt-2 truncate max-w-full text-[#141414]">
+            <span className="text-[10.5px] font-semibold truncate max-w-full text-[#FFFFFF]">
               {t.cart}
             </span>
           </button>
@@ -147,22 +143,22 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               href={`/${lang}/orders`}
               id="tab-orders"
               onClick={closeAllSheets}
-              className={`flex flex-col items-center justify-center gap-1 relative transition-colors ${
-                isOrders ? 'text-[#141414]' : 'text-[#6F6A63]'
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full relative transition-colors ${
+                isOrders ? 'text-[#141414]' : 'text-[#8C867E]'
               }`}
             >
               <span className="relative inline-flex items-center justify-center">
-                <Package
-                  size={21}
-                  strokeWidth={isOrders ? 2.1 : 1.6}
+                <ReceiptText
+                  size={20}
+                  strokeWidth={isOrders ? 2.1 : 1.65}
                   className={isOrders ? 'text-[#141414]' : ''}
                 />
                 {latestActiveOrder && (
-                  <span className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#16A34A] ring-2 ring-[#FAF8F5]" />
+                  <span className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#16A34A] ring-2 ring-[#FFFFFF]" />
                 )}
               </span>
               <span
-                className={`text-[11px] whitespace-nowrap truncate max-w-full ${
+                className={`text-[10.5px] whitespace-nowrap truncate max-w-full ${
                   isOrders ? 'font-semibold text-[#141414]' : 'font-medium'
                 }`}
               >
@@ -177,17 +173,17 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
                 closeAllSheets();
                 openAuthModal(`/${lang}/orders`);
               }}
-              className={`flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors ${
-                isOrders ? 'text-[#141414]' : 'text-[#6F6A63]'
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full cursor-pointer transition-colors ${
+                isOrders ? 'text-[#141414]' : 'text-[#8C867E]'
               }`}
             >
-              <Package
-                size={21}
-                strokeWidth={isOrders ? 2.1 : 1.6}
+              <ReceiptText
+                size={20}
+                strokeWidth={isOrders ? 2.1 : 1.65}
                 className={isOrders ? 'text-[#141414]' : ''}
               />
               <span
-                className={`text-[11px] whitespace-nowrap truncate max-w-full ${
+                className={`text-[10.5px] whitespace-nowrap truncate max-w-full ${
                   isOrders ? 'font-semibold text-[#141414]' : 'font-medium'
                 }`}
               >
@@ -202,12 +198,12 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               href={`/${lang}/profile`}
               id="tab-profile"
               onClick={closeAllSheets}
-              className={`flex flex-col items-center justify-center gap-1 transition-colors ${
-                isProfile ? 'text-[#141414]' : 'text-[#6F6A63]'
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full transition-colors ${
+                isProfile ? 'text-[#141414]' : 'text-[#8C867E]'
               }`}
             >
-              <User size={21} strokeWidth={isProfile ? 2.1 : 1.6} />
-              <span className={`text-[11px] truncate max-w-full ${isProfile ? 'font-semibold' : 'font-medium'}`}>
+              <User size={20} strokeWidth={isProfile ? 2.1 : 1.65} />
+              <span className={`text-[10.5px] truncate max-w-full ${isProfile ? 'font-semibold' : 'font-medium'}`}>
                 {t.profile}
               </span>
             </Link>
@@ -216,10 +212,10 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
               type="button"
               id="tab-profile-guest"
               onClick={() => openAuthModal(`/${lang}/profile`)}
-              className="flex flex-col items-center justify-center gap-1 text-[#6F6A63] cursor-pointer transition-colors"
+              className="flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full text-[#8C867E] cursor-pointer transition-colors"
             >
-              <User size={21} strokeWidth={1.6} />
-              <span className="text-[11px] font-medium truncate max-w-full">{t.profile}</span>
+              <User size={20} strokeWidth={1.65} />
+              <span className="text-[10.5px] font-medium truncate max-w-full">{t.profile}</span>
             </button>
           )}
         </div>

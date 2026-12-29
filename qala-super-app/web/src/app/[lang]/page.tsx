@@ -679,9 +679,9 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setComboPopupOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[12px] font-semibold cursor-pointer shadow-[var(--shadow-soft)] transition-colors qala-press"
+                className="qala-chip px-3 py-1 text-[12px] font-semibold"
               >
-                <Flame size={12} strokeWidth={2.2} className="text-[#F14635] fill-[#F14635]" />
+                <Percent size={12} strokeWidth={2} className="text-[#141414]" />
                 <span>{lang === 'kz' ? 'Күн комбосы' : 'Комбо дня'}</span>
               </button>
             )}
