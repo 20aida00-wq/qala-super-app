@@ -186,7 +186,7 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
                       className="w-full h-full object-cover"
                     />
                     {discountPct > 0 ? (
-                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[10px] font-bold leading-none qala-nums">
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10px] font-bold leading-none qala-nums">
                         −{discountPct}%
                       </span>
                     ) : (

@@ -454,7 +454,7 @@ function CashierScreenInner() {
               <button
                 type="button"
                 onClick={() => setTab('orders')}
-                className="px-3.5 py-1.5 rounded-full bg-[#FACC15] text-[#141414] text-[12px] font-bold shrink-0 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[12px] font-bold shrink-0 cursor-pointer"
               >
                 Открыть
               </button>

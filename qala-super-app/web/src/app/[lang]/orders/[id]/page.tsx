@@ -301,7 +301,7 @@ export default function OrderTrackingPage() {
           </h1>
 
           {order.status !== 'cancelled' && order.status !== 'delivered' && arrivalTimeLabel && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FACC15] text-[#141414] text-[12.5px] font-bold shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[12.5px] font-bold shrink-0">
               <Timer size={14} strokeWidth={2.2} />
               <span>
                 {order.fulfillmentType === 'pickup'
@@ -439,7 +439,7 @@ export default function OrderTrackingPage() {
                   <div
                     className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition-all ${
                       active
-                        ? 'bg-[#FACC15] text-[#141414] ring-4 ring-[#FEF9C3] shadow-xs'
+                        ? 'bg-[#FACC15] text-[#FFFFFF] ring-4 ring-[#FEF9C3] shadow-xs'
                         : done
                         ? 'bg-[#141414] text-[#FFFFFF] shadow-xs'
                         : 'bg-[#FAF8F5] border-2 border-[#D7D0C6]'

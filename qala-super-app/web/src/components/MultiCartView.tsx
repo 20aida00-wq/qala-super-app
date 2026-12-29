@@ -286,7 +286,7 @@ function StoreBucketCard({
         {bucket.promoCode ? (
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2.5 py-1 rounded-[8px] bg-[#FACC15] text-[#141414] text-[12px] font-bold tracking-wide">
+              <span className="px-2.5 py-1 rounded-[8px] bg-[#FACC15] text-[#FFFFFF] text-[12px] font-bold tracking-wide">
                 {bucket.promoCode}
               </span>
               <span className="text-[12px] text-[#16A34A] font-medium flex items-center gap-1 truncate">

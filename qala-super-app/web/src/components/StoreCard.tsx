@@ -86,7 +86,7 @@ export function StoreCard({
 
         {/* Yellow discount badge */}
         {store.isOpen && store.hasDiscount && discountLabel && (
-          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FACC15] text-[#141414] shadow-2xs text-[11.5px] font-bold inline-flex items-center gap-1">
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#FACC15] text-[#FFFFFF] shadow-2xs text-[11.5px] font-bold inline-flex items-center gap-1">
             <Tag size={11.5} strokeWidth={2} />
             <span>{discountLabel}</span>
           </span>
