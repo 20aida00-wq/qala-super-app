@@ -72,14 +72,14 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <aside
-          className={`w-full h-dvh rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl md:border-l border-[#ECE6DE] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full h-dvh rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl md:border-l border-[#ECE6DE] flex flex-col will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             visible
               ? 'translate-y-0 md:translate-x-0'
               : 'translate-y-full md:translate-y-0 md:translate-x-full'
           }`}
         >
           {/* Centered header: Back button (left) • Корзина (center) • Очистить (right) */}
-          <div className="pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/95 backdrop-blur-xl shrink-0">
+          <div className="pt-[max(10px,env(safe-area-inset-top))] bg-[#FAF8F5]/95 backdrop-blur-xl shrink-0">
             <div className="h-[58px] md:h-[62px] px-4 relative flex items-center justify-center">
               <button
                 type="button"
@@ -124,7 +124,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
           {singleBucket && (
             <div className="shrink-0 bg-[#FAF8F5]/95 backdrop-blur-xl border-t border-[#ECE6DE] px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] space-y-2">
               {singleRemainingMin > 0 ? (
-                <button type="button" disabled className="qala-btn-primary w-full py-3.5 text-[14px] opacity-60 rounded-[16px]">
+                <button type="button" disabled className="qala-btn-primary w-full py-3.5 text-[14px] opacity-60 !rounded-full">
                   {t.minOrderNotice.replace('{amount}', formatTenge(singleRemainingMin))}
                 </button>
               ) : (
@@ -145,7 +145,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                     closeSearchSheet();
                     router.push(targetUrl);
                   }}
-                  className="qala-btn-primary w-full py-3 px-4 rounded-[16px] flex flex-col items-center justify-center gap-0.5 cursor-pointer"
+                  className="qala-btn-primary w-full py-3 px-4 !rounded-full flex flex-col items-center justify-center gap-0.5 cursor-pointer"
                 >
                   <span className="text-[15px] font-bold leading-tight qala-nums">
                     {lang === 'kz' ? 'Тапсырыс беру' : 'Оформить заказ'} • {formatTenge(singleTotal)}
