@@ -721,7 +721,7 @@ export default function HomePage() {
                   href={`/${lang}/store/${st.slug}`}
                   onClick={(e) => {
                     e.preventDefault();
-                    openStoreSheet(st.slug);
+                    openStoreSheet(st.slug, st);
                   }}
                   className="min-w-[258px] sm:min-w-[276px] p-2.5 rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] hover:shadow-[var(--shadow-lift)] flex items-center gap-3 shrink-0 group qala-press"
                 >

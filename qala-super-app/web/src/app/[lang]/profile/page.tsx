@@ -887,7 +887,7 @@ function ProfilePageInner() {
                           key={st.slug}
                           store={st}
                           lang={lang}
-                          onSelect={(selected) => openStoreSheet(selected.slug)}
+                          onSelect={(selected) => openStoreSheet(selected.slug, selected)}
                         />
                       ))}
                     </div>

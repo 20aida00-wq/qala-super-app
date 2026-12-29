@@ -85,7 +85,8 @@ interface QalaContextValue {
   closeCategorySheet: () => void;
   setCategorySheetSlug: (slug: string | null) => void;
   storeSheetSlug: string | null;
-  openStoreSheet: (slug: string) => void;
+  storeSheetPreview: Store | null;
+  openStoreSheet: (slug: string, preview?: Store) => void;
   closeStoreSheet: () => void;
   closeAllSheets: () => void;
 
@@ -101,6 +102,7 @@ interface QalaContextValue {
   fetchCategoriesCached: () => Promise<Category[]>;
   fetchCategoryStoresCached: (slug: string | null) => Promise<Store[]>;
   fetchStoreDetailCached: (slug: string) => Promise<Store | null>;
+  getCachedStoreDetail: (slug: string) => Store | null;
   trackEvent: (eventType: string, target?: string, meta?: Record<string, unknown>) => void;
 
   // Web Push Notifications
@@ -144,6 +146,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
   const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
   const [categorySheetSlug, setCategorySheetSlug] = useState<string | null>(null);
   const [storeSheetSlug, setStoreSheetSlug] = useState<string | null>(null);
+  const [storeSheetPreview, setStoreSheetPreview] = useState<Store | null>(null);
   const savedScrollYRef = useRef<number>(0);
 
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
@@ -196,6 +199,10 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     const data: Store[] = await res.json();
     categoryStoresCacheRef.current[key] = data;
     return data;
+  }, []);
+
+  const getCachedStoreDetail = useCallback((slug: string): Store | null => {
+    return storeDetailCacheRef.current[slug] || null;
   }, []);
 
   const fetchStoreDetailCached = useCallback(async (slug: string): Promise<Store | null> => {
@@ -721,7 +728,18 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     }
   }, [isSearchSheetOpen, storeSheetSlug]);
 
-  const openStoreSheet = useCallback((slug: string) => {
+  const openStoreSheet = useCallback((slug: string, preview?: Store) => {
+    let resolved: Store | null = preview || storeDetailCacheRef.current[slug] || null;
+    if (!resolved) {
+      for (const list of Object.values(categoryStoresCacheRef.current)) {
+        const match = list.find((s) => s.slug === slug);
+        if (match) {
+          resolved = match;
+          break;
+        }
+      }
+    }
+    setStoreSheetPreview(resolved);
     setStoreSheetSlug(slug);
   }, []);
 
@@ -871,6 +889,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       closeCategorySheet,
       setCategorySheetSlug,
       storeSheetSlug,
+      storeSheetPreview,
       openStoreSheet,
       closeStoreSheet,
       closeAllSheets,
@@ -883,6 +902,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       fetchCategoriesCached,
       fetchCategoryStoresCached,
       fetchStoreDetailCached,
+      getCachedStoreDetail,
       trackEvent,
       pushPermission,
       requestPushPermission,
@@ -926,6 +946,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       openCategorySheet,
       closeCategorySheet,
       storeSheetSlug,
+      storeSheetPreview,
       openStoreSheet,
       closeStoreSheet,
       closeAllSheets,
@@ -938,6 +959,7 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       fetchCategoriesCached,
       fetchCategoryStoresCached,
       fetchStoreDetailCached,
+      getCachedStoreDetail,
       trackEvent,
       pushPermission,
       requestPushPermission,

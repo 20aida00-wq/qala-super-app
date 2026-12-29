@@ -36,9 +36,11 @@ export function StoreSheet({ lang }: { lang: Lang }) {
     isCartDrawerOpen,
     setCartDrawerOpen,
     storeSheetSlug,
+    storeSheetPreview,
     closeStoreSheet,
     closeAllSheets,
     fetchStoreDetailCached,
+    getCachedStoreDetail,
     trackEvent,
     showToast,
     requestPushPermission,
@@ -61,19 +63,42 @@ export function StoreSheet({ lang }: { lang: Lang }) {
   const touchStartY = useRef<number | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const loading = Boolean(storeSheetSlug) && storeData.slug !== storeSheetSlug;
-  const store = storeData.slug === storeSheetSlug ? storeData.detail : null;
-  const notFoundErr = storeData.slug === storeSheetSlug && storeData.notFound;
+  // Resolve full store detail synchronously from state or cache; fall back to card preview on frame 0
+  // Keep last rendered store visible during exit transition (when storeSheetSlug becomes null)
+  const effectiveSlug = storeSheetSlug || storeData.slug || storeSheetPreview?.slug || '';
+  const cachedFull = effectiveSlug
+    ? (getCachedStoreDetail(effectiveSlug) as (Store & { products?: Product[] }) | null)
+    : null;
+  const fullDetail =
+    storeData.slug === effectiveSlug && storeData.detail
+      ? storeData.detail
+      : cachedFull && Array.isArray(cachedFull.products)
+      ? (cachedFull as Store & { products: Product[] })
+      : null;
+  const previewStore =
+    storeSheetPreview && storeSheetPreview.slug === effectiveSlug ? storeSheetPreview : null;
+  const store: Store | null = fullDetail || previewStore;
+  const productsLoading = Boolean(storeSheetSlug) && !fullDetail && !(storeData.slug === storeSheetSlug && storeData.notFound);
+  const notFoundErr = Boolean(storeSheetSlug) && storeData.slug === storeSheetSlug && storeData.notFound;
   const [showSkeleton, setShowSkeleton] = useState(false);
 
   useEffect(() => {
-    if (!loading) {
+    if (!productsLoading) {
       queueMicrotask(() => setShowSkeleton(false));
       return;
     }
-    const timer = setTimeout(() => setShowSkeleton(true), 140);
+    const timer = setTimeout(() => setShowSkeleton(true), 120);
     return () => clearTimeout(timer);
-  }, [loading]);
+  }, [productsLoading]);
+
+  // Reset scroll position and header title when opening a new store
+  useEffect(() => {
+    if (!storeSheetSlug) return;
+    queueMicrotask(() => setShowHeaderTitle(false));
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [storeSheetSlug]);
 
   const handleClose = () => {
     setDragX(0);
@@ -140,7 +165,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
           }
         })
         .catch(() => {
-          // Offline / network error: keep skeleton visible instead of showing "Заведение не найдено"
+          // Offline / network error: keep preview/skeleton visible instead of showing "Заведение не найдено"
         });
     };
 
@@ -153,16 +178,16 @@ export function StoreSheet({ lang }: { lang: Lang }) {
   }, [storeSheetSlug, fetchStoreDetailCached, trackEvent]);
 
   const sections = useMemo(() => {
-    if (!store?.products) return [];
+    if (!fullDetail?.products) return [];
     const q = menuQuery.trim().toLowerCase();
     const filtered = q
-      ? store.products.filter(
+      ? fullDetail.products.filter(
           (p) =>
             p.nameRu.toLowerCase().includes(q) ||
             p.nameKz.toLowerCase().includes(q) ||
             p.compositionRu.toLowerCase().includes(q)
         )
-      : store.products;
+      : fullDetail.products;
 
     const map = new Map<string, Product[]>();
     for (const p of filtered) {
@@ -172,7 +197,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
       map.set(secName, arr);
     }
     return Array.from(map.entries()).map(([title, items]) => ({ title, items }));
-  }, [store, menuQuery, lang]);
+  }, [fullDetail, menuQuery, lang]);
 
   const activeSection =
     selectedSection && sections.some((s) => s.title === selectedSection)
@@ -181,10 +206,9 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
-    if (touch.clientX <= 40) {
+    if (touch.clientX <= 24) {
       touchStartX.current = touch.clientX;
       touchStartY.current = touch.clientY;
-      setSwiping(true);
     }
   };
 
@@ -192,17 +216,22 @@ export function StoreSheet({ lang }: { lang: Lang }) {
     if (touchStartX.current === null || touchStartY.current === null) return;
     const dx = e.touches[0].clientX - touchStartX.current;
     const dy = Math.abs(e.touches[0].clientY - touchStartY.current);
-    if (dx > 0 && dx > dy) {
+    if (!swiping && dx > 12 && dx > dy) {
+      setSwiping(true);
+    }
+    if ((swiping || (dx > 12 && dx > dy)) && dx > 0) {
       setDragX(dx);
     }
   };
 
   const handleTouchEnd = () => {
-    setSwiping(false);
-    if (dragX > 100) {
-      handleClose();
-    } else {
-      setDragX(0);
+    if (swiping) {
+      setSwiping(false);
+      if (dragX > 100) {
+        handleClose();
+      } else {
+        setDragX(0);
+      }
     }
     touchStartX.current = null;
     touchStartY.current = null;
@@ -238,11 +267,9 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 }
               : undefined
           }
-          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col overflow-hidden will-change-transform transition-[transform,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`relative w-full md:max-w-[920px] bg-[#FAF8F5] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col overflow-hidden will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
-              ? productModal || isCartDrawerOpen
-                ? 'translate-x-0 scale-[0.96] rounded-[24px]'
-                : 'translate-x-0 scale-100 rounded-none'
+              ? 'translate-x-0'
               : 'translate-x-full'
           }`}
         >
@@ -250,7 +277,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 z-50 bg-[#141414] transition-opacity duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
-              visible && (productModal || isCartDrawerOpen) ? 'opacity-[0.06]' : 'opacity-0'
+              visible && (productModal || isCartDrawerOpen) ? 'opacity-[0.08]' : 'opacity-0'
             }`}
           />
           {/* Floating / Sticky Top Bar */}
@@ -331,7 +358,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 : 'pb-[calc(32px+env(safe-area-inset-bottom))] md:pb-8'
             } bg-[#FAF8F5]`}
           >
-            {loading ? (
+            {!store && productsLoading ? (
               showSkeleton ? (
                 <div className="space-y-4">
                   <div className="w-full h-[252px] md:h-[280px] qala-skeleton !rounded-none" />
@@ -353,7 +380,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 />
               </div>
             ) : (
-              <div className="qala-animate-in">
+              <div>
                 {/* Store Hero Photo + Overlapping Sheet Info Card (full-bleed edge-to-edge) */}
                 <div className="relative w-full">
                   <div className={`w-full relative h-[250px] md:h-[285px] overflow-hidden ${!store.isOpen ? 'bg-[#141414]' : 'bg-[#EFEAE3]'}`}>
@@ -457,62 +484,72 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                 )}
 
                 <div className={`px-4 md:px-6 space-y-3 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
-                {/* Sticky Section Pill Tabs with right fade-out */}
-                <div className="!mt-0 sticky top-[calc(52px+env(safe-area-inset-top))] z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1 pb-2 bg-[#FAF8F5]/94 backdrop-blur-xl">
-                  <div className="relative">
-                    <div className="flex gap-2 overflow-x-auto no-scrollbar pr-8">
-                      {sections.map((sec) => (
-                        <button
-                          key={sec.title}
-                          type="button"
-                          onClick={() => {
-                            setSelectedSection(sec.title);
-                            document
-                              .getElementById(`sheet-sec-${sec.title}`)
-                              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          }}
-                          className={`qala-chip px-3 py-1.5 text-[13px] font-semibold ${
-                            activeSection === sec.title ? 'qala-chip-active' : ''
-                          }`}
-                        >
-                          {sec.title}
-                        </button>
+                {productsLoading ? (
+                  showSkeleton ? (
+                    <div className="pt-2 grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="h-[220px] qala-skeleton" />
                       ))}
                     </div>
-                    <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[#FAF8F5] to-transparent" />
-                  </div>
-                </div>
-
-                {/* Product Sections */}
-                {sections.length === 0 ? (
-                  <EmptyState
-                    icon={Search}
-                    title={t.emptySearchTitle}
-                    description={t.emptySearchDesc}
-                    ctaLabel={t.resetFilters}
-                    onAction={() => setMenuQuery('')}
-                  />
+                  ) : null
                 ) : (
-                  sections.map((sec) => (
-                    <section key={sec.title} id={`sheet-sec-${sec.title}`} className="space-y-3 scroll-mt-[52px]">
-                      <h3 className="text-[18px] md:text-[20px] font-bold text-[#141414]">
-                        {sec.title}
-                      </h3>
-
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                        {sec.items.map((product) => {
-                          const plainKey = `${product.id}::`;
-                          const plainItem = storeBucket?.items.find((i) => i.key === plainKey);
-                          const totalQtyOfProduct =
-                            storeBucket?.items
-                              .filter((i) => i.productId === product.id)
-                              .reduce((s, i) => s + i.quantity, 0) || 0;
-
-                          return (
-                            <div
-                              key={product.id}
-                              className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[16px] overflow-hidden flex flex-col justify-between qala-press"
+                  <div className="space-y-3 qala-page-enter">
+                    {/* Sticky Section Pill Tabs with right fade-out */}
+                    <div className="!mt-0 sticky top-[calc(52px+env(safe-area-inset-top))] z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1 pb-2 bg-[#FAF8F5]/94 backdrop-blur-xl">
+                      <div className="relative">
+                        <div className="flex gap-2 overflow-x-auto no-scrollbar pr-8">
+                          {sections.map((sec) => (
+                            <button
+                              key={sec.title}
+                              type="button"
+                              onClick={() => {
+                                setSelectedSection(sec.title);
+                                document
+                                  .getElementById(`sheet-sec-${sec.title}`)
+                                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }}
+                              className={`qala-chip px-3 py-1.5 text-[13px] font-semibold ${
+                                activeSection === sec.title ? 'qala-chip-active' : ''
+                              }`}
                             >
+                              {sec.title}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[#FAF8F5] to-transparent" />
+                      </div>
+                    </div>
+
+                    {/* Product Sections */}
+                    {sections.length === 0 ? (
+                      <EmptyState
+                        icon={Search}
+                        title={t.emptySearchTitle}
+                        description={t.emptySearchDesc}
+                        ctaLabel={t.resetFilters}
+                        onAction={() => setMenuQuery('')}
+                      />
+                    ) : (
+                      sections.map((sec) => (
+                        <section key={sec.title} id={`sheet-sec-${sec.title}`} className="space-y-3 scroll-mt-[52px]">
+                          <h3 className="text-[18px] md:text-[20px] font-bold text-[#141414]">
+                            {sec.title}
+                          </h3>
+
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            {sec.items.map((product) => {
+                              const plainKey = `${product.id}::`;
+                              const plainItem = storeBucket?.items.find((i) => i.key === plainKey);
+                              const totalQtyOfProduct =
+                                storeBucket?.items
+                                  .filter((i) => i.productId === product.id)
+                                  .reduce((s, i) => s + i.quantity, 0) || 0;
+
+                              return (
+                                <div
+                                  key={product.id}
+                                  className="bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] rounded-[16px] overflow-hidden flex flex-col justify-between qala-press"
+                                >
                               <button
                                 type="button"
                                 onClick={() => openProductModal(product, store)}
@@ -615,8 +652,10 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                           );
                         })}
                       </div>
-                    </section>
-                  ))
+                        </section>
+                      ))
+                    )}
+                  </div>
                 )}
                 </div>
 

@@ -7,6 +7,7 @@ import { ArrowLeft, Search, SlidersHorizontal, X } from 'lucide-react';
 import { StoreCard } from '@/components/StoreCard';
 import { EmptyState } from '@/components/EmptyState';
 import { AnimatedOverlay } from '@/components/AnimatedOverlay';
+import { useQala } from '@/context/QalaContext';
 import { normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import type { Category, Store } from '@/lib/types';
@@ -27,6 +28,7 @@ export default function CategoryStoresPage() {
   const lang = normalizeLang(params?.lang);
   const categorySlug = String(params?.category || '');
   const t = getDict(lang);
+  const { openStoreSheet } = useQala();
 
   const [categoryInfo, setCategoryInfo] = useState<Category | null>(null);
   const [stores, setStores] = useState<Store[]>([]);
@@ -188,7 +190,12 @@ export default function CategoryStoresPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
           {stores.map((st) => (
-            <StoreCard key={st.slug} store={st} lang={lang} />
+            <StoreCard
+              key={st.slug}
+              store={st}
+              lang={lang}
+              onSelect={(selected) => openStoreSheet(selected.slug, selected)}
+            />
           ))}
         </div>
       )}

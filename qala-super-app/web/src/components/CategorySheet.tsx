@@ -45,6 +45,24 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   const [dragX, setDragX] = useState(0);
   const [swiping, setSwiping] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  // Sync parallax push-back to the exact double-rAF frame StoreSheet begins sliding in
+  const [storePushed, setStorePushed] = useState(false);
+  useEffect(() => {
+    if (!storeSheetSlug) {
+      queueMicrotask(() => setStorePushed(false));
+      return;
+    }
+    let innerRaf = 0;
+    const raf1 = requestAnimationFrame(() => {
+      innerRaf = requestAnimationFrame(() => setStorePushed(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (innerRaf) cancelAnimationFrame(innerRaf);
+    };
+  }, [storeSheetSlug]);
 
   const storesQueryKey = categorySheetSlug
     ? `${categorySheetSlug}|${sort}|${freeDelivery}|${discount}|${openNow}|${rating45}`
@@ -56,6 +74,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
     setDragX(0);
     setSwiping(false);
     touchStartX.current = null;
+    touchStartY.current = null;
     setCategoryQuery('');
     setIsSortOpen(false);
     closeCategorySheet();
@@ -164,6 +183,8 @@ export function CategorySheet({ lang }: { lang: Lang }) {
   const sortLabel = (s: 'rating' | 'faster' | 'cheaper') =>
     s === 'rating' ? t.sortRating : s === 'faster' ? t.sortFaster : t.sortCheaper;
 
+  const isPushedBack = Boolean(storeSheetSlug && storePushed);
+
   return (
     <>
       <AnimatedOverlay
@@ -180,43 +201,51 @@ export function CategorySheet({ lang }: { lang: Lang }) {
         {(visible) => (
           <div
             onTouchStart={(e) => {
-              if (e.touches[0].clientX > 36) return;
+              if (e.touches[0].clientX > 20) return;
               touchStartX.current = e.touches[0].clientX;
-              setSwiping(true);
+              touchStartY.current = e.touches[0].clientY;
             }}
             onTouchMove={(e) => {
-              if (!swiping || touchStartX.current === null) return;
+              if (touchStartX.current === null || touchStartY.current === null) return;
               const dx = e.touches[0].clientX - touchStartX.current;
-              if (dx > 0) setDragX(dx);
+              const dy = Math.abs(e.touches[0].clientY - touchStartY.current);
+              if (!swiping && dx > 12 && dx > dy) {
+                setSwiping(true);
+              }
+              if ((swiping || (dx > 12 && dx > dy)) && dx > 0) {
+                setDragX(dx);
+              }
             }}
             onTouchEnd={() => {
-              if (!swiping) return;
-              setSwiping(false);
-              if (dragX > 95) {
-                handleClose();
-              } else {
-                setDragX(0);
+              if (swiping) {
+                setSwiping(false);
+                if (dragX > 95) {
+                  handleClose();
+                } else {
+                  setDragX(0);
+                }
               }
               touchStartX.current = null;
+              touchStartY.current = null;
             }}
             style={
               visible && dragX > 0
                 ? { transform: `translateX(${dragX}px)`, transition: swiping ? 'none' : undefined }
                 : undefined
             }
-            className={`relative bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-[transform,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            className={`relative bg-[#FAF8F5] w-full h-[100dvh] md:max-w-[920px] md:border-l md:border-[#ECE6DE] shadow-2xl overflow-hidden flex flex-col will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               visible
-                ? storeSheetSlug
-                  ? '-translate-x-3 scale-[0.94] rounded-[24px]'
-                  : 'translate-x-0 scale-100 rounded-none'
+                ? isPushedBack
+                  ? '-translate-x-7'
+                  : 'translate-x-0'
                 : 'translate-x-full'
             }`}
           >
-            {/* Pure GPU dim scrim when StoreSheet overlays this sheet */}
+            {/* Pure GPU dim scrim synchronized with StoreSheet slide-in */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute inset-0 z-50 bg-[#141414] transition-opacity duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                visible && storeSheetSlug ? 'opacity-[0.09]' : 'opacity-0'
+                visible && isPushedBack ? 'opacity-[0.12]' : 'opacity-0'
               }`}
             />
             {/* Header */}
@@ -462,13 +491,13 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                   {visibleStores.map((st, idx) => (
                     <div
                       key={st.slug}
-                      className="qala-animate-in transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.985]"
-                      style={{ animationDelay: `${Math.min(idx * 30, 180)}ms`, animationFillMode: 'both' }}
+                      className="qala-page-enter"
+                      style={{ animationDelay: `${Math.min(idx * 25, 150)}ms`, animationFillMode: 'both' }}
                     >
                       <StoreCard
                         store={st}
                         lang={lang}
-                        onSelect={(selected) => openStoreSheet(selected.slug)}
+                        onSelect={(selected) => openStoreSheet(selected.slug, selected)}
                       />
                     </div>
                   ))}
