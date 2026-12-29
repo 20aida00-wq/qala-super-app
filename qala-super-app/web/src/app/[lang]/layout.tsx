@@ -52,10 +52,13 @@ export default async function LocalizedLayout({
       <div
         id="dynamic-island-easter-egg"
         aria-hidden="true"
-        className="hidden [@media(display-mode:standalone)]:flex md:!hidden fixed top-[11px] left-1/2 -translate-x-1/2 w-[124px] h-[36px] z-[99] pointer-events-none select-none items-center justify-center gap-1 rounded-full bg-[#141414] text-[#FACC15] text-[10.5px] font-bold tracking-tight whitespace-nowrap"
+        className="hidden [@media(display-mode:standalone)]:flex md:!hidden fixed top-[11px] left-1/2 -translate-x-1/2 w-[124px] h-[36px] z-[99] pointer-events-none select-none items-center justify-between px-2.5 rounded-full bg-[#141414] border border-white/10 whitespace-nowrap"
       >
-        <span>👀</span>
-        <span>Секрет QALA</span>
+        <span className="w-5 h-5 rounded-full bg-[#FFFFFF] text-[#141414] font-black text-[11px] flex items-center justify-center shrink-0">
+          Q
+        </span>
+        <span className="text-[#FFFFFF] font-bold tracking-[0.14em] text-[10.5px]">QALA</span>
+        <span className="w-2 h-2 rounded-full bg-[#FACC15] shrink-0" />
       </div>
       <Header lang={lang} />
       <PwaBanner lang={lang} />
