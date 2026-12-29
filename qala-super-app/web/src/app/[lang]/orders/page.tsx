@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Check, Package, RotateCcw, Star } from 'lucide-react';
+import { ArrowLeft, Check, Package, RotateCcw, Star, Timer } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { userFetch } from '@/lib/authHeaders';
 import { EmptyState } from '@/components/EmptyState';
@@ -28,6 +28,22 @@ function formatOrderDate(iso: string, lang: Lang): string {
   }
 }
 
+function formatCountdown(createdAt: string, etaMinutes: number, nowMs: number, lang: Lang): string {
+  const base = new Date(createdAt).getTime();
+  const fallbackMins = etaMinutes || 15;
+  if (Number.isNaN(base)) {
+    return `${fallbackMins}:00`;
+  }
+  const targetMs = base + fallbackMins * 60_000;
+  const diffSec = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  if (diffSec <= 0) {
+    return lang === 'kz' ? 'Жақында' : 'Скоро';
+  }
+  const mins = Math.floor(diffSec / 60);
+  const secs = diffSec % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
 export default function OrdersPage() {
   const params = useParams<{ lang: string }>();
   const router = useRouter();
@@ -40,6 +56,20 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<OrderFilter>('all');
   const [ratingLoadingId, setRatingLoadingId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  const hasActiveOrders = useMemo(
+    () => orders.some((o) => ['created', 'cooking', 'on_the_way', 'at_door'].includes(o.status)),
+    [orders]
+  );
+
+  useEffect(() => {
+    if (!hasActiveOrders) return;
+    const id = setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => clearInterval(id);
+  }, [hasActiveOrders]);
 
   const rateOrderQuick = async (orderId: string, stars: number) => {
     setRatingLoadingId(orderId);
@@ -207,10 +237,15 @@ export default function OrdersPage() {
           key={ord.id}
           className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 space-y-3.5 shadow-[var(--shadow-soft)]"
         >
-          {/* Top row: Yellow status pill + Store name */}
+          {/* Top row: Yellow status pill with live countdown + Store name */}
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="px-3 py-1 rounded-full bg-[#FACC15] text-[#141414] text-[12px] font-bold shrink-0 qala-nums">
-              {statusLabel} • {ord.etaMinutes || 15} {lang === 'kz' ? 'мин' : 'мин'}
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FACC15] text-[#141414] text-[12px] font-bold shrink-0 qala-nums">
+              <Timer size={12.5} strokeWidth={2.3} />
+              <span>
+                {ord.status === 'at_door'
+                  ? statusLabel
+                  : `${statusLabel} • ${formatCountdown(ord.createdAt, ord.etaMinutes, nowMs, lang)}`}
+              </span>
             </span>
             <Link
               href={`/${lang}/orders/${ord.id}`}
