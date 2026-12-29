@@ -198,7 +198,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <div
-          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col will-change-transform transition-[transform,filter,border-radius] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col will-change-transform transition-[transform,filter,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
               ? storeSheetSlug
                 ? '-translate-x-3 scale-[0.94] rounded-[24px] brightness-90'

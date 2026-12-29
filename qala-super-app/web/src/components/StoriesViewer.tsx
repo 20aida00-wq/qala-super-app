@@ -423,7 +423,7 @@ export function StoriesViewer({
               ? `translateY(${dragY}px) translateZ(-${halfW}px)`
               : `translateZ(-${halfW}px) rotateY(${cubeAngle}deg)`,
           transition: cubeAnimating
-            ? 'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)'
+            ? 'transform 360ms cubic-bezier(0.32, 0.72, 0, 1)'
             : snapBack
             ? 'transform 220ms ease-out'
             : 'none',

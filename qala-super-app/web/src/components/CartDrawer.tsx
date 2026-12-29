@@ -72,7 +72,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <aside
-          className={`w-full h-dvh rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl md:border-l border-[#ECE6DE] flex flex-col will-change-transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`w-full h-dvh rounded-none md:max-w-[420px] md:h-full bg-[#FAF8F5] shadow-2xl md:border-l border-[#ECE6DE] flex flex-col will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
               ? 'translate-y-0 md:translate-x-0'
               : 'translate-y-full md:translate-y-0 md:translate-x-full'
