@@ -653,7 +653,7 @@ export default function OrderTrackingPage() {
       >
         {(visible) => (
           <div
-            className={`bg-[#FFFFFF] w-full md:max-w-[480px] rounded-t-[20px] md:rounded-[16px] border border-[#ECE6DE] shadow-2xl p-6 space-y-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`bg-[#FAF8F5] w-full md:max-w-[480px] rounded-t-[28px] md:rounded-[22px] border border-[#ECE6DE] shadow-2xl p-6 pb-[max(24px,env(safe-area-inset-bottom))] space-y-5 will-change-transform transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               visible
                 ? 'translate-y-0 md:scale-100 opacity-100'
                 : 'translate-y-12 md:translate-y-3 md:scale-[0.95] opacity-0'

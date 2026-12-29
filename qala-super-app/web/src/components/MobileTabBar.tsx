@@ -58,7 +58,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
           type="button"
           id="floating-cart-pill"
           onClick={() => setCartDrawerOpen(true)}
-          className="md:hidden fixed z-[74] left-4 right-4 bottom-[calc(86px+env(safe-area-inset-bottom))] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-[16px] px-4 py-3.5 shadow-[0_14px_32px_-8px_rgba(20,20,20,0.45)] border border-white/10 flex items-center justify-between gap-3 cursor-pointer transition-all qala-press"
+          className="md:hidden fixed z-[74] left-4 right-4 bottom-[calc(86px+env(safe-area-inset-bottom))] bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] rounded-full px-5 py-3.5 shadow-[0_14px_32px_-8px_rgba(20,20,20,0.45)] border border-white/10 flex items-center justify-between gap-3 cursor-pointer qala-animate-in qala-press"
         >
           <span className="flex items-center gap-2.5 text-[15px] font-semibold">
             <ShoppingCart size={18} strokeWidth={1.85} />
