@@ -136,7 +136,7 @@ export default function OrdersPage() {
   ];
 
   return (
-    <div className="qala-container pt-3 md:pt-6 max-w-[760px] mx-auto pb-[calc(94px+env(safe-area-inset-bottom))] space-y-4">
+    <div className="qala-container pt-[max(12px,env(safe-area-inset-top))] md:pt-6 max-w-[760px] mx-auto pb-[calc(94px+env(safe-area-inset-bottom))] space-y-4">
       {/* Unified Top Bar */}
       <div className="relative flex items-center justify-center h-11">
         <button
@@ -160,7 +160,7 @@ export default function OrdersPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`qala-chip px-4 py-1.5 text-[13px] font-medium shrink-0 ${
+                className={`qala-chip px-3.5 py-1.5 text-[13px] font-semibold shrink-0 ${
                   active ? 'qala-chip-active' : ''
                 }`}
               >
@@ -197,7 +197,7 @@ export default function OrdersPage() {
       ) : loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-[168px] qala-skeleton rounded-[20px]" />
+            <div key={n} className="h-[168px] qala-skeleton rounded-[22px]" />
           ))}
         </div>
       ) : filteredOrders.length === 0 ? (
@@ -225,12 +225,12 @@ export default function OrdersPage() {
             return (
               <div
                 key={ord.id}
-                className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[20px] p-4 space-y-3.5 shadow-[var(--shadow-soft)]"
+                className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 space-y-3.5 shadow-[var(--shadow-soft)]"
               >
                 {/* Header: Store logo + Name + Order # & Date + Status Badge */}
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-[12px] border border-[#ECE6DE] bg-[#FAF8F5] overflow-hidden shrink-0 flex items-center justify-center">
+                    <div className="w-11 h-11 rounded-[14px] border border-[#ECE6DE] bg-[#FAF8F5] overflow-hidden shrink-0 flex items-center justify-center">
                       {storeImg ? (
                         <img
                           src={storeImg}
@@ -245,8 +245,8 @@ export default function OrdersPage() {
                       <p className="text-[16px] font-bold text-[#141414] leading-tight truncate">
                         {pickText(lang, ord.storeNameRu, ord.storeNameKz)}
                       </p>
-                      <p className="text-[12px] text-[#6F6A63] mt-0.5 qala-nums truncate">
-                        {lang === 'kz' ? 'Тапсырыс' : 'Заказ'} {ord.orderNumber}
+                      <p className="text-[12px] text-[#6F6A63] mt-0.5 qala-nums leading-snug">
+                        {ord.orderNumber}
                         {dateStr ? ` • ${dateStr}` : ''}
                         {ord.fulfillmentType === 'pickup' ? (lang === 'kz' ? ' • 🏃 Өзі алып кету' : ' • 🏃 Самовывоз') : ''}
                       </p>
@@ -389,10 +389,10 @@ export default function OrdersPage() {
 
                 {/* 1-Tap 5-Star Rating for Delivered Orders */}
                 {ord.status === 'delivered' && (
-                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]/80">
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[14px] bg-[#FAF8F5] border border-[#ECE6DE]">
                     {ord.ratingStore ? (
                       <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#141414]">
-                        <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
+                        <Star size={14} className="fill-[#FACC15] text-[#EAB308]" />
                         <span>
                           {lang === 'kz'
                             ? `Бағаланды: ${ord.ratingStore}/5`
@@ -417,7 +417,7 @@ export default function OrdersPage() {
                               <Star
                                 size={18}
                                 strokeWidth={1.6}
-                                className="text-[#9C968E] hover:text-[#F59E0B] hover:fill-[#F59E0B] transition-colors"
+                                className="text-[#9C968E] hover:text-[#EAB308] hover:fill-[#FACC15] transition-colors"
                               />
                             </button>
                           ))}
@@ -435,7 +435,7 @@ export default function OrdersPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/${lang}/orders/${ord.id}`}
-                      className="px-4 py-2 rounded-full bg-[#F3EFEA] hover:bg-[#E5DFD7] text-[#141414] text-[13px] font-semibold transition-colors"
+                      className="px-4 py-2 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] hover:bg-[#FAF8F5] text-[#141414] text-[13px] font-semibold transition-colors"
                     >
                       {lang === 'kz' ? 'Толығырақ' : 'Детали'}
                     </Link>

@@ -241,7 +241,7 @@ function ProfilePageInner() {
     <>
       {/* Main Profile View (scales back slightly when a right-to-left sub-screen opens) */}
       <div
-        className={`qala-container py-3 md:py-7 max-w-[560px] space-y-3.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`qala-container pt-[max(12px,env(safe-area-inset-top))] pb-3 md:py-7 max-w-[560px] space-y-3.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           activeScreen ? 'scale-[0.97] brightness-95' : 'scale-100'
         }`}
       >
