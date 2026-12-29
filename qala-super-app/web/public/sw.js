@@ -1,9 +1,9 @@
-const CACHE_NAME = 'qala-pwa-v1';
+const CACHE_NAME = 'qala-pwa-v2';
 const STATIC_ASSETS = [
   '/ru',
   '/kz',
   '/manifest.json',
-  '/icons/qala-icon.svg',
+  '/icons/qala-icon.svg?v=3',
 ];
 
 self.addEventListener('install', (event) => {
