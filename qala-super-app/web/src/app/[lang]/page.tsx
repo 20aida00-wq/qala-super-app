@@ -345,7 +345,7 @@ export default function HomePage() {
           >
             <SlidersHorizontal size={15} strokeWidth={1.85} />
             {activeFilterCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#F14635] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FAF8F5]">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#FACC15] text-[#141414] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FAF8F5]">
                 {activeFilterCount}
               </span>
             )}

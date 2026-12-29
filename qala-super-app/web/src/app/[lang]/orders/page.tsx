@@ -302,11 +302,12 @@ export default function OrdersPage() {
                   return (
                     <div className="rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] p-3 space-y-2.5">
                       <div className="flex items-center justify-between text-[12px]">
-                        <span className="font-bold text-[#141414]">
+                        <span className="font-bold text-[#141414] inline-flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-[#EAB308]" />
                           {steps[stepIdx]}
                           {ord.courierName ? ` • ${ord.courierName}` : ''}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#141414] text-white text-[11px] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold">
                           ~{ord.etaMinutes || 20} {lang === 'kz' ? 'мин' : 'мин'}
                         </span>
                       </div>
@@ -318,7 +319,7 @@ export default function OrdersPage() {
                             <div key={label} className="space-y-1">
                               <div
                                 className={`h-1.5 rounded-full transition-all ${
-                                  done ? 'bg-[#141414]' : 'bg-[#E5DFD7]'
+                                  done ? 'bg-[#FACC15]' : 'bg-[#E5DFD7]'
                                 } ${current ? 'animate-pulse' : ''}`}
                               />
                               <p
@@ -441,7 +442,7 @@ export default function OrdersPage() {
                     {isActive ? (
                       <Link
                         href={`/${lang}/orders/${ord.id}`}
-                        className="px-4 py-2 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold transition-colors"
+                        className="px-4 py-2 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#141414] text-[13px] font-semibold transition-colors"
                       >
                         {t.trackOrder} →
                       </Link>

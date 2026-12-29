@@ -289,10 +289,10 @@ export function StoreSheet({ lang }: { lang: Lang }) {
               storeBucketCount > 0
                 ? 'pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-24'
                 : 'pb-[calc(32px+env(safe-area-inset-bottom))] md:pb-8'
-            } space-y-5 bg-[#FAF8F5]`}
+            } space-y-3.5 bg-[#FAF8F5]`}
           >
             {loading ? (
-              <div className="pt-4 md:pt-5 space-y-5">
+              <div className="pt-2.5 md:pt-3 space-y-4">
                 <div className="h-[190px] qala-skeleton" />
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5">
                   {Array.from({ length: 6 }).map((_, i) => (
@@ -311,7 +311,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
             ) : (
               <>
                 {/* Store Hero Banner */}
-                <div className="mt-4 md:mt-5 relative rounded-[20px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] bg-[#141414] h-[190px] md:h-[224px]">
+                <div className="mt-2 md:mt-3 relative rounded-[20px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] bg-[#141414] h-[184px] md:h-[216px]">
                   <img
                     src={store.image}
                     alt={pickText(lang, store.nameRu, store.nameKz)}
@@ -395,21 +395,9 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                   </div>
                 )}
 
-                <div className={`space-y-4 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
-                {/* Menu Search */}
-                <div className="relative flex items-center">
-                  <Search size={17} strokeWidth={1.6} className="absolute left-3.5 text-[#6F6A63]" />
-                  <input
-                    type="text"
-                    value={menuQuery}
-                    onChange={(e) => setMenuQuery(e.target.value)}
-                    placeholder={t.searchInsideStore}
-                    className="w-full h-10 pl-10 pr-4 rounded-[12px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] text-[15px] md:text-[14px] text-[#141414] placeholder-[#6F6A63] focus:border-[#141414] focus:outline-none transition-colors"
-                  />
-                </div>
-
+                <div className={`space-y-3 ${!store.isOpen ? 'grayscale opacity-60' : ''}`}>
                 {/* Sticky Section Pill Tabs */}
-                <div className="!mt-0 sticky top-0 z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-2 pb-2.5 bg-[#FAF8F5]/94 backdrop-blur-xl border-b border-[#ECE6DE]">
+                <div className="!mt-0 sticky top-0 z-20 -mx-4 px-4 md:-mx-6 md:px-6 pt-1 pb-2 bg-[#FAF8F5]/94 backdrop-blur-xl">
                   <div className="flex gap-2 overflow-x-auto no-scrollbar">
                     {sections.map((sec) => (
                       <button
@@ -477,7 +465,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                     }`}
                                   />
                                   {product.oldPrice && product.oldPrice > product.price && product.inStock && (
-                                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#F14635] text-[#FFFFFF] text-[11px] font-bold shadow-2xs qala-nums">
+                                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold shadow-2xs qala-nums">
                                       −{Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)}%
                                     </span>
                                   )}
@@ -552,7 +540,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
                                   >
                                     <Plus size={18} strokeWidth={2} />
                                     {totalQtyOfProduct > 0 && (
-                                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F14635] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
+                                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FACC15] text-[#141414] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FFFFFF] qala-nums">
                                         <AnimatedNumber value={totalQtyOfProduct} />
                                       </span>
                                     )}
