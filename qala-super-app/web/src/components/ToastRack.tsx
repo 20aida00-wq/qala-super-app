@@ -36,7 +36,7 @@ export function ToastRack() {
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-6 h-6 rounded-full bg-[#D46B43] text-[#141414] flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[#FACC15] text-[#141414] flex items-center justify-center shrink-0">
               <Check size={14} strokeWidth={2.75} />
             </span>
             <span className="leading-snug truncate">
@@ -57,7 +57,7 @@ export function ToastRack() {
             </span>
           </div>
           {isCartNotification && totalCartCount > 0 && (
-            <span className="shrink-0 text-[14px] font-semibold text-[#D46B43] qala-nums">
+            <span className="shrink-0 text-[14px] font-semibold text-[#FACC15] qala-nums">
               +1
             </span>
           )}

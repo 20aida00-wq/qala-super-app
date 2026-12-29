@@ -332,7 +332,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                           }}
                           className={`relative flex flex-col items-center justify-center text-center px-3 py-3 rounded-[16px] border transition-all cursor-pointer active:scale-[0.98] ${
                             isSelected
-                              ? 'border-[#D46B43] bg-[#FDF2EC] ring-1 ring-[#D46B43]/30'
+                              ? 'border-[#EAB308] bg-[#FEF9C3]/75 ring-1 ring-[#EAB308]/35'
                               : shakeMissing && isMissing
                               ? 'border-[#DC2626]/55 bg-[#FFFFFF]'
                               : 'border-[#ECE6DE] bg-[#FFFFFF] hover:border-[#D5CEC4]'
@@ -348,7 +348,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                           {opt.price > 0 ? (
                             <span
                               className={`mt-1 text-[12px] font-semibold qala-nums ${
-                                isSelected ? 'text-[#D46B43]' : 'text-[#6F6A63]'
+                                isSelected ? 'text-[#A16207]' : 'text-[#6F6A63]'
                               }`}
                             >
                               +{formatTenge(opt.price)}
@@ -503,7 +503,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
             </div>
           )}
 
-          {/* Bottom Stepper (- 1 +) + Terracotta CTA */}
+          {/* Bottom Stepper (- 1 +) + Yellow CTA */}
           <div className="p-4 pb-[max(16px,env(safe-area-inset-bottom))] md:pb-4 border-t border-[#ECE6DE] bg-[#FFFFFF] flex items-center gap-3 shrink-0">
             {canAdd && (
               <div className="inline-flex items-center h-12 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] px-1.5 shrink-0 shadow-[0_2px_8px_rgba(20,20,20,0.03)]">
@@ -550,8 +550,8 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 !canAdd
                   ? 'bg-[#E5DFD7] text-[#9C968E] cursor-not-allowed'
                   : !allRequiredSelected
-                  ? 'bg-[#D46B43]/85 text-[#FFFFFF]'
-                  : 'bg-[#D46B43] hover:bg-[#C05D38] text-[#FFFFFF] shadow-[0_8px_20px_-8px_rgba(212,107,67,0.55)]'
+                  ? 'bg-[#FACC15]/85 text-[#141414]'
+                  : 'bg-[#FACC15] hover:bg-[#EAB308] text-[#141414] shadow-[0_8px_20px_-8px_rgba(234,179,8,0.45)]'
               }`}
             >
               {!product.inStock ? (
