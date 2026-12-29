@@ -345,7 +345,7 @@ export default function HomePage() {
           >
             <SlidersHorizontal size={15} strokeWidth={1.85} />
             {activeFilterCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#FACC15] text-[#141414] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FAF8F5]">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#FAF8F5]">
                 {activeFilterCount}
               </span>
             )}
@@ -398,7 +398,7 @@ export default function HomePage() {
                     className="w-full h-full rounded-full object-cover"
                   />
                   {story.hasPercentBadge && (
-                    <span className="absolute top-0 left-0 sm:top-0.5 sm:left-0.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#FACC15] text-[#141414] flex items-center justify-center shadow-xs ring-2 ring-[#FAF8F5]">
+                    <span className="absolute top-0 left-0 sm:top-0.5 sm:left-0.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#FACC15] text-[#FFFFFF] flex items-center justify-center shadow-xs ring-2 ring-[#FAF8F5]">
                       <Percent size={10} strokeWidth={2.4} />
                     </span>
                   )}
@@ -449,7 +449,7 @@ export default function HomePage() {
                     <h2 className="text-[18px] md:text-[22px] font-bold text-[#FFFFFF] leading-tight">
                       {pickText(lang, restaurantsCat.nameRu, restaurantsCat.nameKz)}
                     </h2>
-                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FACC15] text-[#141414] text-[11px] md:text-[12px] font-bold">
+                    <span className="inline-block px-2.5 py-0.5 md:px-3 md:py-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[11px] md:text-[12px] font-bold">
                       {pickText(lang, restaurantsCat.badgeRu, restaurantsCat.badgeKz)}
                     </span>
                   </div>
@@ -660,7 +660,7 @@ export default function HomePage() {
             <Link
               href={`/${lang}${mainBanner.targetUrl || '/restaurants'}`}
               id="promo-order-cta"
-              className="relative z-10 px-4 py-2 md:px-6 md:py-2.5 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#141414] text-[13px] md:text-[14px] font-bold shadow-[var(--shadow-soft)] transition-all shrink-0 qala-press"
+              className="relative z-10 px-4 py-2 md:px-6 md:py-2.5 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#FFFFFF] text-[13px] md:text-[14px] font-bold shadow-[var(--shadow-soft)] transition-all shrink-0 qala-press"
             >
               {pickText(lang, mainBanner.ctaRu, mainBanner.ctaKz)}
             </Link>

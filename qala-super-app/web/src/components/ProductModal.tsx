@@ -550,8 +550,8 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 !canAdd
                   ? 'bg-[#E5DFD7] text-[#9C968E] cursor-not-allowed'
                   : !allRequiredSelected
-                  ? 'bg-[#FACC15]/85 text-[#141414]'
-                  : 'bg-[#FACC15] hover:bg-[#EAB308] text-[#141414] shadow-[0_8px_20px_-8px_rgba(234,179,8,0.45)]'
+                  ? 'bg-[#FACC15]/85 text-[#FFFFFF]'
+                  : 'bg-[#FACC15] hover:bg-[#EAB308] text-[#FFFFFF] shadow-[0_8px_20px_-8px_rgba(234,179,8,0.45)]'
               }`}
             >
               {!product.inStock ? (

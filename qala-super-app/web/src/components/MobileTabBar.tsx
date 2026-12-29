@@ -133,7 +133,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
             <span className="relative inline-flex items-center justify-center">
               <ShoppingCart size={20} strokeWidth={1.85} />
               {totalCartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FACC15] text-[#141414] text-[10.5px] font-bold flex items-center justify-center ring-2 ring-[#141414] qala-nums">
+                <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10.5px] font-bold flex items-center justify-center ring-2 ring-[#141414] qala-nums">
                   <AnimatedNumber value={totalCartCount} />
                 </span>
               )}

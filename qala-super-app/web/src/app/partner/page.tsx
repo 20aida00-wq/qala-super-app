@@ -1351,7 +1351,7 @@ function PartnerCabinetPageInner() {
             <button
               type="button"
               onClick={() => setTab('orders')}
-              className="px-3.5 py-1.5 rounded-full bg-[#FACC15] text-[#141414] text-[13px] font-bold shrink-0 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[13px] font-bold shrink-0 cursor-pointer"
             >
               Открыть
             </button>
@@ -1882,7 +1882,7 @@ function PartnerCabinetPageInner() {
               return (
                 <div className="rounded-[22px] bg-[#141414] text-[#FFFFFF] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[11px] font-bold">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[11px] font-bold">
                       <span>⚡ Рекомендации CRM</span>
                     </div>
                     <p className="text-[13.5px] text-[#FFFFFF]/90 leading-snug pt-0.5">
@@ -1898,7 +1898,7 @@ function PartnerCabinetPageInner() {
                     <button
                       type="button"
                       onClick={() => setTab('clients')}
-                      className="px-3.5 py-2 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#141414] text-[12.5px] font-bold cursor-pointer whitespace-nowrap transition-colors"
+                      className="px-3.5 py-2 rounded-full bg-[#FACC15] hover:bg-[#EAB308] text-[#FFFFFF] text-[12.5px] font-bold cursor-pointer whitespace-nowrap transition-colors"
                     >
                       Сегменты гостей →
                     </button>
@@ -3529,7 +3529,7 @@ function PartnerCabinetPageInner() {
                     title: 'VIP-гости (5+)',
                     count: guestSegmentsSummary.vip,
                     desc: 'Самые лояльные',
-                    badge: 'bg-[#FACC15] text-[#141414]',
+                    badge: 'bg-[#FACC15] text-[#FFFFFF]',
                   },
                   {
                     id: 'regular',
@@ -3572,7 +3572,7 @@ function PartnerCabinetPageInner() {
                       <span className="text-[13px] font-bold">{seg.title}</span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-bold qala-nums ${
-                          active ? 'bg-[#FACC15] text-[#141414]' : seg.badge
+                          active ? 'bg-[#FACC15] text-[#FFFFFF]' : seg.badge
                         }`}
                       >
                         {seg.count}
@@ -3684,7 +3684,7 @@ function PartnerCabinetPageInner() {
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold ${
                                 g.segment === 'vip'
-                                  ? 'bg-[#FACC15] text-[#141414]'
+                                  ? 'bg-[#FACC15] text-[#FFFFFF]'
                                   : g.segment === 'regular'
                                   ? 'bg-[#E8F7EE] text-[#15803D]'
                                   : g.segment === 'sleeping'

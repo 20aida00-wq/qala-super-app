@@ -275,7 +275,7 @@ export function CategorySheet({ lang }: { lang: Lang }) {
                       <SlidersHorizontal size={14} strokeWidth={1.7} />
                       <span>{lang === 'kz' ? 'Сүзгі' : 'Фильтр'}</span>
                       {activeFilterCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#FACC15] text-[#141414] text-[10px] font-bold leading-none">
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#FACC15] text-[#FFFFFF] text-[10px] font-bold leading-none">
                           {activeFilterCount}
                         </span>
                       )}
