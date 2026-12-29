@@ -785,14 +785,14 @@ function PartnerCabinetPageInner() {
   return (
     <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden pb-24 lg:pb-0 lg:flex">
       {/* Desktop Persistent Left Sidebar (lg+) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[272px] lg:shrink-0 lg:sticky lg:top-0 lg:h-[100dvh] bg-[#FFFFFF] border-r border-[#E5DFD7] print:hidden">
+      <aside className="hidden lg:flex lg:flex-col lg:w-[272px] lg:shrink-0 lg:sticky lg:top-0 lg:h-[100dvh] bg-[#FFFFFF] border-r border-[#ECE6DE] print:hidden">
         {/* Top: Logo + Store Switcher */}
-        <div className="p-4 border-b border-[#E5DFD7] space-y-3">
+        <div className="p-4 border-b border-[#ECE6DE] space-y-3">
           <QalaLogo size="sm" subtitle="Кабинет партнёра" />
           <select
             value={selectedSlug}
             onChange={(e) => setSelectedSlug(e.target.value)}
-            className="w-full h-9 px-3 rounded-xl bg-[#FAF8F5] text-[13px] font-bold text-[#141414] border border-[#E5DFD7] focus:border-[#141414] truncate cursor-pointer"
+            className="w-full h-9 px-3 rounded-xl bg-[#FAF8F5] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] focus:border-[#141414] truncate cursor-pointer"
           >
             {stores.map((st) => (
               <option key={st.slug} value={st.slug}>
@@ -986,9 +986,9 @@ function PartnerCabinetPageInner() {
         </nav>
 
         {/* Bottom: Owner Profile + Photo + Name + Settings (or Cashier Unlock button) */}
-        <div className="p-3 border-t border-[#E5DFD7] bg-[#FAF8F5]/70 space-y-2">
+        <div className="p-3 border-t border-[#ECE6DE] bg-[#FAF8F5]/70 space-y-2">
           {staffRole === 'owner' ? (
-            <div className="flex items-center gap-2.5 p-2 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD7]">
+            <div className="flex items-center gap-2.5 p-2 rounded-2xl bg-[#FFFFFF] border border-[#ECE6DE]">
               <div className="w-10 h-10 rounded-full overflow-hidden bg-[#141414] text-white flex items-center justify-center shrink-0 font-bold text-[14px]">
                 {storeDetail?.image ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -1010,7 +1010,7 @@ function PartnerCabinetPageInner() {
                   setOpenSettingsSection('legal');
                 }}
                 title="Настройки и реквизиты"
-                className="w-8 h-8 rounded-xl bg-[#FAF8F5] hover:bg-[#F3EFEA] border border-[#E5DFD7] flex items-center justify-center text-[#141414] cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-xl bg-[#FAF8F5] hover:bg-[#F3EFEA] border border-[#ECE6DE] flex items-center justify-center text-[#141414] cursor-pointer shrink-0"
               >
                 <Settings size={15} />
               </button>
@@ -1023,10 +1023,10 @@ function PartnerCabinetPageInner() {
                 setOwnerPinErr('');
                 setOwnerPinModalOpen(true);
               }}
-              className="w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD7] hover:border-[#141414]/30 text-left cursor-pointer transition-colors"
+              className="w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#141414]/30 text-left cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-8 h-8 rounded-full bg-[#F59E0B]/15 text-[#B45309] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[#FACC15]/15 text-[#A16207] flex items-center justify-center shrink-0">
                   <Lock size={14} />
                 </span>
                 <div className="min-w-0">
@@ -1042,10 +1042,10 @@ function PartnerCabinetPageInner() {
       {/* Main Content Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Desktop Top Bar (lg+) */}
-        <header className="hidden lg:flex items-center justify-between px-6 h-[64px] bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7] sticky top-0 z-20 print:hidden">
+        <header className="hidden lg:flex items-center justify-between px-6 h-[64px] bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#ECE6DE] sticky top-0 z-20 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <h1 className="text-[18px] font-extrabold text-[#141414] truncate">{desktopTabTitle}</h1>
-            <span className="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-semibold text-[#6F6A63]">
+            <span className="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] text-[12px] font-semibold text-[#6F6A63]">
               {storeDetail?.nameRu || selectedSlug}
             </span>
           </div>
@@ -1066,8 +1066,8 @@ function PartnerCabinetPageInner() {
               }}
               className={`px-3 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer transition-colors ${
                 staffRole === 'owner'
-                  ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
-                  : 'bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/40'
+                  ? 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
+                  : 'bg-[#FACC15]/15 text-[#A16207] border-[#F59E0B]/40'
               }`}
             >
               {staffRole === 'owner' ? <UserCheck size={13} strokeWidth={1.7} /> : <Lock size={13} strokeWidth={1.7} />}
@@ -1101,8 +1101,8 @@ function PartnerCabinetPageInner() {
               }}
               className={`relative w-9 h-9 rounded-full inline-flex items-center justify-center border cursor-pointer ${
                 soundEnabled
-                  ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
-                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
+                  ? 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
+                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#ECE6DE]'
               }`}
               title={soundEnabled ? 'Звук уведомлений включён' : 'Звук уведомлений выключен'}
             >
@@ -1127,7 +1127,7 @@ function PartnerCabinetPageInner() {
         </header>
 
         {/* Partner Tablet & Mobile Top Bar (matches QALA Partner HQ mockup) */}
-        <header className="lg:hidden sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7] print:hidden">
+        <header className="lg:hidden sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/95 backdrop-blur-xl border-b border-[#ECE6DE] print:hidden">
           <div className="qala-container py-2.5 flex flex-col gap-2">
             {/* Row 1: Logo + Store Selector */}
             <div className="flex items-center justify-between gap-2.5 min-w-0">
@@ -1135,7 +1135,7 @@ function PartnerCabinetPageInner() {
               <select
                 value={selectedSlug}
                 onChange={(e) => setSelectedSlug(e.target.value)}
-                className="h-9 px-3 rounded-2xl bg-[#F3EFEA] text-[13px] font-bold text-[#141414] border border-[#E5DFD7] focus:border-[#141414] min-w-0 max-w-[185px] sm:max-w-[240px] truncate cursor-pointer"
+                className="h-9 px-3.5 rounded-full bg-[#FFFFFF] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] focus:border-[#141414] min-w-0 max-w-[185px] sm:max-w-[240px] truncate cursor-pointer"
               >
                 {stores.map((st) => (
                   <option key={st.slug} value={st.slug}>
@@ -1162,8 +1162,8 @@ function PartnerCabinetPageInner() {
                 }}
                 className={`px-3 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-1.5 border cursor-pointer transition-colors whitespace-nowrap ${
                   staffRole === 'owner'
-                    ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
-                    : 'bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/40'
+                    ? 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
+                    : 'bg-[#FACC15]/15 text-[#A16207] border-[#F59E0B]/40'
                 }`}
                 title="Режим доступа: Владелец или Кассир"
               >
@@ -1199,8 +1199,8 @@ function PartnerCabinetPageInner() {
                   }}
                   className={`relative w-8 h-8 rounded-full inline-flex items-center justify-center border cursor-pointer transition-colors ${
                     soundEnabled
-                      ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
-                      : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
+                      ? 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
+                      : 'bg-[#F3EFEA] text-[#6F6A63] border-[#ECE6DE]'
                   }`}
                   title={soundEnabled ? 'Звук уведомлений включён' : 'Звук уведомлений выключен'}
                 >
@@ -1214,7 +1214,7 @@ function PartnerCabinetPageInner() {
 
                 <Link
                   href="/ru"
-                  className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 hover:bg-[#F3EFEA] whitespace-nowrap"
+                  className="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 hover:bg-[#F3EFEA] whitespace-nowrap"
                 >
                   <span>На витрину</span>
                   <span aria-hidden>→</span>
@@ -1226,9 +1226,9 @@ function PartnerCabinetPageInner() {
 
         <div className="qala-container lg:max-w-[1120px] py-4 sm:py-6 space-y-4 sm:space-y-5 print:p-0 print:max-w-none print:space-y-0">
         {incomingCount > 0 && (
-          <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse print:hidden">
+          <div className="rounded-[18px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse print:hidden">
             <div className="flex items-center gap-2.5">
-              <BellRing size={18} className="text-[#F59E0B] shrink-0" />
+              <BellRing size={18} className="text-[#EAB308] shrink-0" />
               <span className="text-[14px] font-bold">
                 Новый заказ на кухню ({incomingCount})! Примите в работу
               </span>
@@ -1236,7 +1236,7 @@ function PartnerCabinetPageInner() {
             <button
               type="button"
               onClick={() => setTab('orders')}
-              className="px-3.5 py-1.5 rounded-full bg-[#F59E0B] text-[#141414] text-[13px] font-bold shrink-0 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-[#FACC15] text-[#141414] text-[13px] font-bold shrink-0 cursor-pointer"
             >
               Открыть
             </button>
@@ -1247,9 +1247,9 @@ function PartnerCabinetPageInner() {
         {staffRole === 'owner' &&
           !legalAlertDismissed &&
           (!legalIinBin.trim() || !legalOwnerName.trim() || !legalOwnerPhone.trim() || !legalOfferAcceptedAt) && (
-            <div className="rounded-[16px] bg-[#2B2010] border border-[#F59E0B]/40 px-4 py-3 flex items-start justify-between gap-3 text-[#FEF3C7] print:hidden">
+            <div className="rounded-[18px] bg-[#2B2010] border border-[#F59E0B]/40 px-4 py-3 flex items-start justify-between gap-3 text-[#FEF3C7] print:hidden">
               <div className="flex items-start gap-2.5 min-w-0">
-                <AlertTriangle size={18} className="text-[#F59E0B] shrink-0 mt-0.5" />
+                <AlertTriangle size={18} className="text-[#EAB308] shrink-0 mt-0.5" />
                 <div className="text-[13px] leading-snug">
                   {!legalIinBin.trim() || !legalOwnerName.trim() || !legalOwnerPhone.trim() ? (
                     <>
@@ -1315,7 +1315,7 @@ function PartnerCabinetPageInner() {
 
         {/* Cashier Anti-Cheat Alerts Banner (Owner Only) */}
         {staffRole === 'owner' && cashierAlerts.length > 0 && (
-          <div className="rounded-[16px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 space-y-2 print:hidden">
+          <div className="rounded-[18px] bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 space-y-2 print:hidden">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-extrabold text-[#DC2626] inline-flex items-center gap-1.5">
                 <AlertTriangle size={15} />
@@ -1350,7 +1350,7 @@ function PartnerCabinetPageInner() {
         {tab === 'orders' && staffRole === 'owner' && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 print:hidden">
             {/* Dark Featured Revenue Card with Green Sparkline & Monthly Plan/Fact */}
-            <div className="rounded-[20px] bg-[#141414] text-[#FFFFFF] p-3.5 sm:p-4 flex flex-col justify-between min-h-[112px] relative overflow-hidden">
+            <div className="rounded-[22px] bg-[#141414] text-[#FFFFFF] p-3.5 sm:p-4 flex flex-col justify-between min-h-[112px] relative overflow-hidden">
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[12px] text-[#FFFFFF]/70 font-medium">Выручка (продажи)</span>
                 <span className="text-[11px] font-bold text-[#22C55E]">
@@ -1382,7 +1382,7 @@ function PartnerCabinetPageInner() {
             </div>
 
             {/* Active Orders Card */}
-            <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+            <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
               <div className="flex items-center justify-between">
                 <span className="text-[12px] text-[#6F6A63] font-medium">Заказы</span>
                 <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E]" />
@@ -1398,7 +1398,7 @@ function PartnerCabinetPageInner() {
             </div>
 
             {/* Average Check Card */}
-            <div className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
+            <div className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px]">
               <span className="text-[12px] text-[#6F6A63] font-medium">Средний чек</span>
               <div className="mt-1.5">
                 <p className="text-[20px] sm:text-[22px] font-extrabold text-[#141414] leading-tight">
@@ -1414,7 +1414,7 @@ function PartnerCabinetPageInner() {
             <button
               type="button"
               onClick={() => setTab('menu')}
-              className="rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
+              className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-3.5 sm:p-4 flex flex-col justify-between min-h-[104px] text-left cursor-pointer hover:border-[#141414]/30 transition-colors"
             >
               <span className="text-[12px] text-[#6F6A63] font-medium">В стоп-листе</span>
               <div className="mt-1.5">
@@ -1440,8 +1440,8 @@ function PartnerCabinetPageInner() {
             <button
               type="button"
               onClick={() => setTab('menu')}
-              className={`rounded-[16px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
-                tab === 'menu' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+              className={`rounded-[18px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
+                tab === 'menu' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
               }`}
             >
               <UtensilsCrossed size={18} strokeWidth={1.7} className="shrink-0" />
@@ -1457,8 +1457,8 @@ function PartnerCabinetPageInner() {
               <button
                 type="button"
                 onClick={() => setTab('crm')}
-                className={`rounded-[16px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
-                  tab === 'crm' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                className={`rounded-[18px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
+                  tab === 'crm' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
                 }`}
               >
                 <BarChart3 size={18} strokeWidth={1.7} className="shrink-0" />
@@ -1473,8 +1473,8 @@ function PartnerCabinetPageInner() {
               <button
                 type="button"
                 onClick={() => setTab('payouts')}
-                className={`rounded-[16px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
-                  tab === 'payouts' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                className={`rounded-[18px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
+                  tab === 'payouts' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
                 }`}
               >
                 <Wallet size={18} strokeWidth={1.7} className="shrink-0" />
@@ -1491,10 +1491,10 @@ function PartnerCabinetPageInner() {
                 setTab('settings');
                 setOpenSettingsSection('happy_hours');
               }}
-              className={`rounded-[16px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
+              className={`rounded-[18px] p-3 border text-left flex items-center gap-3 cursor-pointer transition-colors ${
                 tab === 'settings' && openSettingsSection === 'happy_hours'
                   ? 'bg-[#141414] text-white border-[#141414]'
-                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
               }`}
             >
               <Megaphone size={18} strokeWidth={1.7} className="shrink-0" />
@@ -1511,7 +1511,7 @@ function PartnerCabinetPageInner() {
               type="button"
               onClick={() => setTab('qr')}
               className={`px-3 py-1.5 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
-                tab === 'qr' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                tab === 'qr' ? 'bg-[#141414] text-white border-[#141414]' : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
               }`}
             >
               <QrCode size={13} />
@@ -1526,7 +1526,7 @@ function PartnerCabinetPageInner() {
               className={`px-3 py-1.5 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 tab === 'settings' && openSettingsSection === 'schedule'
                   ? 'bg-[#141414] text-white border-[#141414]'
-                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
               }`}
             >
               <CalendarClock size={13} />
@@ -1541,7 +1541,7 @@ function PartnerCabinetPageInner() {
               className={`px-3 py-1.5 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 tab === 'settings' && openSettingsSection === 'log'
                   ? 'bg-[#141414] text-white border-[#141414]'
-                  : 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
+                  : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
               }`}
             >
               <History size={13} />
@@ -1667,7 +1667,7 @@ function PartnerCabinetPageInner() {
                 className={`qala-card p-4 border ${
                   crmGrossSales > 0
                     ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
-                    : '!bg-[#FFFFFF] !border-[#E5DFD7]'
+                    : '!bg-[#FFFFFF] !border-[#ECE6DE]'
                 }`}
               >
                 <span className="text-[12px] text-[#6F6A63]">Выручка за период</span>
@@ -1683,7 +1683,7 @@ function PartnerCabinetPageInner() {
               <div
                 className={`qala-card p-4 border ${
                   crmCompletedOrders.length === 0
-                    ? '!bg-[#FFFFFF] !border-[#E5DFD7]'
+                    ? '!bg-[#FFFFFF] !border-[#ECE6DE]'
                     : crmAvgCheck >= 2500
                     ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
                     : '!bg-[#FEF2F2] !border-[#FECACA]'
@@ -1708,7 +1708,7 @@ function PartnerCabinetPageInner() {
               <div
                 className={`qala-card p-4 border ${
                   crmCompletedOrders.length === 0
-                    ? '!bg-[#FFFFFF] !border-[#E5DFD7]'
+                    ? '!bg-[#FFFFFF] !border-[#ECE6DE]'
                     : crmRetentionPct >= 20
                     ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
                     : '!bg-[#FEF2F2] !border-[#FECACA]'
@@ -1733,7 +1733,7 @@ function PartnerCabinetPageInner() {
               <div
                 className={`qala-card p-4 border ${
                   crmRatedOrders.length === 0
-                    ? '!bg-[#FFFFFF] !border-[#E5DFD7]'
+                    ? '!bg-[#FFFFFF] !border-[#ECE6DE]'
                     : Number(crmAvgRating || 0) >= 4.5
                     ? '!bg-[#F0FDF4] !border-[#BBF7D0]'
                     : '!bg-[#FEF2F2] !border-[#FECACA]'
@@ -1912,7 +1912,7 @@ function PartnerCabinetPageInner() {
                   ].map((pm) => {
                     const stat = crmPaymentBreakdown[pm.key] || { count: 0, total: 0 };
                     return (
-                      <div key={pm.key} className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-1">
+                      <div key={pm.key} className="p-3.5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-1">
                         <p className="text-[12px] text-[#6F6A63] font-medium">{pm.label}</p>
                         <p className="text-[17px] font-extrabold text-[#141414]">{formatTenge(stat.total)}</p>
                         <p className="text-[12px] text-[#6F6A63]">{stat.count} заказов</p>
@@ -2011,7 +2011,7 @@ function PartnerCabinetPageInner() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {crmRatedOrders.slice(0, 6).map((ord) => (
-                    <div key={ord.id} className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2">
+                    <div key={ord.id} className="p-3.5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-[13px] font-bold text-[#141414]">
                           Анонимный отзыв
@@ -2024,7 +2024,7 @@ function PartnerCabinetPageInner() {
                       {ord.ratingReasons?.length > 0 && (
                         <div className="flex flex-wrap gap-1">
                           {ord.ratingReasons.map((r) => (
-                            <span key={r} className="px-2 py-0.5 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[11px] font-medium text-[#141414]">
+                            <span key={r} className="px-2 py-0.5 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] text-[11px] font-medium text-[#141414]">
                               {r}
                             </span>
                           ))}
@@ -2051,7 +2051,7 @@ function PartnerCabinetPageInner() {
                 </p>
                 <h2 className="text-[17px] font-extrabold text-[#141414]">Заказы сегодня</h2>
               </div>
-              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F3EFEA] border border-[#ECE6DE]">
                 <button
                   type="button"
                   onClick={() => setOrdersFilterTab('all')}
@@ -2135,7 +2135,7 @@ function PartnerCabinetPageInner() {
                             type="button"
                             onClick={() => setReceiptOrder(ord)}
                             title="Печать чека сборки (58/80 мм)"
-                            className="px-2 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11px] font-bold text-[#141414] inline-flex items-center gap-1 hover:border-[#141414]/30 cursor-pointer"
+                            className="px-2 py-1 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[11px] font-bold text-[#141414] inline-flex items-center gap-1 hover:border-[#141414]/30 cursor-pointer"
                           >
                             <Printer size={12} />
                             <span>Чек</span>
@@ -2149,7 +2149,7 @@ function PartnerCabinetPageInner() {
                               setSupportSent(false);
                             }}
                             title="Проблема с заказом — написать в поддержку QALA"
-                            className="w-7 h-7 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-center text-[#6F6A63] hover:text-[#141414] cursor-pointer"
+                            className="w-7 h-7 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] flex items-center justify-center text-[#6F6A63] hover:text-[#141414] cursor-pointer"
                           >
                             <AlertTriangle size={13} strokeWidth={1.75} />
                           </button>
@@ -2158,7 +2158,7 @@ function PartnerCabinetPageInner() {
                               ord.status === 'created'
                                 ? 'bg-[#141414] text-[#FFFFFF]'
                                 : ord.status === 'cooking'
-                                ? 'bg-[#F59E0B]/15 text-[#B45309]'
+                                ? 'bg-[#FACC15]/15 text-[#A16207]'
                                 : ord.status === 'delivered'
                                 ? 'bg-[#16A34A]/15 text-[#16A34A]'
                                 : 'bg-[#F3EFEA] text-[#6F6A63]'
@@ -2238,7 +2238,7 @@ function PartnerCabinetPageInner() {
 
                       {/* Finished Bouquet / Order Photo Preview */}
                       {photoUrl && (
-                        <div className="rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] p-2 flex items-center gap-2.5">
+                        <div className="rounded-[12px] bg-[#FAF8F5] border border-[#ECE6DE] p-2 flex items-center gap-2.5">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={photoUrl} alt="Фото заказа" className="w-12 h-12 rounded-[8px] object-cover" />
                           <div className="min-w-0">
@@ -2262,7 +2262,7 @@ function PartnerCabinetPageInner() {
                                 className={`px-2 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
                                   chosenPrep === m
                                     ? 'bg-[#141414] text-[#FFFFFF]'
-                                    : 'bg-[#FAF8F5] text-[#6F6A63] border border-[#E5DFD7]'
+                                    : 'bg-[#FAF8F5] text-[#6F6A63] border border-[#ECE6DE]'
                                 }`}
                               >
                                 {m} м
@@ -2431,7 +2431,7 @@ function PartnerCabinetPageInner() {
                 </button>
 
                 {addDishOpen && (
-                  <form onSubmit={handleAddDish} className="px-4 sm:px-5 pb-5 pt-2 space-y-3.5 border-t border-[#E5DFD7]">
+                  <form onSubmit={handleAddDish} className="px-4 sm:px-5 pb-5 pt-2 space-y-3.5 border-t border-[#ECE6DE]">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       <div>
                         <label className="block text-[12px] font-semibold text-[#6F6A63] mb-1">Название позиции *</label>
@@ -2518,7 +2518,7 @@ function PartnerCabinetPageInner() {
                     </div>
 
                     {newImage && (
-                      <div className="flex items-center gap-3 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]">
+                      <div className="flex items-center gap-3 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#ECE6DE]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={newImage} alt="Превью" className="w-14 h-14 rounded-[12px] object-cover" />
                         <div className="flex-1 text-[13px] text-[#141414] font-semibold">Фото готово к загрузке</div>
@@ -2556,7 +2556,7 @@ function PartnerCabinetPageInner() {
               )}
 
               {dishPendingNotice && (
-                <div className="rounded-[16px] bg-[#FAF8F5] border border-[#141414] px-4 py-3 flex items-center justify-between gap-3">
+                <div className="rounded-[18px] bg-[#FAF8F5] border border-[#141414] px-4 py-3 flex items-center justify-between gap-3">
                   <span className="text-[13px] font-semibold text-[#141414]">
                     ⏳ Новая позиция отправлена на модерацию в Супер-админку и появится на витрине только после подтверждения владельцем QALA.
                   </span>
@@ -2604,12 +2604,12 @@ function PartnerCabinetPageInner() {
                             <div className="flex items-center gap-2 flex-wrap">
                               <p className="text-[15px] font-bold text-[#141414]">{p.nameRu}</p>
                               {isPendingMod && (
-                                <span className="px-2 py-0.5 rounded-full bg-[#F59E0B]/20 text-[#B45309] text-[11px] font-bold">
+                                <span className="px-2 py-0.5 rounded-full bg-[#FACC15]/20 text-[#A16207] text-[11px] font-bold">
                                   ⏳ На модерации
                                 </span>
                               )}
                               {hasDiscount && (
-                                <span className="px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11px] font-bold text-[#141414]">
+                                <span className="px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[11px] font-bold text-[#141414]">
                                   −{discPct}% {hhWindow ? `• Счастливые часы ${hhWindow}` : ''}
                                 </span>
                               )}
@@ -2665,7 +2665,7 @@ function PartnerCabinetPageInner() {
                               className={`px-2.5 py-1 rounded-full font-bold cursor-pointer border ${
                                 discPct === pct
                                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                                  : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                                  : 'bg-[#FAF8F5] text-[#141414] border-[#ECE6DE]'
                               }`}
                             >
                               −{pct}%
@@ -2675,7 +2675,7 @@ function PartnerCabinetPageInner() {
                             <button
                               type="button"
                               onClick={() => stageProductDiscount(p, 0)}
-                              className="px-2.5 py-1 rounded-full font-semibold bg-[#FAF8F5] text-[#DC2626] border border-[#E5DFD7] cursor-pointer"
+                              className="px-2.5 py-1 rounded-full font-semibold bg-[#FAF8F5] text-[#DC2626] border border-[#ECE6DE] cursor-pointer"
                             >
                               Сбросить
                             </button>
@@ -2690,7 +2690,7 @@ function PartnerCabinetPageInner() {
                             className={`px-2.5 py-1 rounded-full font-semibold cursor-pointer border ${
                               hhWindow
                                 ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                                : 'bg-[#FAF8F5] text-[#6F6A63] border-[#E5DFD7]'
+                                : 'bg-[#FAF8F5] text-[#6F6A63] border-[#ECE6DE]'
                             }`}
                           >
                             {hhWindow ? `⏰ ${hhWindow}` : '⏰ Счастливые часы'}
@@ -2730,7 +2730,7 @@ function PartnerCabinetPageInner() {
                             className={`px-2 py-0.5 rounded-full border font-bold cursor-pointer ${
                               p.dailyLimit === cnt
                                 ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                                : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                                : 'bg-[#FAF8F5] text-[#141414] border-[#ECE6DE]'
                             }`}
                           >
                             {cnt}
@@ -2770,7 +2770,7 @@ function PartnerCabinetPageInner() {
                                   className={`px-2.5 py-1 rounded-full border font-medium cursor-pointer ${
                                     isStopped
                                       ? 'bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/30 line-through'
-                                      : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                                      : 'bg-[#FAF8F5] text-[#141414] border-[#ECE6DE]'
                                   }`}
                                   title={isStopped ? 'Нажмите, чтобы вернуть вариант' : 'Нажмите, чтобы убрать вариант в стоп-лист'}
                                 >
@@ -2784,7 +2784,7 @@ function PartnerCabinetPageInner() {
 
                       {/* Explicit Apply / Cancel bar when editing this card */}
                       {isDirty && (
-                        <div className="pt-2 border-t border-[#E5DFD7] flex items-center justify-end gap-2">
+                        <div className="pt-2 border-t border-[#ECE6DE] flex items-center justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => cancelProductDraft(p)}
@@ -2813,7 +2813,7 @@ function PartnerCabinetPageInner() {
         {/* TAB 3: PAYOUT HISTORY (0% LAUNCH TARIFF) */}
         {tab === 'payouts' && staffRole === 'owner' && (
           <div className="space-y-4">
-            <div className="rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] px-4 py-3 flex items-center justify-between gap-3">
+            <div className="rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] px-4 py-3 flex items-center justify-between gap-3">
               <span className="text-[14px] font-bold text-[#141414]">
                 🎉 Тариф запуска в г. Абай: 0% комиссии платформы QALA
               </span>
@@ -2830,7 +2830,7 @@ function PartnerCabinetPageInner() {
                 <span className="text-[13px] text-[#6F6A63]">Комиссия платформы QALA (0% — запуск)</span>
                 <p className="text-[26px] font-extrabold text-[#16A34A] mt-1">{formatTenge(commission)}</p>
               </div>
-              <div className="rounded-[16px] border border-[#141414] p-5 bg-[#141414] text-[#FFFFFF]">
+              <div className="rounded-[18px] border border-[#141414] p-5 bg-[#141414] text-[#FFFFFF]">
                 <span className="text-[13px] text-[#FFFFFF]/70">К выплате на расчётный счёт ИП/ТОО</span>
                 <p className="text-[26px] font-extrabold mt-1">{formatTenge(netPayout)}</p>
               </div>
@@ -3017,7 +3017,7 @@ function PartnerCabinetPageInner() {
                     </h2>
                   )}
 
-                  <div className="inline-flex flex-col items-center p-4 sm:p-5 rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7]">
+                  <div className="inline-flex flex-col items-center p-4 sm:p-5 rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={qrImgUrl}
@@ -3030,11 +3030,11 @@ function PartnerCabinetPageInner() {
 
                   {qrFormat !== 'qr-only' && (
                     <div className="pt-1 flex flex-wrap items-center justify-center gap-2 text-[12px] font-semibold text-[#141414]">
-                      <span className="px-3 py-1 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+                      <span className="px-3 py-1 rounded-full bg-[#F3EFEA] border border-[#ECE6DE]">
                         Kaspi QR • Карта
                       </span>
                       {qrFormat !== 'sticker' && (
-                        <span className="px-3 py-1 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+                        <span className="px-3 py-1 rounded-full bg-[#F3EFEA] border border-[#ECE6DE]">
                           Доставка по г. Абай — 0 ₸
                         </span>
                       )}
@@ -3069,7 +3069,7 @@ function PartnerCabinetPageInner() {
                       className={`p-3 rounded-[12px] border text-left transition-all cursor-pointer ${
                         qrFormat === fmt.id
                           ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                          : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7] hover:border-[#141414]/30'
+                          : 'bg-[#FAF8F5] text-[#141414] border-[#ECE6DE] hover:border-[#141414]/30'
                       }`}
                     >
                       <p className="text-[13px] font-bold">{fmt.title}</p>
@@ -3143,10 +3143,10 @@ function PartnerCabinetPageInner() {
                   Отзывы поступают анонимно и с задержкой 48 часов, чтобы сохранить конфиденциальность клиентов.
                 </p>
               </div>
-              <div className="px-3.5 py-2 rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] text-right">
+              <div className="px-3.5 py-2 rounded-2xl bg-[#FAF8F5] border border-[#ECE6DE] text-right">
                 <p className="text-[11px] text-[#6F6A63]">Средняя оценка</p>
                 <p className="text-[18px] font-extrabold text-[#141414] inline-flex items-center gap-1">
-                  <Star size={15} className="fill-[#F59E0B] text-[#F59E0B]" />
+                  <Star size={15} className="fill-[#F59E0B] text-[#EAB308]" />
                   <span>{crmAvgRating || storeDetail?.rating?.toFixed(1) || '4.8'}</span>
                 </p>
               </div>
@@ -3162,15 +3162,15 @@ function PartnerCabinetPageInner() {
                   <div key={ord.id} className="qala-card p-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[13px] font-bold text-[#6F6A63]">Анонимный гость • {ord.orderNumber}</span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] font-extrabold text-[#141414]">
-                        <Star size={12} className="fill-[#F59E0B] text-[#F59E0B]" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[13px] font-extrabold text-[#141414]">
+                        <Star size={12} className="fill-[#F59E0B] text-[#EAB308]" />
                         {ord.ratingStore}
                       </span>
                     </div>
                     {ord.ratingReasons?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {ord.ratingReasons.map((r) => (
-                          <span key={r} className="px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[12px] font-medium text-[#141414]">
+                          <span key={r} className="px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[12px] font-medium text-[#141414]">
                             {r}
                           </span>
                         ))}
@@ -3189,7 +3189,7 @@ function PartnerCabinetPageInner() {
         {/* TAB: ANONYMOUS CLIENTS ANALYTICS (NO PII per KZ Law & QALA Privacy Policy) */}
         {tab === 'clients' && staffRole === 'owner' && (
           <div className="space-y-4">
-            <div className="rounded-[20px] bg-[#141414] text-white p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-[22px] bg-[#141414] text-white p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <ShieldCheck size={20} className="text-[#22C55E] shrink-0" />
                 <div>
@@ -3306,7 +3306,7 @@ function PartnerCabinetPageInner() {
                     addStaffLog('Установил новый пароль владельца', 'owner');
                     setTimeout(() => setOwnerPinSaved(false), 2500);
                   }}
-                  className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#E5DFD7]"
+                  className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#ECE6DE]"
                 >
                   <div className="flex flex-col sm:flex-row gap-2.5">
                     <input
@@ -3323,7 +3323,7 @@ function PartnerCabinetPageInner() {
                     </button>
                   </div>
 
-                  <div className="pt-2 border-t border-[#E5DFD7] space-y-2">
+                  <div className="pt-2 border-t border-[#ECE6DE] space-y-2">
                     <p className="text-[12px] font-bold text-[#141414]">
                       Пароль (PIN-код) кассира для входа в /cashier
                     </p>
@@ -3358,7 +3358,7 @@ function PartnerCabinetPageInner() {
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD7] flex flex-wrap items-center justify-between gap-2">
+                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#ECE6DE] flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[12px] font-bold text-[#141414]">Отдельная ссылка для кассира</p>
                       <p className="text-[12px] text-[#6F6A63] truncate">
@@ -3379,7 +3379,7 @@ function PartnerCabinetPageInner() {
                     </button>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD7] flex flex-wrap items-center justify-between gap-2">
+                  <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#ECE6DE] flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[12px] font-bold text-[#141414]">Ссылка для курьера вашего заведения</p>
                       <p className="text-[12px] text-[#6F6A63] truncate">
@@ -3456,7 +3456,7 @@ function PartnerCabinetPageInner() {
                       setTimeout(() => setLegalSaved(false), 2500);
                       await loadStoreAndOrders(selectedSlug);
                     }}
-                    className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#E5DFD7]"
+                    className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#ECE6DE]"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
@@ -3567,16 +3567,16 @@ function PartnerCabinetPageInner() {
               </button>
 
               {openSettingsSection === 'schedule' && (
-                <div className="px-4 sm:px-5 pb-5 pt-2 space-y-4 border-t border-[#E5DFD7]">
+                <div className="px-4 sm:px-5 pb-5 pt-2 space-y-4 border-t border-[#ECE6DE]">
                   {/* Обложка заведения (16:9) — с модерацией Супер-админом */}
-                  <div className="p-3.5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5">
+                  <div className="p-3.5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[13px] font-extrabold text-[#141414] flex items-center gap-1.5">
                         <Camera size={15} />
                         Обложка заведения (16:9)
                       </span>
                       {storeDetail?.legalInfo?.pendingImage ? (
-                        <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[11px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#A16207] text-[11px] font-bold">
                           ⏳ На модерации у администратора QALA
                         </span>
                       ) : (
@@ -3587,7 +3587,7 @@ function PartnerCabinetPageInner() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-3 items-center">
-                      <div className="aspect-video w-full rounded-[12px] overflow-hidden bg-[#F3EFEA] border border-[#E5DFD7] relative">
+                      <div className="aspect-video w-full rounded-[12px] overflow-hidden bg-[#F3EFEA] border border-[#ECE6DE] relative">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={coverDraft || storeDetail?.legalInfo?.pendingImage || storeDetail?.image || '/images/food-pizza.jpg'}
@@ -3600,7 +3600,7 @@ function PartnerCabinetPageInner() {
                       </div>
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] hover:border-[#141414]/30 cursor-pointer">
+                          <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#ECE6DE] text-[12px] font-bold text-[#141414] hover:border-[#141414]/30 cursor-pointer">
                             <Camera size={14} />
                             <span>Выбрать фото</span>
                             <input
@@ -3680,7 +3680,7 @@ function PartnerCabinetPageInner() {
 
                   <div className="space-y-2">
                     {schedule.map((row, idx) => (
-                      <div key={row.day} className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]">
+                      <div key={row.day} className="flex items-center justify-between gap-2 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#ECE6DE]">
                         <label className="flex items-center gap-2.5 cursor-pointer min-w-[68px]">
                           <input
                             type="checkbox"
@@ -3707,7 +3707,7 @@ function PartnerCabinetPageInner() {
                                 );
                                 setSchedule(next);
                               }}
-                              className="px-2 py-1 rounded-[8px] bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] font-semibold"
+                              className="px-2 py-1 rounded-[8px] bg-[#FFFFFF] border border-[#ECE6DE] text-[#141414] font-semibold"
                             />
                             <span className="text-[#6F6A63]">—</span>
                             <input
@@ -3719,7 +3719,7 @@ function PartnerCabinetPageInner() {
                                 );
                                 setSchedule(next);
                               }}
-                              className="px-2 py-1 rounded-[8px] bg-[#FFFFFF] border border-[#E5DFD7] text-[#141414] font-semibold"
+                              className="px-2 py-1 rounded-[8px] bg-[#FFFFFF] border border-[#ECE6DE] text-[#141414] font-semibold"
                             />
                           </div>
                         ) : (
@@ -3775,7 +3775,7 @@ function PartnerCabinetPageInner() {
               </button>
 
               {openSettingsSection === 'happy_hours' && (
-                <div className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#E5DFD7]">
+                <div className="px-4 sm:px-5 pb-5 pt-2 space-y-3 border-t border-[#ECE6DE]">
                   <label className="flex items-center gap-2 text-[13px] font-semibold text-[#141414] cursor-pointer">
                     <input
                       type="checkbox"
@@ -3858,9 +3858,9 @@ function PartnerCabinetPageInner() {
               </button>
 
               {openSettingsSection === 'stories' && (
-                <div className="px-4 sm:px-5 pb-5 pt-2 space-y-4 border-t border-[#E5DFD7]">
+                <div className="px-4 sm:px-5 pb-5 pt-2 space-y-4 border-t border-[#ECE6DE]">
                   {storySent ? (
-                    <div className="p-5 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-center space-y-2">
+                    <div className="p-5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] text-center space-y-2">
                       <Check size={28} className="text-[#16A34A] mx-auto" />
                       <p className="text-[15px] font-bold text-[#141414]">Заявка на Сторис отправлена в Супер-админку!</p>
                       <button
@@ -3932,7 +3932,7 @@ function PartnerCabinetPageInner() {
                         />
                       </label>
                       {storyImage && (
-                        <div className="flex items-center gap-3 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7]">
+                        <div className="flex items-center gap-3 p-2.5 rounded-[12px] bg-[#FAF8F5] border border-[#ECE6DE]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={storyImage} alt="Превью сторис" className="w-14 h-14 rounded-[12px] object-cover" />
                           <div className="flex-1 text-[13px] font-semibold text-[#141414]">Баннер прикреплён</div>
@@ -3981,7 +3981,7 @@ function PartnerCabinetPageInner() {
               </button>
 
               {openSettingsSection === 'log' && (
-                <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-[#E5DFD7]">
+                <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-[#ECE6DE]">
                   {staffLog.length === 0 ? (
                     <p className="text-[13px] text-[#6F6A63] pt-2">
                       Пока нет записей. Все изменения цен, стоп-листа, пауз и статусов заказов будут фиксироваться здесь.
@@ -4017,7 +4017,7 @@ function PartnerCabinetPageInner() {
       {/* MODAL 1: Temporary Pause Picker (30 / 60 min / Manual) */}
       {pauseModalOpen && storeDetail && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-extrabold text-[#141414]">Статус приёма заказов</h3>
               <button
@@ -4070,7 +4070,7 @@ function PartnerCabinetPageInner() {
       {/* MODAL 2: Unlock Owner Mode PIN */}
       {ownerPinModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-xs rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-xs rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#141414]">Вход для владельца</h3>
               <button
@@ -4141,7 +4141,7 @@ function PartnerCabinetPageInner() {
       {/* MODAL 3: Quick Support Request for Order */}
       {supportOrder && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#141414]">
                 Поддержка по заказу {supportOrder.orderNumber}
@@ -4210,8 +4210,8 @@ function PartnerCabinetPageInner() {
       {/* Partner Offer Agreement Modal (1-Click Electronic Acceptance under KZ Law) */}
       {offerModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#141414]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 print:hidden">
-          <div className="bg-[#FFFFFF] w-full sm:max-w-2xl rounded-t-[28px] sm:rounded-[28px] border border-[#E5DFD7] shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E5DFD7] flex items-center justify-between gap-3 bg-[#FAF8F5]">
+          <div className="bg-[#FFFFFF] w-full sm:max-w-2xl rounded-t-[28px] sm:rounded-[28px] border border-[#ECE6DE] shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#ECE6DE] flex items-center justify-between gap-3 bg-[#FAF8F5]">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <ShieldCheck size={16} className="text-[#16A34A] shrink-0" />
@@ -4227,7 +4227,7 @@ function PartnerCabinetPageInner() {
                 <Link
                   href="/partner-offer"
                   target="_blank"
-                  className="px-2.5 py-1.5 rounded-xl bg-white border border-[#E5DFD7] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1"
+                  className="px-2.5 py-1.5 rounded-xl bg-white border border-[#ECE6DE] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1"
                 >
                   <Printer size={12} />
                   <span>PDF / Печать</span>
@@ -4235,7 +4235,7 @@ function PartnerCabinetPageInner() {
                 <button
                   type="button"
                   onClick={() => setOfferModalOpen(false)}
-                  className="w-8 h-8 rounded-full bg-white border border-[#E5DFD7] flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-white border border-[#ECE6DE] flex items-center justify-center cursor-pointer"
                 >
                   <X size={15} />
                 </button>
@@ -4276,7 +4276,7 @@ function PartnerCabinetPageInner() {
               ))}
             </div>
 
-            <div className="px-5 py-3.5 border-t border-[#E5DFD7] bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-5 py-3.5 border-t border-[#ECE6DE] bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-2">
               {(!legalIinBin.trim() || !legalOwnerName.trim()) && !legalOfferAcceptedAt ? (
                 <button
                   type="button"
@@ -4315,7 +4315,7 @@ function PartnerCabinetPageInner() {
       {/* MODAL 5: Narrow 58/80mm Thermal Receipt Preview & Print */}
       {receiptOrder && (
         <div className="fixed inset-0 z-50 bg-[#141414]/60 backdrop-blur-xs flex items-center justify-center p-4 print:static print:bg-white print:p-0">
-          <div className="w-full max-w-[300px] bg-[#FFFFFF] rounded-[20px] border border-[#E5DFD7] p-4 shadow-2xl space-y-3 print:shadow-none print:border-0 print:rounded-none print:max-w-[72mm] print:p-2">
+          <div className="w-full max-w-[300px] bg-[#FFFFFF] rounded-[22px] border border-[#ECE6DE] p-4 shadow-2xl space-y-3 print:shadow-none print:border-0 print:rounded-none print:max-w-[72mm] print:p-2">
             <div className="flex items-center justify-between print:hidden">
               <span className="text-[13px] font-bold text-[#141414]">Чек сборки (58/80 мм)</span>
               <button
@@ -4376,7 +4376,7 @@ function PartnerCabinetPageInner() {
       {tab === 'telegram' && staffRole === 'owner' && (
         <div className="qala-container max-w-3xl py-4 sm:py-6 space-y-4">
           <div className="qala-card p-5 space-y-4">
-            <div className="flex items-center gap-3 border-b border-[#E5DFD7] pb-3.5">
+            <div className="flex items-center gap-3 border-b border-[#ECE6DE] pb-3.5">
               <span className="w-10 h-10 rounded-xl bg-[#141414] text-white flex items-center justify-center shrink-0">
                 <Send size={17} />
               </span>
@@ -4446,7 +4446,7 @@ function PartnerCabinetPageInner() {
                   Функции бота (отметьте нужные):
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <label className="flex items-start gap-2.5 p-3 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] text-[13px] text-[#141414] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tgNotifyOrders}
@@ -4459,7 +4459,7 @@ function PartnerCabinetPageInner() {
                     </div>
                   </label>
 
-                  <label className="flex items-start gap-2.5 p-3 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] text-[13px] text-[#141414] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tgNotifyKaspiCheck}
@@ -4472,7 +4472,7 @@ function PartnerCabinetPageInner() {
                     </div>
                   </label>
 
-                  <label className="flex items-start gap-2.5 p-3 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] text-[13px] text-[#141414] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tgNotifyAlerts}
@@ -4485,7 +4485,7 @@ function PartnerCabinetPageInner() {
                     </div>
                   </label>
 
-                  <label className="flex items-start gap-2.5 p-3 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] text-[13px] text-[#141414] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tgNotifyCourier}
@@ -4498,7 +4498,7 @@ function PartnerCabinetPageInner() {
                     </div>
                   </label>
 
-                  <label className="flex items-start gap-2.5 p-3 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] text-[13px] text-[#141414] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tgNotifyReviews}
@@ -4511,7 +4511,7 @@ function PartnerCabinetPageInner() {
                     </div>
                   </label>
 
-                  <label className="flex items-start gap-2.5 p-3 rounded-[16px] bg-[#FAF8F5] border border-[#E5DFD7] text-[13px] text-[#141414] cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] text-[13px] text-[#141414] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tgNotifySummary}
@@ -4568,7 +4568,7 @@ function PartnerCabinetPageInner() {
               )}
             </form>
 
-            <div className="rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] p-4 space-y-1.5 text-[12px] text-[#6F6A63]">
+            <div className="rounded-2xl bg-[#FAF8F5] border border-[#ECE6DE] p-4 space-y-1.5 text-[12px] text-[#6F6A63]">
               <p className="font-bold text-[#141414]">Как подключить за 1 минуту:</p>
               <p>1. Откройте @BotFather в Telegram и создайте бота (/newbot).</p>
               <p>2. Скопируйте выданный Token и вставьте в поле выше.</p>
@@ -4581,7 +4581,7 @@ function PartnerCabinetPageInner() {
       </div>
 
       {/* Mobile Bottom Tab Bar (matches QALA Partner mockup; Cashier sees only Заказы + Стоп-лист) */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-2 pb-[env(safe-area-inset-bottom)] print:hidden">
+      <nav className="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#ECE6DE] px-2 pb-[env(safe-area-inset-bottom)] print:hidden">
         {staffRole === 'owner' ? (
           <div className="grid grid-cols-5 h-15">
             <button

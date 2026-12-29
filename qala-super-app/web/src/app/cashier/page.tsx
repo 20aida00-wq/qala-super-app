@@ -252,13 +252,13 @@ function CashierScreenInner() {
   return (
     <div className="min-h-dvh bg-[#FAF8F5] overflow-x-hidden pb-24 lg:pb-0 lg:flex">
       {/* Desktop Sidebar — Cashier ONLY (Zero Owner links/buttons) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:shrink-0 lg:sticky lg:top-0 lg:h-[100dvh] bg-[#FFFFFF] border-r border-[#E5DFD7] print:hidden">
-        <div className="p-4 border-b border-[#E5DFD7] space-y-3">
+      <aside className="hidden lg:flex lg:flex-col lg:w-[260px] lg:shrink-0 lg:sticky lg:top-0 lg:h-[100dvh] bg-[#FFFFFF] border-r border-[#ECE6DE] print:hidden">
+        <div className="p-4 border-b border-[#ECE6DE] space-y-3">
           <QalaLogo size="sm" subtitle="Экран кассира" />
           <select
             value={selectedSlug}
             onChange={(e) => setSelectedSlug(e.target.value)}
-            className="w-full h-9 px-3 rounded-xl bg-[#FAF8F5] text-[13px] font-bold text-[#141414] border border-[#E5DFD7] focus:border-[#141414] truncate cursor-pointer"
+            className="w-full h-9 px-3 rounded-xl bg-[#FAF8F5] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] focus:border-[#141414] truncate cursor-pointer"
           >
             {stores.map((st) => (
               <option key={st.slug} value={st.slug}>
@@ -313,8 +313,8 @@ function CashierScreenInner() {
           </button>
         </nav>
 
-        <div className="p-3 border-t border-[#E5DFD7] bg-[#FAF8F5]/70">
-          <div className="p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#E5DFD7]">
+        <div className="p-3 border-t border-[#ECE6DE] bg-[#FAF8F5]/70">
+          <div className="p-2.5 rounded-2xl bg-[#FFFFFF] border border-[#ECE6DE]">
             <p className="text-[13px] font-extrabold text-[#141414]">Кассир</p>
             <p className="text-[11px] text-[#6F6A63]">Только заказы и стоп-лист</p>
           </div>
@@ -324,12 +324,12 @@ function CashierScreenInner() {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col print:hidden">
         {/* Desktop Top Bar */}
-        <header className="hidden lg:flex items-center justify-between px-6 h-[64px] bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7] sticky top-0 z-20">
+        <header className="hidden lg:flex items-center justify-between px-6 h-[64px] bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#ECE6DE] sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <h1 className="text-[18px] font-extrabold text-[#141414] truncate">
               {tab === 'orders' ? 'Входящие заказы' : 'Стоп-лист заведения'}
             </h1>
-            <span className="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-semibold text-[#6F6A63]">
+            <span className="px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] text-[12px] font-semibold text-[#6F6A63]">
               {storeDetail?.nameRu || selectedSlug}
             </span>
           </div>
@@ -361,8 +361,8 @@ function CashierScreenInner() {
               }}
               className={`relative w-9 h-9 rounded-full inline-flex items-center justify-center border cursor-pointer ${
                 soundEnabled
-                  ? 'bg-[#FFFFFF] text-[#141414] border-[#E5DFD7]'
-                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#E5DFD7]'
+                  ? 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE]'
+                  : 'bg-[#F3EFEA] text-[#6F6A63] border-[#ECE6DE]'
               }`}
               title={soundEnabled ? 'Звук включён' : 'Звук выключен'}
             >
@@ -377,14 +377,14 @@ function CashierScreenInner() {
         </header>
 
         {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E5DFD7]">
+        <header className="lg:hidden sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#FAF8F5]/95 backdrop-blur-xl border-b border-[#ECE6DE]">
           <div className="qala-container py-2.5 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2.5 min-w-0">
               <QalaLogo size="sm" subtitle="Экран кассира" />
               <select
                 value={selectedSlug}
                 onChange={(e) => setSelectedSlug(e.target.value)}
-                className="h-9 px-3 rounded-2xl bg-[#F3EFEA] text-[13px] font-bold text-[#141414] border border-[#E5DFD7] min-w-0 max-w-[185px] truncate cursor-pointer"
+                className="h-9 px-3.5 rounded-full bg-[#FFFFFF] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] min-w-0 max-w-[185px] truncate cursor-pointer"
               >
                 {stores.map((st) => (
                   <option key={st.slug} value={st.slug}>
@@ -398,7 +398,7 @@ function CashierScreenInner() {
               <button
                 type="button"
                 onClick={() => setShiftModalOpen(true)}
-                className="px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] text-[12px] font-bold text-[#141414] inline-flex items-center gap-1 cursor-pointer"
               >
                 <Wallet size={12} />
                 <span>Сдать смену</span>
@@ -428,7 +428,7 @@ function CashierScreenInner() {
                     setSoundEnabled(next);
                     if (next) playCashierChime();
                   }}
-                  className="relative w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#E5DFD7] inline-flex items-center justify-center cursor-pointer"
+                  className="relative w-8 h-8 rounded-full bg-[#FFFFFF] border border-[#ECE6DE] inline-flex items-center justify-center cursor-pointer"
                 >
                   {soundEnabled ? <Bell size={14} /> : <VolumeX size={14} />}
                   {incomingCount > 0 && (
@@ -444,9 +444,9 @@ function CashierScreenInner() {
 
         <div className="qala-container lg:max-w-[1120px] py-4 sm:py-6 space-y-4">
           {incomingCount > 0 && (
-            <div className="rounded-[16px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse">
+            <div className="rounded-[18px] bg-[#141414] text-[#FFFFFF] px-4 py-3 flex items-center justify-between gap-3 border-2 border-[#F59E0B] animate-pulse">
               <div className="flex items-center gap-2.5">
-                <BellRing size={18} className="text-[#F59E0B] shrink-0" />
+                <BellRing size={18} className="text-[#EAB308] shrink-0" />
                 <span className="text-[14px] font-bold">
                   Новый заказ ({incomingCount})! Примите в работу
                 </span>
@@ -454,7 +454,7 @@ function CashierScreenInner() {
               <button
                 type="button"
                 onClick={() => setTab('orders')}
-                className="px-3.5 py-1.5 rounded-full bg-[#F59E0B] text-[#141414] text-[12px] font-bold shrink-0 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[#FACC15] text-[#141414] text-[12px] font-bold shrink-0 cursor-pointer"
               >
                 Открыть
               </button>
@@ -466,7 +466,7 @@ function CashierScreenInner() {
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[17px] font-extrabold text-[#141414]">Заказы сегодня</h2>
-                <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F3EFEA] border border-[#E5DFD7]">
+                <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F3EFEA] border border-[#ECE6DE]">
                   <button
                     type="button"
                     onClick={() => setOrdersFilterTab('all')}
@@ -556,7 +556,7 @@ function CashierScreenInner() {
                                 type="button"
                                 onClick={() => setReceiptOrder(ord)}
                                 title="Печать чека сборки (58/80 мм)"
-                                className="px-2 py-1 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] text-[11px] font-bold text-[#141414] inline-flex items-center gap-1 hover:border-[#141414]/30 cursor-pointer"
+                                className="px-2 py-1 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[11px] font-bold text-[#141414] inline-flex items-center gap-1 hover:border-[#141414]/30 cursor-pointer"
                               >
                                 <Printer size={12} />
                                 <span>Чек</span>
@@ -570,7 +570,7 @@ function CashierScreenInner() {
                                   setSupportSent(false);
                                 }}
                                 title="Проблема с заказом — написать в поддержку QALA"
-                                className="w-7 h-7 rounded-full bg-[#FAF8F5] border border-[#E5DFD7] flex items-center justify-center text-[#6F6A63] hover:text-[#141414] cursor-pointer"
+                                className="w-7 h-7 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] flex items-center justify-center text-[#6F6A63] hover:text-[#141414] cursor-pointer"
                               >
                                 <AlertTriangle size={13} strokeWidth={1.75} />
                               </button>
@@ -579,7 +579,7 @@ function CashierScreenInner() {
                                   ord.status === 'created'
                                     ? 'bg-[#141414] text-[#FFFFFF]'
                                     : ord.status === 'cooking'
-                                    ? 'bg-[#F59E0B]/15 text-[#B45309]'
+                                    ? 'bg-[#FACC15]/15 text-[#A16207]'
                                     : ord.status === 'delivered'
                                     ? 'bg-[#16A34A]/15 text-[#16A34A]'
                                     : 'bg-[#F3EFEA] text-[#6F6A63]'
@@ -647,7 +647,7 @@ function CashierScreenInner() {
                                 timerState === 'late'
                                   ? 'bg-[#DC2626]/12 text-[#DC2626]'
                                   : timerState === 'warn'
-                                  ? 'bg-[#F59E0B]/15 text-[#B45309]'
+                                  ? 'bg-[#FACC15]/15 text-[#A16207]'
                                   : 'bg-[#16A34A]/12 text-[#15803D]'
                               }`}
                             >
@@ -678,7 +678,7 @@ function CashierScreenInner() {
                           </div>
 
                           {photoUrl && (
-                            <div className="rounded-[12px] bg-[#FAF8F5] border border-[#E5DFD7] p-2 flex items-center gap-2.5">
+                            <div className="rounded-[12px] bg-[#FAF8F5] border border-[#ECE6DE] p-2 flex items-center gap-2.5">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={photoUrl} alt="Фото заказа" className="w-12 h-12 rounded-[8px] object-cover" />
                               <div className="min-w-0">
@@ -701,7 +701,7 @@ function CashierScreenInner() {
                                     className={`px-2 py-0.5 rounded-full text-[11px] font-bold border cursor-pointer ${
                                       chosenPrep === m
                                         ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
-                                        : 'bg-[#FAF8F5] text-[#6F6A63] border-[#E5DFD7]'
+                                        : 'bg-[#FAF8F5] text-[#6F6A63] border-[#ECE6DE]'
                                     }`}
                                   >
                                     {m} м
@@ -875,7 +875,7 @@ function CashierScreenInner() {
                                     className={`px-2.5 py-1 rounded-full border font-medium cursor-pointer ${
                                       isStopped
                                         ? 'bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/30 line-through'
-                                        : 'bg-[#FAF8F5] text-[#141414] border-[#E5DFD7]'
+                                        : 'bg-[#FAF8F5] text-[#141414] border-[#ECE6DE]'
                                     }`}
                                   >
                                     {cleanName}
@@ -898,7 +898,7 @@ function CashierScreenInner() {
       {/* Narrow 58/80mm Thermal Receipt Preview & Print Modal */}
       {receiptOrder && (
         <div className="fixed inset-0 z-50 bg-[#141414]/60 backdrop-blur-xs flex items-center justify-center p-4 print:static print:bg-white print:p-0">
-          <div className="w-full max-w-[300px] bg-[#FFFFFF] rounded-[20px] border border-[#E5DFD7] p-4 shadow-2xl space-y-3 print:shadow-none print:border-0 print:rounded-none print:max-w-[72mm] print:p-2">
+          <div className="w-full max-w-[300px] bg-[#FFFFFF] rounded-[22px] border border-[#ECE6DE] p-4 shadow-2xl space-y-3 print:shadow-none print:border-0 print:rounded-none print:max-w-[72mm] print:p-2">
             <div className="flex items-center justify-between print:hidden">
               <span className="text-[13px] font-bold text-[#141414]">Чек сборки (58/80 мм)</span>
               <button
@@ -958,7 +958,7 @@ function CashierScreenInner() {
       {/* Cashier Shift Close / X-Report Modal */}
       {shiftModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
-          <div className="w-full max-w-sm rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-extrabold text-[#141414]">Сверка смены кассира</h3>
               <button
@@ -969,7 +969,7 @@ function CashierScreenInner() {
                 <X size={15} />
               </button>
             </div>
-            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E5DFD7] space-y-2.5 text-[14px]">
+            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#ECE6DE] space-y-2.5 text-[14px]">
               <div className="flex justify-between">
                 <span className="text-[#6F6A63]">Заказов в смену:</span>
                 <span className="font-extrabold text-[#141414]">{shiftOrders.length}</span>
@@ -978,7 +978,7 @@ function CashierScreenInner() {
                 <span className="text-[#6F6A63]">Безнал / Kaspi:</span>
                 <span className="font-bold text-[#141414]">{shiftCardCount} зак.</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#E5DFD7]">
+              <div className="flex justify-between pt-2 border-t border-[#ECE6DE]">
                 <span className="font-bold text-[#141414]">Наличных в кассе:</span>
                 <span className="font-extrabold text-[#15803D]">{formatTenge(shiftCashTotal)}</span>
               </div>
@@ -997,7 +997,7 @@ function CashierScreenInner() {
       {/* Temporary Pause Modal */}
       {pauseModalOpen && storeDetail && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
-          <div className="w-full max-w-sm rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-extrabold text-[#141414]">Статус витрины</h3>
               <button
@@ -1047,7 +1047,7 @@ function CashierScreenInner() {
       {/* Support Modal */}
       {supportOrder && (
         <div className="fixed inset-0 z-50 bg-[#141414]/45 backdrop-blur-xs flex items-center justify-center p-4 print:hidden">
-          <div className="w-full max-w-sm rounded-[20px] bg-[#FFFFFF] border border-[#E5DFD7] p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#141414]">
                 Проблема по {supportOrder.orderNumber}
@@ -1112,7 +1112,7 @@ function CashierScreenInner() {
       )}
 
       {/* Mobile Bottom Tab Bar — ONLY Заказы & Стоп-лист */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DFD7] px-2 pb-[env(safe-area-inset-bottom)] print:hidden">
+      <nav className="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#ECE6DE] px-2 pb-[env(safe-area-inset-bottom)] print:hidden">
         <div className="grid grid-cols-2 h-15">
           <button
             type="button"
