@@ -274,7 +274,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                               saveRecentQuery(query);
                               openStoreSheet(st.slug);
                             }}
-                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-all cursor-pointer qala-animate-in active:scale-[0.98]"
+                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center gap-3 text-left hover:border-[#141414]/30 transition-transform duration-150 cursor-pointer qala-animate-in active:scale-[0.98]"
                           >
                             <img
                               src={st.image}
@@ -321,7 +321,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                                 openStoreSheet(pr.storeSlug);
                               }
                             }}
-                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-all cursor-pointer qala-animate-in active:scale-[0.98]"
+                            className="w-full p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-transform duration-150 cursor-pointer qala-animate-in active:scale-[0.98]"
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <img
