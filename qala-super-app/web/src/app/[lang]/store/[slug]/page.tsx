@@ -285,7 +285,7 @@ export default function StoreDetailPage() {
                               src={product.image}
                               alt={pickText(lang, product.nameRu, product.nameKz)}
                               loading="lazy"
-                              className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${
+                              className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04] ${
                                 !product.inStock ? 'grayscale opacity-55' : ''
                               }`}
                             />
