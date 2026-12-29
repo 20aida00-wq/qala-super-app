@@ -1,29 +1,40 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 
 export function ToastRack() {
   const { toastMessage, isCartDrawerOpen, setCartDrawerOpen, totalCartCount } = useQala();
+  const [renderedMessage, setRenderedMessage] = useState<string | null>(toastMessage);
+
+  useEffect(() => {
+    if (toastMessage) {
+      queueMicrotask(() => setRenderedMessage(toastMessage));
+      return;
+    }
+    const timer = setTimeout(() => setRenderedMessage(null), 320);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   if (isCartDrawerOpen) {
     return null;
   }
 
+  const activeText = toastMessage || renderedMessage;
   const isCartNotification =
-    Boolean(toastMessage) &&
-    (toastMessage!.includes('корзин') || toastMessage!.includes('Добавлено'));
+    Boolean(activeText) &&
+    (activeText!.includes('корзин') || activeText!.includes('Добавлено'));
 
   return (
     <div
-      className={`fixed left-1/2 -translate-x-1/2 top-[calc(66px+env(safe-area-inset-top))] z-[110] w-[92vw] max-w-[420px] pointer-events-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed left-1/2 -translate-x-1/2 top-[calc(66px+env(safe-area-inset-top))] z-[110] w-[92vw] max-w-[420px] pointer-events-none will-change-transform transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         toastMessage
           ? 'opacity-100 translate-y-0 scale-100'
           : 'opacity-0 -translate-y-3 scale-95'
       }`}
     >
-      {toastMessage && (
+      {activeText && (
         <button
           type="button"
           onClick={() => {
@@ -31,7 +42,7 @@ export function ToastRack() {
               setCartDrawerOpen(true);
             }
           }}
-          className={`pointer-events-auto w-full flex items-center justify-between gap-3 px-4 py-3 rounded-[18px] bg-[#222120]/95 backdrop-blur-xl text-[#FFFFFF] shadow-[0_14px_32px_rgba(0,0,0,0.28)] border border-white/10 text-[13.5px] font-medium text-left ${
+          className={`${toastMessage ? 'pointer-events-auto' : 'pointer-events-none'} w-full flex items-center justify-between gap-3 px-4 py-3 rounded-[18px] bg-[#222120]/95 backdrop-blur-xl text-[#FFFFFF] shadow-[0_14px_32px_rgba(0,0,0,0.28)] border border-white/10 text-[13.5px] font-medium text-left ${
             isCartNotification && totalCartCount > 0 ? 'cursor-pointer active:scale-[0.98] transition-transform' : ''
           }`}
         >
@@ -41,10 +52,10 @@ export function ToastRack() {
             </span>
             <span className="leading-snug truncate">
               {(() => {
-                const colonIdx = toastMessage.indexOf(': ');
+                const colonIdx = activeText.indexOf(': ');
                 if (colonIdx !== -1) {
-                  const prefix = toastMessage.slice(0, colonIdx + 2);
-                  const item = toastMessage.slice(colonIdx + 2);
+                  const prefix = activeText.slice(0, colonIdx + 2);
+                  const item = activeText.slice(colonIdx + 2);
                   return (
                     <>
                       <span className="text-[#D5D0C8] font-normal">{prefix}</span>
@@ -52,7 +63,7 @@ export function ToastRack() {
                     </>
                   );
                 }
-                return toastMessage;
+                return activeText;
               })()}
             </span>
           </div>

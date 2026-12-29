@@ -248,7 +248,7 @@ export function StoreSheet({ lang }: { lang: Lang }) {
         >
           {/* Floating / Sticky Top Bar */}
           <div
-            className={`absolute top-0 left-0 right-0 z-30 px-4 py-2.5 pt-[max(10px,env(safe-area-inset-top))] flex items-center justify-center min-h-[54px] transition-all duration-200 ${
+            className={`absolute top-0 left-0 right-0 z-30 px-4 py-2.5 pt-[max(10px,env(safe-area-inset-top))] flex items-center justify-center min-h-[54px] transition-colors duration-200 ${
               showHeaderTitle
                 ? 'border-b border-[#ECE6DE] bg-[#FAF8F5]/94 backdrop-blur-xl pointer-events-auto'
                 : 'border-b border-transparent bg-transparent pointer-events-none'
