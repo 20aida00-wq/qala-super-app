@@ -337,7 +337,7 @@ export default function HomePage() {
             id="home-circular-filter-btn"
             onClick={() => setFilterSheetOpen(true)}
             aria-label={lang === 'kz' ? 'Санаттар мен сүзгілер' : 'Категории и фильтры'}
-            className={`relative w-9 h-9 rounded-full shrink-0 flex items-center justify-center border transition-all cursor-pointer qala-press ${
+            className={`relative w-9 h-9 rounded-full shrink-0 flex items-center justify-center border cursor-pointer qala-press ${
               activeFilterCount > 0
                 ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                 : 'bg-[#FFFFFF] text-[#141414] border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA]'
@@ -386,7 +386,7 @@ export default function HomePage() {
                 className="group flex flex-col items-center gap-1.5 shrink-0 w-[62px] sm:w-[76px] cursor-pointer qala-press"
               >
                 <div
-                  className={`relative w-[58px] h-[58px] sm:w-[72px] sm:h-[72px] rounded-full p-[2.5px] sm:p-[3px] bg-[#FAF8F5] transition-all ${
+                  className={`relative w-[58px] h-[58px] sm:w-[72px] sm:h-[72px] rounded-full p-[2.5px] sm:p-[3px] bg-[#FAF8F5] transition-shadow duration-200 ${
                     isViewed
                       ? 'ring-[1.5px] ring-[#E5DFD7]'
                       : 'ring-[1.75px] ring-[#141414]/35 group-hover:ring-[#141414]/65'
@@ -436,7 +436,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('restaurants');
                 }}
-                className="col-span-2 relative h-[120px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="col-span-2 relative h-[120px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] qala-press"
               >
                 <img
                   src={restaurantsCat.image}
@@ -469,7 +469,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('groceries');
                 }}
-                className="col-span-1 relative h-[124px] md:h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="col-span-1 relative h-[124px] md:h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] qala-press"
               >
                 <img
                   src={groceriesCat.image}
@@ -501,7 +501,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('coffee');
                 }}
-                className="col-span-1 relative h-[124px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="col-span-1 relative h-[124px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] qala-press"
               >
                 <img
                   src={coffeeCat.image}
@@ -533,7 +533,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('pharmacy');
                 }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] qala-press"
               >
                 <img
                   src={pharmacyCat.image}
@@ -564,7 +564,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('pets');
                 }}
-                className="hidden md:block col-span-1 relative h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="hidden md:block col-span-1 relative h-[196px] rounded-[22px] overflow-hidden group bg-[#F3EFEA] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] qala-press"
               >
                 <img
                   src={petsCat.image}
@@ -597,7 +597,7 @@ export default function HomePage() {
                   e.preventDefault();
                   openCategorySheet('flowers');
                 }}
-                className="col-span-2 relative h-[112px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all qala-press"
+                className="col-span-2 relative h-[112px] md:h-[196px] rounded-[22px] overflow-hidden group border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] qala-press"
               >
                 <img
                   src={flowersCat.image}
@@ -660,7 +660,7 @@ export default function HomePage() {
             <Link
               href={`/${lang}${mainBanner.targetUrl || '/restaurants'}`}
               id="promo-order-cta"
-              className="relative z-10 px-4 py-2 md:px-6 md:py-2.5 rounded-full bg-[#EAB308] hover:bg-[#CA8A04] text-[#FFFFFF] text-[13px] md:text-[14px] font-bold shadow-[var(--shadow-soft)] transition-all shrink-0 qala-press"
+              className="relative z-10 px-4 py-2 md:px-6 md:py-2.5 rounded-full bg-[#EAB308] hover:bg-[#CA8A04] text-[#FFFFFF] text-[13px] md:text-[14px] font-bold shadow-[var(--shadow-soft)] shrink-0 qala-press"
             >
               {pickText(lang, mainBanner.ctaRu, mainBanner.ctaKz)}
             </Link>
@@ -679,7 +679,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setComboPopupOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] border border-[#EAB308]/50 text-[#141414] hover:bg-[#FEF08A] px-3 py-1 text-[12px] font-bold transition-colors cursor-pointer qala-press"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF9C3] border border-[#EAB308]/50 text-[#141414] hover:bg-[#FEF08A] px-3 py-1 text-[12px] font-bold cursor-pointer qala-press"
               >
                 <Percent size={12} strokeWidth={2.2} className="text-[#A16207]" />
                 <span>{lang === 'kz' ? 'Күн комбосы' : 'Комбо дня'}</span>
@@ -723,14 +723,14 @@ export default function HomePage() {
                     e.preventDefault();
                     openStoreSheet(st.slug);
                   }}
-                  className="min-w-[258px] sm:min-w-[276px] p-2.5 rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] hover:shadow-[var(--shadow-lift)] flex items-center gap-3 shrink-0 group transition-all qala-press"
+                  className="min-w-[258px] sm:min-w-[276px] p-2.5 rounded-[18px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:border-[#DFD8CE] hover:shadow-[var(--shadow-lift)] flex items-center gap-3 shrink-0 group qala-press"
                 >
                   <div className="relative w-[62px] h-[62px] rounded-[12px] overflow-hidden shrink-0 bg-[#F3EFEA]">
                     <img
                       src={st.image}
                       alt={name}
                       loading="lazy"
-                      className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04] ${
+                      className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.04] ${
                         !st.isOpen ? 'grayscale contrast-75 opacity-70' : ''
                       }`}
                     />

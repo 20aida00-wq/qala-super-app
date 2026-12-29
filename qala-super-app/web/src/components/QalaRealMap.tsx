@@ -488,7 +488,7 @@ export function QalaRealMap({
       {mode === 'picker' && (
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full pointer-events-none z-20 flex flex-col items-center">
           <div
-            className={`px-3 py-1 rounded-full text-[12px] font-bold shadow-lg mb-1.5 whitespace-nowrap transition-all duration-200 ${
+            className={`px-3 py-1 rounded-full text-[12px] font-bold shadow-lg mb-1.5 whitespace-nowrap transition-[transform,opacity,background-color] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               inZone ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
             } ${dragging ? '-translate-y-2 scale-105 opacity-90' : 'translate-y-0 scale-100'}`}
           >
@@ -496,17 +496,17 @@ export function QalaRealMap({
           </div>
 
           <div
-            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-xl ring-4 ring-[#FFFFFF] transition-transform duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center shadow-xl ring-4 ring-[#FFFFFF] transition-transform duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               inZone ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#DC2626] text-[#FFFFFF]'
             } ${dragging ? '-translate-y-3 scale-110' : 'translate-y-0 scale-100'}`}
           >
             <MapPin size={18} strokeWidth={2} />
           </div>
 
-          {/* Ground shadow that shrinks when pin lifts */}
+          {/* Ground shadow that shrinks when pin lifts (GPU scale instead of width/height reflow) */}
           <span
-            className={`mt-0.5 rounded-full bg-[#141414]/35 blur-[1.5px] transition-all duration-200 ${
-              dragging ? 'w-2 h-1 opacity-40' : 'w-3.5 h-1.5 opacity-80'
+            className={`mt-0.5 w-3.5 h-1.5 rounded-full bg-[#141414]/35 blur-[1.5px] transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+              dragging ? 'scale-50 opacity-40' : 'scale-100 opacity-80'
             }`}
           />
         </div>
@@ -522,12 +522,14 @@ export function QalaRealMap({
           return (
             <div
               key={m.id}
-              style={{ left: `${pos.x}px`, top: `${pos.y}px` }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none flex flex-col items-center ${
+              style={{
+                transform: `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`,
+              }}
+              className={`absolute left-0 top-0 pointer-events-none flex flex-col items-center will-change-transform ${
                 isCourier
                   ? dragging
                     ? 'z-30'
-                    : 'z-30 transition-all duration-1000 ease-linear'
+                    : 'z-30 transition-transform duration-1000 ease-linear'
                   : 'z-20'
               }`}
             >

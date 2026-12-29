@@ -330,7 +330,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                               toggleCheckbox(grp.id, opt.id);
                             }
                           }}
-                          className={`relative flex flex-col items-center justify-center text-center px-3 py-3 rounded-[16px] border transition-all cursor-pointer active:scale-[0.98] ${
+                          className={`relative flex flex-col items-center justify-center text-center px-3 py-3 rounded-[16px] border cursor-pointer qala-press ${
                             isSelected
                               ? 'border-[#EAB308] bg-[#FEF9C3]/75 ring-1 ring-[#EAB308]/35'
                               : shakeMissing && isMissing
@@ -467,7 +467,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                   {requiredGroups.map((g, i) => (
                     <span
                       key={g.id}
-                      className={`h-1.5 rounded-full transition-all ${
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-[300ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
                         i < completedRequiredCount
                           ? 'w-4 bg-[#EAB308]'
                           : i === completedRequiredCount
@@ -544,7 +544,7 @@ export function ProductModal({ lang }: { lang: Lang }) {
                 addToCart(store, product, quantity, unitPrice, modsRu, modsKz, dishComment);
                 closeProductModal();
               }}
-              className={`qala-press flex-1 h-12 px-5 text-[15px] rounded-full font-semibold transition-all cursor-pointer qala-nums inline-flex items-center justify-center gap-2 ${
+              className={`qala-press flex-1 h-12 px-5 text-[15px] rounded-full font-semibold cursor-pointer qala-nums inline-flex items-center justify-center gap-2 ${
                 shakeMissing ? 'qala-shake' : ''
               } ${
                 !canAdd

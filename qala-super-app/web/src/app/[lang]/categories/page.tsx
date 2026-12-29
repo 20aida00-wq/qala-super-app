@@ -85,7 +85,7 @@ export default function CategoriesHubPage() {
             <Link
               key={cat.slug}
               href={`/${lang}/${cat.slug}`}
-              className="group relative h-[175px] md:h-[205px] rounded-[22px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] transition-all bg-[#EFEAE3] flex flex-col justify-between qala-press"
+              className="group relative h-[175px] md:h-[205px] rounded-[22px] overflow-hidden border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] bg-[#EFEAE3] flex flex-col justify-between qala-press"
             >
               <img
                 src={cat.image}

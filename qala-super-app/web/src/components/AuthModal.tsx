@@ -175,7 +175,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
                 type="button"
                 id="demo-qala-plus-signin-btn"
                 onClick={() => verifyCode('+77015550142', '1111')}
-                className="w-full p-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA] flex items-center justify-between text-left transition-all cursor-pointer qala-press"
+                className="w-full p-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA] flex items-center justify-between text-left cursor-pointer qala-press"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="w-8 h-8 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">

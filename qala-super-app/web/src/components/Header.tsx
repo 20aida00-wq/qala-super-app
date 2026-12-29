@@ -226,7 +226,7 @@ export function Header({ lang }: { lang: Lang }) {
               type="button"
               id="desktop-categories-btn"
               onClick={() => openCategorySheet(null)}
-              className={`hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] border text-[14px] font-semibold transition-all cursor-pointer qala-press ${
+              className={`hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] border text-[14px] font-semibold cursor-pointer qala-press ${
                 isCategoriesActive
                   ? 'bg-[#141414] text-[#FFFFFF] border-[#141414]'
                   : 'bg-[#F3EFEA] text-[#141414] border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15'
@@ -247,7 +247,7 @@ export function Header({ lang }: { lang: Lang }) {
                   setAddressModalOpen(true);
                 }
               }}
-              className="hidden md:inline-flex items-center gap-2 px-3 lg:px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-medium text-[#141414] transition-all cursor-pointer max-w-[140px] lg:max-w-[240px]"
+              className="hidden md:inline-flex items-center gap-2 px-3 lg:px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-medium text-[#141414] transition-colors duration-200 cursor-pointer max-w-[140px] lg:max-w-[240px]"
             >
               <MapPin size={16} strokeWidth={1.6} className="shrink-0 text-[#141414]" />
               <span className="truncate">
@@ -330,7 +330,7 @@ export function Header({ lang }: { lang: Lang }) {
                   setSearchOpen(true);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-11 pl-10 pr-12 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent hover:border-[#DFD8CE] focus:bg-[#FFFFFF] focus:border-[#141414] focus:shadow-[0_0_0_4px_rgba(20,20,20,0.05)] focus:outline-none transition-all"
+                className="w-full h-11 pl-10 pr-12 rounded-[12px] bg-[#F3EFEA] text-[14px] text-[#141414] placeholder-[#6F6A63] border border-transparent hover:border-[#DFD8CE] focus:bg-[#FFFFFF] focus:border-[#141414] focus:shadow-[0_0_0_4px_rgba(20,20,20,0.05)] focus:outline-none transition-[background-color,border-color,box-shadow] duration-200"
               />
               <Link
                 href={`/${lang}/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`}
@@ -570,7 +570,7 @@ export function Header({ lang }: { lang: Lang }) {
               <Link
                 href={`/${lang}/profile`}
                 id="desktop-profile-btn"
-                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-semibold text-[#141414] transition-all"
+                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-semibold text-[#141414] transition-colors duration-200"
               >
                 <User size={17} strokeWidth={1.6} />
                 <span className="max-w-[100px] truncate">{user.fullName.split(' ')[0]}</span>
@@ -585,7 +585,7 @@ export function Header({ lang }: { lang: Lang }) {
                 type="button"
                 id="desktop-signin-btn"
                 onClick={() => openAuthModal()}
-                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-semibold text-[#141414] transition-all cursor-pointer"
+                className="hidden md:inline-flex items-center gap-2 px-3.5 h-10 rounded-[12px] bg-[#F3EFEA] border border-transparent hover:bg-[#EAE4DC] hover:border-[#141414]/15 text-[13px] font-semibold text-[#141414] transition-colors duration-200 cursor-pointer"
               >
                 <User size={17} strokeWidth={1.6} />
                 <span>{t.signIn}</span>
@@ -597,7 +597,7 @@ export function Header({ lang }: { lang: Lang }) {
               type="button"
               id="desktop-cart-btn"
               onClick={() => setCartDrawerOpen(true)}
-              className="hidden md:inline-flex items-center gap-2 px-4 h-10 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold shadow-xs transition-all qala-press cursor-pointer"
+              className="hidden md:inline-flex items-center gap-2 px-4 h-10 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[13px] font-semibold shadow-xs qala-press cursor-pointer"
             >
               <ShoppingBag size={16} strokeWidth={1.9} />
               {totalCartCount > 0 ? (

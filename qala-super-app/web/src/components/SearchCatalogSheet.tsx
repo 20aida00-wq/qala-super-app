@@ -198,14 +198,21 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
     >
       {(visible) => (
         <div
-          className={`bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] flex flex-col will-change-transform transition-[transform,filter,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`relative bg-[#FAF8F5] w-full md:max-w-[780px] h-[100dvh] shadow-2xl md:border-l md:border-[#ECE6DE] overflow-hidden flex flex-col will-change-transform transition-[transform,border-radius] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
               ? storeSheetSlug
-                ? '-translate-x-3 scale-[0.94] rounded-[24px] brightness-90'
+                ? '-translate-x-3 scale-[0.94] rounded-[24px]'
                 : 'translate-x-0 scale-100 rounded-none'
               : 'translate-x-full'
           }`}
         >
+          {/* Pure GPU dim scrim when StoreSheet overlays search */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-50 bg-[#141414] transition-opacity duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+              visible && storeSheetSlug ? 'opacity-[0.09]' : 'opacity-0'
+            }`}
+          />
           {/* Top Bar: Search Input + "Отмена" button on the right (TZ Section 3) */}
           <div className="px-4 pt-[max(14px,env(safe-area-inset-top))] pb-3 border-b border-[#ECE6DE] bg-[#FAF8F5] flex items-center gap-2.5 shrink-0">
             <div className="relative flex-1 flex items-center">
@@ -425,7 +432,7 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                           key={tile.id}
                           type="button"
                           onClick={() => openCategorySheet(tile.categorySlug)}
-                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] flex flex-col text-center shadow-[var(--shadow-soft)] transition-all cursor-pointer qala-press"
+                          className="group relative aspect-[3/4] rounded-[16px] overflow-hidden bg-[#FFFFFF] border border-[#ECE6DE] hover:border-[#DFD8CE] flex flex-col text-center shadow-[var(--shadow-soft)] cursor-pointer qala-press"
                         >
                           <div className="w-full h-[64%] bg-[#FAF8F5] overflow-hidden shrink-0">
                             <img
