@@ -52,13 +52,11 @@ export function StoreSheet({ lang }: { lang: Lang }) {
   const [remindedSlugs, setRemindedSlugs] = useState<Record<string, boolean>>({});
   const [showHeaderTitle, setShowHeaderTitle] = useState(false);
 
-  // Left-edge swipe right & top pull-down-to-dismiss state
+  // Left-edge swipe right-to-dismiss state
   const [dragX, setDragX] = useState(0);
-  const [dragY, setDragY] = useState(0);
   const [swiping, setSwiping] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
-  const swipeMode = useRef<'x' | 'y' | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const loading = Boolean(storeSheetSlug) && storeData.slug !== storeSheetSlug;
@@ -67,12 +65,10 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
   const handleClose = () => {
     setDragX(0);
-    setDragY(0);
     setSwiping(false);
     setShowHeaderTitle(false);
     touchStartX.current = null;
     touchStartY.current = null;
-    swipeMode.current = null;
     setMenuQuery('');
     setSelectedSection('');
     closeStoreSheet();
@@ -173,52 +169,31 @@ export function StoreSheet({ lang }: { lang: Lang }) {
 
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
-    touchStartX.current = touch.clientX;
-    touchStartY.current = touch.clientY;
     if (touch.clientX <= 40) {
-      swipeMode.current = 'x';
-    } else if ((scrollContainerRef.current?.scrollTop ?? 0) <= 1) {
-      swipeMode.current = 'y';
-    } else {
-      swipeMode.current = null;
+      touchStartX.current = touch.clientX;
+      touchStartY.current = touch.clientY;
+      setSwiping(true);
     }
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || touchStartY.current === null || !swipeMode.current) return;
-    const touch = e.touches[0];
-    const dx = touch.clientX - touchStartX.current;
-    const dy = touch.clientY - touchStartY.current;
-
-    if (swipeMode.current === 'x') {
-      if (dx > 8 && dx > Math.abs(dy)) {
-        setSwiping(true);
-        setDragX(dx);
-      }
-    } else if (swipeMode.current === 'y') {
-      if (dy < 0) {
-        // User is scrolling up to read the menu — release swipe mode immediately
-        swipeMode.current = null;
-        return;
-      }
-      if ((scrollContainerRef.current?.scrollTop ?? 0) <= 1 && dy > 10 && dy > Math.abs(dx)) {
-        setSwiping(true);
-        setDragY(dy * 0.85);
-      }
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.touches[0].clientX - touchStartX.current;
+    const dy = Math.abs(e.touches[0].clientY - touchStartY.current);
+    if (dx > 0 && dx > dy) {
+      setDragX(dx);
     }
   };
 
   const handleTouchEnd = () => {
     setSwiping(false);
-    if (dragX > 100 || dragY > 110) {
+    if (dragX > 100) {
       handleClose();
     } else {
       setDragX(0);
-      setDragY(0);
     }
     touchStartX.current = null;
     touchStartY.current = null;
-    swipeMode.current = null;
   };
 
   const isFav = Boolean(store && user?.favorites.includes(store.slug));
@@ -244,12 +219,9 @@ export function StoreSheet({ lang }: { lang: Lang }) {
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
           style={
-            visible && (dragX > 0 || dragY > 0)
+            visible && dragX > 0
               ? {
-                  transform:
-                    dragX > 0
-                      ? `translateX(${dragX}px)`
-                      : `translateY(${dragY}px)`,
+                  transform: `translateX(${dragX}px)`,
                   transition: swiping ? 'none' : undefined,
                 }
               : undefined
