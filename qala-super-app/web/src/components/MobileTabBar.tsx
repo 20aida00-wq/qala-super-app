@@ -44,6 +44,7 @@ export function MobileTabBar({ lang }: { lang: Lang }) {
     isCartDrawerOpen ||
     isAuthModalOpen ||
     isCheckoutPage ||
+    isTrackingPage ||
     pathname?.includes('/become-partner') ||
     pathname?.includes('/become-courier')
   ) {

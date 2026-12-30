@@ -31,6 +31,12 @@ interface QalaRealMapProps {
   routePoints?: [number, number][];
   /** Optional distance badge rendered near the midpoint of the route */
   routeBadge?: string;
+  /** Edge-to-edge full-bleed map without border/rounding on mobile */
+  fullBleed?: boolean;
+  /** Show only a single recenter button instead of +/- zoom stack */
+  compactControls?: boolean;
+  /** Bottom offset class for floating controls & attribution */
+  controlsBottomClass?: string;
 }
 
 const TILE_SIZE = 256;
@@ -101,6 +107,9 @@ export function QalaRealMap({
   markers = [],
   routePoints = [],
   routeBadge,
+  fullBleed = false,
+  compactControls = false,
+  controlsBottomClass = 'bottom-3',
 }: QalaRealMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 540, height: 240 });
@@ -355,7 +364,11 @@ export function QalaRealMap({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       onWheel={handleWheel}
-      className={`relative w-full ${heightClass} rounded-[16px] bg-[#ECEEF1] border border-[#ECE6DE] overflow-hidden select-none touch-none ${
+      className={`relative w-full ${heightClass} ${
+        fullBleed
+          ? 'rounded-none md:rounded-t-[28px] border-0'
+          : 'rounded-[16px] border border-[#ECE6DE]'
+      } bg-[#ECEEF1] overflow-hidden select-none touch-none ${
         dragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     >
@@ -513,11 +526,42 @@ export function QalaRealMap({
       )}
 
       {/* TRACKING MODE: Store, Client Home & Smoothly Gliding Courier Marker */}
-      {mode === 'tracking' &&
-        markers.map((m) => {
-          const pos = toScreenPos(m.lat, m.lng);
+      {mode === 'tracking' && (() => {
+        const projected = markers.map((m) => ({ m, pos: toScreenPos(m.lat, m.lng) }));
+        const storeItem = projected.find((p) => p.m.kind === 'store');
+        const clientItem = projected.find((p) => p.m.kind === 'client');
+        const closePair =
+          Boolean(storeItem && clientItem) &&
+          Math.abs(storeItem!.pos.y - clientItem!.pos.y) < 76 &&
+          Math.abs(storeItem!.pos.x - clientItem!.pos.x) < 165;
+        const lowerId =
+          closePair && storeItem && clientItem
+            ? storeItem.pos.y >= clientItem.pos.y
+              ? storeItem.m.id
+              : clientItem.m.id
+            : null;
+
+        return projected.map(({ m, pos }) => {
           const isCourier = m.kind === 'courier';
           const isClient = m.kind === 'client';
+          const labelBelow = m.id === lowerId;
+
+          const labelEl = (m.label || m.sublabel) ? (
+            <div
+              className={`px-2.5 py-1 rounded-full shadow-sm text-center whitespace-nowrap max-w-[155px] truncate leading-tight ${
+                labelBelow ? 'mt-1.5' : 'mb-1.5'
+              } ${
+                isCourier
+                  ? 'bg-[#141414] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF]/95 backdrop-blur-xs border border-[#ECE6DE] text-[#141414]'
+              }`}
+            >
+              {m.label && <span className="text-[11px] font-bold">{m.label}</span>}
+              {m.sublabel && !compactControls && (
+                <p className="text-[10.5px] font-medium text-[#6F6A63] truncate">{m.sublabel}</p>
+              )}
+            </div>
+          ) : null;
 
           return (
             <div
@@ -533,20 +577,7 @@ export function QalaRealMap({
                   : 'z-20'
               }`}
             >
-              {(m.label || m.sublabel) && (
-                <div
-                  className={`px-2.5 py-1 rounded-[12px] shadow-md mb-1.5 text-center whitespace-nowrap leading-tight ${
-                    isCourier
-                      ? 'bg-[#141414] text-[#FFFFFF]'
-                      : 'bg-[#FFFFFF]/95 backdrop-blur-xs border border-[#ECE6DE] text-[#141414]'
-                  }`}
-                >
-                  {m.label && <p className="text-[12px] font-bold">{m.label}</p>}
-                  {m.sublabel && (
-                    <p className="text-[11px] font-medium text-[#6F6A63] mt-0.5">{m.sublabel}</p>
-                  )}
-                </div>
-              )}
+              {!labelBelow && labelEl}
 
               <div className="relative flex items-center justify-center">
                 {isCourier && (
@@ -558,7 +589,7 @@ export function QalaRealMap({
                       ? 'bg-[#141414] text-[#FFFFFF] ring-4 ring-[#16A34A]/45'
                       : isClient
                       ? 'bg-[#141414] text-[#FFFFFF] ring-4 ring-[#FFFFFF]'
-                      : 'bg-[#FFFFFF] text-[#141414] ring-2 ring-[#FFFFFF] border border-[#ECE6DE]'
+                      : 'bg-[#FFFFFF] text-[#141414] ring-3 ring-[#FFFFFF] border border-[#ECE6DE]'
                   }`}
                 >
                   {isCourier ? (
@@ -578,15 +609,20 @@ export function QalaRealMap({
                   )}
                 </div>
               </div>
+
+              {labelBelow && labelEl}
             </div>
           );
-        })}
+        });
+      })()}
 
       {/* Route Distance Badge near midpoint */}
       {mode === 'tracking' && routeBadge && routePoints.length >= 2 && (() => {
         const p1 = toScreenPos(routePoints[0][0], routePoints[0][1]);
         const last = routePoints[routePoints.length - 1];
         const p2 = toScreenPos(last[0], last[1]);
+        const distPx = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        if (distPx < 85) return null;
         const midX = (p1.x + p2.x) / 2;
         const midY = (p1.y + p2.y) / 2;
         return (
@@ -599,38 +635,42 @@ export function QalaRealMap({
         );
       })()}
 
-      {/* Floating Map Controls (Recenter, + / - Zoom) */}
-      <div className="absolute right-3 bottom-3 z-30 flex flex-col gap-1.5">
+      {/* Floating Map Controls (single recenter button in compactControls mode, full stack otherwise) */}
+      <div className={`absolute right-3 ${controlsBottomClass} z-30 flex flex-col gap-1.5`}>
         <button
           type="button"
           onClick={handleRecenter}
-          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
+          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-md flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
           aria-label="Center map"
         >
-          <LocateFixed size={15} strokeWidth={1.9} />
+          <LocateFixed size={16} strokeWidth={1.9} />
         </button>
-        <button
-          type="button"
-          onClick={() => setZoom((z) => Math.min(17, z + 1))}
-          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
-          aria-label="Zoom in"
-        >
-          <Plus size={16} strokeWidth={2} />
-        </button>
-        <button
-          type="button"
-          onClick={() => setZoom((z) => Math.max(12, z - 1))}
-          className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
-          aria-label="Zoom out"
-        >
-          <Minus size={16} strokeWidth={2} />
-        </button>
+        {!compactControls && (
+          <>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(17, z + 1))}
+              className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
+              aria-label="Zoom in"
+            >
+              <Plus size={16} strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(12, z - 1))}
+              className="w-9 h-9 rounded-full bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] border border-[#ECE6DE] shadow-sm flex items-center justify-center text-[#141414] cursor-pointer active:scale-90 transition-transform"
+              aria-label="Zoom out"
+            >
+              <Minus size={16} strokeWidth={2} />
+            </button>
+          </>
+        )}
       </div>
 
       {/* Subtle QALA Maps Attribution */}
       <div
         title={usingCarto ? 'QALA Maps • OpenStreetMap / CARTO' : 'QALA Maps • OpenStreetMap'}
-        className="absolute left-3 bottom-2.5 z-20 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs border border-[#ECE6DE] text-[11px] font-semibold text-[#6F6A63] pointer-events-none shadow-xs"
+        className={`absolute left-3 ${controlsBottomClass} z-20 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs border border-[#ECE6DE] text-[10.5px] font-semibold text-[#6F6A63] pointer-events-none shadow-xs`}
       >
         г. Абай • QALA Maps
       </div>
