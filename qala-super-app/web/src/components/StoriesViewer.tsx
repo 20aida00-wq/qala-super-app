@@ -200,12 +200,34 @@ export function StoriesViewer({
     }
   }, [isOpen, currentCat]);
 
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+
+    html.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+
+    const preventBgScroll = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    const target = overlayRef.current || document;
+    target.addEventListener('touchmove', preventBgScroll as EventListener, { passive: false });
+
     return () => {
-      document.body.style.overflow = prev;
+      target.removeEventListener('touchmove', preventBgScroll as EventListener);
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overflow = prevBodyOverflow;
+      body.style.overscrollBehavior = prevBodyOverscroll;
     };
   }, [isOpen]);
 
@@ -637,7 +659,8 @@ export function StoriesViewer({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] overflow-hidden select-none"
+      ref={overlayRef}
+      className="fixed inset-0 z-[100] overflow-hidden select-none touch-none overscroll-none"
       role="dialog"
       aria-modal="true"
       aria-label={currentCat.label}
