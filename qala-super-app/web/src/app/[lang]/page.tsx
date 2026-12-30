@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -15,7 +15,7 @@ import {
   Store as StoreIcon,
   Zap,
 } from 'lucide-react';
-import { StoriesViewer, type StoryItem } from '@/components/StoriesViewer';
+import { StoriesViewer, type StoryItem, type StoryOriginRect } from '@/components/StoriesViewer';
 import { ErrorRetryState } from '@/components/ErrorRetryState';
 import { ComboOfDaySheet, type DailyDealItem } from '@/components/ComboOfDaySheet';
 import {
@@ -58,7 +58,16 @@ export default function HomePage() {
   const [filters, setFilters] = useState<HomeFilterState>(DEFAULT_HOME_FILTERS);
   const [copiedPromo, setCopiedPromo] = useState(false);
   const [activeStoryIndex, setActiveStoryIndex] = useState<number | null>(null);
+  const [storyOriginRect, setStoryOriginRect] = useState<StoryOriginRect | null>(null);
+  const storyCircleRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [viewedStories, setViewedStories] = useState<Record<string, boolean>>({});
+
+  const getStoryOriginRect = (storyId: string): StoryOriginRect | null => {
+    const el = storyCircleRefs.current[storyId];
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -382,10 +391,16 @@ export default function HomePage() {
               <button
                 key={story.id}
                 type="button"
-                onClick={() => setActiveStoryIndex(idx)}
+                onClick={() => {
+                  setStoryOriginRect(getStoryOriginRect(story.id));
+                  setActiveStoryIndex(idx);
+                }}
                 className="group flex flex-col items-center gap-1.5 shrink-0 w-[62px] sm:w-[76px] cursor-pointer qala-press"
               >
                 <div
+                  ref={(el) => {
+                    storyCircleRefs.current[story.id] = el;
+                  }}
                   className={`relative w-[58px] h-[58px] sm:w-[72px] sm:h-[72px] rounded-full p-[2.5px] sm:p-[3px] bg-[#FAF8F5] transition-shadow duration-200 ${
                     isViewed
                       ? 'ring-[1.5px] ring-[#E5DFD7]'
@@ -765,6 +780,8 @@ export default function HomePage() {
           key={activeStoryIndex}
           stories={stories}
           initialIndex={activeStoryIndex}
+          originRect={storyOriginRect}
+          getOriginRect={getStoryOriginRect}
           lang={lang}
           onClose={() => setActiveStoryIndex(null)}
           onViewed={(id) =>
