@@ -132,6 +132,26 @@ function CheckoutInner() {
   const [shakeOffer, setShakeOffer] = useState(false);
   const [shakePromo, setShakePromo] = useState(false);
   const [orderSuccessAnim, setOrderSuccessAnim] = useState(false);
+  const [confirmedOrder, setConfirmedOrder] = useState<{
+    id: string;
+    orderNumber: string;
+    storeSlug: string;
+    storeName: string;
+    total: number;
+    etaMin: number;
+    etaMax: number;
+    fulfillmentType: 'delivery' | 'pickup';
+    addressText: string;
+    itemsCount: number;
+    bonusEarned: number;
+  } | null>(null);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   const hapticTap = (ms = 10) => {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -225,25 +245,150 @@ function CheckoutInner() {
     });
   }, [address]);
 
+  const finishAndOpenTracking = () => {
+    if (redirectTimerRef.current) {
+      clearTimeout(redirectTimerRef.current);
+      redirectTimerRef.current = null;
+    }
+    if (confirmedOrder) {
+      clearStoreCart(confirmedOrder.storeSlug);
+      router.push(`/${lang}/orders/${confirmedOrder.id}`);
+    } else {
+      router.push(`/${lang}/orders`);
+    }
+  };
+
   if (orderSuccessAnim) {
     return (
-      <div className="fixed inset-0 z-[120] bg-[#FAF8F5] flex items-center justify-center p-4 qala-animate-in">
-        <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[28px] p-8 max-w-xs w-full text-center shadow-2xl space-y-4">
-          <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
-            <span className="absolute inset-0 rounded-full bg-[#16A34A]/20 animate-ping" />
-            <div className="relative w-16 h-16 rounded-full bg-[#16A34A] text-[#FFFFFF] flex items-center justify-center qala-cart-bump shadow-lg">
-              <Check size={34} strokeWidth={2.8} />
+      <div className="fixed inset-0 z-[120] bg-[#FAF8F5] flex items-center justify-center p-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] overflow-y-auto qala-page-enter">
+        {/* Soft warm golden ambient glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] rounded-full bg-[#EAB308]/14 blur-3xl"
+        />
+
+        <div className="relative w-full max-w-[380px] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[28px] p-6 sm:p-7 shadow-[0_24px_60px_-24px_rgba(20,20,20,0.18)] space-y-5 qala-animate-in">
+          {/* Animated Emblem */}
+          <div className="flex flex-col items-center text-center pt-1">
+            <div className="relative w-[84px] h-[84px] flex items-center justify-center">
+              <span className="absolute inset-0 rounded-full bg-[#EAB308]/25 qala-success-ring" />
+              <span className="absolute inset-1.5 rounded-full bg-[#FEF9C3] border border-[#EAB308]/30" />
+              <div className="relative w-[64px] h-[64px] rounded-full bg-[#EAB308] text-[#FFFFFF] flex items-center justify-center shadow-[0_12px_28px_-8px_rgba(234,179,8,0.65)] qala-success-pop">
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8.5 16.5L13.8 21.8L23.8 10.8"
+                    stroke="#FFFFFF"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="qala-check-draw"
+                  />
+                </svg>
+              </div>
             </div>
-          </div>
-          <div className="space-y-1.5">
-            <h2 className="text-[21px] font-extrabold text-[#141414]">
-              {lang === 'kz' ? 'Тапсырыс расталды!' : 'Заказ подтверждён!'}
+
+            {confirmedOrder?.orderNumber && (
+              <span className="mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[12px] font-bold tracking-wide qala-nums shadow-2xs">
+                <span>{lang === 'kz' ? 'Тапсырыс' : 'Заказ'} {confirmedOrder.orderNumber}</span>
+              </span>
+            )}
+
+            <h2 className="mt-3 text-[24px] font-extrabold text-[#141414] tracking-[-0.025em] leading-tight">
+              {lang === 'kz' ? 'Бәрі сәтті өтті!' : 'Всё получилось!'}
             </h2>
-            <p className="text-[14px] text-[#6F6A63]">
-              {lang === 'kz'
-                ? 'Тапсырысыңыз мейрамханаға жіберілді. Қадағалауға өтудеміз...'
-                : 'Заказ отправлен в заведение. Переходим к отслеживанию...'}
+            <p className="mt-1.5 text-[14px] text-[#6F6A63] leading-relaxed">
+              {confirmedOrder?.storeName
+                ? lang === 'kz'
+                  ? `«${confirmedOrder.storeName}» тапсырысыңызды қабылдады`
+                  : `«${confirmedOrder.storeName}» уже получил ваш заказ`
+                : lang === 'kz'
+                ? 'Тапсырысыңыз мейрамханаға жіберілді'
+                : 'Заказ уже отправлен в заведение'}
             </p>
+          </div>
+
+          {/* Order Receipt Summary Block */}
+          {confirmedOrder && (
+            <div className="rounded-[20px] bg-[#FAF8F5] border border-[#ECE6DE] p-4 space-y-3 text-[13.5px]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 text-[#6F6A63]">
+                  <Clock size={15} strokeWidth={1.85} className="text-[#141414] shrink-0" />
+                  <span>
+                    {confirmedOrder.fulfillmentType === 'pickup'
+                      ? lang === 'kz'
+                        ? 'Өзі алып кету'
+                        : 'Самовывоз'
+                      : lang === 'kz'
+                      ? 'Жеткізу уақыты'
+                      : 'Время доставки'}
+                  </span>
+                </span>
+                <span className="font-bold text-[#141414] qala-nums">
+                  {confirmedOrder.fulfillmentType === 'pickup'
+                    ? lang === 'kz'
+                      ? '15–20 мин'
+                      : '15–20 мин'
+                    : `${confirmedOrder.etaMin}–${confirmedOrder.etaMax} ${t.deliveryMin}`}
+                </span>
+              </div>
+
+              {confirmedOrder.addressText && (
+                <div className="flex items-start justify-between gap-3">
+                  <span className="inline-flex items-center gap-2 text-[#6F6A63] shrink-0">
+                    <MapPin size={15} strokeWidth={1.85} className="text-[#141414] shrink-0" />
+                    <span>{lang === 'kz' ? 'Мекенжай' : 'Адрес'}</span>
+                  </span>
+                  <span className="font-semibold text-[#141414] text-right line-clamp-1">
+                    {confirmedOrder.addressText}
+                  </span>
+                </div>
+              )}
+
+              <div className="pt-2.5 border-t border-[#ECE6DE] flex items-center justify-between gap-2">
+                <span className="text-[#6F6A63] font-medium">
+                  {lang === 'kz' ? 'Жиыны' : 'Итого'} ({confirmedOrder.itemsCount})
+                </span>
+                <div className="flex items-center gap-2">
+                  {confirmedOrder.bonusEarned > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#FEF9C3] border border-[#EAB308]/40 text-[#92400E] text-[11px] font-bold qala-nums">
+                      +{formatTenge(confirmedOrder.bonusEarned)}
+                    </span>
+                  )}
+                  <span className="text-[16px] font-extrabold text-[#141414] qala-nums">
+                    {formatTenge(confirmedOrder.total)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Instant Action CTA + Smooth Auto-Redirect Bar */}
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={finishAndOpenTracking}
+              className="w-full h-12 rounded-full bg-[#141414] hover:bg-[#262626] text-[#FFFFFF] text-[15px] font-semibold inline-flex items-center justify-center gap-1.5 shadow-[0_12px_24px_-10px_rgba(20,20,20,0.5)] cursor-pointer qala-press"
+            >
+              <span>{lang === 'kz' ? 'Тапсырысты қадағалау' : 'Отследить заказ'}</span>
+              <ChevronRight size={18} strokeWidth={2.1} />
+            </button>
+
+            <div className="space-y-1.5">
+              <div className="h-1 w-full rounded-full bg-[#EFEAE3] overflow-hidden">
+                <div className="h-full w-full rounded-full bg-[#EAB308] qala-progress-fill" />
+              </div>
+              <p className="text-center text-[11.5px] text-[#8C867E]">
+                {lang === 'kz'
+                  ? 'Қадағалау экранына автоматты түрде өтудеміз...'
+                  : 'Автоматически переходим к отслеживанию...'}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -412,7 +557,7 @@ function CheckoutInner() {
         }),
       });
 
-      let data: { id?: string; error?: string } = {};
+      let data: { id?: string; orderNumber?: string; total?: number; error?: string } = {};
       try {
         data = await res.json();
       } catch {
@@ -434,8 +579,27 @@ function CheckoutInner() {
         if (fulfillmentType === 'delivery') {
           setAddress({ ...address, apartment, entrance, floor, intercom });
         }
-        setOrderSuccessAnim(true);
         const placedStoreSlug = bucket.storeSlug;
+        const placedOrderId = String(data.id || '');
+        const placedTotal = Number(data.total ?? total);
+        const itemsCount = bucket.items.reduce((sum, it) => sum + it.quantity, 0);
+        setConfirmedOrder({
+          id: placedOrderId,
+          orderNumber: String(data.orderNumber || ''),
+          storeSlug: placedStoreSlug,
+          storeName: pickText(lang, bucket.storeNameRu, bucket.storeNameKz),
+          total: placedTotal,
+          etaMin: bucket.etaMin || 20,
+          etaMax: bucket.etaMax || 35,
+          fulfillmentType,
+          addressText:
+            fulfillmentType === 'pickup'
+              ? storeAddress || (lang === 'kz' ? 'Мекемеден алып кету' : 'Из заведения')
+              : updatedAddr.street,
+          itemsCount,
+          bonusEarned: qalaPlusActive ? Math.round(placedTotal * 0.05) : 0,
+        });
+        setOrderSuccessAnim(true);
         if (paymentMethod === 'kaspi' && storeKaspiPayUrl) {
           try {
             window.open(storeKaspiPayUrl, '_blank', 'noopener,noreferrer');
@@ -445,10 +609,11 @@ function CheckoutInner() {
         }
         void refreshUser(user.phone).catch(() => {});
         void refreshActiveOrders().catch(() => {});
-        setTimeout(() => {
+        if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+        redirectTimerRef.current = setTimeout(() => {
           clearStoreCart(placedStoreSlug);
-          router.push(`/${lang}/orders/${data.id || ''}`);
-        }, 1050);
+          router.push(`/${lang}/orders/${placedOrderId}`);
+        }, 2600);
       }
     } catch {
       showValidationErr('Ошибка соединения при оформлении заказа');
