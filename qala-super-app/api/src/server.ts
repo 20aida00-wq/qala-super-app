@@ -76,7 +76,12 @@ function createRateLimiter(opts: { windowMs: number; max: number; message: strin
   };
 }
 
-const globalLimiter = createRateLimiter({
+const globalReadLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 1500,
+  message: 'Слишком много запросов. Подождите минуту.',
+});
+const globalWriteLimiter = createRateLimiter({
   windowMs: 60 * 1000,
   max: 180,
   message: 'Слишком много запросов. Подождите минуту.',
@@ -97,11 +102,42 @@ const staffAuthLimiter = createRateLimiter({
   message: 'Слишком много попыток входа. Повторите через 15 минут.',
 });
 
-app.use('/api/v1', globalLimiter);
+app.use('/api/v1', (req: Request, res: Response, next: () => void) => {
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    globalReadLimiter(req, res, next);
+  } else {
+    globalWriteLimiter(req, res, next);
+  }
+});
 app.use('/api/v1/auth/send-otp', otpLimiter);
 app.use('/api/v1/auth/verify-otp', otpLimiter);
 app.post('/api/v1/orders', orderLeadLimiter);
 app.post('/api/v1/leads', orderLeadLimiter);
+
+// Short-lived in-memory cache for read-heavy public catalog routes (auto-invalidated on mutations)
+const CATALOG_CACHE_TTL_MS = 15_000;
+const catalogCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+function getCatalogCache<T>(key: string): T | null {
+  const entry = catalogCache.get(key);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    catalogCache.delete(key);
+    return null;
+  }
+  return entry.data as T;
+}
+
+function setCatalogCache(key: string, data: unknown) {
+  if (catalogCache.size > 200) {
+    catalogCache.clear();
+  }
+  catalogCache.set(key, { data, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS });
+}
+
+function invalidateCatalogCache() {
+  catalogCache.clear();
+}
 
 // Server-side HMAC Staff & User Auth
 const STAFF_TOKEN_SECRET =
@@ -279,6 +315,14 @@ function sanitizeBroadcastPayload(type: string, payload: unknown): unknown {
 }
 
 function broadcastEvent(type: string, payload: unknown) {
+  if (
+    type.startsWith('store.') ||
+    type.startsWith('product.') ||
+    type.startsWith('banner.') ||
+    type.startsWith('city.')
+  ) {
+    invalidateCatalogCache();
+  }
   const safePayload = sanitizeBroadcastPayload(type, payload);
   const msg = JSON.stringify({ type, payload: safePayload, timestamp: new Date().toISOString() });
   for (const client of wss.clients) {
@@ -739,6 +783,13 @@ app.post('/api/v1/geocode', (req: Request, res: Response) => {
 });
 
 app.get('/api/v1/home', (_req: Request, res: Response) => {
+  const cached = getCatalogCache<Record<string, unknown>>('home');
+  if (cached) {
+    res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=20');
+    res.json(cached);
+    return;
+  }
+
   const categories = (db.prepare('SELECT * FROM categories ORDER BY sort_order ASC').all() as Record<string, unknown>[]).map(mapCategory);
   const banners = (db.prepare('SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order ASC').all() as Record<string, unknown>[]).map((b) => ({
     id: b.id,
@@ -786,7 +837,7 @@ app.get('/api/v1/home', (_req: Request, res: Response) => {
     storeMinOrder: Number(row.store_min_order || 0),
   }));
 
-  res.json({
+  const payload = {
     categories,
     banners,
     stores,
@@ -795,16 +846,36 @@ app.get('/api/v1/home', (_req: Request, res: Response) => {
       ru: ['Пепперони', 'Круассан', 'Авокадо', 'Пионы', 'Капучино', 'Филадельфия', 'Витамин D3'],
       kz: ['Пепперони', 'Круассан', 'Авокадо', 'Таушымылдық', 'Капучино', 'Филадельфия', 'D3 дәрумені'],
     },
-  });
+  };
+  setCatalogCache('home', payload);
+  res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=20');
+  res.json(payload);
 });
 
 app.get('/api/v1/categories', (_req: Request, res: Response) => {
+  const cached = getCatalogCache<unknown[]>('categories');
+  if (cached) {
+    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+    res.json(cached);
+    return;
+  }
   const rows = db.prepare('SELECT * FROM categories ORDER BY sort_order ASC').all() as Record<string, unknown>[];
-  res.json(rows.map(mapCategory));
+  const payload = rows.map(mapCategory);
+  setCatalogCache('categories', payload);
+  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.json(payload);
 });
 
 app.get('/api/v1/stores', (req: Request, res: Response) => {
   const { category, tag, q, sort = 'rating', freeDelivery, discount, openNow, rating45 } = req.query;
+  const cacheKey = `stores:${req.originalUrl}`;
+  const cached = getCatalogCache<unknown[]>(cacheKey);
+  if (cached) {
+    res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=20');
+    res.json(cached);
+    return;
+  }
+
   const rows = db.prepare('SELECT * FROM stores').all() as Record<string, unknown>[];
   let list = rows.map(mapPublicStore);
 
@@ -846,16 +917,28 @@ app.get('/api/v1/stores', (req: Request, res: Response) => {
     return b.rating - a.rating;
   });
 
+  setCatalogCache(cacheKey, list);
+  res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=20');
   res.json(list);
 });
 
 app.get('/api/v1/stores/:slug', (req: Request, res: Response) => {
-  const row = db.prepare('SELECT * FROM stores WHERE slug = ?').get(String(req.params.slug)) as Record<string, unknown> | undefined;
+  const slug = String(req.params.slug);
+  const isStaff = Boolean(extractValidStaffToken(req, ['admin', 'partner', 'cashier']));
+  if (!isStaff) {
+    const cached = getCatalogCache<Record<string, unknown>>(`store:${slug}`);
+    if (cached) {
+      res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=20');
+      res.json(cached);
+      return;
+    }
+  }
+
+  const row = db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown> | undefined;
   if (!row) {
     res.status(404).json({ error: 'Store not found' });
     return;
   }
-  const isStaff = Boolean(extractValidStaffToken(req, ['admin', 'partner', 'cashier']));
   const store = isStaff ? mapStore(row) : mapPublicStore(row);
   const productRows = db
     .prepare('SELECT * FROM products WHERE store_slug = ? ORDER BY is_popular DESC, rowid ASC')
@@ -863,7 +946,12 @@ app.get('/api/v1/stores/:slug', (req: Request, res: Response) => {
   const allProducts = productRows.map(mapProduct);
   const products = isStaff ? allProducts : allProducts.filter((p) => p.moderationStatus === 'approved');
 
-  res.json({ ...store, products });
+  const payload = { ...store, products };
+  if (!isStaff) {
+    setCatalogCache(`store:${slug}`, payload);
+    res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=20');
+  }
+  res.json(payload);
 });
 
 app.get('/api/v1/search', (req: Request, res: Response) => {
@@ -2519,6 +2607,7 @@ app.patch('/api/v1/admin/banners/:id', (req: Request, res: Response) => {
     b.isActive !== undefined ? (b.isActive ? 1 : 0) : Number(row.is_active),
     id
   );
+  invalidateCatalogCache();
   res.json(db.prepare('SELECT * FROM banners WHERE id = ?').get(id));
 });
 
@@ -2589,6 +2678,7 @@ app.post('/api/v1/admin/stores', async (req: Request, res: Response) => {
     addressKz || 'Абай қ., орталық'
   );
   const created = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
+  invalidateCatalogCache();
   res.status(201).json(created);
 });
 
