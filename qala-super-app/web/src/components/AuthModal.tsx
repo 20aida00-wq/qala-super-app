@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Smartphone, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Smartphone, Sparkles } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaLogo } from './QalaLogo';
@@ -171,14 +171,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
 
               <QalaLogo size="md" inverted />
 
-              <button
-                type="button"
-                onClick={closeAuthModal}
-                className="w-10 h-10 rounded-full bg-[#FFFFFF]/12 hover:bg-[#FFFFFF]/20 text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer qala-press"
-                aria-label={lang === 'kz' ? 'Жабу' : 'Закрыть'}
-              >
-                <X size={18} strokeWidth={2} />
-              </button>
+              <span className="w-10 h-10" aria-hidden="true" />
             </div>
 
             <div className="relative z-10 text-center space-y-1.5 pb-1">
