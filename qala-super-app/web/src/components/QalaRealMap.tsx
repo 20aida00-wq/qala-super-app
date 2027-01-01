@@ -220,7 +220,7 @@ export function QalaRealMap({
   }, [routePoints, centerWorld, size]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
+    if ((e.target as HTMLElement).closest('button, a')) return;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -667,12 +667,21 @@ export function QalaRealMap({
         )}
       </div>
 
-      {/* Subtle QALA Maps Attribution */}
+      {/* OpenStreetMap Attribution (ODbL compliant) */}
       <div
-        title={usingCarto ? 'QALA Maps • OpenStreetMap / CARTO' : 'QALA Maps • OpenStreetMap'}
-        className={`absolute left-3 ${controlsBottomClass} z-20 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs border border-[#ECE6DE] text-[10.5px] font-semibold text-[#6F6A63] pointer-events-none shadow-xs`}
+        onPointerDown={(e) => e.stopPropagation()}
+        className={`absolute left-3 ${controlsBottomClass} z-20 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 backdrop-blur-xs border border-[#ECE6DE] text-[10px] font-medium text-[#6F6A63] shadow-xs whitespace-nowrap`}
       >
-        г. Абай • QALA Maps
+        <span>г. Абай • </span>
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline decoration-[#6F6A63]/40 hover:text-[#141414] transition-colors"
+        >
+          © OpenStreetMap
+        </a>
+        {usingCarto && <span> · CARTO</span>}
       </div>
     </div>
   );
