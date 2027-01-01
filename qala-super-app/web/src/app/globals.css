@@ -501,51 +501,185 @@ textarea:focus-visible {
   animation: qalaProgressFill 2600ms linear forwards;
 }
 
-@keyframes qalaSplashBar {
+@keyframes qalaSplashCircleDraw {
   0% {
-    transform: scaleX(0);
+    stroke-dashoffset: 76;
+    opacity: 0.35;
   }
-  30% {
-    transform: scaleX(0.42);
-  }
-  65% {
-    transform: scaleX(0.76);
+  42% {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
   100% {
-    transform: scaleX(1);
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 
-@keyframes qalaSplashBrandIn {
-  from {
+@keyframes qalaSplashTailShoot {
+  0%, 24% {
+    transform: scale(0) translate3d(-5px, -5px, 0);
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.96);
   }
-  to {
+  48% {
+    transform: scale(1.12) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  62%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes qalaSplashMarkShift {
+  0%, 34% {
+    transform: translate3d(44px, 0, 0) scale(1.22);
+  }
+  64%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes qalaSplashWordReveal {
+  0%, 40% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+  }
+  70%, 100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes qalaSplashPinDrop {
+  0%, 52% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0) scale(0.5);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(0, 3px, 0) scale(1.15);
+  }
+  84% {
+    transform: translate3d(0, -2px, 0) scale(0.96);
+  }
+  95%, 100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes qalaSplashKenBurns {
-  from {
-    transform: scale(1.07);
+@keyframes qalaSplashRipple {
+  0%, 58% {
+    transform: scale(0.5);
+    opacity: 0;
   }
-  to {
+  68% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+@keyframes qalaSplashSubIn {
+  0%, 54% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  78%, 100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes qalaSplashFocusPull {
+  0% {
+    transform: scale(1.1);
+    filter: blur(8px) brightness(0.8);
+  }
+  48% {
+    transform: scale(1.03);
+    filter: blur(0px) brightness(1);
+  }
+  100% {
     transform: scale(1);
+    filter: blur(0px) brightness(1);
   }
 }
 
-.qala-splash-bar {
-  transform-origin: left center;
-  animation: qalaSplashBar 1950ms cubic-bezier(0.22, 0.8, 0.36, 1) 120ms both;
+@keyframes qalaSplashShimmer {
+  0%, 40% {
+    transform: translate3d(-140%, 0, 0) skewX(-12deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 0.85;
+  }
+  92%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-12deg);
+    opacity: 0;
+  }
 }
 
-.qala-splash-brand {
-  animation: qalaSplashBrandIn 680ms var(--ease-spring) 80ms both;
+@keyframes qalaSplashBarWidth {
+  0% {
+    width: 0%;
+  }
+  32% {
+    width: 42%;
+  }
+  68% {
+    width: 78%;
+  }
+  100% {
+    width: 100%;
+  }
 }
 
-.qala-splash-kenburns {
-  animation: qalaSplashKenBurns 2200ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+.qala-splash-circle {
+  stroke-dasharray: 76;
+  animation: qalaSplashCircleDraw 2200ms var(--ease-spring) both;
 }
+
+.qala-splash-tail {
+  transform-origin: 22px 22px;
+  animation: qalaSplashTailShoot 2200ms var(--ease-spring) both;
+}
+
+.qala-splash-mark-shift {
+  animation: qalaSplashMarkShift 2200ms var(--ease-spring) both;
+}
+
+.qala-splash-word-reveal {
+  animation: qalaSplashWordReveal 2200ms var(--ease-spring) both;
+}
+
+.qala-splash-pin-drop {
+  animation: qalaSplashPinDrop 1750ms var(--ease-spring) both;
+}
+
+.qala-splash-ripple {
+  animation: qalaSplashRipple 2200ms cubic-bezier(0.22, 0.8, 0.36, 1) both;
+}
+
+.qala-splash-sub {
+  animation: qalaSplashSubIn 2150ms var(--ease-spring) both;
+}
+
+.qala-splash-focus {
+  animation: qalaSplashFocusPull 2250ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.qala-splash-shimmer {
+  animation: qalaSplashShimmer 2350ms cubic-bezier(0.22, 0.8, 0.36, 1) both;
+}
+
+.qala-splash-bar-fill {
+  animation: qalaSplashBarWidth 2050ms cubic-bezier(0.22, 0.8, 0.36, 1) 160ms both;
+}
+
 

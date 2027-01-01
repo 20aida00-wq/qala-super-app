@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, MapPin, X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
-import { QalaLogo } from './QalaLogo';
 import type { Lang } from '@/lib/types';
 
 const SPLASH_SESSION_KEY = 'qala_splash_shown_v2';
@@ -69,6 +68,7 @@ function isStandalonePwa(): boolean {
 export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
   const pathname = usePathname();
   const { user, openAuthModal } = useQala();
+  const splashMaskId = useId();
 
   const [splashState, setSplashState] = useState<'hidden' | 'visible' | 'fading'>('hidden');
   const [splashImgLoaded, setSplashImgLoaded] = useState(false);
@@ -136,7 +136,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
     }
   }, [pathname]);
 
-  // Strict-Mode-safe Splash lifecycle timers (~2.1s animation -> 460ms dissolve)
+  // Strict-Mode-safe Splash lifecycle timers (~2.2s 4-feature motion -> 560ms upward curtain reveal)
   useEffect(() => {
     if (splashState === 'visible') {
       let onboardingSeen = true;
@@ -146,17 +146,17 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
         onboardingSeen = true;
       }
 
-      // Mount onboarding underneath BEFORE splash fades so Home never flashes between them
+      // Mount onboarding underneath BEFORE splash lifts so Home never flashes between them
       const prepOnboardingTimer = !onboardingSeen
         ? setTimeout(() => {
             setOnboardingOpen(true);
             setOnboardingVisible(true);
-          }, 1850)
+          }, 1980)
         : null;
 
       const fadeTimer = setTimeout(() => {
         setSplashState('fading');
-      }, 2100);
+      }, 2220);
 
       return () => {
         if (prepOnboardingTimer) clearTimeout(prepOnboardingTimer);
@@ -167,7 +167,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
     if (splashState === 'fading') {
       const hideTimer = setTimeout(() => {
         setSplashState('hidden');
-      }, 480);
+      }, 580);
       return () => clearTimeout(hideTimer);
     }
   }, [splashState]);
@@ -254,15 +254,15 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
 
   return (
     <>
-      {/* 1. CINEMATIC SPLASH SCREEN (~2.1s animated entrance + organic gold bar) */}
+      {/* 1. CINEMATIC SPLASH SCREEN (4 upgrades: Q->QALA draw with exact brand logo, focus pull, spark bar, upward curtain lift) */}
       {splashState !== 'hidden' && (
         <div
           id="qala-splash-screen"
           aria-hidden={splashState === 'fading'}
-          className={`fixed inset-0 z-[120] bg-[#141414] overflow-hidden select-none overscroll-none touch-none will-change-[opacity,transform] transition-[opacity,transform] duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`fixed inset-0 z-[120] bg-[#141414] overflow-hidden select-none overscroll-none touch-none shadow-[0_24px_56px_-12px_rgba(0,0,0,0.6)] will-change-transform transition-[transform,border-radius] duration-[560ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             splashState === 'fading'
-              ? 'opacity-0 scale-[1.018] pointer-events-none'
-              : 'opacity-100 scale-100'
+              ? '-translate-y-[104%] rounded-b-[34px] pointer-events-none'
+              : 'translate-y-0 rounded-b-none'
           }`}
         >
           <img
@@ -272,32 +272,81 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
             decoding="async"
             fetchPriority="high"
             onLoad={() => setSplashImgLoaded(true)}
-            className={`absolute inset-0 w-full h-full object-cover object-bottom qala-splash-kenburns transition-opacity duration-500 ease-out ${
+            className={`absolute inset-0 w-full h-full object-cover object-bottom qala-splash-focus will-change-[transform,filter] transition-opacity duration-500 ease-out ${
               splashImgLoaded ? 'opacity-100' : 'opacity-0'
             }`}
           />
-          {/* Rich cinematic dark top gradient for crisp logo contrast */}
+
+          {/* Subtle golden shimmer sweep across the courier photo */}
+          <div
+            aria-hidden="true"
+            className="qala-splash-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#FACC15]/14 to-transparent"
+          />
+
+          {/* Rich cinematic dark top & bottom gradients for crisp logo contrast */}
           <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/92 via-[#141414]/45 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141414]/88 via-[#141414]/35 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#141414]/90 via-[#141414]/38 to-transparent" />
 
           <div className="relative z-10 h-full flex flex-col justify-between px-7 pt-[max(64px,calc(env(safe-area-inset-top)+42px))] pb-[max(36px,calc(env(safe-area-inset-bottom)+22px))]">
-            <div className="flex flex-col items-center text-center gap-2.5 qala-splash-brand">
+            {/* 1. User's Exact QALA Logo (Q SVG mark + /icons/qala-wordmark.png) with Wolt-style draw & reveal */}
+            <div className="flex flex-col items-center text-center gap-3">
               <div className="inline-flex items-center gap-2.5">
-                <QalaLogo size="lg" inverted />
-                <span className="relative w-7 h-7 rounded-full bg-[#EAB308] text-[#FFFFFF] flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(234,179,8,0.85)]">
-                  <span className="absolute inset-0 rounded-full bg-[#EAB308]/50 animate-ping" />
+                <div className="qala-splash-mark-shift shrink-0">
+                  <svg
+                    width="42"
+                    height="42"
+                    viewBox="0 0 36 36"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <mask id={splashMaskId}>
+                        <rect width="36" height="36" fill="white" />
+                        <path d="M18 19 L33 34" stroke="black" strokeWidth="7.8" strokeLinecap="butt" />
+                      </mask>
+                    </defs>
+                    <circle
+                      cx="16.2"
+                      cy="16.8"
+                      r="11.2"
+                      stroke="#EAB308"
+                      strokeWidth="4.6"
+                      strokeLinecap="round"
+                      mask={`url(#${splashMaskId})`}
+                      className="qala-splash-circle"
+                    />
+                    <polygon
+                      points="18.2,21.4 21.4,18.2 33.4,30.6 27.6,30.6"
+                      fill="#FFFFFF"
+                      className="qala-splash-tail"
+                    />
+                  </svg>
+                </div>
+
+                <img
+                  src="/icons/qala-wordmark.png"
+                  alt="QALA"
+                  className="h-[22px] w-auto object-contain object-left brightness-0 invert qala-splash-word-reveal"
+                />
+
+                <span className="qala-splash-pin-drop relative w-7 h-7 rounded-full bg-[#EAB308] text-[#FFFFFF] flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(234,179,8,0.88)] shrink-0">
+                  <span className="qala-splash-ripple absolute inset-0 rounded-full border border-[#FACC15]" />
                   <MapPin size={15} strokeWidth={2.4} className="relative z-10" />
                 </span>
               </div>
-              <p className="text-[14.5px] font-medium text-[#FFFFFF]/85 tracking-[-0.01em]">
+
+              <p className="qala-splash-sub text-[14.5px] font-medium text-[#FFFFFF]/85 tracking-[-0.01em]">
                 {lang === 'kz' ? '15 минутта жеткізу' : 'Доставка за 15 минут'}
               </p>
             </div>
 
-            {/* Clean minimal gold loading bar */}
+            {/* 3. Gold loading bar with glowing moving spark tip */}
             <div className="w-full max-w-[240px] mx-auto">
-              <div className="h-[3.5px] w-full rounded-full bg-[#FFFFFF]/20 overflow-hidden">
-                <div className="h-full w-full rounded-full bg-[#EAB308] qala-splash-bar" />
+              <div className="h-[4px] w-full rounded-full bg-[#FFFFFF]/20 overflow-hidden relative">
+                <div className="qala-splash-bar-fill h-full rounded-full bg-gradient-to-r from-[#CA8A04] via-[#EAB308] to-[#FEF08A] relative">
+                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#FFFFFF] shadow-[0_0_12px_#FACC15]" />
+                </div>
               </div>
             </div>
           </div>
