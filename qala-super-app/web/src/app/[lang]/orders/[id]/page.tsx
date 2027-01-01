@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Headphones,
   MapPin,
-  MessageCircle,
   Phone,
   Receipt,
   RotateCcw,
@@ -581,19 +580,10 @@ export default function OrderTrackingPage() {
               <div className="flex items-center gap-2">
                 <a
                   href={`tel:${order.courierPhone}`}
-                  className="qala-btn-secondary px-3 py-2 text-[13px]"
+                  className="qala-btn-primary px-3.5 py-2 text-[13px]"
                 >
                   <Phone size={14} strokeWidth={1.7} />
                   <span>{lang === 'kz' ? 'Қоңырау' : 'Позвонить'}</span>
-                </a>
-                <a
-                  href="https://wa.me/77078123456"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="qala-btn-primary px-3 py-2 text-[13px]"
-                >
-                  <MessageCircle size={14} strokeWidth={1.7} />
-                  <span>{lang === 'kz' ? 'Чат' : 'Чат'}</span>
                 </a>
               </div>
             </div>
@@ -766,9 +756,7 @@ export default function OrderTrackingPage() {
           {/* 4. Subtle Support Footer Link (plenty of bottom space, zero overlap) */}
           <div className="pt-2 pb-2 text-center">
             <a
-              href="https://wa.me/77015550142"
-              target="_blank"
-              rel="noreferrer"
+              href="mailto:support@myqala.kz"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-medium text-[#6F6A63] hover:text-[#141414] hover:bg-[#FFFFFF]/80 transition-colors"
             >
               <Headphones size={14} strokeWidth={1.75} />
