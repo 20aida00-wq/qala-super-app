@@ -246,8 +246,8 @@ export function ComboOfDaySheet({ open, onClose, deals, lang }: ComboOfDaySheetP
             </div>
             <div className="h-1 w-full rounded-full bg-[#EFEAE3] overflow-hidden mb-3">
               <div
-                className="h-full rounded-full bg-[#141414] transition-[width] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
-                style={{ width: `${soldPct}%` }}
+                className="w-full h-full rounded-full bg-[#141414] origin-left transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+                style={{ transform: `scaleX(${Math.min(1, Math.max(0, soldPct / 100))})` }}
               />
             </div>
 

@@ -28,10 +28,10 @@ export function ToastRack() {
 
   return (
     <div
-      className={`fixed left-1/2 -translate-x-1/2 top-[calc(66px+env(safe-area-inset-top))] z-[110] w-[92vw] max-w-[420px] pointer-events-none will-change-transform transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+      className={`fixed left-1/2 -translate-x-1/2 top-[calc(66px+env(safe-area-inset-top))] z-[110] w-[92vw] max-w-[420px] pointer-events-none will-change-transform transition-[transform,opacity,visibility] duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
         toastMessage
-          ? 'opacity-100 translate-y-0 scale-100'
-          : 'opacity-0 -translate-y-3 scale-95'
+          ? 'visible opacity-100 translate-y-0 scale-100'
+          : 'invisible opacity-0 -translate-y-3 scale-95'
       }`}
     >
       {activeText && (

@@ -484,7 +484,7 @@ export function StoriesViewer({
           transformOrigin: 'center center',
           overflow: 'hidden',
           transition:
-            'transform 320ms cubic-bezier(0.32, 0.72, 0, 1), border-radius 320ms cubic-bezier(0.32, 0.72, 0, 1), opacity 240ms ease-in 60ms',
+            'transform 320ms cubic-bezier(0.32, 0.72, 0, 1), border-radius 320ms cubic-bezier(0.32, 0.72, 0, 1), opacity 220ms cubic-bezier(0.23, 1, 0.32, 1) 40ms',
           willChange: 'transform, opacity, border-radius',
         }
       : isDraggingDown
@@ -576,8 +576,8 @@ export function StoriesViewer({
                   className="h-[2.5px] rounded-full bg-[#FFFFFF]/35 overflow-hidden"
                 >
                   <div
-                    className="h-full bg-[#FFFFFF] rounded-full transition-[width] duration-75 linear"
-                    style={{ width: `${fill}%` }}
+                    className="w-full h-full bg-[#FFFFFF] rounded-full origin-left will-change-transform transition-transform duration-75 linear"
+                    style={{ transform: `scaleX(${Math.max(0, Math.min(1, fill / 100))})` }}
                   />
                 </div>
               );

@@ -322,11 +322,12 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
               </p>
             </div>
 
-            {/* 3. Gold loading bar with glowing moving spark tip */}
+            {/* 3. Pure-GPU gold loading bar (scaleX) with glowing spark tip (translate3d) */}
             <div className="w-full max-w-[240px] mx-auto">
               <div className="h-[4px] w-full rounded-full bg-[#FFFFFF]/20 overflow-hidden relative">
-                <div className="qala-splash-bar-fill h-full rounded-full bg-gradient-to-r from-[#CA8A04] via-[#EAB308] to-[#FEF08A] relative">
-                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#FFFFFF] shadow-[0_0_12px_#FACC15]" />
+                <div className="qala-splash-bar-fill w-full h-full rounded-full bg-gradient-to-r from-[#CA8A04] via-[#EAB308] to-[#FEF08A]" />
+                <div className="qala-splash-spark-track pointer-events-none absolute inset-x-0 top-1/2 flex justify-end">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FFFFFF] shadow-[0_0_12px_#FACC15]" />
                 </div>
               </div>
             </div>

@@ -258,7 +258,7 @@ export function Header({ lang }: { lang: Lang }) {
 
             {/* Quick Saved-Address Dropdown */}
             {addrOpen && user?.addresses && user.addresses.length > 0 && (
-              <div className="absolute left-0 top-[54px] md:top-[58px] w-[285px] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] shadow-[var(--shadow-lift)] p-2.5 z-50 space-y-1.5 qala-animate-in">
+              <div className="absolute left-0 top-[54px] md:top-[58px] w-[285px] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] shadow-[var(--shadow-lift)] p-2.5 z-50 space-y-1.5 origin-top-left qala-popover-in">
                 <p className="px-2 pt-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#6F6A63]">
                   {lang === 'kz' ? 'Сақталған мекенжайлар' : 'Сохранённые адреса'}
                 </p>
@@ -344,7 +344,7 @@ export function Header({ lang }: { lang: Lang }) {
 
             {/* Live Search Dropdown */}
             {searchOpen && (
-              <div className="absolute left-0 right-0 top-[50px] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] shadow-[var(--shadow-lift)] p-4 z-50 max-h-[440px] overflow-y-auto qala-animate-in">
+              <div className="absolute left-0 right-0 top-[50px] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] shadow-[var(--shadow-lift)] p-4 z-50 max-h-[440px] overflow-y-auto overscroll-contain origin-top qala-popover-in">
                 {query.trim().length < 2 ? (
                   <div className="space-y-4">
                     {recentQueries.length > 0 && (
@@ -520,7 +520,7 @@ export function Header({ lang }: { lang: Lang }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-12 w-[min(340px,calc(100vw-24px))] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] shadow-[var(--shadow-lift)] p-4 z-50 qala-animate-in">
+                <div className="absolute right-0 top-12 w-[min(340px,calc(100vw-24px))] bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] shadow-[var(--shadow-lift)] p-4 z-50 origin-top-right qala-popover-in">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[15px] font-bold text-[#141414]">{t.notifications}</span>
                     {user && (
