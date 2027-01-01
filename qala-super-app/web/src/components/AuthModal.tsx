@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowLeft, Smartphone } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaLogo } from './QalaLogo';
@@ -246,37 +246,6 @@ export function AuthModal({ lang }: { lang: Lang }) {
                   >
                     <Smartphone size={17} strokeWidth={2} />
                     <span>{t.sendCodeSms}</span>
-                  </button>
-
-                  <div className="flex items-center gap-3 pt-1">
-                    <div className="flex-1 h-px bg-[#ECE6DE]" />
-                    <span className="text-[12px] text-[#6F6A63]">
-                      {lang === 'kz' ? 'немесе' : 'или'}
-                    </span>
-                    <div className="flex-1 h-px bg-[#ECE6DE]" />
-                  </div>
-
-                  <button
-                    type="button"
-                    id="demo-qala-plus-signin-btn"
-                    disabled={loading}
-                    onClick={() => verifyCode('+77015550142', '1111')}
-                    className="w-full p-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] shadow-[var(--shadow-soft)] hover:bg-[#F3EFEA] flex items-center justify-between text-left cursor-pointer qala-press"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-9 h-9 rounded-full bg-[#141414] text-[#EAB308] flex items-center justify-center shrink-0">
-                        <Sparkles size={15} strokeWidth={1.8} />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[13.5px] font-bold text-[#141414] truncate">
-                          {lang === 'kz' ? 'Жылдам демо-кіру' : 'Быстрый демо-вход'}
-                        </p>
-                        <p className="text-[11.5px] text-[#6F6A63] qala-nums truncate">
-                          +7 (701) 555-01-42
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowRight size={16} strokeWidth={1.8} className="text-[#141414] shrink-0" />
                   </button>
                 </form>
               ) : (

@@ -25,7 +25,7 @@ const STORES = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = 'https://qala.kz';
+  const base = 'https://myqala.kz';
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 

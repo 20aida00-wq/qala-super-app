@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/admin', '/partner', '/courier'],
     },
-    sitemap: 'https://qala.kz/sitemap.xml',
+    sitemap: 'https://myqala.kz/sitemap.xml',
   };
 }

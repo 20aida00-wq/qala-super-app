@@ -23,8 +23,6 @@ import {
   RotateCcw,
   Settings,
   ShieldCheck,
-  Sparkles,
-  Star,
   User,
 } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
@@ -49,7 +47,6 @@ type SubScreen =
   | 'support'
   | 'addresses'
   | 'settings'
-  | 'qalaplus'
   | 'promos'
   | 'payments'
   | 'favorites'
@@ -182,8 +179,8 @@ function ProfilePageInner() {
           title={t.signInTitle}
           description={
             lang === 'kz'
-              ? 'QALA Plus жазылымын, бонустарды және тапсырыстар тарихын басқару үшін телефон нөмірі арқылы кіріңіз.'
-              : 'Войдите по номеру телефона, чтобы управлять подпиской QALA Plus, бонусами и историей заказов.'
+              ? 'Бонустарды, мекенжайларды және тапсырыстар тарихын басқару үшін телефон нөмірі арқылы кіріңіз.'
+              : 'Войдите по номеру телефона, чтобы управлять бонусами, адресами и историей заказов.'
           }
           ctaLabel={t.signIn}
           onAction={() => openAuthModal()}
@@ -211,20 +208,6 @@ function ProfilePageInner() {
     setTimeout(() => setNameSaved(false), 2000);
   };
 
-  const toggleQalaPlus = async (nextActive: boolean, plan = 'monthly') => {
-    const res = await userFetch(`/api/v1/users/${encodeURIComponent(user.phone)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ qalaPlusActive: nextActive, qalaPlusPlan: plan }),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      window.alert(data.error || 'Подписка QALA+ активируется после оплаты через поддержку QALA.');
-      return;
-    }
-    await refreshUser(user.phone);
-  };
-
   const favoriteStores = allStores.filter((s) => user.favorites.includes(s.slug));
   const defaultCard = user.cards.find((c) => c.isDefault) || user.cards[0];
 
@@ -234,7 +217,6 @@ function ProfilePageInner() {
     support: t.support247,
     addresses: t.savedAddresses,
     settings: lang === 'kz' ? 'Баптаулар' : 'Настройки',
-    qalaplus: 'QALA Plus',
     promos: lang === 'kz' ? 'Жеңілдіктер мен промокодтар' : 'Скидки и промокоды',
     payments: t.paymentMethods,
     favorites: t.favorites,
@@ -294,39 +276,6 @@ function ProfilePageInner() {
           </button>
           <p className="text-[14px] text-[#6F6A63] mt-0.5 font-medium qala-nums">{user.phone}</p>
         </div>
-
-        {/* 2. Black QALA Plus Card with Yellow Accent */}
-        <button
-          type="button"
-          onClick={() => openSubScreen('qalaplus')}
-          className="w-full rounded-[22px] bg-[#141414] hover:bg-[#222222] text-[#FFFFFF] px-4 py-4 shadow-[var(--shadow-lift)] flex items-center justify-between gap-3 text-left cursor-pointer qala-press"
-        >
-          <div className="min-w-0 space-y-1.5">
-            <div className="flex items-center gap-2">
-              <Star size={16} className="fill-[#F59E0B] text-[#F59E0B] shrink-0" />
-              <span className="text-[16px] font-bold">QALA Plus</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[12px] text-[#FFFFFF]/80 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[11px] font-bold">
-                {user.qalaPlusActive
-                  ? lang === 'kz'
-                    ? 'Белсенді'
-                    : 'Активна'
-                  : lang === 'kz'
-                  ? 'Өшірулі'
-                  : 'Не активна'}
-              </span>
-              <span className="truncate">
-                • {lang === 'kz' ? '5% кешбэк және тегін жеткізу' : 'Кешбэк 5% и бесплатная доставка'}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0 qala-nums">
-            <span className="text-[15px] font-bold text-[#FACC15]">{formatTenge(user.bonusBalance)}</span>
-            <ChevronRight size={17} strokeWidth={1.85} className="text-[#FFFFFF]/75" />
-          </div>
-        </button>
 
         {/* 3. 4 Quick Action Tiles (18px radius matching StoreSheet metric cards) */}
         <div className="grid grid-cols-4 gap-2.5">
@@ -659,26 +608,24 @@ function ProfilePageInner() {
                     <h3 className="text-[18px] font-bold text-[#141414]">{t.support247}</h3>
                     <p className="text-[14px] text-[#6F6A63] mt-1 leading-relaxed">
                       {lang === 'kz'
-                        ? 'Абай қаласындағы QALA қолдау қызметі WhatsApp және Telegram арқылы орташа есеппен 45 секундта жауап береді.'
-                        : 'Операторы службы заботы QALA в г. Абай отвечают в среднем за 45 секунд в WhatsApp и Telegram.'}
+                        ? 'Абай қаласындағы QALA қолдау қызметі Telegram және электрондық пошта арқылы көмектеседі.'
+                        : 'Служба заботы QALA в г. Абай отвечает в Telegram и по электронной почте.'}
                     </p>
                   </div>
                   <div className="flex flex-col gap-2.5">
                     <a
-                      href="https://wa.me/77015550142"
+                      href="https://t.me/qala_support"
                       target="_blank"
                       rel="noreferrer"
                       className="qala-btn-primary py-3 text-[14px]"
                     >
-                      {lang === 'kz' ? 'WhatsApp-қа жазу' : 'Написать в WhatsApp'}
+                      {lang === 'kz' ? 'Telegram-ға жазу' : 'Написать в Telegram'}
                     </a>
                     <a
-                      href="https://t.me/qala_support"
-                      target="_blank"
-                      rel="noreferrer"
+                      href={`mailto:${LEGAL_OPERATOR.supportEmail}`}
                       className="qala-btn-secondary py-3 text-[14px]"
                     >
-                      Telegram-бот
+                      {LEGAL_OPERATOR.supportEmail}
                     </a>
                   </div>
                 </div>
@@ -752,55 +699,6 @@ function ProfilePageInner() {
               )}
 
               {/* 6. QALA PLUS & BONUSES */}
-              {activeScreen === 'qalaplus' && (
-                <div className="space-y-4">
-                  <div className="rounded-[20px] bg-[#141414] text-[#FFFFFF] p-5 space-y-3">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF]/15 text-[12px] font-bold">
-                      <Sparkles size={13} />
-                      <span>QALA PLUS • {user.qalaPlusActive ? 'АКТИВНА' : 'НЕ ПОДКЛЮЧЕНА'}</span>
-                    </div>
-                    <p className="text-[28px] font-extrabold">{formatTenge(user.bonusBalance)}</p>
-                    <p className="text-[13px] text-[#FFFFFF]/75">{t.qalaPlusPerks}</p>
-                  </div>
-
-                  <div className="qala-card p-5 space-y-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleQalaPlus(true, 'monthly')}
-                      className="w-full p-4 rounded-[12px] border border-[#141414] bg-[#F3EFEA] flex items-center justify-between text-left cursor-pointer qala-press"
-                    >
-                      <div>
-                        <p className="text-[15px] font-bold text-[#141414]">Месячный тариф</p>
-                        <p className="text-[12px] text-[#6F6A63]">Окупается за 3 доставки</p>
-                      </div>
-                      <span className="text-[15px] font-extrabold text-[#141414]">1 490 ₸ / мес</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleQalaPlus(true, 'yearly')}
-                      className="w-full p-4 rounded-[12px] border border-[#E5DFD7] hover:border-[#141414] flex items-center justify-between text-left cursor-pointer qala-press"
-                    >
-                      <div>
-                        <p className="text-[15px] font-bold text-[#141414]">Годовой тариф (-33%)</p>
-                        <p className="text-[12px] text-[#6F6A63]">990 ₸ в пересчёте на месяц</p>
-                      </div>
-                      <span className="text-[15px] font-extrabold text-[#141414]">11 900 ₸ / год</span>
-                    </button>
-
-                    {user.qalaPlusActive && (
-                      <button
-                        type="button"
-                        onClick={() => toggleQalaPlus(false)}
-                        className="w-full py-2.5 text-[13px] text-[#DC2626] font-semibold hover:underline cursor-pointer"
-                      >
-                        Отменить автопродление
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
               {/* 7. PROMOCODES */}
               {activeScreen === 'promos' && (
                 <div className="space-y-3">
