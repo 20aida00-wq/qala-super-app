@@ -33,6 +33,13 @@ import { StoreCard } from '@/components/StoreCard';
 import { EmptyState } from '@/components/EmptyState';
 import { formatTenge, normalizeLang, pickText } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
+import {
+  CUSTOMER_OFFER_SECTIONS,
+  CUSTOMER_OFFER_VERSION,
+  LEGAL_OPERATOR,
+  PRIVACY_POLICY_SECTIONS,
+  PRIVACY_POLICY_VERSION,
+} from '@/lib/legal';
 import type { Order, Store } from '@/lib/types';
 
 type SubScreen =
@@ -964,10 +971,13 @@ function ProfilePageInner() {
                     </div>
                     <p className="leading-relaxed">{t.footerDesc}</p>
                     <div className="pt-3 border-t border-[#E5DFD7] space-y-1 text-[13px]">
-                      <p className="font-semibold text-[#141414]">ТОО «QALA Tech Kazakhstan»</p>
-                      <p>БИН: 261240018921</p>
-                      <p>Республика Казахстан, Карагандинская обл., г. Абай, пр. Абая, 42</p>
-                      <p>Поддержка: +7 (701) 555-01-42 • support@qala.kz</p>
+                      <p className="font-semibold text-[#141414]">
+                        {lang === 'kz' ? LEGAL_OPERATOR.operatorNameKz : LEGAL_OPERATOR.operatorNameRu}
+                      </p>
+                      <p>{lang === 'kz' ? LEGAL_OPERATOR.cityKz : LEGAL_OPERATOR.cityRu}</p>
+                      <p>
+                        {lang === 'kz' ? 'Қолдау:' : 'Поддержка:'} {LEGAL_OPERATOR.supportEmail}
+                      </p>
                       <p className="pt-2 text-[#9C968E]">Версия 1.0 • Web & PWA</p>
                     </div>
                   </div>
@@ -996,35 +1006,42 @@ function ProfilePageInner() {
               {/* 12. PUBLIC OFFER */}
               {activeScreen === 'offer' && (
                 <div className="qala-card p-5 space-y-3.5 text-[13px] text-[#6F6A63] leading-relaxed">
-                  <h3 className="text-[16px] font-bold text-[#141414]">{t.publicOffer}</h3>
-                  <p>
-                    Настоящий документ является официальным предложением (публичной офертой) ТОО «QALA Tech Kazakhstan» (БИН 261240018921, г. Абай, пр. Абая, 42) об оказании услуг по оформлению заказов и организации экспресс-доставки товаров от заведений-партнёров.
-                  </p>
-                  <p>
-                    <strong className="text-[#141414]">1. Оформление и оплата:</strong> Оплата заказа производится через Kaspi Pay / Kaspi QR, банковскую карту (Visa, Mastercard), бонусами QALA или наличными курьеру.
-                  </p>
-                  <p>
-                    <strong className="text-[#141414]">2. Доставка и возврат:</strong> Среднее время доставки составляет 15–35 минут в пределах зоны покрытия г. Абай. В случае отмены заказа до начала приготовления или ненадлежащего качества товара возврат средств осуществляется тем же способом в течение 1–3 рабочих дней.
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[16px] font-bold text-[#141414]">{t.publicOffer}</h3>
+                    <Link href="/offer" className="text-[12px] font-semibold text-[#141414] underline shrink-0">
+                      PDF / Печать
+                    </Link>
+                  </div>
+                  <p className="text-[11.5px] text-[#9C968E]">Редакция {CUSTOMER_OFFER_VERSION}</p>
+                  {CUSTOMER_OFFER_SECTIONS.map((sec) => (
+                    <div key={sec.title} className="space-y-1.5 pt-2 border-t border-[#F0EAE2] first:border-t-0 first:pt-0">
+                      <p className="font-bold text-[#141414]">{sec.title}</p>
+                      {sec.paragraphs.map((p, idx) => (
+                        <p key={idx}>{p}</p>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               )}
 
               {/* 13. PRIVACY POLICY */}
               {activeScreen === 'privacy' && (
                 <div className="qala-card p-5 space-y-3.5 text-[13px] text-[#6F6A63] leading-relaxed">
-                  <h3 className="text-[16px] font-bold text-[#141414]">{t.privacyPolicy}</h3>
-                  <p>
-                    ТОО «QALA Tech Kazakhstan» обрабатывает и хранит персональные данные пользователей (номер телефона, имя, адреса доставки, историю заказов) в соответствии с Законом Республики Казахстан «О персональных данных и их защите».
-                  </p>
-                  <p>
-                    <strong className="text-[#141414]">1. Локализация данных в РК:</strong> В соответствии со ст. 12 Закона РК «О персональных данных и их защите», базы персональных данных пользователей QALA размещаются и хранятся на серверах, расположенных на территории Республики Казахстан.
-                  </p>
-                  <p>
-                    <strong className="text-[#141414]">2. Цель обработки:</strong> Данные используются исключительно для авторизации по OTP, выполнения доставки, начисления бонусов QALA Plus и уведомлений о статусе заказа.
-                  </p>
-                  <p>
-                    <strong className="text-[#141414]">3. Безопасность:</strong> Платёжные реквизиты обрабатываются сертифицированными платёжными шлюзами (Kaspi Pay / PCI DSS). Для удаления данных обратитесь в службу поддержки: support@qala.kz.
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[16px] font-bold text-[#141414]">{t.privacyPolicy}</h3>
+                    <Link href="/privacy" className="text-[12px] font-semibold text-[#141414] underline shrink-0">
+                      PDF / Печать
+                    </Link>
+                  </div>
+                  <p className="text-[11.5px] text-[#9C968E]">Редакция {PRIVACY_POLICY_VERSION}</p>
+                  {PRIVACY_POLICY_SECTIONS.map((sec) => (
+                    <div key={sec.title} className="space-y-1.5 pt-2 border-t border-[#F0EAE2] first:border-t-0 first:pt-0">
+                      <p className="font-bold text-[#141414]">{sec.title}</p>
+                      {sec.paragraphs.map((p, idx) => (
+                        <p key={idx}>{p}</p>
+                      ))}
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

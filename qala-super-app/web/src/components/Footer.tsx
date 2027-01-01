@@ -3,9 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MessageCircle, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { QalaLogo } from './QalaLogo';
 import { getDict } from '@/lib/i18n';
+import { LEGAL_OPERATOR } from '@/lib/legal';
 import type { Lang } from '@/lib/types';
 
 export function Footer({ lang }: { lang: Lang }) {
@@ -30,7 +31,7 @@ export function Footer({ lang }: { lang: Lang }) {
             {t.publicOffer}
           </Link>
           <span>•</span>
-          <Link href={`/${lang}/profile?screen=privacy`} className="hover:text-[#141414] transition-colors">
+          <Link href="/privacy" className="hover:text-[#141414] transition-colors">
             {t.privacyPolicy}
           </Link>
           <span>•</span>
@@ -40,8 +41,8 @@ export function Footer({ lang }: { lang: Lang }) {
         </div>
         <p className="text-[11px] text-[#9C968E]">
           {lang === 'kz'
-            ? '© 2026 QALA • «QALA Tech Kazakhstan» ЖШС • БСН 261240018921'
-            : '© 2026 QALA • ТОО «QALA Tech Kazakhstan» • БИН 261240018921'}
+            ? `© 2027 ${LEGAL_OPERATOR.brandName} • ${LEGAL_OPERATOR.cityKz}`
+            : `© 2027 ${LEGAL_OPERATOR.brandName} • ${LEGAL_OPERATOR.cityRu}`}
         </p>
       </div>
 
@@ -53,13 +54,10 @@ export function Footer({ lang }: { lang: Lang }) {
             <QalaLogo size="md" subtitle={lang === 'kz' ? 'Абай қ. • Super App' : 'г. Абай • Super App'} />
             <p className="text-[13px] text-[#6F6A63] leading-relaxed max-w-xs">{t.footerDesc}</p>
             <a
-              href="https://wa.me/77015550142"
-              target="_blank"
-              rel="noreferrer"
+              href={`mailto:${LEGAL_OPERATOR.supportEmail}`}
               className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#141414] hover:underline"
             >
-              <MessageCircle size={14} strokeWidth={1.6} />
-              <span>{t.support247} (WhatsApp)</span>
+              <span>{LEGAL_OPERATOR.supportEmail}</span>
             </a>
           </div>
 
@@ -70,11 +68,6 @@ export function Footer({ lang }: { lang: Lang }) {
               <li>
                 <Link href={`/${lang}/categories`} className="hover:text-[#141414] transition-colors">
                   {t.aboutService}
-                </Link>
-              </li>
-              <li>
-                <Link href={`/${lang}/profile`} className="hover:text-[#141414] transition-colors font-medium text-[#141414]">
-                  {t.qalaPlusTitle} ({lang === 'kz' ? '5% кэшбэк' : 'Кешбэк 5%'})
                 </Link>
               </li>
               <li>
@@ -100,22 +93,23 @@ export function Footer({ lang }: { lang: Lang }) {
                 </Link>
               </li>
               <li>
-                <Link href={`/${lang}/profile?screen=privacy`} className="hover:text-[#141414] transition-colors">
+                <Link href="/privacy" className="hover:text-[#141414] transition-colors">
                   {t.privacyPolicy}
                 </Link>
               </li>
+              <li>
+                <Link href="/partner-offer" className="hover:text-[#141414] transition-colors">
+                  {lang === 'kz' ? 'Серіктестерге арналған оферта' : 'Оферта для партнёров'}
+                </Link>
+              </li>
               <li className="pt-1 text-[12px] leading-relaxed">
-                {lang === 'kz'
-                  ? '«QALA Tech Kazakhstan» ЖШС • БСН: 261240018921'
-                  : 'ТОО «QALA Tech Kazakhstan» • БИН: 261240018921'}
+                {lang === 'kz' ? LEGAL_OPERATOR.operatorNameKz : LEGAL_OPERATOR.operatorNameRu}
                 <br />
-                {lang === 'kz'
-                  ? 'Қарағанды обл., Абай қ., Абай даңғылы, 42'
-                  : 'Карагандинская обл., г. Абай, пр. Абая, 42'}
+                {lang === 'kz' ? LEGAL_OPERATOR.cityKz : LEGAL_OPERATOR.cityRu}
               </li>
               <li className="inline-flex items-center gap-1.5 text-[12px] text-[#141414] font-medium pt-0.5">
                 <ShieldCheck size={14} strokeWidth={1.6} />
-                <span>Kaspi Pay • Visa • Mastercard</span>
+                <span>Kaspi Pay • Kaspi QR • Visa / MC</span>
               </li>
             </ul>
           </div>
@@ -124,8 +118,8 @@ export function Footer({ lang }: { lang: Lang }) {
         <div className="mt-7 pt-5 border-t border-[#ECE6DE] flex items-center justify-between text-[12px] text-[#6F6A63]">
           <span>
             {lang === 'kz'
-              ? '© 2026 QALA Super App. Барлық құқықтар қорғалған.'
-              : '© 2026 QALA Super App. Все права защищены.'}
+              ? '© 2027 QALA Super App. Барлық құқықтар қорғалған.'
+              : '© 2027 QALA Super App. Все права защищены.'}
           </span>
           <span>{lang === 'kz' ? 'Нұсқа 1.0 • Web & PWA' : 'Версия 1.0 • Web & PWA'}</span>
         </div>
