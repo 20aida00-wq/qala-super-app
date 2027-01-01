@@ -79,7 +79,26 @@ function playPartnerChime() {
 
 function PartnerCabinetPageInner() {
   const [stores, setStores] = useState<Store[]>([]);
-  const [selectedSlug, setSelectedSlug] = useState('dodo-pizza');
+  const [lockedStoreSlug] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      return sessionStorage.getItem('qala_staff_store_partner') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [selectedSlug, setSelectedSlug] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'dodo-pizza';
+    try {
+      const locked = sessionStorage.getItem('qala_staff_store_partner');
+      if (locked) return locked;
+      const sp = new URLSearchParams(window.location.search).get('store');
+      if (sp) return sp;
+    } catch {
+      // ignore
+    }
+    return 'dodo-pizza';
+  });
   const [storeDetail, setStoreDetail] = useState<(Store & { products: Product[] }) | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [tab, setTab] = useState<'orders' | 'crm' | 'reviews' | 'clients' | 'menu' | 'payouts' | 'qr' | 'telegram' | 'settings'>('orders');
@@ -905,17 +924,23 @@ function PartnerCabinetPageInner() {
         {/* Top: Logo + Store Switcher */}
         <div className="p-4 border-b border-[#ECE6DE] space-y-3">
           <QalaLogo size="sm" subtitle="Кабинет партнёра" />
-          <select
-            value={selectedSlug}
-            onChange={(e) => setSelectedSlug(e.target.value)}
-            className="w-full h-9 px-3 rounded-xl bg-[#FAF8F5] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] focus:border-[#141414] truncate cursor-pointer"
-          >
-            {stores.map((st) => (
-              <option key={st.slug} value={st.slug}>
-                {st.nameRu}
-              </option>
-            ))}
-          </select>
+          {lockedStoreSlug ? (
+            <div className="w-full h-9 px-3 rounded-xl bg-[#FAF8F5] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] flex items-center truncate">
+              {storeDetail?.nameRu || lockedStoreSlug}
+            </div>
+          ) : (
+            <select
+              value={selectedSlug}
+              onChange={(e) => setSelectedSlug(e.target.value)}
+              className="w-full h-9 px-3 rounded-xl bg-[#FAF8F5] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] focus:border-[#141414] truncate cursor-pointer"
+            >
+              {stores.map((st) => (
+                <option key={st.slug} value={st.slug}>
+                  {st.nameRu}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         {/* Persistent Navigation List */}
@@ -1248,17 +1273,23 @@ function PartnerCabinetPageInner() {
             {/* Row 1: Logo + Store Selector */}
             <div className="flex items-center justify-between gap-2.5 min-w-0">
               <QalaLogo size="sm" subtitle={staffRole === 'owner' ? 'Кабинет партнёра' : 'Экран кассира'} />
-              <select
-                value={selectedSlug}
-                onChange={(e) => setSelectedSlug(e.target.value)}
-                className="h-9 px-3.5 rounded-full bg-[#FFFFFF] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] focus:border-[#141414] min-w-0 max-w-[185px] sm:max-w-[240px] truncate cursor-pointer"
-              >
-                {stores.map((st) => (
-                  <option key={st.slug} value={st.slug}>
-                    {st.nameRu}
-                  </option>
-                ))}
-              </select>
+              {lockedStoreSlug ? (
+                <span className="h-9 px-3.5 rounded-full bg-[#FFFFFF] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] inline-flex items-center max-w-[185px] sm:max-w-[240px] truncate">
+                  {storeDetail?.nameRu || lockedStoreSlug}
+                </span>
+              ) : (
+                <select
+                  value={selectedSlug}
+                  onChange={(e) => setSelectedSlug(e.target.value)}
+                  className="h-9 px-3.5 rounded-full bg-[#FFFFFF] text-[13px] font-bold text-[#141414] border border-[#ECE6DE] focus:border-[#141414] min-w-0 max-w-[185px] sm:max-w-[240px] truncate cursor-pointer"
+                >
+                  {stores.map((st) => (
+                    <option key={st.slug} value={st.slug}>
+                      {st.nameRu}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
             {/* Row 2: Role + Status + Bell + Storefront Link */}
@@ -1405,6 +1436,26 @@ function PartnerCabinetPageInner() {
               </button>
             </div>
           )}
+
+        {/* Blocked Store Banner (Overdue Payment) */}
+        {storeDetail?.legalInfo?.isBlocked && (
+          <div className="rounded-[18px] bg-[#FEF2F2] border border-[#FCA5A5] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[#991B1B] print:hidden">
+            <div className="space-y-0.5">
+              <p className="text-[14px] font-extrabold">⛔ Витрина заведения временно заблокирована</p>
+              <p className="text-[12.5px]">
+                {storeDetail.legalInfo.blockedReason ||
+                  'Приём заказов приостановлен до оплаты подписки/комиссии (п. 7.3 оферты QALA).'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTab('payouts')}
+              className="px-3.5 py-2 rounded-xl bg-[#DC2626] text-[#FFFFFF] text-[12px] font-bold cursor-pointer shrink-0"
+            >
+              Перейти к расчётам →
+            </button>
+          </div>
+        )}
 
         {/* Shift Stop-List Check Reminder (Main tab only) */}
         {tab === 'orders' && !stopListReminderDismissed && (
@@ -3137,33 +3188,94 @@ function PartnerCabinetPageInner() {
           );
         })()}
 
-        {/* TAB 3: PAYOUT HISTORY (0% LAUNCH TARIFF) */}
-        {tab === 'payouts' && staffRole === 'owner' && (
-          <div className="space-y-4">
-            <div className="rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] px-4 py-3 flex items-center justify-between gap-3">
-              <span className="text-[14px] font-bold text-[#141414]">
-                🎉 Тариф запуска в г. Абай: 0% комиссии платформы QALA
-              </span>
-              <span className="px-3 py-1 rounded-full bg-[#141414] text-[#FFFFFF] text-[12px] font-bold">
-                0% КОМИССИЯ
-              </span>
+        {/* TAB 3: BILLING WITH QALA (VARIANT 1) */}
+        {tab === 'payouts' && staffRole === 'owner' && (() => {
+          const li = storeDetail?.legalInfo || {};
+          const isPilot = li.tariffMode === 'pilot_free';
+          const pct = li.commissionPct ?? 10;
+          const subFee = li.monthlySubscriptionFee ?? 0;
+          const weekAgoMs = liveNow - 7 * 86_400_000;
+          const weekSales = orders
+            .filter((o) => o.status !== 'cancelled' && new Date(o.createdAt).getTime() >= weekAgoMs)
+            .reduce((s, o) => s + Number(o.total || 0), 0);
+          const owedToQala = isPilot
+            ? 0
+            : Math.round((weekSales * pct) / 100) + Math.round(subFee / 4);
+          const isBlocked = Boolean(li.isBlocked);
+          const isTop = Boolean(storeDetail?.topPinned);
+
+          return (
+            <div className="space-y-4">
+              <div
+                className={`rounded-[18px] border px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
+                  isBlocked
+                    ? 'bg-[#FEF2F2] border-[#FCA5A5] text-[#991B1B]'
+                    : isPilot
+                    ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                    : 'bg-[#FAF8F5] border-[#ECE6DE] text-[#141414]'
+                }`}
+              >
+                <div className="space-y-0.5">
+                  <p className="text-[14px] font-extrabold">
+                    {isBlocked
+                      ? '⛔ Витрина приостановлена из-за просрочки оплаты'
+                      : isPilot
+                      ? `🎉 Пилотный тариф: 1-й месяц бесплатно${li.pilotFreeUntil ? ` (до ${li.pilotFreeUntil})` : ''}`
+                      : `Тариф партнёра QALA: комиссия ${pct}%${subFee > 0 ? ` + подписка ${formatTenge(subFee)}/мес` : ''}`}
+                  </p>
+                  <p className="text-[12px] opacity-80">
+                    Оплата заказов поступает напрямую вам. Расчёт с платформой QALA — до воскресенья 23:59 (п. 7.2 оферты).
+                  </p>
+                </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-[12px] font-bold shrink-0 ${
+                    isBlocked
+                      ? 'bg-[#DC2626] text-[#FFFFFF]'
+                      : li.billingStatus === 'overdue'
+                      ? 'bg-[#F59E0B] text-[#FFFFFF]'
+                      : 'bg-[#141414] text-[#FFFFFF]'
+                  }`}
+                >
+                  {isBlocked
+                    ? 'ЗАБЛОКИРОВАНО'
+                    : isPilot
+                    ? 'ПИЛОТ 0 ₸'
+                    : li.billingStatus === 'paid'
+                    ? 'ОПЛАЧЕНО ✓'
+                    : 'ЖДЁТ ОПЛАТЫ'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="qala-card p-5">
+                  <span className="text-[13px] text-[#6F6A63]">Ваша выручка через QALA (7 дней)</span>
+                  <p className="text-[26px] font-extrabold text-[#141414] mt-1">{formatTenge(weekSales)}</p>
+                  <p className="text-[11.5px] text-[#6F6A63] mt-1">Всего за период: {formatTenge(grossSales)}</p>
+                </div>
+                <div className="qala-card p-5">
+                  <span className="text-[13px] text-[#6F6A63]">
+                    {isPilot ? 'Пилотный период (0 ₸)' : `Комиссия QALA (${pct}%) + подписка`}
+                  </span>
+                  <p className={`text-[26px] font-extrabold mt-1 ${owedToQala === 0 ? 'text-[#16A34A]' : 'text-[#141414]'}`}>
+                    {formatTenge(owedToQala)}
+                  </p>
+                  <p className="text-[11.5px] text-[#6F6A63] mt-1">Срок оплаты: воскресенье до 23:59</p>
+                </div>
+                <div className="rounded-[18px] border border-[#141414] p-5 bg-[#141414] text-[#FFFFFF]">
+                  <span className="text-[13px] text-[#FFFFFF]/70">Продвижение в ТОП-выдаче</span>
+                  <p className="text-[20px] font-extrabold mt-1">
+                    {isTop ? `★ Активно${li.topPinnedUntil ? ` до ${li.topPinnedUntil}` : ''}` : 'Стандартная выдача'}
+                  </p>
+                  <p className="text-[11.5px] text-[#FFFFFF]/70 mt-1">
+                    {isTop
+                      ? 'Ваше заведение показывается первым в категории'
+                      : 'Для закрепления вверху списка обратитесь к администратору QALA'}
+                  </p>
+                </div>
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="qala-card p-5">
-                <span className="text-[13px] text-[#6F6A63]">Валовая выручка заказов</span>
-                <p className="text-[26px] font-extrabold text-[#141414] mt-1">{formatTenge(grossSales)}</p>
-              </div>
-              <div className="qala-card p-5">
-                <span className="text-[13px] text-[#6F6A63]">Комиссия платформы QALA (0% — запуск)</span>
-                <p className="text-[26px] font-extrabold text-[#16A34A] mt-1">{formatTenge(commission)}</p>
-              </div>
-              <div className="rounded-[18px] border border-[#141414] p-5 bg-[#141414] text-[#FFFFFF]">
-                <span className="text-[13px] text-[#FFFFFF]/70">К выплате на расчётный счёт ИП/ТОО</span>
-                <p className="text-[26px] font-extrabold mt-1">{formatTenge(netPayout)}</p>
-              </div>
-            </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* TAB 4: PRINTABLE QR POSTER GENERATOR */}
         {tab === 'qr' && (() => {
