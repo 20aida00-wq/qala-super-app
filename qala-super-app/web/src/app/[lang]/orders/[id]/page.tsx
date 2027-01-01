@@ -505,22 +505,24 @@ export default function OrderTrackingPage() {
                       : `Если Kaspi попросит ввести сумму вручную — укажите ровно ${formatTenge(order.total)}. После перевода кассир сразу запустит заказ.`}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    try {
-                      void navigator.clipboard.writeText(String(order.total));
-                      setCopiedAmount(true);
-                      setTimeout(() => setCopiedAmount(false), 1800);
-                    } catch {
-                      // ignore
-                    }
-                  }}
-                  className="px-2.5 py-1.5 rounded-[12px] bg-[#FFFFFF] border border-[#FDE68A] text-[#92400E] text-[12px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer hover:bg-[#FEF3C7]"
-                >
-                  {copiedAmount ? <Check size={13} strokeWidth={2.4} /> : <Copy size={13} strokeWidth={1.8} />}
-                  <span>{copiedAmount ? (lang === 'kz' ? 'Көшірілді' : 'Скопировано') : String(order.total)}</span>
-                </button>
+                {order.paymentMethod !== 'kaspi_remote' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        void navigator.clipboard.writeText(String(order.total));
+                        setCopiedAmount(true);
+                        setTimeout(() => setCopiedAmount(false), 1800);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                    className="px-2.5 py-1.5 rounded-[12px] bg-[#FFFFFF] border border-[#FDE68A] text-[#92400E] text-[12px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer hover:bg-[#FEF3C7]"
+                  >
+                    {copiedAmount ? <Check size={13} strokeWidth={2.4} /> : <Copy size={13} strokeWidth={1.8} />}
+                    <span>{copiedAmount ? (lang === 'kz' ? 'Көшірілді' : 'Скопировано') : String(order.total)}</span>
+                  </button>
+                )}
               </div>
               {storeInfo?.kaspiPayUrl && order.paymentMethod !== 'kaspi_remote' && (
                 <a
