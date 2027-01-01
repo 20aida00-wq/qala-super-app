@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, MapPin, Smartphone, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Smartphone, Sparkles, X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaLogo } from './QalaLogo';
@@ -169,12 +169,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
                 <span className="w-9 h-9" aria-hidden="true" />
               )}
 
-              <div className="inline-flex items-center gap-2">
-                <QalaLogo size="sm" inverted />
-                <span className="w-5 h-5 rounded-full bg-[#EAB308] text-[#FFFFFF] flex items-center justify-center">
-                  <MapPin size={11} strokeWidth={2.5} />
-                </span>
-              </div>
+              <QalaLogo size="md" inverted />
 
               <button
                 type="button"
@@ -290,7 +285,15 @@ export function AuthModal({ lang }: { lang: Lang }) {
                   <ArrowRight size={16} strokeWidth={1.8} className="text-[#141414] shrink-0" />
                 </button>
 
-                <p className="text-center text-[11.5px] text-[#6F6A63] leading-relaxed pt-1">
+                <button
+                  type="button"
+                  onClick={closeAuthModal}
+                  className="w-full py-2 text-center text-[13.5px] font-semibold text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
+                >
+                  {lang === 'kz' ? 'Кірмей-ақ мәзірді көру' : 'Смотреть меню без входа'}
+                </button>
+
+                <p className="text-center text-[11.5px] text-[#6F6A63] leading-relaxed">
                   {lang === 'kz' ? 'Жалғастыра отырып, сіз ' : 'Продолжая, вы соглашаетесь с '}
                   <Link
                     href="/offer"
