@@ -2776,7 +2776,7 @@ app.post('/api/v1/admin/stores', async (req: Request, res: Response) => {
     descriptionKz || 'Абай қ. бойынша жылдам жеткізу',
     cuisineRu,
     cuisineKz || 'Жеткізу',
-    String(b.image || '/images/food-pizza.jpg'),
+    isSafeImageValue(String(b.image || '')) ? String(b.image).trim() : '/images/food-pizza.jpg',
     addressRu,
     addressKz || 'Абай қ., орталық'
   );
@@ -2793,8 +2793,8 @@ app.patch('/api/v1/admin/stores/:slug', (req: Request, res: Response) => {
     return;
   }
   const image = req.body?.image !== undefined ? String(req.body.image).trim() : String(row.image);
-  if (!image) {
-    res.status(400).json({ error: 'Укажите URL или фото обложки' });
+  if (!image || !isSafeImageValue(image)) {
+    res.status(400).json({ error: 'Допустимы только безопасные изображения (JPG, PNG, WebP, GIF или HTTPS URL)' });
     return;
   }
   db.prepare('UPDATE stores SET image = ? WHERE slug = ?').run(image, slug);
