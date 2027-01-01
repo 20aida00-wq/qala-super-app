@@ -441,17 +441,29 @@ export default function OrderTrackingPage() {
                   <Timer size={13.5} strokeWidth={2} />
                   <span>{lang === 'kz' ? 'Төлем күтілуде' : 'Ожидает Kaspi'}</span>
                 </span>
+              ) : order.paymentStatus === 'pay_on_delivery' ? (
+                <span className="inline-flex items-center gap-1.5 shrink-0">
+                  <span className="font-semibold text-[#141414]">
+                    {order.paymentMethod === 'kaspi'
+                      ? lang === 'kz'
+                        ? 'Алған кезде Kaspi QR'
+                        : 'Kaspi QR при получении'
+                      : order.paymentMethod === 'card'
+                      ? lang === 'kz'
+                        ? 'Алған кезде картамен'
+                        : 'Картой при получении'
+                      : lang === 'kz'
+                      ? 'Алған кезде қолма-қол'
+                      : 'Наличные при получении'}
+                  </span>
+                  <span className="text-[#CFC7BC]">·</span>
+                  <span className="text-[#6F6A63] font-medium">{fulfillmentLabel}</span>
+                </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 shrink-0">
                   <Check size={14} strokeWidth={2.5} className="text-[#16A34A]" />
                   <span className="font-semibold text-[#16A34A]">
-                    {order.paymentMethod === 'cash'
-                      ? lang === 'kz'
-                        ? 'Қолма-қол'
-                        : 'При получении'
-                      : lang === 'kz'
-                      ? 'Төленді'
-                      : 'Оплачено'}
+                    {lang === 'kz' ? 'Төленді' : 'Оплачено'}
                   </span>
                   <span className="text-[#CFC7BC]">·</span>
                   <span className="text-[#6F6A63] font-medium">{fulfillmentLabel}</span>
@@ -692,9 +704,13 @@ export default function OrderTrackingPage() {
                       {lang === 'kz' ? 'Тапсырыстан бас тарту' : 'Отменить заказ'}
                     </p>
                     <p className="text-[12px] text-[#8C867E] mt-0.5">
-                      {lang === 'kz'
-                        ? 'Дайындау басталғанша автоқайтарыммен'
-                        : 'Автовозврат до начала готовки'}
+                      {order.paymentStatus === 'paid'
+                        ? lang === 'kz'
+                          ? 'Дайындау басталғанша автоқайтарыммен'
+                          : 'Автовозврат до начала готовки'
+                        : lang === 'kz'
+                        ? 'Дайындау басталғанша тегін бас тарту'
+                        : 'Бесплатная отмена до начала готовки'}
                     </p>
                   </div>
                   <span className="w-8 h-8 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] flex items-center justify-center text-[#8C867E] group-hover:text-[#DC2626] group-hover:border-[#DC2626]/30 transition-colors shrink-0">
@@ -704,9 +720,13 @@ export default function OrderTrackingPage() {
               ) : (
                 <div className="space-y-2.5">
                   <p className="text-[13.5px] font-semibold text-[#141414]">
-                    {lang === 'kz'
+                    {order.paymentStatus === 'paid'
+                      ? lang === 'kz'
+                        ? 'Тапсырыстан бас тартып, төлемді қайтарасыз ба?'
+                        : 'Отменить заказ и вернуть оплату?'
+                      : lang === 'kz'
                       ? 'Тапсырыстан бас тартқыңыз келе ме?'
-                      : 'Отменить заказ и вернуть оплату?'}
+                      : 'Отменить заказ?'}
                   </p>
                   <div className="flex items-center gap-2">
                     <button
