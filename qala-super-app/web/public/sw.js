@@ -1,9 +1,10 @@
-const CACHE_NAME = 'qala-pwa-v2';
+const CACHE_NAME = 'qala-pwa-v3';
 const STATIC_ASSETS = [
   '/ru',
   '/kz',
   '/manifest.json',
   '/icons/qala-icon.svg?v=3',
+  '/icons/icon-192.png?v=3',
 ];
 
 self.addEventListener('install', (event) => {
@@ -41,25 +42,54 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  const payload = event.data ? event.data.json() : { title: 'QALA', body: 'Статус вашего заказа обновлён' };
+  let payload = {
+    title: 'QALA',
+    body: 'Статус вашего заказа обновлён',
+    url: '/ru/orders',
+    tag: 'qala-order',
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = {
+        title: parsed.title || 'QALA',
+        body: parsed.body || '',
+        url: parsed.url || '/ru/orders',
+        tag: parsed.tag || 'qala-order',
+      };
+    } catch {
+      try {
+        payload.body = event.data.text() || payload.body;
+      } catch {
+        // keep default
+      }
+    }
+  }
+
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'QALA', {
-      body: payload.body || '',
-      icon: '/icons/qala-icon.svg',
-      badge: '/icons/qala-icon.svg',
-      data: { url: payload.url || '/ru' },
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: '/icons/icon-192.png?v=3',
+      badge: '/icons/icon-192.png?v=3',
+      tag: payload.tag,
+      renotify: true,
+      vibrate: [120, 60, 120],
+      data: { url: payload.url },
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/ru';
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/ru/orders';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
         if ('focus' in client) {
-          client.navigate(targetUrl);
+          if ('navigate' in client) {
+            client.navigate(targetUrl).catch(() => {});
+          }
           return client.focus();
         }
       }
