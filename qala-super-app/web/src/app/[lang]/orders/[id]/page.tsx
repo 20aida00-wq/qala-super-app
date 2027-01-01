@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
+  Bell,
   Check,
   ChevronDown,
   Copy,
@@ -32,7 +33,7 @@ export default function OrderTrackingPage() {
   const lang = normalizeLang(params?.lang);
   const orderId = String(params?.id || '');
   const t = getDict(lang);
-  const { refreshActiveOrders, refreshUser } = useQala();
+  const { refreshActiveOrders, refreshUser, pushPermission, requestPushPermission, showToast } = useQala();
 
   const [order, setOrder] = useState<Order | null>(null);
   const [storeInfo, setStoreInfo] = useState<(Pick<Store, 'image' | 'addressRu' | 'addressKz'> & { kaspiPayUrl?: string }) | null>(null);
@@ -573,6 +574,43 @@ export default function OrderTrackingPage() {
               </div>
             </div>
           ) : null}
+
+          {/* 1-Tap Background Push Opt-In while order is active */}
+          {pushPermission === 'default' &&
+            order.status !== 'delivered' &&
+            order.status !== 'cancelled' && (
+              <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] p-4 flex items-center justify-between gap-3 shadow-[var(--shadow-soft)]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-full bg-[#141414] text-[#FFFFFF] flex items-center justify-center shrink-0">
+                    <Bell size={17} strokeWidth={1.85} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-bold text-[#141414] leading-tight">
+                      {lang === 'kz' ? 'Курьер туралы Push қосу' : 'Уведомления о курьере'}
+                    </p>
+                    <p className="text-[12px] text-[#6F6A63] mt-0.5 truncate">
+                      {lang === 'kz'
+                        ? 'Экран өшірулі болса да хабарлаймыз'
+                        : 'Сообщим о статусе даже на экране блокировки'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const perm = await requestPushPermission();
+                    if (perm === 'granted') {
+                      showToast(
+                        lang === 'kz' ? 'Push-хабарландырулар қосылды!' : 'Push-уведомления включены!'
+                      );
+                    }
+                  }}
+                  className="px-4 h-9 rounded-full bg-[#EAB308] hover:bg-[#CA8A04] text-[#FFFFFF] text-[12.5px] font-semibold shrink-0 cursor-pointer qala-press"
+                >
+                  {lang === 'kz' ? 'Қосу' : 'Включить'}
+                </button>
+              </div>
+            )}
 
           {/* 2. Collapsible Order Composition Accordion */}
           <div className="bg-[#FFFFFF] border border-[#ECE6DE] rounded-[22px] overflow-hidden shadow-[var(--shadow-soft)]">

@@ -8,6 +8,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { db } from './db.ts';
 import { openApiSpec } from './openapi.ts';
 import { translateRuToKz } from './translator.ts';
+import { getVapidPublicKey, sendWebPushToUser } from './webPush.ts';
 
 const PORT = Number(process.env.PORT || 4000);
 const app = express();
@@ -609,8 +610,8 @@ function createOrderNotifications(
     created: {
       titleRu: `Заказ ${orderNumber} принят`,
       titleKz: `${orderNumber} тапсырысы қабылданды`,
-      bodyRu: `${storeNameRu} получил ваш заказ. Трекинг: /ru/orders/${orderId}`,
-      bodyKz: `${storeNameKz} тапсырысыңызды алды. Трекинг: /kz/orders/${orderId}`,
+      bodyRu: `${storeNameRu} получил ваш заказ. Следите за статусом в QALA!`,
+      bodyKz: `${storeNameKz} тапсырысыңызды алды. Күйін QALA-да бақылаңыз!`,
     },
     cooking: {
       titleRu: `Готовим заказ ${orderNumber}`,
@@ -653,10 +654,9 @@ function createOrderNotifications(
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
   `);
 
-  // Primary channel per Section 7: WhatsApp Business API + In-App Bell
-  const waId = 'ntf-wa-' + crypto.randomUUID().slice(0, 8);
+  const pushId = 'ntf-push-' + crypto.randomUUID().slice(0, 8);
   const appId = 'ntf-app-' + crypto.randomUUID().slice(0, 8);
-  insert.run(waId, userPhone, orderId, 'whatsapp', tpl.titleRu, tpl.titleKz, tpl.bodyRu, tpl.bodyKz, now);
+  insert.run(pushId, userPhone, orderId, 'web_push', tpl.titleRu, tpl.titleKz, tpl.bodyRu, tpl.bodyKz, now);
   insert.run(appId, userPhone, orderId, 'in_app', tpl.titleRu, tpl.titleKz, tpl.bodyRu, tpl.bodyKz, now);
 
   broadcastEvent('notification.created', {
@@ -666,9 +666,19 @@ function createOrderNotifications(
     titleKz: tpl.titleKz,
     bodyRu: tpl.bodyRu,
     bodyKz: tpl.bodyKz,
-    channel: 'whatsapp',
+    channel: 'web_push',
     createdAt: now,
   });
+
+  // Fire-and-forget real background Web Push to all subscribed devices of this user
+  void sendWebPushToUser(userPhone, {
+    orderId,
+    status,
+    titleRu: tpl.titleRu,
+    titleKz: tpl.titleKz,
+    bodyRu: tpl.bodyRu,
+    bodyKz: tpl.bodyKz,
+  }).catch(() => {});
 }
 
 // ==================== ROUTES ====================
@@ -681,6 +691,79 @@ app.get('/api/v1/health', (_req: Request, res: Response) => {
     wsClients: wss.clients.size,
     sseClients: sseClients.size,
   });
+});
+
+// ==================== WEB PUSH SUBSCRIPTIONS ====================
+
+app.get('/api/v1/push/vapid-public-key', (_req: Request, res: Response) => {
+  res.json({ publicKey: getVapidPublicKey() });
+});
+
+app.post('/api/v1/push/subscribe', (req: Request, res: Response) => {
+  const userAuth = extractValidUserToken(req);
+  if (!userAuth) {
+    res.status(401).json({ error: 'Требуется авторизация пользователя' });
+    return;
+  }
+
+  const endpoint = String(req.body?.endpoint || '').trim();
+  const p256dh = String(req.body?.keys?.p256dh || '').trim();
+  const auth = String(req.body?.keys?.auth || '').trim();
+  const lang = req.body?.lang === 'kz' ? 'kz' : 'ru';
+  const userAgent = String(req.headers['user-agent'] || '').slice(0, 240);
+
+  if (!endpoint.startsWith('https://') || endpoint.length > 1024 || !p256dh || !auth) {
+    res.status(400).json({ error: 'Некорректные данные подписки Web Push' });
+    return;
+  }
+
+  const now = new Date().toISOString();
+  db.prepare(`
+    INSERT INTO push_subscriptions (endpoint, user_phone, p256dh, auth, lang, user_agent, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(endpoint) DO UPDATE SET
+      user_phone = excluded.user_phone,
+      p256dh = excluded.p256dh,
+      auth = excluded.auth,
+      lang = excluded.lang,
+      user_agent = excluded.user_agent,
+      updated_at = excluded.updated_at
+  `).run(endpoint, userAuth.phone, p256dh, auth, lang, userAgent, now, now);
+
+  res.json({ ok: true });
+});
+
+app.post('/api/v1/push/unsubscribe', (req: Request, res: Response) => {
+  const userAuth = extractValidUserToken(req);
+  if (!userAuth) {
+    res.status(401).json({ error: 'Требуется авторизация пользователя' });
+    return;
+  }
+  const endpoint = String(req.body?.endpoint || '').trim();
+  if (endpoint) {
+    db.prepare('DELETE FROM push_subscriptions WHERE endpoint = ? AND user_phone = ?').run(
+      endpoint,
+      userAuth.phone
+    );
+  }
+  res.json({ ok: true });
+});
+
+app.post('/api/v1/push/test', async (req: Request, res: Response) => {
+  const userAuth = extractValidUserToken(req);
+  if (!userAuth) {
+    res.status(401).json({ error: 'Требуется авторизация пользователя' });
+    return;
+  }
+  const result = await sendWebPushToUser(userAuth.phone, {
+    titleRu: 'QALA • Уведомления включены',
+    titleKz: 'QALA • Хабарландырулар қосылды',
+    bodyRu: 'Теперь вы будете получать статусы заказа и курьера прямо на экран телефона.',
+    bodyKz: 'Енді тапсырыс пен курьер күйі тікелей телефон экранына келеді.',
+    urlRu: '/ru/orders',
+    urlKz: '/kz/orders',
+  });
+  res.json({ ok: true, ...result });
 });
 
 app.get('/api/v1/cities', (_req: Request, res: Response) => {

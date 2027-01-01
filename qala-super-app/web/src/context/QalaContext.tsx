@@ -215,6 +215,71 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     return data;
   }, []);
 
+  const syncWebPushSubscription = useCallback(async (sendWelcomePush = false): Promise<boolean> => {
+    if (typeof window === 'undefined') return false;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    const token = localStorage.getItem('qala_user_token');
+    if (!token) return false;
+
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js').then(() => navigator.serviceWorker.ready);
+      const keyRes = await fetch('/api/v1/push/vapid-public-key');
+      if (!keyRes.ok) return false;
+      const keyData = (await keyRes.json()) as { publicKey?: string };
+      if (!keyData.publicKey) return false;
+
+      const padding = '='.repeat((4 - (keyData.publicKey.length % 4)) % 4);
+      const base64 = (keyData.publicKey + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = window.atob(base64);
+      const applicationServerKey = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i += 1) {
+        applicationServerKey[i] = raw.charCodeAt(i);
+      }
+
+      let sub = await reg.pushManager.getSubscription();
+      if (sub && sub.options?.applicationServerKey) {
+        const existing = new Uint8Array(sub.options.applicationServerKey);
+        const mismatch =
+          existing.length !== applicationServerKey.length ||
+          existing.some((b, idx) => b !== applicationServerKey[idx]);
+        if (mismatch) {
+          await sub.unsubscribe().catch(() => {});
+          sub = null;
+        }
+      }
+
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey,
+        });
+      }
+
+      const subJson = sub.toJSON();
+      if (!subJson.endpoint || !subJson.keys?.p256dh || !subJson.keys?.auth) return false;
+
+      const currentLang = window.location.pathname.startsWith('/kz') ? 'kz' : 'ru';
+      const saveRes = await userFetch('/api/v1/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: subJson.endpoint,
+          keys: subJson.keys,
+          lang: currentLang,
+        }),
+      });
+      if (!saveRes.ok) return false;
+
+      if (sendWelcomePush) {
+        await userFetch('/api/v1/push/test', { method: 'POST' }).catch(() => {});
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
   const requestPushPermission = useCallback(async (): Promise<NotificationPermission | 'unsupported'> => {
     if (typeof window === 'undefined' || !('Notification' in window)) {
       setPushPermission('unsupported');
@@ -222,8 +287,11 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
     }
     const perm = await Notification.requestPermission();
     setPushPermission(perm);
+    if (perm === 'granted') {
+      await syncWebPushSubscription(true);
+    }
     return perm;
-  }, []);
+  }, [syncWebPushSubscription]);
 
   useEffect(() => {
     Promise.resolve().then(() => {
@@ -234,6 +302,13 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
       }
     });
   }, []);
+
+  // Automatically sync background Web Push subscription once signed in & granted
+  useEffect(() => {
+    if (user?.phone && pushPermission === 'granted') {
+      void syncWebPushSubscription(false);
+    }
+  }, [user?.phone, pushPermission, syncWebPushSubscription]);
 
   const refreshUser = useCallback(async (phoneOverride?: string) => {
     const targetPhone = phoneOverride || localStorage.getItem('qala_user_phone');
@@ -276,12 +351,18 @@ export function QalaProvider({ children }: { children: React.ReactNode }) {
                 Notification.permission === 'granted' &&
                 'serviceWorker' in navigator
               ) {
+                const isKz = window.location.pathname.startsWith('/kz');
+                const targetUrl = n.orderId
+                  ? `/${isKz ? 'kz' : 'ru'}/orders/${n.orderId}`
+                  : `/${isKz ? 'kz' : 'ru'}/orders`;
                 navigator.serviceWorker.ready
                   .then((reg) =>
-                    reg.showNotification(n.titleRu || 'QALA', {
-                      body: n.bodyRu,
-                      icon: '/favicon.ico',
-                      data: { url: '/ru/profile' },
+                    reg.showNotification((isKz ? n.titleKz : n.titleRu) || 'QALA', {
+                      body: isKz ? n.bodyKz : n.bodyRu,
+                      icon: '/icons/icon-192.png?v=3',
+                      badge: '/icons/icon-192.png?v=3',
+                      tag: n.orderId ? `qala-order-${n.orderId}` : 'qala-notification',
+                      data: { url: targetUrl },
                     })
                   )
                   .catch(() => {});
