@@ -124,6 +124,7 @@ function PartnerCabinetPageInner() {
   const [cashierAlerts, setCashierAlerts] = useState<Array<{ id: string; text: string; time: string }>>([]);
   const [monthlyGoal, setMonthlyGoal] = useState(1500000);
   const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Temporary pause modal & timer
   const [pauseModalOpen, setPauseModalOpen] = useState(false);
@@ -2467,25 +2468,77 @@ function PartnerCabinetPageInner() {
                         </div>
                       )}
 
-                      {ord.paymentStatus === 'awaiting_verification' && (
-                        <div className="p-3 rounded-[12px] bg-[#FFFBEB] border border-[#FDE68A] flex flex-wrap items-center justify-between gap-2">
-                          <div className="text-[12px] text-[#92400E]">
-                            <p className="font-extrabold">⏳ Проверьте поступление {formatTenge(ord.total)} в Kaspi Pay</p>
-                            <p className="text-[11px]">Заказ {ord.orderNumber} оплачен по вашей ссылке Kaspi</p>
+                      {(ord.paymentStatus === 'awaiting_verification' || Boolean(ord.userPhone)) && (
+                        <div className="p-3 rounded-[12px] bg-[#FFFBEB] border border-[#FDE68A] space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-[12px] text-[#92400E]">
+                              <p className="font-extrabold">
+                                {ord.paymentStatus === 'awaiting_verification'
+                                  ? `⏳ ${
+                                      ord.paymentMethod === 'kaspi_remote'
+                                        ? 'Выставьте счёт в Kaspi Pay'
+                                        : 'Проверьте поступление в Kaspi Pay'
+                                    } • ${formatTenge(ord.total)}`
+                                  : `📞 Крупный заказ (${formatTenge(ord.total)}) — телефон клиента открыт`}
+                              </p>
+                              <p className="text-[11px]">
+                                {ord.userPhone
+                                  ? 'Kaspi Pay → Удалённая оплата → вставьте номер и сумму'
+                                  : `Заказ ${ord.orderNumber} оплачен по вашей ссылке Kaspi`}
+                              </p>
+                            </div>
+                            {ord.paymentStatus === 'awaiting_verification' && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await staffFetch('partner', `/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
+                                    method: 'POST',
+                                  });
+                                  addStaffLog(`Подтвердил оплату Kaspi Pay по заказу ${ord.orderNumber}`);
+                                  await loadStoreAndOrders(selectedSlug);
+                                }}
+                                className="px-3 py-1.5 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-[12px] font-bold cursor-pointer shrink-0"
+                              >
+                                ✓ Оплата пришла — готовим
+                              </button>
+                            )}
                           </div>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await staffFetch('partner', `/api/v1/orders/${encodeURIComponent(ord.id)}/verify-payment`, {
-                                method: 'POST',
-                              });
-                              addStaffLog(`Подтвердил оплату Kaspi Pay по заказу ${ord.orderNumber}`);
-                              await loadStoreAndOrders(selectedSlug);
-                            }}
-                            className="px-3 py-1.5 rounded-xl bg-[#16A34A] text-[#FFFFFF] text-[12px] font-bold cursor-pointer shrink-0"
-                          >
-                            ✓ Оплата пришла — готовим
-                          </button>
+                          {ord.userPhone && (
+                            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#FDE68A]/70">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  try {
+                                    void navigator.clipboard.writeText(ord.userPhone);
+                                    setCopiedKey(`${ord.id}-phone`);
+                                    setTimeout(() => setCopiedKey(null), 1500);
+                                  } catch {
+                                    // ignore
+                                  }
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#FDE68A] text-[#141414] text-[11.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#FEF3C7]"
+                              >
+                                {copiedKey === `${ord.id}-phone` ? <Check size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
+                                <span>{copiedKey === `${ord.id}-phone` ? 'Номер скопирован' : ord.userPhone}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  try {
+                                    void navigator.clipboard.writeText(String(ord.total));
+                                    setCopiedKey(`${ord.id}-sum`);
+                                    setTimeout(() => setCopiedKey(null), 1500);
+                                  } catch {
+                                    // ignore
+                                  }
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-[#FFFFFF] border border-[#FDE68A] text-[#141414] text-[11.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#FEF3C7]"
+                              >
+                                {copiedKey === `${ord.id}-sum` ? <Check size={12} className="text-[#16A34A]" /> : <Copy size={12} />}
+                                <span>{copiedKey === `${ord.id}-sum` ? 'Сумма скопирована' : `Сумма: ${ord.total}`}</span>
+                              </button>
+                            </div>
+                          )}
                         </div>
                       )}
 
