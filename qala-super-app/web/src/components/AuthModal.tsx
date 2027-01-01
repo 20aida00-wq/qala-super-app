@@ -30,6 +30,14 @@ export function AuthModal({ lang }: { lang: Lang }) {
   const [timer, setTimer] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const otpInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (step === 'otp' && isAuthModalOpen) {
+      const focusT = setTimeout(() => otpInputRef.current?.focus(), 180);
+      return () => clearTimeout(focusT);
+    }
+  }, [step, isAuthModalOpen]);
 
   useEffect(() => {
     if (!isAuthModalOpen) {
@@ -50,6 +58,15 @@ export function AuthModal({ lang }: { lang: Lang }) {
   }, [timer]);
 
   const requestSmsOtp = async () => {
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 11) {
+      setError(
+        lang === 'kz'
+          ? 'Толық телефон нөмірін енгізіңіз (+7 ...)'
+          : 'Введите полный номер телефона (+7 ...)'
+      );
+      return;
+    }
     setError('');
     setLoading(true);
     try {
@@ -307,6 +324,7 @@ export function AuthModal({ lang }: { lang: Lang }) {
                     {t.enterOtpLabel}
                   </label>
                   <input
+                    ref={otpInputRef}
                     id="auth-otp-input"
                     type="text"
                     inputMode="numeric"
