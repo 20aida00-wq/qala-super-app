@@ -239,13 +239,14 @@ export function SearchCatalogSheet({ lang }: { lang: Lang }) {
                 ref={inputRef}
                 id="search-catalog-input"
                 type="text"
+                enterKeyHint="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') saveRecentQuery(query);
                 }}
                 placeholder={t.searchPlaceholder}
-                className="w-full h-11 pl-10 pr-9 rounded-[12px] bg-[#F3EFEA] text-[15px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
+                className="w-full h-11 pl-10 pr-9 rounded-[12px] bg-[#F3EFEA] text-[16px] md:text-[15px] text-[#141414] placeholder-[#6F6A63] border border-[#ECE6DE]/80 focus:bg-[#FFFFFF] focus:border-[#141414] focus:outline-none"
               />
               {query.length > 0 && (
                 <button

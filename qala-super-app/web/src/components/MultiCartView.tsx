@@ -217,8 +217,8 @@ function StoreBucketCard({
             </div>
             <div className="h-1 w-full rounded-full bg-[#EFEAE3] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#141414] transition-[width] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
-                style={{ width: `${progressPct}%` }}
+                className="w-full h-full rounded-full bg-[#141414] origin-left transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+                style={{ transform: `scaleX(${Math.min(1, Math.max(0, progressPct / 100))})` }}
               />
             </div>
           </div>

@@ -771,28 +771,28 @@ function CheckoutInner() {
                           value={apartment}
                           onChange={(e) => setApartment(e.target.value)}
                           placeholder={t.apartment}
-                          className="qala-input text-[13px]"
+                          className="qala-input text-[16px] md:text-[13px]"
                         />
                         <input
                           type="text"
                           value={entrance}
                           onChange={(e) => setEntrance(e.target.value)}
                           placeholder={t.entrance}
-                          className="qala-input text-[13px]"
+                          className="qala-input text-[16px] md:text-[13px]"
                         />
                         <input
                           type="text"
                           value={floor}
                           onChange={(e) => setFloor(e.target.value)}
                           placeholder={t.floor}
-                          className="qala-input text-[13px]"
+                          className="qala-input text-[16px] md:text-[13px]"
                         />
                         <input
                           type="text"
                           value={intercom}
                           onChange={(e) => setIntercom(e.target.value)}
                           placeholder={t.intercom}
-                          className="qala-input text-[13px]"
+                          className="qala-input text-[16px] md:text-[13px]"
                         />
                       </div>
                     )}
@@ -871,7 +871,7 @@ function CheckoutInner() {
                       value={courierComment}
                       onChange={(e) => setCourierComment(e.target.value)}
                       placeholder={t.courierComment}
-                      className="qala-input resize-none text-[13px]"
+                      className="qala-input resize-none text-[16px] md:text-[13px]"
                     />
                   )}
                 </div>
@@ -921,7 +921,7 @@ function CheckoutInner() {
                         value={recipientName}
                         onChange={(e) => setRecipientName(e.target.value)}
                         placeholder={lang === 'kz' ? 'Алушының аты' : 'Имя получателя'}
-                        className="qala-input !bg-[#FFFFFF] text-[13px]"
+                        className="qala-input !bg-[#FFFFFF] text-[16px] md:text-[13px]"
                       />
                       <input
                         type="tel"
@@ -933,7 +933,7 @@ function CheckoutInner() {
                           if (!recipientPhone) setRecipientPhone('+7 ');
                         }}
                         placeholder="+7 (700) 000-00-00"
-                        className="qala-input !bg-[#FFFFFF] text-[13px]"
+                        className="qala-input !bg-[#FFFFFF] text-[16px] md:text-[13px]"
                       />
                     </div>
                     <label className="flex items-center gap-2 cursor-pointer">
@@ -952,7 +952,7 @@ function CheckoutInner() {
                       value={giftCardText}
                       onChange={(e) => setGiftCardText(e.target.value)}
                       placeholder={lang === 'kz' ? 'Ашықхат мәтіні...' : 'Текст открытки...'}
-                      className="qala-input !bg-[#FFFFFF] resize-none text-[13px]"
+                      className="qala-input !bg-[#FFFFFF] resize-none text-[16px] md:text-[13px]"
                     />
                   </div>
                 )}
@@ -1181,7 +1181,7 @@ function CheckoutInner() {
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                         placeholder={t.promoPlaceholder}
-                        className="qala-input !pl-9 py-2 text-[13px]"
+                        className="qala-input !pl-9 py-2 text-[16px] md:text-[13px]"
                       />
                     </div>
                     <button

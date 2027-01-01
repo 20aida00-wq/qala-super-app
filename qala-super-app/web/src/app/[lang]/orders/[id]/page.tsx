@@ -392,9 +392,9 @@ export default function OrderTrackingPage() {
                 <div className="grid grid-cols-4 relative">
                   <div className="absolute top-[11px] left-[12.5%] right-[12.5%] h-[2.5px] bg-[#EFEAE3] rounded-full z-0 overflow-hidden">
                     <div
-                      className="h-full bg-[#EAB308] transition-[width] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+                      className="w-full h-full bg-[#EAB308] origin-left transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
                       style={{
-                        width: `${Math.min(100, Math.max(0, (currentStepIdx / 3) * 100))}%`,
+                        transform: `scaleX(${Math.min(1, Math.max(0, currentStepIdx / 3))})`,
                       }}
                     />
                   </div>
