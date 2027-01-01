@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { lockBodyScroll } from '@/lib/scrollLock';
 import type { Lang } from '@/lib/types';
@@ -367,19 +367,11 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
               ))}
             </div>
 
-            {/* Floating Top Bar: Gold pill badge + Close button */}
-            <div className="absolute inset-x-0 top-0 z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] flex items-center justify-between gap-2">
+            {/* Floating Top Bar: Gold pill badge */}
+            <div className="absolute inset-x-0 top-0 z-20 px-4 pt-[max(14px,env(safe-area-inset-top))] flex items-center justify-start gap-2">
               <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#EAB308] text-[#FFFFFF] text-[12px] font-bold shadow-[0_6px_16px_-6px_rgba(20,20,20,0.45)]">
                 {lang === 'kz' ? currentSlide.badgeKz : currentSlide.badgeRu}
               </span>
-              <button
-                type="button"
-                onClick={() => dismissOnboarding(false)}
-                aria-label={lang === 'kz' ? 'Өткізу' : 'Пропустить'}
-                className="w-10 h-10 rounded-full bg-[#FFFFFF]/92 backdrop-blur-md text-[#141414] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center justify-center cursor-pointer qala-press"
-              >
-                <X size={18} strokeWidth={2} />
-              </button>
             </div>
           </div>
 
