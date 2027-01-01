@@ -11,7 +11,6 @@ import { CategorySheet } from '@/components/CategorySheet';
 import { SearchCatalogSheet } from '@/components/SearchCatalogSheet';
 import { StoreSheet } from '@/components/StoreSheet';
 import { PageTransition } from '@/components/PageTransition';
-import { DynamicIslandOrderPill } from '@/components/DynamicIslandOrderPill';
 import { PwaBanner } from '@/components/PwaBanner';
 import { QalaWelcomeFlow } from '@/components/QalaWelcomeFlow';
 import { ToastRack } from '@/components/ToastRack';
@@ -50,7 +49,18 @@ export default async function LocalizedLayout({
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#FAF8F5]">
-      <DynamicIslandOrderPill lang={lang} />
+      {/* Easter egg sized to fit strictly inside iPhone Dynamic Island (126x37px at top:11px) in standalone PWA mode */}
+      <div
+        id="dynamic-island-easter-egg"
+        aria-hidden="true"
+        className="hidden [@media(display-mode:standalone)]:flex md:!hidden fixed top-[11px] left-1/2 -translate-x-1/2 w-[124px] h-[36px] z-[99] pointer-events-none select-none items-center justify-between px-2.5 rounded-full bg-[#141414] border border-white/10 whitespace-nowrap"
+      >
+        <span className="w-5 h-5 rounded-full bg-[#FFFFFF] text-[#141414] font-black text-[11px] flex items-center justify-center shrink-0">
+          Q
+        </span>
+        <span className="text-[#FFFFFF] font-bold tracking-[0.14em] text-[10.5px]">QALA</span>
+        <span className="w-2 h-2 rounded-full bg-[#FACC15] shrink-0" />
+      </div>
       <QalaWelcomeFlow lang={lang} />
       <Header lang={lang} />
       <PwaBanner lang={lang} />
