@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, MapPin, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import type { Lang } from '@/lib/types';
 
@@ -288,7 +288,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
           <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#141414]/90 via-[#141414]/38 to-transparent" />
 
           <div className="relative z-10 h-full flex flex-col justify-between px-7 pt-[max(64px,calc(env(safe-area-inset-top)+42px))] pb-[max(36px,calc(env(safe-area-inset-bottom)+22px))]">
-            {/* 1. User's Exact QALA Logo (Q SVG mark + /icons/qala-wordmark.png) with Wolt-style draw & reveal */}
+            {/* 1. User's Exact QALA Logo (pure white Q SVG mark + /icons/qala-wordmark.png) with Wolt-style draw & reveal */}
             <div className="flex flex-col items-center text-center gap-3">
               <div className="inline-flex items-center gap-2.5">
                 <div className="qala-splash-mark-shift shrink-0">
@@ -310,7 +310,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
                       cx="16.2"
                       cy="16.8"
                       r="11.2"
-                      stroke="#EAB308"
+                      stroke="#FFFFFF"
                       strokeWidth="4.6"
                       strokeLinecap="round"
                       mask={`url(#${splashMaskId})`}
@@ -329,11 +329,6 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
                   alt="QALA"
                   className="h-[22px] w-auto object-contain object-left brightness-0 invert qala-splash-word-reveal"
                 />
-
-                <span className="qala-splash-pin-drop relative w-7 h-7 rounded-full bg-[#EAB308] text-[#FFFFFF] flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(234,179,8,0.88)] shrink-0">
-                  <span className="qala-splash-ripple absolute inset-0 rounded-full border border-[#FACC15]" />
-                  <MapPin size={15} strokeWidth={2.4} className="relative z-10" />
-                </span>
               </div>
 
               <p className="qala-splash-sub text-[14.5px] font-medium text-[#FFFFFF]/85 tracking-[-0.01em]">
