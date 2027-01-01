@@ -165,9 +165,23 @@ function SuperAdminPageInner() {
   const [newStoreCat, setNewStoreCat] = useState('restaurants');
   const [newStoreAddress, setNewStoreAddress] = useState('г. Абай, центр');
   const [newStoreImage, setNewStoreImage] = useState('/images/food-pizza.jpg');
+  const [newStoreOwnerPhone, setNewStoreOwnerPhone] = useState('');
+  const [newStorePartnerPin, setNewStorePartnerPin] = useState('');
+  const [newStoreTariffMode, setNewStoreTariffMode] = useState<'pilot_free' | 'paid'>('paid');
+  const [newStoreCommission, setNewStoreCommission] = useState('10');
+  const [newStoreSubFee, setNewStoreSubFee] = useState('0');
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
   const [storeCoverInput, setStoreCoverInput] = useState('');
   const [storeCoverSaving, setStoreCoverSaving] = useState(false);
+  const [editOwnerPhone, setEditOwnerPhone] = useState('');
+  const [editPartnerPin, setEditPartnerPin] = useState('');
+  const [editCashierPin, setEditCashierPin] = useState('');
+  const [editTariffMode, setEditTariffMode] = useState<'pilot_free' | 'paid'>('paid');
+  const [editCommissionPct, setEditCommissionPct] = useState('10');
+  const [editSubFee, setEditSubFee] = useState('0');
+  const [billingSaving, setBillingSaving] = useState(false);
+  const [copiedStoreLink, setCopiedStoreLink] = useState(false);
+  const [nowMs] = useState(() => Date.now());
 
   // Daily 22:00 Telegram Report & Free Delivery Budget
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -333,6 +347,35 @@ function SuperAdminPageInner() {
     }
   };
 
+  const openStoreModal = (st: Store) => {
+    setSelectedStore(st);
+    setStoreCoverInput(st.image || '');
+    setEditOwnerPhone(st.legalInfo?.ownerPhone || '');
+    setEditPartnerPin(st.legalInfo?.partnerPin || '');
+    setEditCashierPin(st.legalInfo?.cashierPin || '');
+    setEditTariffMode(st.legalInfo?.tariffMode === 'pilot_free' ? 'pilot_free' : 'paid');
+    setEditCommissionPct(String(st.legalInfo?.commissionPct ?? 10));
+    setEditSubFee(String(st.legalInfo?.monthlySubscriptionFee ?? 0));
+  };
+
+  const updateStoreBilling = async (slug: string, patch: Record<string, unknown>) => {
+    setBillingSaving(true);
+    try {
+      const res = await adminFetch(`/api/v1/admin/stores/${encodeURIComponent(slug)}/billing`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      if (res.ok) {
+        const updated = (await res.json()) as Store;
+        setSelectedStore((prev) => (prev && prev.slug === slug ? updated : prev));
+        await loadDashboard();
+      }
+    } finally {
+      setBillingSaving(false);
+    }
+  };
+
   const handleAddStore = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStoreName.trim()) return;
@@ -344,11 +387,18 @@ function SuperAdminPageInner() {
         categorySlug: newStoreCat,
         addressRu: newStoreAddress.trim(),
         image: newStoreImage.trim() || '/images/food-pizza.jpg',
+        ownerPhone: newStoreOwnerPhone.trim() || undefined,
+        partnerPin: newStorePartnerPin.trim() || undefined,
+        tariffMode: newStoreTariffMode,
+        commissionPct: Number(newStoreCommission) || 10,
+        monthlySubscriptionFee: Number(newStoreSubFee) || 0,
       }),
     });
     if (res.ok) {
       setNewStoreName('');
       setNewStoreImage('/images/food-pizza.jpg');
+      setNewStoreOwnerPhone('');
+      setNewStorePartnerPin('');
       setAddStoreOpen(false);
       await loadDashboard();
     }
@@ -710,7 +760,7 @@ function SuperAdminPageInner() {
             }`}
           >
             <MessageSquare size={13} />
-            <span>WhatsApp / SMS</span>
+            <span>SMS / Уведомления</span>
           </button>
 
           <button
@@ -734,7 +784,7 @@ function SuperAdminPageInner() {
             { id: 'leads', label: `Заявки, Сторис и Клиенты (${data?.leads.length || 0})`, icon: Users },
             { id: 'cities', label: 'Города и тарифы', icon: Globe2 },
             { id: 'marketing', label: 'Баннеры и промокоды', icon: Tag },
-            { id: 'whatsapp', label: 'WhatsApp / SMS', icon: MessageSquare },
+            { id: 'whatsapp', label: 'SMS / Уведомления', icon: MessageSquare },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -972,6 +1022,63 @@ function SuperAdminPageInner() {
                     />
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <input
+                      type="tel"
+                      value={newStoreOwnerPhone}
+                      onChange={(e) => setNewStoreOwnerPhone(e.target.value)}
+                      placeholder="Телефон владельца (+7 ...)"
+                      className="qala-input"
+                    />
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={newStorePartnerPin}
+                        onChange={(e) => setNewStorePartnerPin(e.target.value)}
+                        placeholder="PIN владельца"
+                        className="qala-input flex-1"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setNewStorePartnerPin(String(Math.floor(100000 + Math.random() * 900000)))}
+                        className="px-2.5 rounded-xl bg-[#FAF8F5] border border-[#ECE6DE] text-[11px] font-bold text-[#141414] cursor-pointer shrink-0"
+                        title="Сгенерировать PIN"
+                      >
+                        Авто
+                      </button>
+                    </div>
+                    <select
+                      value={newStoreTariffMode}
+                      onChange={(e) => setNewStoreTariffMode(e.target.value as 'pilot_free' | 'paid')}
+                      className="qala-input"
+                    >
+                      <option value="pilot_free">Пилот (1-й мес 0 ₸)</option>
+                      <option value="paid">Платный с 1-го дня</option>
+                    </select>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="number"
+                        min={0}
+                        max={50}
+                        value={newStoreCommission}
+                        onChange={(e) => setNewStoreCommission(e.target.value)}
+                        placeholder="Комиссия %"
+                        className="qala-input w-1/2"
+                        title="Комиссия %"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        step={1000}
+                        value={newStoreSubFee}
+                        onChange={(e) => setNewStoreSubFee(e.target.value)}
+                        placeholder="Подписка ₸"
+                        className="qala-input w-1/2"
+                        title="Ежемесячная подписка ₸"
+                      />
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-3 items-center pt-1">
                     <div className="aspect-video w-full rounded-[18px] overflow-hidden bg-[#F3EFEA] border border-[#ECE6DE] relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1016,13 +1123,52 @@ function SuperAdminPageInner() {
               </div>
             )}
 
-            {/* Section Header: Заведения в сети (N) + Sort */}
+            {/* Section Header: Заведения в сети (N) + Billing Overview + Sort */}
             {(() => {
               const q = storeSearch.trim().toLowerCase();
+              const weekAgoMs = nowMs - 7 * 86_400_000;
               const orderCountByStore = new Map<string, number>();
+              const weekRevenueByStore = new Map<string, number>();
               for (const o of data.orders) {
                 orderCountByStore.set(o.storeSlug, (orderCountByStore.get(o.storeSlug) || 0) + 1);
+                if (o.status !== 'cancelled' && new Date(o.createdAt).getTime() >= weekAgoMs) {
+                  weekRevenueByStore.set(o.storeSlug, (weekRevenueByStore.get(o.storeSlug) || 0) + Number(o.total || 0));
+                }
               }
+              const calcWeeklyOwed = (st: Store) => {
+                const li = st.legalInfo || {};
+                if (li.tariffMode === 'pilot_free') return 0;
+                const pct = li.commissionPct ?? 10;
+                const weekRev = weekRevenueByStore.get(st.slug) || 0;
+                const subWeekly = Math.round((li.monthlySubscriptionFee || 0) / 4);
+                return Math.round((weekRev * pct) / 100) + subWeekly;
+              };
+              const blockedCount = data.stores.filter((s) => s.legalInfo?.isBlocked).length;
+              const topCount = data.stores.filter((s) => s.topPinned).length;
+              const totalWeeklyOwed = data.stores.reduce((sum, s) => sum + calcWeeklyOwed(s), 0);
+
+              const exportBillingCsv = () => {
+                const header = ['Заведение', 'Телефон владельца', 'Тариф', 'Комиссия %', 'Выручка 7д', 'К оплате QALA', 'Статус', 'ТОП'];
+                const rows = data.stores.map((st) => [
+                  st.nameRu,
+                  st.legalInfo?.ownerPhone || '',
+                  st.legalInfo?.tariffMode === 'pilot_free' ? 'Пилот 0 ₸' : 'Платный',
+                  String(st.legalInfo?.commissionPct ?? 10),
+                  String(weekRevenueByStore.get(st.slug) || 0),
+                  String(calcWeeklyOwed(st)),
+                  st.legalInfo?.isBlocked ? 'Заблокировано' : st.legalInfo?.billingStatus || 'paid',
+                  st.topPinned ? 'Да' : 'Нет',
+                ]);
+                const csv = '\uFEFF' + [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `qala-billing-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+              };
+
               const list = data.stores
                 .filter((st) => !q || st.nameRu.toLowerCase().includes(q) || st.cuisineRu.toLowerCase().includes(q))
                 .sort((a, b) => {
@@ -1035,6 +1181,34 @@ function SuperAdminPageInner() {
 
               return (
                 <div className="space-y-3">
+                  {/* Super-Admin Weekly Billing & Control Strip */}
+                  <div className="rounded-[20px] bg-[#141414] text-[#FFFFFF] p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-4 text-[12.5px]">
+                      <div>
+                        <p className="text-[#FFFFFF]/60 text-[11px]">Ожидается за неделю</p>
+                        <p className="text-[16px] font-extrabold text-[#FACC15]">{formatTenge(totalWeeklyOwed)}</p>
+                      </div>
+                      <div>
+                        <p className="text-[#FFFFFF]/60 text-[11px]">В ТОП-выдаче</p>
+                        <p className="text-[15px] font-bold">{topCount} точ.</p>
+                      </div>
+                      <div>
+                        <p className="text-[#FFFFFF]/60 text-[11px]">Заблокировано</p>
+                        <p className={`text-[15px] font-bold ${blockedCount > 0 ? 'text-[#F87171]' : 'text-[#4ADE80]'}`}>
+                          {blockedCount} точ.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={exportBillingCsv}
+                      className="px-3.5 py-2 rounded-full bg-[#FFFFFF]/12 hover:bg-[#FFFFFF]/20 text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download size={13} />
+                      <span>Биллинг CSV</span>
+                    </button>
+                  </div>
+
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-[16px] font-extrabold text-[#141414]">
                       Заведения в сети ({list.length})
@@ -1054,6 +1228,9 @@ function SuperAdminPageInner() {
                     {list.map((st) => {
                       const hasLegal = Boolean(st.legalInfo?.iinBin && st.legalInfo?.ownerPhone);
                       const hasOffer = Boolean(st.legalInfo?.offerAcceptedAt);
+                      const isBlocked = Boolean(st.legalInfo?.isBlocked);
+                      const isPilot = st.legalInfo?.tariffMode === 'pilot_free';
+                      const weeklyOwed = calcWeeklyOwed(st);
                       const stOrders = orderCountByStore.get(st.slug) || 0;
                       const catLabel =
                         st.cuisineRu?.split('•')[0]?.trim() ||
@@ -1070,8 +1247,12 @@ function SuperAdminPageInner() {
                         <button
                           key={st.slug}
                           type="button"
-                          onClick={() => setSelectedStore(st)}
-                          className="rounded-[22px] bg-[#FFFFFF] border border-[#ECE6DE] p-3 flex items-center justify-between gap-3 text-left hover:border-[#141414]/30 transition-colors cursor-pointer"
+                          onClick={() => openStoreModal(st)}
+                          className={`rounded-[22px] bg-[#FFFFFF] border p-3 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                            isBlocked
+                              ? 'border-[#FCA5A5] bg-[#FEF2F2]/40'
+                              : 'border-[#ECE6DE] hover:border-[#141414]/30'
+                          }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1081,8 +1262,27 @@ function SuperAdminPageInner() {
                               className="w-12 h-12 rounded-[12px] object-cover shrink-0 bg-[#F3EFEA]"
                             />
                             <div className="min-w-0 space-y-1">
-                              <div className="flex items-center gap-1.5 min-w-0">
+                              <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                                 <p className="text-[15px] font-bold text-[#141414] truncate">{st.nameRu}</p>
+                                {isBlocked && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#DC2626] text-[#FFFFFF] text-[10px] font-bold shrink-0">
+                                    БЛОК
+                                  </span>
+                                )}
+                                {st.topPinned && !isBlocked && (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#EAB308] text-[#FFFFFF] text-[10px] font-bold shrink-0">
+                                    ТОП ★
+                                  </span>
+                                )}
+                                {isPilot ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#16A34A]/12 text-[#15803D] text-[10px] font-bold shrink-0">
+                                    Пилот 0 ₸
+                                  </span>
+                                ) : (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#F3EFEA] text-[#141414] text-[10px] font-bold shrink-0">
+                                    {st.legalInfo?.commissionPct ?? 10}% {weeklyOwed > 0 ? `• ${formatTenge(weeklyOwed)}` : ''}
+                                  </span>
+                                )}
                                 {hasOffer && (
                                   <span className="px-1.5 py-0.5 rounded bg-[#16A34A]/12 text-[#15803D] text-[10px] font-bold shrink-0">
                                     Оферта ✓
@@ -1234,10 +1434,10 @@ function SuperAdminPageInner() {
                 </div>
               </div>
 
-              {/* Customers + Bonus & QALA Plus Controls */}
+              {/* Customers + Bonus Controls */}
               <div className="qala-card p-5 space-y-3.5">
                 <h3 className="text-[17px] font-bold text-[#141414]">
-                  Клиенты, бонусы и QALA Plus ({data.users.length})
+                  Клиенты и бонусы ({data.users.length})
                 </h3>
                 <div className="divide-y divide-[#E5DFD7]">
                   {data.users.map((u) => (
@@ -1248,11 +1448,6 @@ function SuperAdminPageInner() {
                           <p className="text-[12px] text-[#6F6A63]">{u.phone}</p>
                         </div>
                         <div className="text-right">
-                          {u.qalaPlusActive && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#141414] text-[#FFFFFF] text-[11px] font-bold">
-                              <Sparkles size={11} /> QALA Plus
-                            </span>
-                          )}
                           <p className="text-[13px] font-semibold text-[#141414] mt-0.5">
                             Бонусы: {formatTenge(u.bonusBalance)}
                           </p>
@@ -1272,17 +1467,6 @@ function SuperAdminPageInner() {
                           className="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#ECE6DE] text-[12px] font-bold text-[#6F6A63] cursor-pointer"
                         >
                           −500 ₸
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateUserAdmin(u.id, { qalaPlusActive: !u.qalaPlusActive })}
-                          className={`px-2.5 py-1 rounded-full text-[12px] font-bold cursor-pointer ${
-                            u.qalaPlusActive
-                              ? 'bg-[#DC2626]/12 text-[#DC2626]'
-                              : 'bg-[#141414] text-[#FFFFFF]'
-                          }`}
-                        >
-                          {u.qalaPlusActive ? 'Отключить Plus' : 'Выдать QALA Plus'}
                         </button>
                       </div>
                     </div>
@@ -1477,7 +1661,7 @@ function SuperAdminPageInner() {
             <div className="flex items-center gap-2">
               <BellRing size={17} />
               <h3 className="text-[17px] font-bold text-[#141414]">
-                Журнал автоматических уведомлений WhatsApp / SMS
+                Журнал автоматических уведомлений SMS / Уведомления
               </h3>
             </div>
             <div className="space-y-2">
@@ -1653,15 +1837,156 @@ function SuperAdminPageInner() {
                 </div>
               </div>
 
+              {/* Super-Admin Power Controls: Block, TOP Boost, Mark Paid, Copy Partner Link */}
+              <div className="p-3.5 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-2.5">
+                <p className="text-[12px] font-extrabold text-[#141414]">Управление заведением и биллинг</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={billingSaving}
+                    onClick={() =>
+                      updateStoreBilling(selectedStore.slug, {
+                        isBlocked: !selectedStore.legalInfo?.isBlocked,
+                        blockedReason: !selectedStore.legalInfo?.isBlocked
+                          ? 'Просрочка оплаты подписки / комиссии (п. 7.3 оферты)'
+                          : '',
+                        billingStatus: !selectedStore.legalInfo?.isBlocked ? 'overdue' : 'paid',
+                      })
+                    }
+                    className={`py-2 px-3 rounded-xl text-[12px] font-bold cursor-pointer ${
+                      selectedStore.legalInfo?.isBlocked
+                        ? 'bg-[#16A34A] text-[#FFFFFF]'
+                        : 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]'
+                    }`}
+                  >
+                    {selectedStore.legalInfo?.isBlocked ? '✓ Разблокировать витрину' : '⛔ Заблокировать (неоплата)'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={billingSaving}
+                    onClick={() => {
+                      const nextTop = !selectedStore.topPinned;
+                      const plus30 = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+                      void updateStoreBilling(selectedStore.slug, {
+                        topPinned: nextTop,
+                        topPinnedUntil: nextTop ? plus30 : '',
+                      });
+                    }}
+                    className={`py-2 px-3 rounded-xl text-[12px] font-bold cursor-pointer ${
+                      selectedStore.topPinned
+                        ? 'bg-[#EAB308] text-[#FFFFFF]'
+                        : 'bg-[#FFFFFF] border border-[#ECE6DE] text-[#141414]'
+                    }`}
+                  >
+                    {selectedStore.topPinned ? '★ В ТОП (снять)' : '★ В ТОП (+30 дней)'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={billingSaving}
+                    onClick={() => updateStoreBilling(selectedStore.slug, { billingStatus: 'paid', isBlocked: false })}
+                    className="py-2 px-3 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-[12px] font-bold cursor-pointer"
+                  >
+                    ✓ Оплата получена
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/partner?store=${encodeURIComponent(selectedStore.slug)}`;
+                      try {
+                        void navigator.clipboard.writeText(url);
+                        setCopiedStoreLink(true);
+                        setTimeout(() => setCopiedStoreLink(false), 1800);
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                    className="py-2 px-3 rounded-xl bg-[#FFFFFF] border border-[#ECE6DE] text-[#141414] text-[12px] font-bold cursor-pointer"
+                  >
+                    {copiedStoreLink ? '✓ Ссылка скопирована' : '🔗 Ссылка кабинета'}
+                  </button>
+                </div>
+
+                {/* Tariff + Owner Phone + Per-store PINs */}
+                <div className="pt-2 border-t border-[#ECE6DE] space-y-2">
+                  <div className="grid grid-cols-3 gap-2">
+                    <select
+                      value={editTariffMode}
+                      onChange={(e) => setEditTariffMode(e.target.value as 'pilot_free' | 'paid')}
+                      className="qala-input !py-1.5 !text-[12px]"
+                    >
+                      <option value="pilot_free">Пилот 0 ₸</option>
+                      <option value="paid">Платный</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={0}
+                      max={50}
+                      value={editCommissionPct}
+                      onChange={(e) => setEditCommissionPct(e.target.value)}
+                      placeholder="Комиссия %"
+                      className="qala-input !py-1.5 !text-[12px]"
+                      title="Комиссия %"
+                    />
+                    <input
+                      type="number"
+                      min={0}
+                      step={1000}
+                      value={editSubFee}
+                      onChange={(e) => setEditSubFee(e.target.value)}
+                      placeholder="Подписка ₸"
+                      className="qala-input !py-1.5 !text-[12px]"
+                      title="Подписка ₸/мес"
+                    />
+                  </div>
+                  <input
+                    type="tel"
+                    value={editOwnerPhone}
+                    onChange={(e) => setEditOwnerPhone(e.target.value)}
+                    placeholder="Телефон владельца для сброса PIN (+7 ...)"
+                    className="qala-input !py-1.5 !text-[12px]"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={editPartnerPin}
+                      onChange={(e) => setEditPartnerPin(e.target.value)}
+                      placeholder="PIN владельца (/partner)"
+                      className="qala-input !py-1.5 !text-[12px]"
+                    />
+                    <input
+                      type="text"
+                      value={editCashierPin}
+                      onChange={(e) => setEditCashierPin(e.target.value)}
+                      placeholder="PIN кассира (/cashier)"
+                      className="qala-input !py-1.5 !text-[12px]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={billingSaving}
+                    onClick={() =>
+                      updateStoreBilling(selectedStore.slug, {
+                        tariffMode: editTariffMode,
+                        commissionPct: Number(editCommissionPct) || 0,
+                        monthlySubscriptionFee: Number(editSubFee) || 0,
+                        ownerPhone: editOwnerPhone.trim(),
+                        partnerPin: editPartnerPin.trim(),
+                        cashierPin: editCashierPin.trim(),
+                      })
+                    }
+                    className="qala-btn-primary w-full py-2 text-[12.5px] cursor-pointer disabled:opacity-50"
+                  >
+                    {billingSaving ? 'Сохраняем...' : 'Сохранить тариф, телефон и PIN-коды'}
+                  </button>
+                </div>
+              </div>
+
               {selectedStore.legalInfo?.ownerPhone && (
                 <a
-                  href={`https://wa.me/${selectedStore.legalInfo.ownerPhone.replace(/\D/g, '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="qala-btn-primary w-full py-3 text-[14px]"
+                  href={`tel:${selectedStore.legalInfo.ownerPhone}`}
+                  className="qala-btn-secondary w-full py-3 text-[14px]"
                 >
-                  <MessageCircle size={15} />
-                  <span>Написать владельцу в WhatsApp</span>
+                  <span>Позвонить владельцу ({selectedStore.legalInfo.ownerPhone})</span>
                 </a>
               )}
             </div>
@@ -1780,7 +2105,7 @@ function SuperAdminPageInner() {
                 }}
                 className="qala-btn-secondary py-2.5 text-[13px] font-bold"
               >
-                WhatsApp / SMS
+                SMS / Уведомления
               </button>
             </div>
           </div>

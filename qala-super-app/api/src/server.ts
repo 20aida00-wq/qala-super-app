@@ -162,14 +162,19 @@ const STAFF_PINS: Record<string, string> = {
   courier: process.env.COURIER_PIN || 'courier2026',
 };
 
-function signStaffToken(role: string): { token: string; expiresAt: number } {
+function signStaffToken(role: string, storeSlug?: string): { token: string; expiresAt: number; storeSlug?: string } {
   const expiresAt = Date.now() + 24 * 60 * 60 * 1000;
-  const payload = Buffer.from(JSON.stringify({ role, exp: expiresAt })).toString('base64url');
+  const payloadObj: { role: string; exp: number; storeSlug?: string } = { role, exp: expiresAt };
+  if (storeSlug) payloadObj.storeSlug = storeSlug;
+  const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
   const sig = crypto.createHmac('sha256', STAFF_TOKEN_SECRET).update(payload).digest('base64url');
-  return { token: `${payload}.${sig}`, expiresAt };
+  return { token: `${payload}.${sig}`, expiresAt, ...(storeSlug ? { storeSlug } : {}) };
 }
 
-function verifyStaffToken(token: string, requiredRoles?: string | string[]): { role: string } | null {
+function verifyStaffToken(
+  token: string,
+  requiredRoles?: string | string[]
+): { role: string; storeSlug?: string } | null {
   if (!token || !token.includes('.')) return null;
   const [payload, sig] = token.split('.');
   if (!payload || !sig) return null;
@@ -178,19 +183,26 @@ function verifyStaffToken(token: string, requiredRoles?: string | string[]): { r
     const a = Buffer.from(sig);
     const b = Buffer.from(expectedSig);
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as { role?: string; exp?: number };
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      role?: string;
+      exp?: number;
+      storeSlug?: string;
+    };
     if (!parsed.role || !parsed.exp || parsed.exp < Date.now()) return null;
     if (requiredRoles) {
       const allowed = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles];
       if (!allowed.includes(parsed.role)) return null;
     }
-    return { role: parsed.role };
+    return { role: parsed.role, ...(parsed.storeSlug ? { storeSlug: parsed.storeSlug } : {}) };
   } catch {
     return null;
   }
 }
 
-function extractValidStaffToken(req: Request, requiredRoles?: string | string[]): { role: string } | null {
+function extractValidStaffToken(
+  req: Request,
+  requiredRoles?: string | string[]
+): { role: string; storeSlug?: string } | null {
   const headerToken = String(req.headers['x-qala-staff-token'] || '').trim();
   const authHeader = String(req.headers.authorization || '').trim();
   const bearerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
@@ -244,6 +256,32 @@ function isSafeImageValue(val: string): boolean {
 app.post('/api/v1/staff/auth', staffAuthLimiter, (req: Request, res: Response) => {
   const role = String(req.body?.role || '').trim();
   const pin = String(req.body?.pin || '').trim();
+  const requestedStoreSlug = String(req.body?.storeSlug || '').trim();
+
+  if (pin && (role === 'partner' || role === 'cashier')) {
+    const rows = db.prepare('SELECT slug, legal_json FROM stores').all() as Array<{
+      slug: string;
+      legal_json: string;
+    }>;
+    const ordered = requestedStoreSlug
+      ? [...rows.filter((r) => r.slug === requestedStoreSlug), ...rows.filter((r) => r.slug !== requestedStoreSlug)]
+      : rows;
+    for (const r of ordered) {
+      let legal: Record<string, unknown> = {};
+      try {
+        legal = JSON.parse(r.legal_json || '{}');
+      } catch {
+        legal = {};
+      }
+      const storePin = role === 'partner' ? String(legal.partnerPin || '').trim() : String(legal.cashierPin || '').trim();
+      if (storePin && storePin === pin) {
+        const signed = signStaffToken(role, r.slug);
+        res.json({ role, ...signed });
+        return;
+      }
+    }
+  }
+
   const expected = STAFF_PINS[role];
   if (!expected || pin !== expected) {
     res.status(401).json({ error: 'Неверный код доступа' });
@@ -251,6 +289,105 @@ app.post('/api/v1/staff/auth', staffAuthLimiter, (req: Request, res: Response) =
   }
   const signed = signStaffToken(role);
   res.json({ role, ...signed });
+});
+
+app.post('/api/v1/staff/reset-pin/request', otpLimiter, (req: Request, res: Response) => {
+  const phone = normalizePhone(String(req.body?.phone || ''));
+  if (!phone || phone.replace(/\D/g, '').length < 11) {
+    res.status(400).json({ error: 'Укажите корректный номер телефона владельца (+7 ...)' });
+    return;
+  }
+  const rows = db.prepare('SELECT slug, name_ru, legal_json FROM stores').all() as Array<{
+    slug: string;
+    name_ru: string;
+    legal_json: string;
+  }>;
+  const ownedStores = rows.filter((r) => {
+    try {
+      const legal = JSON.parse(r.legal_json || '{}') as { ownerPhone?: string };
+      return Boolean(legal.ownerPhone && normalizePhone(legal.ownerPhone) === phone);
+    } catch {
+      return false;
+    }
+  });
+  if (ownedStores.length === 0) {
+    res.status(404).json({
+      error: 'Этот номер не привязан как владелец ни к одному заведению. Обратитесь к администратору QALA.',
+    });
+    return;
+  }
+  const code = String(crypto.randomInt(1000, 10000));
+  const expiresAt = Date.now() + 5 * 60 * 1000;
+  db.prepare(
+    `INSERT INTO otp_codes (phone, code, channel, expires_at) VALUES (?, ?, 'sms', ?)
+     ON CONFLICT(phone) DO UPDATE SET code = excluded.code, channel = 'sms', expires_at = excluded.expires_at`
+  ).run(`staff:${phone}`, code, expiresAt);
+
+  const hasRealProvider = Boolean(process.env.MOBIZON_API_KEY || process.env.KAZINFOTECH_API_KEY);
+  const exposeSandboxCode = !hasRealProvider && process.env.ALLOW_SANDBOX_OTP !== 'false';
+  console.log(`[STAFF PIN RESET OTP] ${phone} -> ${code} (stores: ${ownedStores.map((s) => s.slug).join(', ')})`);
+  res.json({
+    ok: true,
+    storeNames: ownedStores.map((s) => s.name_ru),
+    ...(exposeSandboxCode ? { sandboxCode: code } : {}),
+    message: `SMS-код для сброса PIN отправлен на ${phone}`,
+  });
+});
+
+app.post('/api/v1/staff/reset-pin/confirm', otpLimiter, (req: Request, res: Response) => {
+  const phone = normalizePhone(String(req.body?.phone || ''));
+  const code = String(req.body?.code || '').trim();
+  const newPin = String(req.body?.newPin || '').trim();
+  if (!phone || !code) {
+    res.status(400).json({ error: 'Укажите номер телефона и код из SMS' });
+    return;
+  }
+  if (newPin.length < 4 || newPin.length > 32) {
+    res.status(400).json({ error: 'Новый PIN-код должен содержать от 4 до 32 символов' });
+    return;
+  }
+
+  const row = db.prepare('SELECT * FROM otp_codes WHERE phone = ?').get(`staff:${phone}`) as
+    | Record<string, unknown>
+    | undefined;
+  const hasRealProvider = Boolean(process.env.MOBIZON_API_KEY || process.env.KAZINFOTECH_API_KEY);
+  const allowSandbox = !hasRealProvider && process.env.ALLOW_SANDBOX_OTP !== 'false';
+  const isExpired = row ? Number(row.expires_at || 0) < Date.now() : true;
+  if (!(allowSandbox && code === '1111')) {
+    if (!row || isExpired || String(row.code) !== code) {
+      res.status(400).json({ error: isExpired && row ? 'Срок действия кода истёк' : 'Неверный код подтверждения' });
+      return;
+    }
+  }
+  db.prepare('DELETE FROM otp_codes WHERE phone = ?').run(`staff:${phone}`);
+
+  const rows = db.prepare('SELECT slug, legal_json FROM stores').all() as Array<{
+    slug: string;
+    legal_json: string;
+  }>;
+  const updatedSlugs: string[] = [];
+  for (const r of rows) {
+    let legal: Record<string, unknown> = {};
+    try {
+      legal = JSON.parse(r.legal_json || '{}');
+    } catch {
+      legal = {};
+    }
+    if (legal.ownerPhone && normalizePhone(String(legal.ownerPhone)) === phone) {
+      const nextLegal = { ...legal, partnerPin: newPin };
+      db.prepare('UPDATE stores SET legal_json = ? WHERE slug = ?').run(JSON.stringify(nextLegal), r.slug);
+      updatedSlugs.push(r.slug);
+    }
+  }
+  if (updatedSlugs.length === 0) {
+    res.status(404).json({ error: 'Заведение владельца не найдено' });
+    return;
+  }
+  res.json({
+    ok: true,
+    storeSlugs: updatedSlugs,
+    message: 'Новый PIN-код сохранён! Теперь войдите в кабинет партнёра.',
+  });
 });
 
 app.use('/api/v1/admin', (req: Request, res: Response, next) => {
@@ -412,7 +549,23 @@ function isSafeKaspiPayUrl(raw: string): boolean {
   }
 }
 
+function isStoreBlocked(legal: Record<string, unknown> | undefined | null): boolean {
+  return Boolean(legal && legal.isBlocked === true);
+}
+
+function isStoreTopPinned(legal: Record<string, unknown> | undefined | null): boolean {
+  if (!legal || legal.topPinned !== true) return false;
+  if (typeof legal.topPinnedUntil === 'string' && legal.topPinnedUntil.trim()) {
+    const untilMs = new Date(legal.topPinnedUntil).getTime();
+    if (Number.isFinite(untilMs) && untilMs + 86_400_000 < Date.now()) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function mapStore(row: Record<string, unknown>) {
+  const legalInfo = JSON.parse((row.legal_json as string) || '{}') as Record<string, unknown>;
   return {
     slug: row.slug as string,
     citySlug: row.city_slug as string,
@@ -442,7 +595,8 @@ function mapStore(row: Record<string, unknown>) {
     hasDiscount: Boolean(row.has_discount),
     discountLabelRu: (row.discount_label_ru as string) || '',
     discountLabelKz: (row.discount_label_kz as string) || '',
-    legalInfo: JSON.parse((row.legal_json as string) || '{}'),
+    topPinned: isStoreTopPinned(legalInfo),
+    legalInfo,
   };
 }
 
@@ -969,7 +1123,15 @@ app.get('/api/v1/stores', (req: Request, res: Response) => {
   }
 
   const rows = db.prepare('SELECT * FROM stores').all() as Record<string, unknown>[];
-  let list = rows.map(mapPublicStore);
+  let list = rows
+    .filter((r) => {
+      try {
+        return !isStoreBlocked(JSON.parse((r.legal_json as string) || '{}'));
+      } catch {
+        return true;
+      }
+    })
+    .map(mapPublicStore);
 
   if (category && category !== 'all') {
     list = list.filter((s) => s.categorySlug === String(category));
@@ -1001,9 +1163,10 @@ app.get('/api/v1/stores', (req: Request, res: Response) => {
     list = list.filter((s) => s.rating >= 4.5);
   }
 
-  // Always show open stores ahead of closed unless equal, while respecting user sort
+  // Always show open stores ahead of closed, then TOP-pinned promoted venues, then user sort
   list.sort((a, b) => {
     if (a.isOpen !== b.isOpen) return a.isOpen ? -1 : 1;
+    if (Boolean(a.topPinned) !== Boolean(b.topPinned)) return a.topPinned ? -1 : 1;
     if (sort === 'faster') return a.etaMin - b.etaMin;
     if (sort === 'cheaper') return a.deliveryFee - b.deliveryFee || a.minOrder - b.minOrder;
     return b.rating - a.rating;
@@ -1016,7 +1179,12 @@ app.get('/api/v1/stores', (req: Request, res: Response) => {
 
 app.get('/api/v1/stores/:slug', (req: Request, res: Response) => {
   const slug = String(req.params.slug);
-  const isStaff = Boolean(extractValidStaffToken(req, ['admin', 'partner', 'cashier']));
+  const staff = extractValidStaffToken(req, ['admin', 'partner', 'cashier']);
+  if (staff && staff.storeSlug && staff.storeSlug !== slug) {
+    res.status(403).json({ error: 'Доступ разрешён только к вашему заведению' });
+    return;
+  }
+  const isStaff = Boolean(staff);
   if (!isStaff) {
     const cached = getCatalogCache<Record<string, unknown>>(`store:${slug}`);
     if (cached) {
@@ -1030,6 +1198,17 @@ app.get('/api/v1/stores/:slug', (req: Request, res: Response) => {
   if (!row) {
     res.status(404).json({ error: 'Store not found' });
     return;
+  }
+  if (!isStaff) {
+    try {
+      const legal = JSON.parse((row.legal_json as string) || '{}') as Record<string, unknown>;
+      if (isStoreBlocked(legal)) {
+        res.status(403).json({ error: 'Витрина заведения временно приостановлена' });
+        return;
+      }
+    } catch {
+      // ignore
+    }
   }
   const store = isStaff ? mapStore(row) : mapPublicStore(row);
   const productRows = db
@@ -1497,13 +1676,17 @@ app.post('/api/v1/promocodes/validate', (req: Request, res: Response) => {
 app.get('/api/v1/orders', (req: Request, res: Response) => {
   const { userPhone, storeSlug, status } = req.query;
   const isAdmin = Boolean(extractValidStaffToken(req, 'admin'));
-  const staffPartnerOrCashier = Boolean(extractValidStaffToken(req, ['partner', 'cashier', 'admin']));
+  const staffPartnerOrCashier = extractValidStaffToken(req, ['partner', 'cashier', 'admin']);
   const userAuth = extractValidUserToken(req);
 
   if (!isAdmin) {
     if (storeSlug && !userPhone) {
       if (!staffPartnerOrCashier) {
         res.status(401).json({ error: 'Требуется авторизация партнёра или кассира' });
+        return;
+      }
+      if (staffPartnerOrCashier.storeSlug && staffPartnerOrCashier.storeSlug !== String(storeSlug)) {
+        res.status(403).json({ error: 'Доступ разрешён только к заказам вашего заведения' });
         return;
       }
     } else if (userPhone) {
@@ -1738,6 +1921,10 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     storeLegal = JSON.parse((storeRow.legal_json as string) || '{}');
   } catch {
     storeLegal = {};
+  }
+  if (isStoreBlocked(storeLegal)) {
+    res.status(403).json({ error: 'Заведение временно не принимает заказы' });
+    return;
   }
   const paymentMethod = String(body.paymentMethod || 'kaspi');
   const hasKaspiPayLink =
@@ -2758,6 +2945,23 @@ app.post('/api/v1/admin/stores', async (req: Request, res: Response) => {
     b.addressKz ? String(b.addressKz).trim() : translateRuToKz(addressRu),
   ]);
 
+  const initialLegal: Record<string, unknown> = {};
+  if (b.ownerPhone) initialLegal.ownerPhone = normalizePhone(String(b.ownerPhone));
+  if (b.ownerName) initialLegal.ownerName = String(b.ownerName).trim().slice(0, 120);
+  if (b.partnerPin) initialLegal.partnerPin = String(b.partnerPin).trim().slice(0, 32);
+  if (b.cashierPin) initialLegal.cashierPin = String(b.cashierPin).trim().slice(0, 32);
+  initialLegal.tariffMode = b.tariffMode === 'pilot_free' ? 'pilot_free' : 'paid';
+  if (initialLegal.tariffMode === 'pilot_free') {
+    const plus30 = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+    initialLegal.pilotFreeUntil = typeof b.pilotFreeUntil === 'string' && b.pilotFreeUntil.trim() ? b.pilotFreeUntil.trim() : plus30;
+  }
+  initialLegal.commissionPct = Number.isFinite(Number(b.commissionPct)) ? Math.max(0, Math.min(50, Number(b.commissionPct))) : 10;
+  initialLegal.monthlySubscriptionFee = Number.isFinite(Number(b.monthlySubscriptionFee))
+    ? Math.max(0, Number(b.monthlySubscriptionFee))
+    : 0;
+  initialLegal.billingStatus = 'paid';
+  initialLegal.isBlocked = false;
+
   db.prepare(`
     INSERT INTO stores (
       slug, city_slug, category_slug, name_ru, name_kz,
@@ -2765,8 +2969,8 @@ app.post('/api/v1/admin/stores', async (req: Request, res: Response) => {
       image, rating, reviews_count, eta_min, eta_max,
       delivery_fee, free_delivery_from, min_order, working_hours,
       is_open, opens_at, lat, lng, address_ru, address_kz,
-      tags_json, has_discount, discount_label_ru, discount_label_kz
-    ) VALUES (?, 'abay', ?, ?, ?, ?, ?, ?, ?, ?, 4.9, 1, 20, 35, 0, 0, 1500, '09:00–23:00', 1, '09:00', 49.635, 72.858, ?, ?, '[]', 0, '', '')
+      tags_json, has_discount, discount_label_ru, discount_label_kz, legal_json
+    ) VALUES (?, 'abay', ?, ?, ?, ?, ?, ?, ?, ?, 4.9, 1, 20, 35, 0, 0, 1500, '09:00–23:00', 1, '09:00', 49.635, 72.858, ?, ?, '[]', 0, '', '', ?)
   `).run(
     slug,
     categorySlug,
@@ -2778,11 +2982,61 @@ app.post('/api/v1/admin/stores', async (req: Request, res: Response) => {
     cuisineKz || 'Жеткізу',
     isSafeImageValue(String(b.image || '')) ? String(b.image).trim() : '/images/food-pizza.jpg',
     addressRu,
-    addressKz || 'Абай қ., орталық'
+    addressKz || 'Абай қ., орталық',
+    JSON.stringify(initialLegal)
   );
   const created = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
   invalidateCatalogCache();
   res.status(201).json(created);
+});
+
+app.patch('/api/v1/admin/stores/:slug/billing', (req: Request, res: Response) => {
+  const slug = String(req.params.slug);
+  const row = db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown> | undefined;
+  if (!row) {
+    res.status(404).json({ error: 'Заведение не найдено' });
+    return;
+  }
+  let legal: Record<string, unknown> = {};
+  try {
+    legal = JSON.parse((row.legal_json as string) || '{}');
+  } catch {
+    legal = {};
+  }
+  const b = req.body || {};
+  if (b.isBlocked !== undefined) legal.isBlocked = Boolean(b.isBlocked);
+  if (b.blockedReason !== undefined) legal.blockedReason = String(b.blockedReason || '').trim().slice(0, 200);
+  if (b.tariffMode === 'pilot_free' || b.tariffMode === 'paid') legal.tariffMode = b.tariffMode;
+  if (b.pilotFreeUntil !== undefined) legal.pilotFreeUntil = String(b.pilotFreeUntil || '').trim().slice(0, 20);
+  if (b.commissionPct !== undefined && Number.isFinite(Number(b.commissionPct))) {
+    legal.commissionPct = Math.max(0, Math.min(50, Number(b.commissionPct)));
+  }
+  if (b.monthlySubscriptionFee !== undefined && Number.isFinite(Number(b.monthlySubscriptionFee))) {
+    legal.monthlySubscriptionFee = Math.max(0, Number(b.monthlySubscriptionFee));
+  }
+  if (b.billingStatus === 'paid' || b.billingStatus === 'due' || b.billingStatus === 'overdue') {
+    legal.billingStatus = b.billingStatus;
+    if (b.billingStatus === 'paid') {
+      legal.lastPaidAt = new Date().toISOString();
+      legal.isBlocked = false;
+      legal.blockedReason = '';
+    }
+  }
+  if (b.topPinned !== undefined) legal.topPinned = Boolean(b.topPinned);
+  if (b.topPinnedUntil !== undefined) legal.topPinnedUntil = String(b.topPinnedUntil || '').trim().slice(0, 20);
+  if (b.ownerPhone !== undefined) {
+    const cleaned = String(b.ownerPhone || '').trim();
+    legal.ownerPhone = cleaned ? normalizePhone(cleaned) : '';
+  }
+  if (b.ownerName !== undefined) legal.ownerName = String(b.ownerName || '').trim().slice(0, 120);
+  if (b.partnerPin !== undefined) legal.partnerPin = String(b.partnerPin || '').trim().slice(0, 32);
+  if (b.cashierPin !== undefined) legal.cashierPin = String(b.cashierPin || '').trim().slice(0, 32);
+
+  db.prepare('UPDATE stores SET legal_json = ? WHERE slug = ?').run(JSON.stringify(legal), slug);
+  const updated = mapStore(db.prepare('SELECT * FROM stores WHERE slug = ?').get(slug) as Record<string, unknown>);
+  invalidateCatalogCache();
+  broadcastEvent('store.updated', updated);
+  res.json(updated);
 });
 
 app.patch('/api/v1/admin/stores/:slug', (req: Request, res: Response) => {

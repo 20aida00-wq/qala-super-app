@@ -23,6 +23,18 @@ export interface StoreLegalInfo {
   offerVersion?: string;
   pendingImage?: string;
   kaspiPayUrl?: string;
+  partnerPin?: string;
+  cashierPin?: string;
+  isBlocked?: boolean;
+  blockedReason?: string;
+  tariffMode?: 'pilot_free' | 'paid';
+  pilotFreeUntil?: string;
+  commissionPct?: number;
+  monthlySubscriptionFee?: number;
+  billingStatus?: 'paid' | 'due' | 'overdue';
+  lastPaidAt?: string;
+  topPinned?: boolean;
+  topPinnedUntil?: string;
 }
 
 export interface Store {
@@ -54,6 +66,7 @@ export interface Store {
   hasDiscount: boolean;
   discountLabelRu: string;
   discountLabelKz: string;
+  topPinned?: boolean;
   legalInfo?: StoreLegalInfo;
   products?: Product[];
 }
