@@ -287,14 +287,14 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
           <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/92 via-[#141414]/45 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#141414]/90 via-[#141414]/38 to-transparent" />
 
-          <div className="relative z-10 h-full flex flex-col justify-between px-7 pt-[max(64px,calc(env(safe-area-inset-top)+42px))] pb-[max(36px,calc(env(safe-area-inset-bottom)+22px))]">
+          <div className="relative z-10 h-full flex flex-col justify-between px-7 pt-[max(114px,15dvh)] pb-[max(36px,calc(env(safe-area-inset-bottom)+22px))]">
             {/* 1. User's Exact QALA Logo (pure white Q SVG mark + /icons/qala-wordmark.png) with Wolt-style draw & reveal */}
-            <div className="flex flex-col items-center text-center gap-3">
-              <div className="inline-flex items-center gap-2.5">
+            <div className="flex flex-col items-center text-center gap-3.5">
+              <div className="inline-flex items-center gap-3">
                 <div className="qala-splash-mark-shift shrink-0">
                   <svg
-                    width="42"
-                    height="42"
+                    width="54"
+                    height="54"
                     viewBox="0 0 36 36"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -327,12 +327,12 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
                 <img
                   src="/icons/qala-wordmark.png"
                   alt="QALA"
-                  className="h-[22px] w-auto object-contain object-left brightness-0 invert qala-splash-word-reveal"
+                  className="h-[28px] w-auto object-contain object-left brightness-0 invert qala-splash-word-reveal"
                 />
               </div>
 
-              <p className="qala-splash-sub text-[14.5px] font-medium text-[#FFFFFF]/85 tracking-[-0.01em]">
-                {lang === 'kz' ? '15 минутта жеткізу' : 'Доставка за 15 минут'}
+              <p className="qala-splash-sub text-[15.5px] font-medium text-[#FFFFFF]/90 tracking-[-0.01em]">
+                {lang === 'kz' ? 'Тегін жеткізу' : 'Бесплатная доставка'}
               </p>
             </div>
 
