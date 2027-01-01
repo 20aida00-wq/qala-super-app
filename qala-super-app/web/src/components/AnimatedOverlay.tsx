@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { lockBodyScroll } from '@/lib/scrollLock';
 
 interface AnimatedOverlayProps {
   open: boolean;
@@ -11,8 +12,6 @@ interface AnimatedOverlayProps {
   ariaLabelledBy?: string;
   children: (visible: boolean) => React.ReactNode;
 }
-
-let activeOverlayCount = 0;
 
 /**
  * Zero-dependency mount/unmount animator with spring easing (cubic-bezier(0.32, 0.72, 0, 1)).
@@ -52,14 +51,7 @@ export function AnimatedOverlay({
 
   useEffect(() => {
     if (!open) return;
-    activeOverlayCount += 1;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      activeOverlayCount = Math.max(0, activeOverlayCount - 1);
-      if (activeOverlayCount === 0) {
-        document.body.style.overflow = '';
-      }
-    };
+    return lockBodyScroll();
   }, [open]);
 
   useEffect(() => {
