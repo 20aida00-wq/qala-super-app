@@ -1,14 +1,17 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, MapPin, X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { QalaLogo } from './QalaLogo';
 import type { Lang } from '@/lib/types';
 
-const SPLASH_SESSION_KEY = 'qala_pwa_splash_v1';
+const SPLASH_SESSION_KEY = 'qala_splash_shown_v2';
 const ONBOARDING_STORAGE_KEY = 'qala_onboarding_seen_v1';
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface SlideItem {
   id: string;
@@ -68,104 +71,154 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
   const { user, openAuthModal } = useQala();
 
   const [splashState, setSplashState] = useState<'hidden' | 'visible' | 'fading'>('hidden');
+  const [splashImgLoaded, setSplashImgLoaded] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingVisible, setOnboardingVisible] = useState(false);
   const [slideIdx, setSlideIdx] = useState(0);
 
+  const hasInitializedRef = useRef(false);
+  const splashImgRef = useRef<HTMLImageElement | null>(null);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
 
-  const shouldSkipOnboardingRoute =
-    Boolean(pathname?.includes('/checkout')) ||
-    Boolean(pathname?.match(/\/orders\/[^/]+/)) ||
-    Boolean(pathname?.includes('/become-partner')) ||
-    Boolean(pathname?.includes('/become-courier'));
+  const isExcludedRoute = (path: string | null) =>
+    Boolean(path?.includes('/checkout')) ||
+    Boolean(path?.match(/\/orders\/[^/]+/)) ||
+    Boolean(path?.includes('/become-partner')) ||
+    Boolean(path?.includes('/become-courier'));
 
-  const openOnboardingIfNeeded = useCallback(() => {
+  useIsomorphicLayoutEffect(() => {
     if (typeof window === 'undefined') return;
-    if (shouldSkipOnboardingRoute) return;
-    if (window.innerWidth >= 768) return;
-    try {
-      if (localStorage.getItem(ONBOARDING_STORAGE_KEY)) return;
-    } catch {
-      return;
-    }
-    setOnboardingOpen(true);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setOnboardingVisible(true);
-      });
-    });
-  }, [shouldSkipOnboardingRoute]);
+    if (hasInitializedRef.current) return;
+    hasInitializedRef.current = true;
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (isExcludedRoute(pathname)) return;
 
     const standalone = isStandalonePwa();
-    let splashAlreadyShown = true;
+    const isMobile = window.innerWidth < 768;
+    if (!isMobile && !standalone) return;
+
+    let splashAlreadyShown = false;
+    let onboardingSeen = false;
     try {
       splashAlreadyShown = Boolean(sessionStorage.getItem(SPLASH_SESSION_KEY));
+      onboardingSeen = Boolean(localStorage.getItem(ONBOARDING_STORAGE_KEY));
     } catch {
       splashAlreadyShown = true;
+      onboardingSeen = true;
     }
 
-    if (standalone && !splashAlreadyShown) {
+    // Preload onboarding visuals quietly so Slide 1->3 have zero pop/flicker
+    if (!onboardingSeen) {
+      SLIDES.forEach((s) => {
+        const img = new window.Image();
+        img.src = s.image;
+      });
+    }
+
+    if (!splashAlreadyShown) {
       try {
         sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
       } catch {
         // ignore
       }
-      queueMicrotask(() => setSplashState('visible'));
+      setSplashState('visible');
+      return;
+    }
+
+    if (!onboardingSeen) {
+      setOnboardingOpen(true);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setOnboardingVisible(true);
+        });
+      });
+    }
+  }, [pathname]);
+
+  // Strict-Mode-safe Splash lifecycle timers (~2.1s animation -> 460ms dissolve)
+  useEffect(() => {
+    if (splashState === 'visible') {
+      let onboardingSeen = true;
+      try {
+        onboardingSeen = Boolean(localStorage.getItem(ONBOARDING_STORAGE_KEY));
+      } catch {
+        onboardingSeen = true;
+      }
+
+      // Mount onboarding underneath BEFORE splash fades so Home never flashes between them
+      const prepOnboardingTimer = !onboardingSeen
+        ? setTimeout(() => {
+            setOnboardingOpen(true);
+            setOnboardingVisible(true);
+          }, 1850)
+        : null;
+
       const fadeTimer = setTimeout(() => {
         setSplashState('fading');
-      }, 900);
-      const hideTimer = setTimeout(() => {
-        setSplashState('hidden');
-        openOnboardingIfNeeded();
-      }, 1260);
+      }, 2100);
+
       return () => {
+        if (prepOnboardingTimer) clearTimeout(prepOnboardingTimer);
         clearTimeout(fadeTimer);
-        clearTimeout(hideTimer);
       };
     }
 
-    const deferTimer = setTimeout(() => {
-      openOnboardingIfNeeded();
-    }, 120);
-    return () => clearTimeout(deferTimer);
-  }, [openOnboardingIfNeeded]);
+    if (splashState === 'fading') {
+      const hideTimer = setTimeout(() => {
+        setSplashState('hidden');
+      }, 480);
+      return () => clearTimeout(hideTimer);
+    }
+  }, [splashState]);
 
-  // Lock background scroll while splash or onboarding is mounted
+  // If splash image was already cached before onLoad attached, reveal immediately
+  useEffect(() => {
+    if (splashState !== 'hidden' && splashImgRef.current?.complete) {
+      queueMicrotask(() => setSplashImgLoaded(true));
+    }
+  }, [splashState]);
+
+  // Lock background scroll & remove scrollbar gutter while splash or onboarding is mounted
   useEffect(() => {
     const locked = splashState !== 'hidden' || onboardingOpen;
     if (!locked) return;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
-    const prevOverscroll = document.body.style.overscrollBehavior;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+    const prevBodyOverscroll = document.body.style.overscrollBehavior;
+    const prevScrollbarGutter = document.documentElement.style.scrollbarGutter;
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';
     document.body.style.overscrollBehavior = 'none';
+    document.documentElement.style.scrollbarGutter = 'auto';
     return () => {
       document.documentElement.style.overflow = prevHtmlOverflow;
       document.body.style.overflow = prevBodyOverflow;
-      document.body.style.overscrollBehavior = prevOverscroll;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+      document.body.style.overscrollBehavior = prevBodyOverscroll;
+      document.documentElement.style.scrollbarGutter = prevScrollbarGutter;
     };
   }, [splashState, onboardingOpen]);
 
-  const dismissOnboarding = useCallback((openSignInAfter = false) => {
-    try {
-      localStorage.setItem(ONBOARDING_STORAGE_KEY, '1');
-    } catch {
-      // ignore
-    }
-    setOnboardingVisible(false);
-    setTimeout(() => {
-      setOnboardingOpen(false);
-      if (openSignInAfter) {
-        openAuthModal();
+  const dismissOnboarding = useCallback(
+    (openSignInAfter = false) => {
+      try {
+        localStorage.setItem(ONBOARDING_STORAGE_KEY, '1');
+      } catch {
+        // ignore
       }
-    }, 320);
-  }, [openAuthModal]);
+      setOnboardingVisible(false);
+      setTimeout(() => {
+        setOnboardingOpen(false);
+        if (openSignInAfter) {
+          openAuthModal();
+        }
+      }, 320);
+    },
+    [openAuthModal]
+  );
 
   const handleNext = () => {
     if (slideIdx < SLIDES.length - 1) {
@@ -187,7 +240,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
     touchStartX.current = null;
     touchStartY.current = null;
 
-    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
       if (dx < 0 && slideIdx < SLIDES.length - 1) {
         setSlideIdx((prev) => prev + 1);
       } else if (dx > 0 && slideIdx > 0) {
@@ -201,32 +254,42 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
 
   return (
     <>
-      {/* 1. PWA SPLASH SCREEN (Variant 3: Cinematic dark-gold top + QALA courier) */}
+      {/* 1. CINEMATIC SPLASH SCREEN (~2.1s animated entrance + organic gold bar) */}
       {splashState !== 'hidden' && (
         <div
+          id="qala-splash-screen"
           aria-hidden={splashState === 'fading'}
-          className={`fixed inset-0 z-[120] bg-[#141414] overflow-hidden select-none transition-opacity duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
-            splashState === 'fading' ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          className={`fixed inset-0 z-[120] bg-[#141414] overflow-hidden select-none overscroll-none touch-none will-change-[opacity,transform] transition-[opacity,transform] duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            splashState === 'fading'
+              ? 'opacity-0 scale-[1.018] pointer-events-none'
+              : 'opacity-100 scale-100'
           }`}
         >
           <img
+            ref={splashImgRef}
             src="/images/qala-splash-courier.jpg"
             alt=""
-            className="absolute inset-0 w-full h-full object-cover object-bottom"
+            decoding="async"
+            fetchPriority="high"
+            onLoad={() => setSplashImgLoaded(true)}
+            className={`absolute inset-0 w-full h-full object-cover object-bottom qala-splash-kenburns transition-opacity duration-500 ease-out ${
+              splashImgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
           />
           {/* Rich cinematic dark top gradient for crisp logo contrast */}
           <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/92 via-[#141414]/45 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141414]/85 via-[#141414]/35 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141414]/88 via-[#141414]/35 to-transparent" />
 
-          <div className="relative z-10 h-full flex flex-col justify-between px-7 pt-[max(68px,calc(env(safe-area-inset-top)+44px))] pb-[max(34px,calc(env(safe-area-inset-bottom)+20px))]">
-            <div className="flex flex-col items-center text-center gap-2.5">
-              <div className="inline-flex items-center gap-2">
+          <div className="relative z-10 h-full flex flex-col justify-between px-7 pt-[max(64px,calc(env(safe-area-inset-top)+42px))] pb-[max(36px,calc(env(safe-area-inset-bottom)+22px))]">
+            <div className="flex flex-col items-center text-center gap-2.5 qala-splash-brand">
+              <div className="inline-flex items-center gap-2.5">
                 <QalaLogo size="lg" inverted />
-                <span className="w-7 h-7 rounded-full bg-[#EAB308] text-[#FFFFFF] flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(234,179,8,0.8)]">
-                  <MapPin size={15} strokeWidth={2.4} />
+                <span className="relative w-7 h-7 rounded-full bg-[#EAB308] text-[#FFFFFF] flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(234,179,8,0.85)]">
+                  <span className="absolute inset-0 rounded-full bg-[#EAB308]/50 animate-ping" />
+                  <MapPin size={15} strokeWidth={2.4} className="relative z-10" />
                 </span>
               </div>
-              <p className="text-[14px] font-medium text-[#FFFFFF]/85 tracking-[-0.01em]">
+              <p className="text-[14.5px] font-medium text-[#FFFFFF]/85 tracking-[-0.01em]">
                 {lang === 'kz' ? '15 минутта жеткізу' : 'Доставка за 15 минут'}
               </p>
             </div>
@@ -244,24 +307,25 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
       {/* 2. ONE-TIME MOBILE ONBOARDING (Variant 3: Full-bleed hero + overlapping rounded-t-[28px] sheet) */}
       {onboardingOpen && (
         <div
+          id="qala-onboarding-sheet"
           role="dialog"
           aria-modal="true"
           aria-label={lang === 'kz' ? 'QALA таныстырылымы' : 'Знакомство с QALA'}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className={`fixed inset-0 z-[110] bg-[#FAF8F5] flex flex-col overflow-hidden md:hidden transition-opacity duration-[320ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`fixed inset-0 z-[110] bg-[#FAF8F5] flex flex-col overflow-hidden overscroll-none touch-none md:hidden transition-opacity duration-[320ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             onboardingVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
-          {/* Top Full-Bleed Visual Area */}
-          <div className="relative h-[56dvh] min-h-[300px] w-full bg-[#141414] overflow-hidden shrink-0">
+          {/* Top Full-Bleed Visual Area (balanced height for both iPhone SE and tall screens) */}
+          <div className="relative h-[49dvh] min-h-[220px] max-h-[440px] w-full bg-[#141414] overflow-hidden shrink-0">
             {/* Smooth horizontal image track */}
             <div
               className="flex h-full w-full will-change-transform transition-transform duration-[460ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
               style={{ transform: `translate3d(-${slideIdx * 100}%, 0, 0)` }}
             >
               {SLIDES.map((slide) => (
-                <div key={slide.id} className="w-full h-full shrink-0 relative">
+                <div key={slide.id} className="min-w-full w-full h-full shrink-0 relative overflow-hidden">
                   <img
                     src={slide.image}
                     alt={lang === 'kz' ? slide.titleKz : slide.titleRu}
@@ -289,29 +353,29 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          {/* Overlapping Rounded Cream/White Bottom Sheet */}
+          {/* Overlapping Rounded White Bottom Sheet */}
           <div
-            className={`relative z-20 -mt-7 flex-1 bg-[#FFFFFF] rounded-t-[28px] border-t border-[#ECE6DE] shadow-[0_-12px_32px_-16px_rgba(20,20,20,0.2)] px-6 pt-3 pb-[max(24px,env(safe-area-inset-bottom))] flex flex-col justify-between will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            className={`relative z-20 -mt-7 flex-1 min-h-0 overflow-y-auto bg-[#FFFFFF] rounded-t-[28px] border-t border-[#ECE6DE] shadow-[0_-12px_32px_-16px_rgba(20,20,20,0.2)] px-6 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col justify-between will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               onboardingVisible ? 'translate-y-0' : 'translate-y-8'
             }`}
           >
             <div>
               {/* Sheet Grab Handle */}
-              <div className="w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto mb-5" />
+              <div className="w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto mb-4" />
 
               {/* Slide Headline + Description */}
-              <div key={currentSlide.id} className="text-center space-y-2.5 qala-animate-in px-1">
-                <h2 className="text-[23px] font-extrabold text-[#141414] leading-[1.18] tracking-[-0.025em]">
+              <div key={currentSlide.id} className="text-center space-y-2 qala-animate-in px-1">
+                <h2 className="text-[21px] sm:text-[23px] font-extrabold text-[#141414] leading-[1.18] tracking-[-0.025em]">
                   {lang === 'kz' ? currentSlide.titleKz : currentSlide.titleRu}
                 </h2>
-                <p className="text-[14px] text-[#6F6A63] leading-relaxed max-w-[310px] mx-auto">
+                <p className="text-[13.5px] sm:text-[14px] text-[#6F6A63] leading-relaxed max-w-[310px] mx-auto">
                   {lang === 'kz' ? currentSlide.descKz : currentSlide.descRu}
                 </p>
               </div>
             </div>
 
             {/* Dots + Gold CTA */}
-            <div className="space-y-3.5 pt-4">
+            <div className="space-y-3 pt-4">
               <div className="flex items-center justify-center gap-2">
                 {SLIDES.map((slide, idx) => (
                   <button
@@ -347,7 +411,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={() => dismissOnboarding(true)}
-                  className="w-full py-1.5 text-center text-[13.5px] font-semibold text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
+                  className="w-full py-1 text-center text-[13.5px] font-semibold text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
                 >
                   {lang === 'kz' ? 'Нөмір арқылы кіру' : 'Войти по номеру'}
                 </button>
@@ -355,7 +419,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={() => dismissOnboarding(false)}
-                  className="w-full py-1.5 text-center text-[13.5px] font-semibold text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
+                  className="w-full py-1 text-center text-[13.5px] font-semibold text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
                 >
                   {lang === 'kz' ? 'Өткізу' : 'Пропустить'}
                 </button>
