@@ -481,16 +481,26 @@ export default function OrderTrackingPage() {
             </div>
           </div>
 
-          {/* Direct Kaspi Pay Card while awaiting payment verification */}
+          {/* Direct Kaspi Pay / Remote Bill Card while awaiting payment verification */}
           {order.paymentStatus === 'awaiting_verification' && order.status !== 'cancelled' && (
             <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-[22px] p-4 space-y-3 shadow-2xs">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[15px] font-bold text-[#92400E]">
-                    {lang === 'kz' ? 'Kaspi арқылы төлем' : 'Оплатите заказ в Kaspi.kz'}
+                    {order.paymentMethod === 'kaspi_remote'
+                      ? lang === 'kz'
+                        ? 'Kaspi.kz шотын күтудеміз'
+                        : 'Ожидаем счёт в Kaspi.kz'
+                      : lang === 'kz'
+                      ? 'Kaspi арқылы төлем'
+                      : 'Оплатите заказ в Kaspi.kz'}
                   </p>
                   <p className="text-[13px] text-[#B45309] mt-0.5">
-                    {lang === 'kz'
+                    {order.paymentMethod === 'kaspi_remote'
+                      ? lang === 'kz'
+                        ? `Кассир нөміріңізді және ${formatTenge(order.total)} сомасын алды. Сізге Kaspi.kz-ке хабарлама келеді — 1 басумен төлеңіз.`
+                        : `Кассир уже видит ваш номер и сумму ${formatTenge(order.total)}. Сейчас в Kaspi.kz придёт счёт на оплату — подтвердите его в 1 клик.`
+                      : lang === 'kz'
                       ? `Ашылған бетте дәл соманы енгізіңіз: ${formatTenge(order.total)}. Төлем түскен соң мейрамхана тапсырысты бастайды.`
                       : `Если Kaspi попросит ввести сумму вручную — укажите ровно ${formatTenge(order.total)}. После перевода кассир сразу запустит заказ.`}
                   </p>
@@ -512,7 +522,7 @@ export default function OrderTrackingPage() {
                   <span>{copiedAmount ? (lang === 'kz' ? 'Көшірілді' : 'Скопировано') : String(order.total)}</span>
                 </button>
               </div>
-              {storeInfo?.kaspiPayUrl && (
+              {storeInfo?.kaspiPayUrl && order.paymentMethod !== 'kaspi_remote' && (
                 <a
                   href={storeInfo.kaspiPayUrl}
                   target="_blank"

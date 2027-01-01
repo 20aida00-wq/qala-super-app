@@ -542,10 +542,19 @@ function mapOrder(row: Record<string, unknown>) {
 
 type MappedOrder = ReturnType<typeof mapOrder>;
 
+const LARGE_ORDER_PREPAY_THRESHOLD = 15000;
+
 function maskOrderForPartner(ord: MappedOrder): MappedOrder {
+  const needsPhoneForKaspiOrLarge =
+    (ord.paymentMethod === 'kaspi_remote' ||
+      ord.paymentStatus === 'awaiting_verification' ||
+      Number(ord.total) >= LARGE_ORDER_PREPAY_THRESHOLD) &&
+    ord.status !== 'delivered' &&
+    ord.status !== 'cancelled';
+
   return {
     ...ord,
-    userPhone: '',
+    userPhone: needsPhoneForKaspiOrLarge ? ord.userPhone : '',
     userName: '',
     address: {
       id: '',
@@ -1736,7 +1745,9 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     storeLegal.kaspiPayUrl.trim().length > 0 &&
     isSafeKaspiPayUrl(storeLegal.kaspiPayUrl);
   const paymentStatus =
-    paymentMethod === 'kaspi' && hasKaspiPayLink ? 'awaiting_verification' : 'pay_on_delivery';
+    paymentMethod === 'kaspi_remote' || (paymentMethod === 'kaspi' && hasKaspiPayLink)
+      ? 'awaiting_verification'
+      : 'pay_on_delivery';
 
   const updatedProductsToBroadcast: ReturnType<typeof mapProduct>[] = [];
 

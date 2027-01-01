@@ -20,6 +20,7 @@ import {
   Plus,
   QrCode,
   ShoppingBag,
+  Smartphone,
   Tag,
   Utensils,
 } from 'lucide-react';
@@ -77,11 +78,11 @@ function CheckoutInner() {
   const [cutleryCount, setCutleryCount] = useState(1);
 
   // Payment (remember last selected method)
-  const [paymentMethod, setPaymentMethod] = useState<'kaspi' | 'card' | 'cash'>(() => {
+  const [paymentMethod, setPaymentMethod] = useState<'kaspi' | 'kaspi_remote' | 'card' | 'cash'>(() => {
     if (typeof window === 'undefined') return 'kaspi';
     try {
       const saved = localStorage.getItem('qala_last_payment_method');
-      if (saved === 'kaspi' || saved === 'card' || saved === 'cash') {
+      if (saved === 'kaspi' || saved === 'kaspi_remote' || saved === 'card' || saved === 'cash') {
         return saved;
       }
     } catch {
@@ -427,6 +428,13 @@ function CheckoutInner() {
   const bonusUsed =
     useBonuses && user ? Math.min(user.bonusBalance, maxBonusDeductible) : 0;
   const total = Math.max(0, subtotal - discount - bonusUsed + effectiveDeliveryFee + serviceFee);
+  const LARGE_ORDER_PREPAY_THRESHOLD = 15000;
+  const isLargeOrder = total >= LARGE_ORDER_PREPAY_THRESHOLD;
+  const effectivePaymentMethod: 'kaspi' | 'kaspi_remote' | 'card' | 'cash' =
+    isLargeOrder &&
+    (paymentMethod === 'cash' || paymentMethod === 'card' || (paymentMethod === 'kaspi' && !storeKaspiPayUrl))
+      ? 'kaspi_remote'
+      : paymentMethod;
 
   const handleValidatePromo = async () => {
     setPromoErr('');
@@ -538,8 +546,11 @@ function CheckoutInner() {
           })),
           promoCode: bucket.promoCode || '',
           useBonuses,
-          paymentMethod,
-          paymentStatus: paymentMethod === 'kaspi' && storeKaspiPayUrl ? 'awaiting_verification' : 'pay_on_delivery',
+          paymentMethod: effectivePaymentMethod,
+          paymentStatus:
+            effectivePaymentMethod === 'kaspi_remote' || (effectivePaymentMethod === 'kaspi' && storeKaspiPayUrl)
+              ? 'awaiting_verification'
+              : 'pay_on_delivery',
           address: updatedAddr,
           leaveAtDoor: fulfillmentType === 'delivery' ? leaveAtDoor : false,
           deliveryTimeSlot: timeSlot,
@@ -591,7 +602,7 @@ function CheckoutInner() {
           bonusEarned: qalaPlusActive ? Math.round(placedTotal * 0.05) : 0,
         });
         setOrderSuccessAnim(true);
-        if (paymentMethod === 'kaspi' && storeKaspiPayUrl) {
+        if (effectivePaymentMethod === 'kaspi' && storeKaspiPayUrl) {
           try {
             window.open(storeKaspiPayUrl, '_blank', 'noopener,noreferrer');
           } catch {
@@ -953,17 +964,22 @@ function CheckoutInner() {
             <h2 className="text-[16px] font-bold text-[#141414]">{t.paymentMethod}</h2>
 
             <div className="divide-y divide-[#F3EFEA]">
-              {/* 1. Kaspi Pay */}
+              {/* 1. Kaspi QR on delivery (or direct Pay link if configured) */}
               <button
                 type="button"
+                disabled={isLargeOrder && !storeKaspiPayUrl}
                 onClick={() => {
                   hapticTap(10);
                   setPaymentMethod('kaspi');
                 }}
-                className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group qala-press"
+                className={`w-full py-2.5 flex items-center justify-between gap-3 text-left group ${
+                  isLargeOrder && !storeKaspiPayUrl
+                    ? 'opacity-45 cursor-not-allowed'
+                    : 'cursor-pointer qala-press'
+                }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${paymentMethod === 'kaspi' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
+                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${effectivePaymentMethod === 'kaspi' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
                     <QrCode size={18} strokeWidth={1.85} />
                   </span>
                   <div className="min-w-0">
@@ -979,6 +995,10 @@ function CheckoutInner() {
                         ? lang === 'kz'
                           ? 'Мекемеге тікелей Kaspi Pay'
                           : 'Прямой перевод заведению'
+                        : isLargeOrder
+                        ? lang === 'kz'
+                          ? '15 000 ₸-ден жоғары тапсырыстар үшін қолжетімсіз'
+                          : 'Недоступно для заказов от 15 000 ₸'
                         : fulfillmentType === 'pickup'
                         ? lang === 'kz'
                           ? 'Мекемеде Kaspi QR арқылы'
@@ -991,60 +1011,104 @@ function CheckoutInner() {
                 </div>
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                    paymentMethod === 'kaspi'
+                    effectivePaymentMethod === 'kaspi'
                       ? 'bg-[#141414] ring-4 ring-[#141414]/10'
                       : 'border-2 border-[#D7D0C6] group-hover:border-[#141414]/30'
                   }`}
                 >
-                  {paymentMethod === 'kaspi' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
+                  {effectivePaymentMethod === 'kaspi' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
                 </span>
               </button>
 
-              {/* 2. Card on delivery */}
+              {/* 2. Remote Kaspi.kz bill to customer phone */}
               <button
                 type="button"
                 onClick={() => {
                   hapticTap(10);
-                  setPaymentMethod('card');
+                  setPaymentMethod('kaspi_remote');
                 }}
                 className="w-full py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer group qala-press"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${paymentMethod === 'card' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
+                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${effectivePaymentMethod === 'kaspi_remote' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
+                    <Smartphone size={18} strokeWidth={1.85} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold text-[#141414] leading-tight">
+                      {lang === 'kz' ? 'Kaspi.kz арқылы шот (қашықтан)' : 'Счёт в Kaspi.kz (удалённо)'}
+                    </p>
+                    <p className="text-[12px] text-[#6F6A63]">
+                      {lang === 'kz'
+                        ? 'Кассир нөміріңізге Kaspi-ден шот жібереді'
+                        : 'Кассир выставит счёт в Kaspi на ваш номер'}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                    effectivePaymentMethod === 'kaspi_remote'
+                      ? 'bg-[#141414] ring-4 ring-[#141414]/10'
+                      : 'border-2 border-[#D7D0C6] group-hover:border-[#141414]/30'
+                  }`}
+                >
+                  {effectivePaymentMethod === 'kaspi_remote' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
+                </span>
+              </button>
+
+              {/* 3. Card on delivery */}
+              <button
+                type="button"
+                disabled={isLargeOrder}
+                onClick={() => {
+                  hapticTap(10);
+                  setPaymentMethod('card');
+                }}
+                className={`w-full py-2.5 flex items-center justify-between gap-3 text-left group ${
+                  isLargeOrder ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer qala-press'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${effectivePaymentMethod === 'card' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
                     <CreditCard size={18} strokeWidth={1.85} />
                   </span>
                   <div className="min-w-0">
                     <p className="text-[14px] font-semibold text-[#141414] leading-tight">
                       {lang === 'kz' ? 'Алған кезде картамен' : 'Карта при получении'}
                     </p>
-                    <p className="text-[12px] text-[#6F6A63]">POS-терминал • Visa / MC</p>
+                    <p className="text-[12px] text-[#6F6A63]">
+                      {isLargeOrder
+                        ? lang === 'kz'
+                          ? '15 000 ₸-ден жоғары тапсырыстар үшін қолжетімсіз'
+                          : 'Недоступно для заказов от 15 000 ₸'
+                        : 'POS-терминал • Visa / MC'}
+                    </p>
                   </div>
                 </div>
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                    paymentMethod === 'card'
+                    effectivePaymentMethod === 'card'
                       ? 'bg-[#141414] ring-4 ring-[#141414]/10'
                       : 'border-2 border-[#D7D0C6] group-hover:border-[#141414]/30'
                   }`}
                 >
-                  {paymentMethod === 'card' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
+                  {effectivePaymentMethod === 'card' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
                 </span>
               </button>
 
-              {/* 3. Cash on delivery */}
+              {/* 4. Cash on delivery */}
               <button
                 type="button"
-                disabled={!cashAllowed}
+                disabled={!cashAllowed || isLargeOrder}
                 onClick={() => {
                   hapticTap(10);
                   setPaymentMethod('cash');
                 }}
                 className={`w-full py-2.5 flex items-center justify-between gap-3 text-left group ${
-                  !cashAllowed ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer qala-press'
+                  !cashAllowed || isLargeOrder ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer qala-press'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${paymentMethod === 'cash' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
+                  <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${effectivePaymentMethod === 'cash' ? 'bg-[#141414] text-[#FFFFFF]' : 'bg-[#F3EFEA] text-[#141414]'}`}>
                     <Banknote size={18} strokeWidth={1.85} />
                   </span>
                   <div className="min-w-0">
@@ -1052,7 +1116,11 @@ function CheckoutInner() {
                       {lang === 'kz' ? 'Қолма-қол' : 'Наличные'}
                     </p>
                     <p className="text-[12px] text-[#6F6A63]">
-                      {cashAllowed
+                      {isLargeOrder
+                        ? lang === 'kz'
+                          ? '15 000 ₸-ден жоғары тапсырыстар үшін қолжетімсіз'
+                          : 'Недоступно для заказов от 15 000 ₸'
+                        : cashAllowed
                         ? fulfillmentType === 'pickup'
                           ? lang === 'kz'
                             ? 'Мекемеде алған кезде'
@@ -1068,12 +1136,12 @@ function CheckoutInner() {
                 </div>
                 <span
                   className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                    paymentMethod === 'cash'
+                    effectivePaymentMethod === 'cash'
                       ? 'bg-[#141414] ring-4 ring-[#141414]/10'
                       : 'border-2 border-[#D7D0C6]'
                   }`}
                 >
-                  {paymentMethod === 'cash' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
+                  {effectivePaymentMethod === 'cash' && <span className="w-2 h-2 rounded-full bg-[#FFFFFF]" />}
                 </span>
               </button>
             </div>
@@ -1084,7 +1152,17 @@ function CheckoutInner() {
 
             {/* Direct-to-venue payment note (Variant 1) */}
             <div className="p-3 rounded-[16px] bg-[#FAF8F5] border border-[#ECE6DE] text-[12px] text-[#6F6A63] leading-relaxed space-y-1">
-              {paymentMethod === 'kaspi' && storeKaspiPayUrl ? (
+              {effectivePaymentMethod === 'kaspi_remote' ? (
+                <p>
+                  {isLargeOrder
+                    ? lang === 'kz'
+                      ? 'Ірі тапсырыстар (15 000 ₸ бастап) алдын ала төлеммен рәсімделеді: нөміріңіз кассирге беріледі, ол сізге Kaspi.kz арқылы шот жібереді.'
+                      : 'Для крупных заказов (от 15 000 ₸) нужна предоплата: ваш номер передаётся кассиру, и он выставит счёт прямо в Kaspi.kz.'
+                    : lang === 'kz'
+                    ? 'Тапсырыс рәсімделген соң нөміріңіз кассирге түседі — ол Kaspi.kz-ке шот жібереді, сіз 1 басумен төлейсіз.'
+                    : 'Ваш номер телефона передаётся кассиру — он выставит счёт в Kaspi.kz на точную сумму, и вам придёт пуш для оплаты.'}
+                </p>
+              ) : effectivePaymentMethod === 'kaspi' && storeKaspiPayUrl ? (
                 <>
                   <p>
                     {lang === 'kz'
@@ -1285,7 +1363,11 @@ function CheckoutInner() {
                     ? lang === 'kz'
                       ? 'Рәсімделуде...'
                       : 'Оформляем...'
-                    : paymentMethod === 'kaspi' && storeKaspiPayUrl
+                    : effectivePaymentMethod === 'kaspi_remote'
+                    ? lang === 'kz'
+                      ? 'Тапсырыс беріп, Kaspi-ге шот алу'
+                      : 'Оформить и получить счёт в Kaspi'
+                    : effectivePaymentMethod === 'kaspi' && storeKaspiPayUrl
                     ? lang === 'kz'
                       ? 'Тапсырыс беріп, Kaspi-ге өту'
                       : 'Оформить и перейти в Kaspi'
