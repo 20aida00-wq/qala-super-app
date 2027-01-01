@@ -245,7 +245,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
         <div
           id="qala-splash-screen"
           aria-hidden={splashState === 'fading'}
-          className={`fixed inset-0 z-[120] bg-[#141414] overflow-hidden select-none overscroll-none touch-none shadow-[0_24px_56px_-12px_rgba(0,0,0,0.6)] will-change-transform transition-[transform,border-radius] duration-[560ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`fixed inset-x-0 top-0 bottom-0 min-h-[100lvh] z-[120] bg-[#141414] overflow-hidden select-none overscroll-none touch-none shadow-[0_24px_56px_-12px_rgba(0,0,0,0.6)] will-change-transform transition-[transform,border-radius] duration-[560ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             splashState === 'fading'
               ? '-translate-y-[104%] rounded-b-[28px] pointer-events-none'
               : 'translate-y-0 rounded-b-none'
@@ -273,7 +273,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
           <div className="absolute inset-0 bg-gradient-to-b from-[#141414]/92 via-[#141414]/45 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#141414]/90 via-[#141414]/38 to-transparent" />
 
-          <div className="relative z-10 h-full flex flex-col justify-between px-7 pt-[max(114px,15dvh)] pb-[max(36px,calc(env(safe-area-inset-bottom)+22px))]">
+          <div className="relative z-10 h-dvh flex flex-col justify-between px-7 pt-[max(114px,15dvh)] pb-[max(36px,calc(env(safe-area-inset-bottom)+22px))]">
             {/* 1. User's Exact QALA Logo (pure white Q SVG mark + /icons/qala-wordmark.png) with Wolt-style draw & reveal */}
             <div className="flex flex-col items-center text-center gap-3.5">
               <div className="inline-flex items-center gap-3">
