@@ -6,8 +6,8 @@ import { ArrowRight, X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import type { Lang } from '@/lib/types';
 
-const SPLASH_SESSION_KEY = 'qala_splash_shown_v2';
-const ONBOARDING_STORAGE_KEY = 'qala_onboarding_seen_v1';
+const SPLASH_SESSION_KEY = 'qala_splash_shown_v3';
+const ONBOARDING_STORAGE_KEY = 'qala_onboarding_seen_v2';
 
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -209,13 +209,14 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
       } catch {
         // ignore
       }
+      if (openSignInAfter) {
+        // Open AuthModal immediately underneath so onboarding dissolves directly into Sign-In with zero flash
+        openAuthModal();
+      }
       setOnboardingVisible(false);
       setTimeout(() => {
         setOnboardingOpen(false);
-        if (openSignInAfter) {
-          openAuthModal();
-        }
-      }, 320);
+      }, 300);
     },
     [openAuthModal]
   );
@@ -224,7 +225,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
     if (slideIdx < SLIDES.length - 1) {
       setSlideIdx((prev) => prev + 1);
     } else {
-      dismissOnboarding(false);
+      dismissOnboarding(!user);
     }
   };
 
@@ -441,7 +442,11 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
               >
                 <span>
                   {isLastSlide
-                    ? lang === 'kz'
+                    ? !user
+                      ? lang === 'kz'
+                        ? 'Бастау'
+                        : 'Начать'
+                      : lang === 'kz'
                       ? 'Каталогқа өту'
                       : 'Перейти в каталог'
                     : lang === 'kz'
@@ -454,10 +459,10 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
               {isLastSlide && !user ? (
                 <button
                   type="button"
-                  onClick={() => dismissOnboarding(true)}
+                  onClick={() => dismissOnboarding(false)}
                   className="w-full py-1 text-center text-[13.5px] font-semibold text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
                 >
-                  {lang === 'kz' ? 'Нөмір арқылы кіру' : 'Войти по номеру'}
+                  {lang === 'kz' ? 'Кірмей-ақ мәзірді көру' : 'Смотреть меню без входа'}
                 </button>
               ) : (
                 <button
