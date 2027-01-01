@@ -12,6 +12,7 @@ import { SearchCatalogSheet } from '@/components/SearchCatalogSheet';
 import { StoreSheet } from '@/components/StoreSheet';
 import { PageTransition } from '@/components/PageTransition';
 import { PwaBanner } from '@/components/PwaBanner';
+import { QalaWelcomeFlow } from '@/components/QalaWelcomeFlow';
 import { ToastRack } from '@/components/ToastRack';
 import { normalizeLang } from '@/lib/format';
 
@@ -60,6 +61,7 @@ export default async function LocalizedLayout({
         <span className="text-[#FFFFFF] font-bold tracking-[0.14em] text-[10.5px]">QALA</span>
         <span className="w-2 h-2 rounded-full bg-[#FACC15] shrink-0" />
       </div>
+      <QalaWelcomeFlow lang={lang} />
       <Header lang={lang} />
       <PwaBanner lang={lang} />
       <main className="flex-1">
