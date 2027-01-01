@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { usePathname } from 'next/navigation';
 import { ArrowRight, X } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
+import { lockBodyScroll } from '@/lib/scrollLock';
 import type { Lang } from '@/lib/types';
 
 const SPLASH_SESSION_KEY = 'qala_splash_shown_v3';
@@ -179,27 +180,11 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
     }
   }, [splashState]);
 
-  // Lock background scroll & remove scrollbar gutter while splash or onboarding is mounted
+  // Reference-counted iOS-safe scroll lock shared with AnimatedOverlay (so Onboarding -> AuthModal never unlocks early)
   useEffect(() => {
     const locked = splashState !== 'hidden' || onboardingOpen;
     if (!locked) return;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
-    const prevBodyOverscroll = document.body.style.overscrollBehavior;
-    const prevScrollbarGutter = document.documentElement.style.scrollbarGutter;
-    document.documentElement.style.overflow = 'hidden';
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overscrollBehavior = 'none';
-    document.body.style.overscrollBehavior = 'none';
-    document.documentElement.style.scrollbarGutter = 'auto';
-    return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
-      document.body.style.overscrollBehavior = prevBodyOverscroll;
-      document.documentElement.style.scrollbarGutter = prevScrollbarGutter;
-    };
+    return lockBodyScroll();
   }, [splashState, onboardingOpen]);
 
   const dismissOnboarding = useCallback(
@@ -262,7 +247,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
           aria-hidden={splashState === 'fading'}
           className={`fixed inset-0 z-[120] bg-[#141414] overflow-hidden select-none overscroll-none touch-none shadow-[0_24px_56px_-12px_rgba(0,0,0,0.6)] will-change-transform transition-[transform,border-radius] duration-[560ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             splashState === 'fading'
-              ? '-translate-y-[104%] rounded-b-[34px] pointer-events-none'
+              ? '-translate-y-[104%] rounded-b-[28px] pointer-events-none'
               : 'translate-y-0 rounded-b-none'
           }`}
         >
@@ -391,16 +376,16 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
                 type="button"
                 onClick={() => dismissOnboarding(false)}
                 aria-label={lang === 'kz' ? 'Өткізу' : 'Пропустить'}
-                className="w-9 h-9 rounded-full bg-[#FFFFFF]/92 backdrop-blur-md text-[#141414] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center justify-center cursor-pointer qala-press"
+                className="w-10 h-10 rounded-full bg-[#FFFFFF]/92 backdrop-blur-md text-[#141414] border border-[#ECE6DE] shadow-[var(--shadow-soft)] flex items-center justify-center cursor-pointer qala-press"
               >
-                <X size={17} strokeWidth={2} />
+                <X size={18} strokeWidth={2} />
               </button>
             </div>
           </div>
 
-          {/* Overlapping Rounded White Bottom Sheet */}
+          {/* Overlapping Rounded Cream Bottom Sheet */}
           <div
-            className={`relative z-20 -mt-7 flex-1 min-h-0 overflow-y-auto bg-[#FFFFFF] rounded-t-[28px] border-t border-[#ECE6DE] shadow-[0_-12px_32px_-16px_rgba(20,20,20,0.2)] px-6 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col justify-between will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+            className={`relative z-20 -mt-7 flex-1 min-h-0 overflow-y-auto overscroll-contain bg-[#FAF8F5] rounded-t-[28px] border-t border-[#ECE6DE] shadow-[0_-12px_32px_-16px_rgba(20,20,20,0.2)] px-6 pt-3 pb-[max(20px,env(safe-area-inset-bottom))] flex flex-col justify-between will-change-transform transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
               onboardingVisible ? 'translate-y-0' : 'translate-y-8'
             }`}
           >
@@ -438,7 +423,7 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-full py-3.5 px-5 rounded-full bg-[#EAB308] hover:bg-[#CA8A04] text-[#FFFFFF] text-[15px] font-bold flex items-center justify-center gap-2 shadow-[0_10px_24px_-10px_rgba(234,179,8,0.85)] cursor-pointer qala-press"
+                className="w-full h-12 px-5 rounded-full bg-[#EAB308] hover:bg-[#CA8A04] text-[#FFFFFF] text-[15px] font-semibold flex items-center justify-center gap-2 shadow-[0_8px_20px_-8px_rgba(234,179,8,0.45)] cursor-pointer qala-press"
               >
                 <span>
                   {isLastSlide
