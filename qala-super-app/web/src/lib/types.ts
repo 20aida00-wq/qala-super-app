@@ -209,7 +209,7 @@ export interface Order {
   serviceFee: number;
   total: number;
   paymentMethod: 'kaspi' | 'card' | 'apple_pay' | 'cash';
-  paymentStatus: 'paid' | 'refunded' | 'awaiting_verification';
+  paymentStatus: 'paid' | 'refunded' | 'awaiting_verification' | 'pay_on_delivery';
   address: DeliveryAddress;
   leaveAtDoor: boolean;
   deliveryTimeSlot: string;

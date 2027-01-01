@@ -98,7 +98,6 @@ function CheckoutInner() {
   }, [paymentMethod]);
 
   const [useBonuses, setUseBonuses] = useState(false);
-  const [kaspiTimer, setKaspiTimer] = useState(179); // 02:59 QR countdown
 
   // Gift / Order for another person (flowers only)
   const [isFlowerStore, setIsFlowerStore] = useState(false);
@@ -227,14 +226,6 @@ function CheckoutInner() {
       active = false;
     };
   }, [currentStoreSlug]);
-
-  useEffect(() => {
-    if (paymentMethod !== 'kaspi') return;
-    const id = setInterval(() => {
-      setKaspiTimer((prev) => (prev <= 1 ? 179 : prev - 1));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [paymentMethod]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -548,7 +539,7 @@ function CheckoutInner() {
           promoCode: bucket.promoCode || '',
           useBonuses,
           paymentMethod,
-          paymentStatus: paymentMethod === 'kaspi' && storeKaspiPayUrl ? 'awaiting_verification' : 'paid',
+          paymentStatus: paymentMethod === 'kaspi' && storeKaspiPayUrl ? 'awaiting_verification' : 'pay_on_delivery',
           address: updatedAddr,
           leaveAtDoor: fulfillmentType === 'delivery' ? leaveAtDoor : false,
           deliveryTimeSlot: timeSlot,
@@ -621,9 +612,6 @@ function CheckoutInner() {
       setSubmitting(false);
     }
   };
-
-  const mm = String(Math.floor(kaspiTimer / 60)).padStart(2, '0');
-  const ss = String(kaspiTimer % 60).padStart(2, '0');
 
   return (
     <div className="min-h-dvh bg-[#FAF8F5]">
@@ -979,8 +967,26 @@ function CheckoutInner() {
                     <QrCode size={18} strokeWidth={1.85} />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[14px] font-semibold text-[#141414] leading-tight">{t.kaspiPay}</p>
-                    <p className="text-[12px] text-[#6F6A63]">Kaspi QR / Gold</p>
+                    <p className="text-[14px] font-semibold text-[#141414] leading-tight">
+                      {storeKaspiPayUrl
+                        ? t.kaspiPay
+                        : lang === 'kz'
+                        ? 'Алған кезде Kaspi QR'
+                        : 'Kaspi QR при получении'}
+                    </p>
+                    <p className="text-[12px] text-[#6F6A63]">
+                      {storeKaspiPayUrl
+                        ? lang === 'kz'
+                          ? 'Мекемеге тікелей Kaspi Pay'
+                          : 'Прямой перевод заведению'
+                        : fulfillmentType === 'pickup'
+                        ? lang === 'kz'
+                          ? 'Мекемеде Kaspi QR арқылы'
+                          : 'В заведении по Kaspi QR'
+                        : lang === 'kz'
+                        ? 'Курьерге Kaspi QR арқылы'
+                        : 'Курьеру по Kaspi QR'}
+                    </p>
                   </div>
                 </div>
                 <span
@@ -1047,7 +1053,11 @@ function CheckoutInner() {
                     </p>
                     <p className="text-[12px] text-[#6F6A63]">
                       {cashAllowed
-                        ? lang === 'kz'
+                        ? fulfillmentType === 'pickup'
+                          ? lang === 'kz'
+                            ? 'Мекемеде алған кезде'
+                            : 'В заведении при получении'
+                          : lang === 'kz'
                           ? 'Курьерге алған кезде'
                           : 'Курьеру при получении'
                         : lang === 'kz'
@@ -1072,36 +1082,16 @@ function CheckoutInner() {
               <p className="text-[12px] font-medium text-[#DC2626]">⚠ {cashReason}</p>
             )}
 
-            {/* Desktop Kaspi QR or Store direct Kaspi Pay link */}
-            {paymentMethod === 'kaspi' && (
-              <div className={`${storeKaspiPayUrl ? 'block' : 'hidden md:block'} p-3 rounded-[18px] bg-[#FAF8F5] border border-[#ECE6DE] space-y-2`}>
-                <div className="hidden md:flex items-center gap-3.5">
-                  <div className="w-[72px] h-[72px] rounded-[12px] bg-[#FFFFFF] border border-[#ECE6DE] p-1.5 shrink-0 flex items-center justify-center">
-                    <svg viewBox="0 0 100 100" className="w-full h-full">
-                      <rect x="4" y="4" width="28" height="28" rx="4" fill="none" stroke="#141414" strokeWidth="6" />
-                      <rect x="12" y="12" width="12" height="12" fill="#141414" />
-                      <rect x="68" y="4" width="28" height="28" rx="4" fill="none" stroke="#141414" strokeWidth="6" />
-                      <rect x="76" y="12" width="12" height="12" fill="#141414" />
-                      <rect x="4" y="68" width="28" height="28" rx="4" fill="none" stroke="#141414" strokeWidth="6" />
-                      <rect x="12" y="76" width="12" height="12" fill="#141414" />
-                      <rect x="40" y="38" width="20" height="20" rx="4" fill="#141414" />
-                      <circle cx="50" cy="48" r="5" fill="#FFFFFF" />
-                    </svg>
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-[#141414]">
-                      Kaspi QR • <span className="font-mono">{mm}:{ss}</span>
-                    </p>
-                    <p className="text-[12px] text-[#6F6A63]">
-                      {lang === 'kz' ? 'Төлем сомасы:' : 'К оплате:'}{' '}
-                      <strong className="text-[#141414]">
-                        <AnimatedNumber value={total} format={formatTenge} />
-                      </strong>
-                    </p>
-                  </div>
-                </div>
-                {storeKaspiPayUrl && (
-                  <p className="md:hidden text-[12px] text-[#6F6A63]">
+            {/* Direct-to-venue payment note (Variant 1) */}
+            <div className="p-3 rounded-[16px] bg-[#FAF8F5] border border-[#ECE6DE] text-[12px] text-[#6F6A63] leading-relaxed space-y-1">
+              {paymentMethod === 'kaspi' && storeKaspiPayUrl ? (
+                <>
+                  <p>
+                    {lang === 'kz'
+                      ? 'Тапсырыс рәсімделген соң мекеменің Kaspi Pay беті ашылады. Төлем тікелей мекемеге түседі.'
+                      : 'После оформления откроется страница Kaspi Pay заведения — оплата уходит напрямую партнёру.'}
+                  </p>
+                  <p>
                     <a
                       href={storeKaspiPayUrl}
                       target="_blank"
@@ -1111,9 +1101,15 @@ function CheckoutInner() {
                       {lang === 'kz' ? 'Kaspi Pay сілтемесін ашу →' : 'Открыть ссылку Kaspi Pay заведения →'}
                     </a>
                   </p>
-                )}
-              </div>
-            )}
+                </>
+              ) : (
+                <p>
+                  {lang === 'kz'
+                    ? 'Төлем тапсырысты алған кезде тікелей мекемеге (курьерге немесе кассада) жасалады.'
+                    : 'Оплата напрямую заведению при получении заказа — без предоплаты на сайте.'}
+                </p>
+              )}
+            </div>
           </section>
         </div>
 
@@ -1287,13 +1283,15 @@ function CheckoutInner() {
                 <span>
                   {submitting
                     ? lang === 'kz'
-                      ? 'Төлем өңделуде...'
+                      ? 'Рәсімделуде...'
                       : 'Оформляем...'
-                    : paymentMethod === 'kaspi'
+                    : paymentMethod === 'kaspi' && storeKaspiPayUrl
                     ? lang === 'kz'
-                      ? 'Kaspi арқылы төлеу'
-                      : 'Оплатить через Kaspi'
-                    : t.payButton}
+                      ? 'Тапсырыс беріп, Kaspi-ге өту'
+                      : 'Оформить и перейти в Kaspi'
+                    : lang === 'kz'
+                    ? 'Тапсырыс беру'
+                    : 'Оформить заказ'}
                 </span>
                 <AnimatedNumber value={total} format={formatTenge} />
               </button>

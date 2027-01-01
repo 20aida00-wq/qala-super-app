@@ -1735,7 +1735,8 @@ app.post('/api/v1/orders', (req: Request, res: Response) => {
     typeof storeLegal.kaspiPayUrl === 'string' &&
     storeLegal.kaspiPayUrl.trim().length > 0 &&
     isSafeKaspiPayUrl(storeLegal.kaspiPayUrl);
-  const paymentStatus = paymentMethod === 'kaspi' && hasKaspiPayLink ? 'awaiting_verification' : 'paid';
+  const paymentStatus =
+    paymentMethod === 'kaspi' && hasKaspiPayLink ? 'awaiting_verification' : 'pay_on_delivery';
 
   const updatedProductsToBroadcast: ReturnType<typeof mapProduct>[] = [];
 
@@ -1902,7 +1903,10 @@ app.post('/api/v1/orders/:id/cancel', (req: Request, res: Response) => {
   }
 
   const now = new Date().toISOString();
-  db.prepare(`UPDATE orders SET status = 'cancelled', payment_status = 'refunded', eta_minutes = 0, updated_at = ? WHERE id = ?`).run(
+  const nextCancelledPaymentStatus =
+    row.payment_status === 'paid' ? 'refunded' : (row.payment_status as string);
+  db.prepare(`UPDATE orders SET status = 'cancelled', payment_status = ?, eta_minutes = 0, updated_at = ? WHERE id = ?`).run(
+    nextCancelledPaymentStatus,
     now,
     id
   );
@@ -1986,9 +1990,14 @@ app.patch('/api/v1/orders/:id/status', (req: Request, res: Response) => {
   } else if (status === 'delivered') {
     courierLat = Number(row.client_lat);
     courierLng = Number(row.client_lng);
+    if (paymentStatus === 'pay_on_delivery') {
+      paymentStatus = 'paid';
+    }
     eta = 0;
   } else if (status === 'cancelled') {
-    paymentStatus = 'refunded';
+    if (paymentStatus === 'paid') {
+      paymentStatus = 'refunded';
+    }
     eta = 0;
   }
 
