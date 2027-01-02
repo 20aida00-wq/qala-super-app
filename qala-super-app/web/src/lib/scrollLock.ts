@@ -24,6 +24,7 @@ export function lockBodyScroll(): () => void {
       document.body.style.left = '0';
       document.body.style.right = '0';
       document.body.style.width = '100%';
+      document.body.style.minHeight = '100lvh';
     } else {
       appliedFixedLock = false;
     }
@@ -49,6 +50,7 @@ export function lockBodyScroll(): () => void {
         document.body.style.left = '';
         document.body.style.right = '';
         document.body.style.width = '';
+        document.body.style.minHeight = '';
         window.scrollTo(0, savedScrollY);
       }
     }

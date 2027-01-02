@@ -187,6 +187,28 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
     return lockBodyScroll();
   }, [splashState, onboardingOpen]);
 
+  // Sync html/body background & theme-color to #141414 while dark splash is visible
+  // so iOS PWA/Safari never paints a white/cream strip behind the bottom home indicator.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const isDarkSplash = splashState === 'visible';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (isDarkSplash) {
+      document.documentElement.style.backgroundColor = '#141414';
+      document.body.style.backgroundColor = '#141414';
+      if (metaTheme) metaTheme.setAttribute('content', '#141414');
+    } else {
+      document.documentElement.style.backgroundColor = '';
+      document.body.style.backgroundColor = '';
+      if (metaTheme) metaTheme.setAttribute('content', '#FAF8F5');
+    }
+    return () => {
+      document.documentElement.style.backgroundColor = '';
+      document.body.style.backgroundColor = '';
+      if (metaTheme) metaTheme.setAttribute('content', '#FAF8F5');
+    };
+  }, [splashState]);
+
   const dismissOnboarding = useCallback(
     (openSignInAfter = false) => {
       try {
@@ -245,9 +267,9 @@ export function QalaWelcomeFlow({ lang }: { lang: Lang }) {
         <div
           id="qala-splash-screen"
           aria-hidden={splashState === 'fading'}
-          className={`fixed inset-x-0 top-0 bottom-0 min-h-[100lvh] z-[120] bg-[#141414] overflow-hidden select-none overscroll-none touch-none shadow-[0_24px_56px_-12px_rgba(0,0,0,0.6)] will-change-transform transition-[transform,border-radius] duration-[560ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`fixed inset-x-0 top-0 -bottom-24 min-h-[calc(100lvh+96px)] z-[120] bg-[#141414] overflow-hidden select-none overscroll-none touch-none shadow-[0_24px_56px_-12px_rgba(0,0,0,0.6)] will-change-transform transition-[transform,border-radius] duration-[560ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             splashState === 'fading'
-              ? '-translate-y-[104%] rounded-b-[28px] pointer-events-none'
+              ? '-translate-y-[108%] rounded-b-[28px] pointer-events-none'
               : 'translate-y-0 rounded-b-none'
           }`}
         >
