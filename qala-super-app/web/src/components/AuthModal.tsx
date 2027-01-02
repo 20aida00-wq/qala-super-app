@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Smartphone } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useQala } from '@/context/QalaContext';
 import { AnimatedOverlay } from './AnimatedOverlay';
 import { QalaLogo } from './QalaLogo';
@@ -137,209 +137,217 @@ export function AuthModal({ lang }: { lang: Lang }) {
     if (otp.length >= 4 && !loading) void verifyCode();
   };
 
+  const localPhoneDisplay = phone.replace(/^\+7\s*/, '');
+
   return (
     <AnimatedOverlay open={isAuthModalOpen} onClose={closeAuthModal} variant="modal" zIndexClass="z-[95]">
       {(visible) => (
         <div
-          className={`bg-[#141414] w-full h-dvh md:h-auto md:max-w-[430px] md:max-h-[92dvh] flex flex-col overflow-hidden rounded-none md:rounded-[22px] border-0 md:border md:border-[#ECE6DE] shadow-2xl overscroll-none will-change-transform transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          className={`bg-[#FAF8F5] w-full h-dvh md:h-auto md:max-w-[420px] md:min-h-[520px] md:max-h-[92dvh] flex flex-col overflow-hidden rounded-none md:rounded-[24px] border-0 md:border md:border-[#ECE6DE] shadow-2xl overscroll-none will-change-transform transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
             visible
               ? 'translate-y-0 md:scale-100 opacity-100'
-              : 'translate-y-full md:translate-y-4 md:scale-[0.95] opacity-0'
+              : 'translate-y-full md:translate-y-4 md:scale-[0.96] opacity-0'
           }`}
         >
-          {/* Dark QALA Hero Header — stretches cleanly to the very top edge on mobile */}
-          <div className="relative shrink-0 bg-[#141414] px-6 pt-[max(18px,calc(env(safe-area-inset-top)+10px))] md:pt-5 pb-12 md:pb-11 min-h-[29dvh] md:min-h-0 flex flex-col justify-between overflow-hidden touch-none">
-            <div className="pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full bg-[#EAB308]/20 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-[#EAB308]/12 blur-2xl" />
+          {/* Top Bar: QALA Logo (or Back arrow on OTP step) + Skip */}
+          <div className="shrink-0 px-6 pt-[max(18px,calc(env(safe-area-inset-top)+10px))] md:pt-5 pb-2 flex items-center justify-between gap-3">
+            {step === 'otp' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('phone');
+                  setError('');
+                }}
+                className="w-9 h-9 -ml-1.5 rounded-full hover:bg-[#ECE6DE]/60 text-[#141414] flex items-center justify-center transition-colors cursor-pointer qala-press"
+                aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
+              >
+                <ArrowLeft size={20} strokeWidth={2} />
+              </button>
+            ) : (
+              <QalaLogo size="sm" />
+            )}
 
-            <div className="relative z-10 flex items-center justify-between mb-6 md:mb-4">
-              {step === 'otp' ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep('phone');
-                    setError('');
-                  }}
-                  className="w-10 h-10 rounded-full bg-[#FFFFFF]/12 hover:bg-[#FFFFFF]/20 text-[#FFFFFF] flex items-center justify-center transition-colors cursor-pointer qala-press"
-                  aria-label={lang === 'kz' ? 'Артқа' : 'Назад'}
-                >
-                  <ArrowLeft size={18} strokeWidth={2} />
-                </button>
-              ) : (
-                <span className="w-10 h-10" aria-hidden="true" />
-              )}
-
-              <QalaLogo size="md" inverted />
-
-              <span className="w-10 h-10" aria-hidden="true" />
-            </div>
-
-            <div className="relative z-10 text-center space-y-1.5 pb-1">
-              <p className="text-[22px] md:text-[19px] font-bold text-[#FFFFFF] tracking-[-0.02em]">
-                {lang === 'kz' ? 'QALA-ға қош келдіңіз' : 'Добро пожаловать в QALA'}
-              </p>
-              <p className="text-[13.5px] md:text-[13px] text-[#FFFFFF]/70">
-                {lang === 'kz'
-                  ? 'Жылдам рәсімдеу және тапсырыстар тарихы'
-                  : 'Быстрое оформление и история заказов'}
-              </p>
-            </div>
+            {step === 'phone' ? (
+              <button
+                type="button"
+                onClick={closeAuthModal}
+                className="text-[13.5px] font-semibold text-[#6F6A63] hover:text-[#141414] transition-colors py-1.5 px-1 cursor-pointer"
+              >
+                {lang === 'kz' ? 'Өткізіп жіберу' : 'Пропустить'}
+              </button>
+            ) : (
+              <span className="w-9 h-9" aria-hidden="true" />
+            )}
           </div>
 
-          {/* Overlapping Warm Cream Sheet — fills all remaining height down to bottom edge */}
-          <div className="relative z-10 -mt-7 flex-1 min-h-0 overflow-y-auto overscroll-contain bg-[#FAF8F5] rounded-t-[28px] px-6 pt-3.5 pb-[max(26px,env(safe-area-inset-bottom))] flex flex-col justify-between gap-6">
-            <div className="space-y-5">
-              <div className="w-10 h-1 rounded-full bg-[#D7D0C6] mx-auto" />
-
-              <div className="text-center space-y-1">
-                <h2 className="text-[21px] font-extrabold text-[#141414] tracking-[-0.02em]">
-                  {step === 'phone'
-                    ? lang === 'kz'
-                      ? 'Аккаунтқа кіру'
-                      : 'Вход в аккаунт'
-                    : lang === 'kz'
-                    ? 'SMS-кодты енгізіңіз'
-                    : 'Введите SMS-код'}
+          {/* Main Form Area + Bottom Anchored CTA (zero empty hole) */}
+          {step === 'phone' ? (
+            <form
+              onSubmit={handlePhoneSubmit}
+              className="flex-1 min-h-0 flex flex-col justify-between overflow-y-auto overscroll-contain"
+            >
+              <div className="px-6 pt-6">
+                <h2 className="text-[27px] font-extrabold text-[#141414] tracking-[-0.025em] leading-[1.15]">
+                  {lang === 'kz' ? 'Нөмір арқылы кіру' : 'Войти по номеру'}
                 </h2>
-                <p className="text-[13.5px] text-[#6F6A63]">
-                  {step === 'phone'
-                    ? lang === 'kz'
-                      ? '4 таңбалы SMS-код алу үшін нөміріңізді енгізіңіз'
-                      : 'Введите номер телефона для получения 4-значного SMS-кода'
-                    : lang === 'kz'
-                    ? `Код ${phone} нөміріне SMS арқылы жіберілді`
-                    : `Код отправлен по SMS на номер ${phone}`}
+                <p className="mt-2 text-[14.5px] text-[#6F6A63] leading-[1.45]">
+                  {lang === 'kz'
+                    ? 'Мекенжайлар мен тапсырыстар тарихын сақтау үшін 4 таңбалы SMS-код жібереміз'
+                    : 'Пришлём 4-значный код по SMS, чтобы сохранить адреса и историю заказов'}
                 </p>
-              </div>
 
-              {step === 'phone' ? (
-                <form onSubmit={handlePhoneSubmit} className="space-y-3.5">
-                  <div className="flex items-center gap-2.5 bg-[#FFFFFF] border border-[#ECE6DE] focus-within:border-[#141414] focus-within:shadow-[0_0_0_4px_rgba(20,20,20,0.05)] rounded-[16px] px-3.5 h-[52px] transition-[border-color,box-shadow] duration-200">
-                    <span className="text-[18px] leading-none select-none" aria-hidden="true">
+                <label
+                  htmlFor="auth-phone-input"
+                  className="block mt-7 mb-2 text-[12.5px] font-semibold text-[#6F6A63]"
+                >
+                  {lang === 'kz' ? 'Телефон нөмірі' : 'Номер телефона'}
+                </label>
+
+                <div className="flex items-center gap-3 bg-[#FFFFFF] border-[1.5px] border-[#E2DCD3] focus-within:border-[#141414] rounded-[16px] px-4 h-[54px] transition-colors duration-150">
+                  <div className="flex items-center gap-1.5 pr-3 border-r border-[#ECE6DE] shrink-0 select-none">
+                    <span className="text-[17px] leading-none" aria-hidden="true">
                       🇰🇿
                     </span>
-                    <input
-                      id="auth-phone-input"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      maxLength={18}
-                      value={phone}
-                      onChange={(e) => setPhone(formatKzPhoneInput(e.target.value))}
-                      onFocus={() => {
-                        if (!phone.startsWith('+7')) setPhone(formatKzPhoneInput(phone));
-                      }}
-                      placeholder="+7 (701) 000-00-00"
-                      className="w-full bg-transparent text-[#141414] text-[16px] font-semibold outline-none placeholder:text-[#9C968E] qala-nums"
-                    />
+                    <span className="text-[15.5px] font-bold text-[#141414] qala-nums">+7</span>
                   </div>
+                  <input
+                    id="auth-phone-input"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    maxLength={15}
+                    value={localPhoneDisplay}
+                    onChange={(e) => setPhone(formatKzPhoneInput(`+7 ${e.target.value}`))}
+                    placeholder="(700) 000-00-00"
+                    className="w-full bg-transparent text-[#141414] text-[16px] font-semibold outline-none placeholder:text-[#B4AEA5] placeholder:font-medium qala-nums"
+                    autoFocus
+                  />
+                </div>
 
-                  {error && (
-                    <p className="text-[13px] text-[#DC2626] font-medium text-center">{error}</p>
-                  )}
+                {error && (
+                  <p className="mt-2.5 text-[13px] text-[#DC2626] font-medium">{error}</p>
+                )}
+              </div>
 
-                  <button
-                    type="submit"
-                    id="send-sms-otp-btn"
-                    disabled={loading}
-                    className="w-full h-12 px-5 rounded-full bg-[#EAB308] hover:bg-[#CA8A04] disabled:bg-[#E5DFD7] disabled:text-[#9C968E] text-[#FFFFFF] text-[15px] font-semibold flex items-center justify-center gap-2 shadow-[0_8px_20px_-8px_rgba(234,179,8,0.45)] disabled:shadow-none cursor-pointer qala-press"
-                  >
-                    <Smartphone size={17} strokeWidth={2} />
-                    <span>{t.sendCodeSms}</span>
-                  </button>
-                </form>
-              ) : (
-                <form onSubmit={handleOtpSubmit} className="space-y-4">
-                  {sandboxHint && (
-                    <div className="p-3 rounded-[16px] bg-[#FFFFFF] border border-[#ECE6DE] text-[13px] text-[#141414] flex items-center justify-between shadow-[var(--shadow-soft)]">
-                      <span className="text-[#6F6A63]">
-                        {lang === 'kz' ? 'Тест SMS-коды:' : 'Тестовый SMS-код:'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setOtp(sandboxHint)}
-                        className="font-mono font-bold text-[15px] px-3 py-1 rounded-full bg-[#141414] text-[#FFFFFF] cursor-pointer qala-press"
-                      >
-                        {sandboxHint}
-                      </button>
-                    </div>
-                  )}
-
-                  <div>
-                    <label htmlFor="auth-otp-input" className="sr-only">
-                      {t.enterOtpLabel}
-                    </label>
-                    <input
-                      ref={otpInputRef}
-                      id="auth-otp-input"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={4}
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                      placeholder="• • • •"
-                      className="w-full bg-[#FFFFFF] border border-[#ECE6DE] focus:border-[#141414] focus:shadow-[0_0_0_4px_rgba(20,20,20,0.05)] rounded-[16px] text-center text-[24px] tracking-[0.45em] font-bold text-[#141414] py-3.5 outline-none qala-nums transition-[border-color,box-shadow] duration-200"
-                    />
-                  </div>
-
-                  {error && (
-                    <p className="text-[13px] text-[#DC2626] font-medium text-center">{error}</p>
-                  )}
-
-                  <button
-                    type="submit"
-                    id="verify-otp-btn"
-                    disabled={otp.length < 4 || loading}
-                    className="w-full h-12 px-5 rounded-full bg-[#EAB308] hover:bg-[#CA8A04] disabled:bg-[#E5DFD7] disabled:text-[#9C968E] text-[#FFFFFF] text-[15px] font-semibold shadow-[0_8px_20px_-8px_rgba(234,179,8,0.45)] disabled:shadow-none cursor-pointer qala-press"
-                  >
-                    {t.signIn}
-                  </button>
-
-                  <div className="text-center text-[12.5px] text-[#6F6A63]">
-                    {timer > 0 ? (
-                      <span className="qala-nums">
-                        {t.resendIn} 00:{String(timer).padStart(2, '0')}
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => void requestSmsOtp()}
-                        className="text-[#141414] font-semibold underline hover:text-[#CA8A04] cursor-pointer"
-                      >
-                        {lang === 'kz' ? 'SMS-кодты қайта жіберу' : 'Отправить SMS-код повторно'}
-                      </button>
-                    )}
-                  </div>
-                </form>
-              )}
-            </div>
-
-            {/* Bottom actions anchored cleanly to bottom edge */}
-            <div className="space-y-2.5 pt-2">
-              {step === 'phone' && (
+              <div className="px-6 pt-5 pb-[max(22px,env(safe-area-inset-bottom))] space-y-3">
                 <button
-                  type="button"
-                  onClick={closeAuthModal}
-                  className="w-full py-2 text-center text-[13.5px] font-semibold text-[#6F6A63] hover:text-[#141414] transition-colors cursor-pointer"
+                  type="submit"
+                  id="send-sms-otp-btn"
+                  disabled={loading}
+                  className="w-full h-[52px] px-5 rounded-[16px] bg-[#141414] hover:bg-[#262626] disabled:bg-[#E5DFD7] disabled:text-[#9C968E] text-[#FFFFFF] text-[15.5px] font-bold flex items-center justify-center transition-colors cursor-pointer qala-press"
                 >
-                  {lang === 'kz' ? 'Кірмей-ақ мәзірді көру' : 'Смотреть меню без входа'}
+                  {loading
+                    ? lang === 'kz'
+                      ? 'Жіберілуде...'
+                      : 'Отправляем...'
+                    : lang === 'kz'
+                    ? 'Жалғастыру'
+                    : 'Продолжить'}
                 </button>
-              )}
 
-              <p className="text-center text-[11.5px] text-[#6F6A63] leading-relaxed">
-                {lang === 'kz' ? 'Жалғастыра отырып, сіз ' : 'Продолжая, вы соглашаетесь с '}
-                <Link
-                  href="/offer"
-                  onClick={closeAuthModal}
-                  className="underline text-[#141414] hover:text-[#CA8A04]"
+                <p className="text-center text-[11.5px] text-[#8C867E] leading-relaxed">
+                  {lang === 'kz' ? 'Жалғастыра отырып, сіз ' : 'Продолжая, вы соглашаетесь с '}
+                  <Link
+                    href="/offer"
+                    onClick={closeAuthModal}
+                    className="underline text-[#5C5751] hover:text-[#141414]"
+                  >
+                    {lang === 'kz' ? 'жария офертамен' : 'публичной офертой'}
+                  </Link>
+                  {lang === 'kz' ? ' және ' : ' и '}
+                  <Link
+                    href="/privacy"
+                    onClick={closeAuthModal}
+                    className="underline text-[#5C5751] hover:text-[#141414]"
+                  >
+                    {lang === 'kz' ? 'деректер саясатымен' : 'политикой данных'}
+                  </Link>
+                  {lang === 'kz' ? ' келісесіз' : ''}
+                </p>
+              </div>
+            </form>
+          ) : (
+            <form
+              onSubmit={handleOtpSubmit}
+              className="flex-1 min-h-0 flex flex-col justify-between overflow-y-auto overscroll-contain"
+            >
+              <div className="px-6 pt-6">
+                <h2 className="text-[27px] font-extrabold text-[#141414] tracking-[-0.025em] leading-[1.15]">
+                  {lang === 'kz' ? 'SMS-кодты енгізіңіз' : 'Введите код из SMS'}
+                </h2>
+                <p className="mt-2 text-[14.5px] text-[#6F6A63] leading-[1.45] qala-nums">
+                  {lang === 'kz'
+                    ? `4 таңбалы код ${phone} нөміріне жіберілді`
+                    : `Отправили 4-значный код на номер ${phone}`}
+                </p>
+
+                {sandboxHint && (
+                  <div className="mt-5 p-3 rounded-[14px] bg-[#FFFFFF] border border-[#E2DCD3] text-[13px] text-[#141414] flex items-center justify-between">
+                    <span className="text-[#6F6A63]">
+                      {lang === 'kz' ? 'Тест SMS-коды:' : 'Тестовый SMS-код:'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setOtp(sandboxHint)}
+                      className="font-mono font-bold text-[14px] px-3 py-1 rounded-lg bg-[#141414] text-[#FFFFFF] cursor-pointer qala-press"
+                    >
+                      {sandboxHint}
+                    </button>
+                  </div>
+                )}
+
+                <label
+                  htmlFor="auth-otp-input"
+                  className="block mt-6 mb-2 text-[12.5px] font-semibold text-[#6F6A63]"
                 >
-                  {lang === 'kz' ? 'оферта шарттарымен' : 'условиями оферты'}
-                </Link>
-                {lang === 'kz' ? ' келісесіз' : ''}
-              </p>
-            </div>
-          </div>
+                  {t.enterOtpLabel}
+                </label>
+                <input
+                  ref={otpInputRef}
+                  id="auth-otp-input"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={4}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                  placeholder="• • • •"
+                  className="w-full h-[56px] bg-[#FFFFFF] border-[1.5px] border-[#E2DCD3] focus:border-[#141414] rounded-[16px] text-center text-[24px] tracking-[0.45em] font-bold text-[#141414] outline-none qala-nums transition-colors duration-150"
+                />
+
+                {error && (
+                  <p className="mt-2.5 text-[13px] text-[#DC2626] font-medium">{error}</p>
+                )}
+
+                <div className="mt-4 text-[13px] text-[#6F6A63]">
+                  {timer > 0 ? (
+                    <span className="qala-nums">
+                      {t.resendIn} 00:{String(timer).padStart(2, '0')}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void requestSmsOtp()}
+                      className="text-[#141414] font-semibold underline cursor-pointer"
+                    >
+                      {lang === 'kz' ? 'SMS-кодты қайта жіберу' : 'Отправить код повторно'}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="px-6 pt-5 pb-[max(22px,env(safe-area-inset-bottom))]">
+                <button
+                  type="submit"
+                  id="verify-otp-btn"
+                  disabled={otp.length < 4 || loading}
+                  className="w-full h-[52px] px-5 rounded-[16px] bg-[#141414] hover:bg-[#262626] disabled:bg-[#E5DFD7] disabled:text-[#9C968E] text-[#FFFFFF] text-[15.5px] font-bold transition-colors cursor-pointer qala-press"
+                >
+                  {t.signIn}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       )}
     </AnimatedOverlay>
